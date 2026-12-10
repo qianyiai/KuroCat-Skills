@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "cat-divination",
+  "code": "KCS-CAT-DIVINATION",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "minClientVersion": "5.2.3",
+  "author": "Codex",
+  "license": "MIT",
+  "official": false,
+  "featured": false,
+  "category": "companion",
+  "platforms": ["windows", "macos", "linux"],
+  "offlineOnly": true,
+  "permissions": [],
+  "window": {
+    "width": 440,
+    "height": 514,
+    "resizable": true,
+    "minWidth": 310,
+    "minHeight": 400
+  },
+  "name": {
+    "zh-CN": "猫咪占卜",
+    "zh-TW": "貓咪占卜",
+    "en-US": "Cat Divination"
+  },
+  "tagline": {
+    "zh-CN": "掷一对筊杯，或从签筒抽一支签",
+    "zh-TW": "擲一對筊杯，或從籤筒抽一支籤",
+    "en-US": "Cast a pair of moon blocks or draw a fortune stick"
+  },
+  "description": {
+    "zh-CN": "选择掷筊或抽签，再点击按钮。掷筊显示两杯朝向和圣筊、笑筊或阴筊的结果，抽签从 50 条签文中随机选出一条。",
+    "zh-TW": "選擇擲筊或抽籤，再按下按鈕。擲筊顯示兩杯朝向與聖筊、笑筊或陰筊的結果，抽籤從 50 條籤文中隨機選出一條。",
+    "en-US": "Choose a ritual and click to perform it. See both block faces and their combined reading, or draw one of 50 fortune sticks."
+  },
+  "privacyNote": {
+    "zh-CN": "在本地离线生成结果，无权限申请，不收集或保存数据。",
+    "zh-TW": "在本機離線產生結果，無權限申請，不收集或儲存資料。",
+    "en-US": "Results are generated offline. No permissions, data collection, or storage."
+  }
+}

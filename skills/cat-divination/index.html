@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>猫咪占卜</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="panel">
+      <h1>猫咪占卜</h1>
+
+      <fieldset class="methods">
+        <legend>选择占卜类型</legend>
+        <div class="options">
+          <label class="option">
+            <input type="radio" name="method" value="blocks" aria-labelledby="blocks-name" aria-describedby="blocks-hint" />
+            <span class="option-content">
+              <span class="symbol blocks" aria-hidden="true"></span>
+              <span class="option-name" id="blocks-name">掷筊</span>
+              <span class="option-hint" id="blocks-hint">默想一个是非题</span>
+            </span>
+          </label>
+          <label class="option">
+            <input type="radio" name="method" value="lots" aria-labelledby="lots-name" aria-describedby="lots-hint" />
+            <span class="option-content">
+              <span class="symbol jar" aria-hidden="true"><span class="sticks"></span></span>
+              <span class="option-name" id="lots-name">抽签</span>
+              <span class="option-hint" id="lots-hint">随机读一条签文</span>
+            </span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="action" id="action" hidden>
+        <button class="perform" id="perform" type="button"></button>
+        <div role="status" aria-atomic="true">
+          <article class="reading" id="reading" hidden>
+            <p class="result-detail" id="result-detail"></p>
+            <h2 id="result-title"></h2>
+            <p class="result-message" id="result-message"></p>
+          </article>
+        </div>
+      </div>
+    </main>
+    <script src="./skill.js"></script>
+  </body>
+</html>

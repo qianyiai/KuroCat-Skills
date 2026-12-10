@@ -87,6 +87,58 @@
     },
     {
       "schemaVersion": 1,
+      "id": "cat-divination",
+      "code": "KCS-CAT-DIVINATION",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "minClientVersion": "5.2.3",
+      "author": "Codex",
+      "license": "MIT",
+      "official": false,
+      "featured": false,
+      "category": "companion",
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "offlineOnly": true,
+      "permissions": [],
+      "window": {
+        "width": 440,
+        "height": 514,
+        "resizable": true,
+        "minWidth": 310,
+        "minHeight": 400
+      },
+      "name": {
+        "zh-CN": "猫咪占卜",
+        "zh-TW": "貓咪占卜",
+        "en-US": "Cat Divination"
+      },
+      "tagline": {
+        "zh-CN": "掷一对筊杯，或从签筒抽一支签",
+        "zh-TW": "擲一對筊杯，或從籤筒抽一支籤",
+        "en-US": "Cast a pair of moon blocks or draw a fortune stick"
+      },
+      "description": {
+        "zh-CN": "选择掷筊或抽签，再点击按钮。掷筊显示两杯朝向和圣筊、笑筊或阴筊的结果，抽签从 50 条签文中随机选出一条。",
+        "zh-TW": "選擇擲筊或抽籤，再按下按鈕。擲筊顯示兩杯朝向與聖筊、笑筊或陰筊的結果，抽籤從 50 條籤文中隨機選出一條。",
+        "en-US": "Choose a ritual and click to perform it. See both block faces and their combined reading, or draw one of 50 fortune sticks."
+      },
+      "privacyNote": {
+        "zh-CN": "在本地离线生成结果，无权限申请，不收集或保存数据。",
+        "zh-TW": "在本機離線產生結果，無權限申請，不收集或儲存資料。",
+        "en-US": "Results are generated offline. No permissions, data collection, or storage."
+      },
+      "sourcePath": "skills/cat-divination",
+      "packFile": "packs/cat-divination@1.0.0.kcskill.json",
+      "packSha256": "065a1783d0b9e190455156885c35afe78653e40a56a2c99825a41df21ee71b00",
+      "packBytes": 16806,
+      "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\">\n  <path d=\"M8 12 5.7 4.7a1 1 0 0 1 1.9-.6L10 12h2V3a1 1 0 0 1 2 0v9h1l2.7-7.5a1 1 0 0 1 1.9.7L17 12Z\" fill=\"#e5ad66\" />\n  <path d=\"M4 10h16l-1.5 9a3 3 0 0 1-3 2.5h-7a3 3 0 0 1-3-2.5Z\" fill=\"#9e4633\" />\n  <path d=\"M8.2 15.7 8 13.4l2.1 1a6.4 6.4 0 0 1 3.8 0l2.1-1-.2 2.3c.4 1.7-1 3.1-3.8 3.1s-4.2-1.4-3.8-3.1Z\" fill=\"#f9e3bf\" />\n  <circle cx=\"10.5\" cy=\"16.4\" r=\".55\" fill=\"#512c24\" />\n  <circle cx=\"13.5\" cy=\"16.4\" r=\".55\" fill=\"#512c24\" />\n</svg>"
+    },
+    {
+      "schemaVersion": 1,
       "id": "daily-typing-report",
       "code": "KCS-DAILY-STATS",
       "version": "1.0.6",
