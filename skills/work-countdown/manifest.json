@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "work-countdown",
+  "code": "KCS-WORK-COUNTDOWN",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "minClientVersion": "5.2.3",
+  "author": "老吴 (Hxc0815)",
+  "authorUrl": "https://github.com/Hxc0815",
+  "license": "MIT",
+  "official": false,
+  "featured": false,
+  "category": "productivity",
+  "platforms": [
+    "windows",
+    "macos",
+    "linux"
+  ],
+  "offlineOnly": true,
+  "permissions": [
+    "activity.daily_stats",
+    "pet.reminder",
+    "storage.local",
+    "pet.meta"
+  ],
+  "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/work-countdown",
+  "window": {
+    "width": 460,
+    "height": 680,
+    "resizable": true,
+    "minWidth": 400,
+    "minHeight": 580
+  },
+  "name": {
+    "zh-CN": "下班倒计时",
+    "zh-TW": "下班倒數",
+    "en-US": "Off-Work Countdown",
+    "ja-JP": "退勤カウントダウン"
+  },
+  "tagline": {
+    "zh-CN": "距离下班还有多久，一眼看清，到点小猫提醒你",
+    "zh-TW": "距離下班還有多久，一眼看清，到點小貓提醒你",
+    "en-US": "See exactly how long until you clock out, and let the cat remind you",
+    "ja-JP": "退勤までの残り時間がひと目で分かり、時間になると猫が知らせます"
+  },
+  "description": {
+    "zh-CN": "一个只做一件事的倒计时面板：把上班时间和下班时间填进去，它会实时倒数距离下班还有多久，并用一条进度条显示今天已经走完了百分之多少。到下班时间，小猫会自动弹一条提醒，也可以选择直接打开这个面板。面板底部还有今日按键与鼠标的活跃量、每小时活跃柱状图，数据全部来自 KuroCat 内核脱敏后的每小时数字聚合，只统计次数、不记录任何按下的内容。上下班时间与提醒偏好只写进本技能自己的隔离存储，纯离线运行、不联网。【怎么用】右键小猫 →「互动」→「互动技能」里点「下班倒计时」打开面板；改完时间即时生效，关掉窗口不影响提醒。",
+    "zh-TW": "只做一件事的倒數面板：填入上班與下班時間，它會即時倒數距離下班還有多久，並用進度條顯示今天已走完多少。到下班時間小貓會自動提醒，也可以選擇直接開啟面板。面板下方顯示今日按鍵與滑鼠活躍量、每小時活躍柱狀圖，資料來自 KuroCat 內核脫敏後的每小時數字聚合，只統計次數、不記錄任何按鍵內容。設定只寫入本技能自己的隔離儲存，純離線、不連網。",
+    "en-US": "A countdown panel that does one job: set your start and end time and it ticks down to clock-out, with a progress bar showing how much of the workday is already behind you. When the clock hits your end time the cat pops a reminder — optionally opening this panel. Below you get today's keystroke and click totals plus an hourly activity chart, all read from KuroCat's desensitised hourly number aggregates: counts only, never any key content. Your times and reminder preference live only in this skill's sandboxed storage and everything runs fully offline.",
+    "ja-JP": "やることは一つ、退勤までのカウントダウン。始業時刻と終業時刻を入れると残り時間をリアルタイムで表示し、勤務時間の進捗バーも表示します。終業時刻になると猫がリマインドし、パネルを自動で開くこともできます。下部には今日のキー入力・クリック回数と時間帯別のアクティブ推移を表示しますが、これは KuroCat カーネルが匿名化した毎時の数値集計のみで、入力内容は一切記録しません。設定は本スキルの隔離ストレージにのみ保存され、完全オフラインで動作します。"
+  },
+  "privacyNote": {
+    "zh-CN": "100% 本地离线：上下班时间、提醒开关只写入技能自己的隔离存储；活跃数据只读取内核脱敏后的每小时次数聚合，不接触任何按键字符、密码框或窗口标题；不联网、不读写剪贴板。",
+    "zh-TW": "100% 本機離線：上下班時間與提醒開關只寫入技能自己的隔離儲存；活躍資料只讀取內核脫敏後的每小時次數聚合，不接觸任何按鍵字元、密碼框或視窗標題；不連網。",
+    "en-US": "100% local and offline: work hours and the reminder switch live only in this skill's sandboxed storage. Activity figures come from the kernel's desensitised hourly counts — no key characters, password fields or window titles are ever read. No network access, no clipboard access.",
+    "ja-JP": "100% ローカル・オフライン：勤務時間とリマインダー設定は本スキルの隔離ストレージにのみ保存されます。アクティブ度はカーネルが匿名化した毎時の回数のみを参照し、キー入力内容・パスワード欄・ウィンドウタイトルは一切読み取りません。"
+  }
+}

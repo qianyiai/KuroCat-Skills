@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>下班倒计时</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-state="before">
+    <main class="app">
+      <header class="hero">
+        <div class="hero-top">
+          <span class="hero-label" id="hero-label">距下班</span>
+          <span class="hero-pill" id="hero-pill">工作中</span>
+        </div>
+        <div class="hero-time" id="hero-time">--:--</div>
+        <div class="hero-sub" id="hero-sub">正在读取你的上下班时间…</div>
+      </header>
+
+      <section class="bar-card">
+        <div class="bar-meta">
+          <span id="bar-start">08:00</span>
+          <span id="bar-pct">0%</span>
+          <span id="bar-end">17:30</span>
+        </div>
+        <div class="bar-track"><span class="bar-fill" id="bar-fill"></span></div>
+        <div class="bar-note" id="bar-note">已完成今天的 0%</div>
+      </section>
+
+      <section class="tiles">
+        <div class="tile">
+          <span class="tile-k">已工作</span>
+          <strong class="tile-v" id="tile-worked">--</strong>
+        </div>
+        <div class="tile">
+          <span class="tile-k">今日按键</span>
+          <strong class="tile-v" id="tile-keys">--</strong>
+        </div>
+        <div class="tile">
+          <span class="tile-k">今日点击</span>
+          <strong class="tile-v" id="tile-clicks">--</strong>
+        </div>
+      </section>
+
+      <section class="hours-card">
+        <div class="card-head">
+          <span>每小时活跃</span>
+          <span class="card-head-sub" id="hours-sub">只统计次数</span>
+        </div>
+        <div class="hours" id="hours"></div>
+      </section>
+
+      <section class="settings-card">
+        <div class="card-head">
+          <span>我的上下班时间</span>
+          <span class="card-head-sub">改完即时生效</span>
+        </div>
+
+        <div class="row">
+          <label class="row-label" for="in-start">上班时间</label>
+          <input class="time-input" type="time" id="in-start" step="60" value="08:00" />
+        </div>
+        <div class="row">
+          <label class="row-label" for="in-end">下班时间</label>
+          <input class="time-input" type="time" id="in-end" step="60" value="17:30" />
+        </div>
+
+        <button class="switch-row" id="sw-remind" type="button" role="switch" aria-checked="true">
+          <span class="switch-text">
+            <span class="switch-title">到点让小猫提醒我</span>
+            <span class="switch-hint">下班时间一到，小猫会弹一条提醒</span>
+          </span>
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </button>
+
+        <button class="switch-row" id="sw-open" type="button" role="switch" aria-checked="false">
+          <span class="switch-text">
+            <span class="switch-title">提醒时顺便打开这个面板</span>
+            <span class="switch-hint">不打开也能收到提醒</span>
+          </span>
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </button>
+
+        <div class="quick-row">
+          <button class="chip" data-shift="early">提前 30 分钟收工</button>
+          <button class="chip" data-shift="reset">恢复 08:00 - 17:30</button>
+        </div>
+      </section>
+
+      <footer class="foot">
+        <span id="foot-note">纯本地计算 · 不联网 · 不记录任何按键内容</span>
+      </footer>
+    </main>
+
+    <div class="toast" id="toast" hidden></div>
+
+    <script src="./skill.js"></script>
+  </body>
+</html>
