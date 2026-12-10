@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>猫猫猜拳</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="panel">
+      <header class="heading">
+        <span class="cat-face" aria-hidden="true"></span>
+        <h1>猫猫猜拳</h1>
+      </header>
+
+      <section id="setup" class="setup">
+        <div class="settings">
+          <label for="round-limit">
+            最多局数
+            <input id="round-limit" type="number" min="1" step="1" value="5" aria-describedby="setup-hint setup-error" />
+          </label>
+          <label for="win-target">
+            目标胜局
+            <input id="win-target" type="number" min="1" step="1" value="3" aria-describedby="setup-hint setup-error" />
+          </label>
+        </div>
+        <p id="setup-hint" class="hint">平局重打。设为 M 胜时，最多局数至少要有 2M − 1 局。</p>
+        <p id="setup-error" class="error" role="alert" hidden></p>
+        <button id="start" class="button primary" type="button">开始猜拳</button>
+      </section>
+
+      <section id="match" class="match" aria-label="猜拳对局" hidden>
+        <div class="round-info">
+          <span id="match-rules"></span>
+          <span id="round-progress"></span>
+        </div>
+        <div class="scoreboard">
+          <div class="score-card">
+            <h2>你</h2>
+            <p class="score-total"><strong id="player-score">0</strong> 胜</p>
+            <p id="player-hand" class="last-hand">待出拳</p>
+          </div>
+          <div class="score-card cat-score-card">
+            <h2>猫猫</h2>
+            <p class="score-total"><strong id="cat-score">0</strong> 胜</p>
+            <p id="cat-hand" class="last-hand">待出拳</p>
+          </div>
+        </div>
+        <p id="match-status" class="match-status" role="status" aria-atomic="true"></p>
+
+        <fieldset id="choices" class="choices">
+          <legend>你的出拳</legend>
+          <div class="hand-buttons">
+            <button class="button hand" data-hand="rock" type="button"><span aria-hidden="true">✊</span>石头</button>
+            <button class="button hand" data-hand="scissors" type="button"><span aria-hidden="true">✌️</span>剪刀</button>
+            <button class="button hand" data-hand="paper" type="button"><span aria-hidden="true">✋</span>布</button>
+          </div>
+        </fieldset>
+        <div class="match-actions">
+          <button id="replay" class="button primary" type="button" hidden>再来一场</button>
+          <button id="settings" class="button secondary" type="button">重设赛制</button>
+        </div>
+      </section>
+    </main>
+    <script src="./skill.js"></script>
+  </body>
+</html>

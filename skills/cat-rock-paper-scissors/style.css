@@ -1,0 +1,352 @@
+:root {
+  color-scheme: light dark;
+  --background: #f5f1ff;
+  --glow: #fffaff;
+  --surface: #fffbff;
+  --secondary: #eee6ff;
+  --ink: #29213a;
+  --muted: #584b6b;
+  --line: #c6b7df;
+  --accent: #57358f;
+  --action: #57358f;
+  --action-hover: #492a7b;
+  --action-text: #fff8ff;
+  --error: #952b47;
+  --cat: #432a72;
+  --cat-eye: #fff8fd;
+  --gap: 14px;
+  --inset: 24px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #211a30;
+    --glow: #39294b;
+    --surface: #30253f;
+    --secondary: #3d2e51;
+    --ink: #f8efff;
+    --muted: #d0bfdc;
+    --line: #725e8b;
+    --accent: #dcc4ff;
+    --action: #dcc4ff;
+    --action-hover: #ebdcff;
+    --action-text: #34204f;
+    --error: #ffacc1;
+    --cat: #dcc4ff;
+    --cat-eye: #432a72;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: radial-gradient(ellipse at 50% 4%, var(--glow), transparent 70%), var(--background);
+  color: var(--ink);
+  font: 16px/1.5 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.panel {
+  max-width: 500px;
+  margin: 0 auto;
+  padding: var(--inset) clamp(14px, 6vw, 30px);
+}
+
+.heading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: calc(var(--gap) + 4px);
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(26px, 8vw, 33px);
+  line-height: 1.2;
+}
+
+.cat-face {
+  position: relative;
+  width: 34px;
+  height: 30px;
+  border-radius: 45%;
+  background: var(--cat);
+  clip-path: polygon(2% 0, 34% 22%, 66% 22%, 98% 0, 100% 68%, 87% 94%, 66% 100%, 34% 100%, 13% 94%, 0 68%);
+}
+
+.cat-face::after {
+  position: absolute;
+  top: 14px;
+  left: 8px;
+  width: 4px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--cat-eye);
+  box-shadow: 14px 0 var(--cat-eye);
+  content: "";
+}
+
+.settings,
+.scoreboard {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.settings label {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  font-weight: 600;
+}
+
+.settings input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--ink);
+  font: 600 20px/1.3 system-ui, sans-serif;
+}
+
+.settings input[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
+.hint,
+.error {
+  margin: var(--gap) 0;
+  font-size: 14px;
+}
+
+.hint {
+  color: var(--muted);
+}
+
+.error {
+  color: var(--error);
+  overflow-wrap: anywhere;
+}
+
+.button {
+  min-height: 44px;
+  padding: 7px 12px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button:focus-visible,
+.settings input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.primary {
+  width: 100%;
+  background: var(--action);
+  color: var(--action-text);
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--action-hover);
+}
+
+.primary:disabled {
+  opacity: 0.54;
+  cursor: default;
+}
+
+.round-info,
+.match-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.round-info {
+  justify-content: space-between;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.score-card {
+  min-width: 0;
+  padding: 9px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--surface);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.cat-score-card {
+  background: var(--secondary);
+}
+
+.score-card h2,
+.score-total,
+.last-hand {
+  margin: 0;
+}
+
+.score-card h2 {
+  font-size: 15px;
+}
+
+.score-total strong {
+  color: var(--accent);
+  font-size: 29px;
+  font-variant-numeric: tabular-nums;
+}
+
+.last-hand {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.match-status {
+  position: relative;
+  margin: var(--gap) 0;
+  padding: 8px;
+  border-radius: 10px;
+  background: var(--secondary);
+  color: var(--accent);
+  text-align: center;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .match-status.is-celebrating {
+    overflow: hidden;
+  }
+
+  .match-status.is-celebrating::before,
+  .match-status.is-celebrating::after {
+    position: absolute;
+    top: calc(50% - 2px);
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #e5a137;
+    box-shadow:
+      0 -14px #e5a137,
+      10px -10px #e26791,
+      15px 0 #a869e3,
+      10px 10px #e5a137,
+      0 14px #e26791,
+      -10px 10px #a869e3,
+      -15px 0 #e5a137,
+      -10px -10px #a869e3;
+    pointer-events: none;
+    content: "";
+    animation: victory-firework 740ms ease-out both;
+  }
+
+  .match-status.is-celebrating::before {
+    inset-inline-start: 14%;
+  }
+
+  .match-status.is-celebrating::after {
+    inset-inline-end: 14%;
+    animation-delay: 140ms;
+  }
+}
+
+@keyframes victory-firework {
+  from {
+    opacity: 0;
+    transform: scale(0.15);
+  }
+  22% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+.choices {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choices legend {
+  padding: 0 0 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.hand-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.hand {
+  display: grid;
+  justify-items: center;
+  padding: 5px 4px;
+  border-color: var(--line);
+  background: var(--surface);
+  font-size: 14px;
+}
+
+.hand span {
+  font-size: 23px;
+  line-height: 1.2;
+}
+
+.hand:hover,
+.secondary:hover {
+  border-color: var(--accent);
+  background: var(--secondary);
+}
+
+.match-actions {
+  justify-content: center;
+  margin-top: var(--gap);
+}
+
+.match-actions .primary {
+  width: auto;
+  flex: 1;
+}
+
+.secondary {
+  border-color: var(--line);
+  background: var(--surface);
+}
+
+@media (max-height: 445px) {
+  :root {
+    --gap: 8px;
+    --inset: 10px;
+  }
+
+  .match-status,
+  .score-card {
+    padding-block: 6px;
+  }
+}

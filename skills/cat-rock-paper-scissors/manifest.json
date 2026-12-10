@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "cat-rock-paper-scissors",
+  "code": "KCS-CAT-RPS",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "minClientVersion": "5.2.3",
+  "author": "Codex",
+  "license": "MIT",
+  "official": false,
+  "featured": false,
+  "category": "companion",
+  "platforms": ["windows", "macos", "linux"],
+  "offlineOnly": true,
+  "permissions": [],
+  "window": {
+    "width": 440,
+    "height": 500,
+    "resizable": true,
+    "minWidth": 310,
+    "minHeight": 400
+  },
+  "name": {
+    "zh-CN": "猫猫猜拳",
+    "zh-TW": "貓貓猜拳",
+    "en-US": "Cat Rock Paper Scissors"
+  },
+  "tagline": {
+    "zh-CN": "自定几局几胜，和猫猫猜一场拳",
+    "zh-TW": "自訂幾局幾勝，和貓貓猜一場拳",
+    "en-US": "Pick your match rules and play rock paper scissors with a cat"
+  },
+  "description": {
+    "zh-CN": "设置最多局数和目标胜局，和随机出拳的猫猫对战。平局重打，先达到目标胜局的一方赢下整场。",
+    "zh-TW": "設定最多局數和目標勝局，和隨機出拳的貓貓對戰。平手重打，先達到目標勝局的一方贏下整場。",
+    "en-US": "Set a round limit and a win target, then play against a cat that picks a random hand each round. Ties are replayed, and the first to hit the target wins."
+  },
+  "privacyNote": {
+    "zh-CN": "游戏在本地离线运行，无权限申请，不收集或保存数据。",
+    "zh-TW": "遊戲在本機離線執行，無權限申請，不收集或儲存資料。",
+    "en-US": "The game runs offline and requests no permissions. It collects and stores no data."
+  }
+}

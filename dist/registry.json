@@ -87,6 +87,58 @@
     },
     {
       "schemaVersion": 1,
+      "id": "cat-rock-paper-scissors",
+      "code": "KCS-CAT-RPS",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "minClientVersion": "5.2.3",
+      "author": "Codex",
+      "license": "MIT",
+      "official": false,
+      "featured": false,
+      "category": "companion",
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "offlineOnly": true,
+      "permissions": [],
+      "window": {
+        "width": 440,
+        "height": 500,
+        "resizable": true,
+        "minWidth": 310,
+        "minHeight": 400
+      },
+      "name": {
+        "zh-CN": "猫猫猜拳",
+        "zh-TW": "貓貓猜拳",
+        "en-US": "Cat Rock Paper Scissors"
+      },
+      "tagline": {
+        "zh-CN": "自定几局几胜，和猫猫猜一场拳",
+        "zh-TW": "自訂幾局幾勝，和貓貓猜一場拳",
+        "en-US": "Pick your match rules and play rock paper scissors with a cat"
+      },
+      "description": {
+        "zh-CN": "设置最多局数和目标胜局，和随机出拳的猫猫对战。平局重打，先达到目标胜局的一方赢下整场。",
+        "zh-TW": "設定最多局數和目標勝局，和隨機出拳的貓貓對戰。平手重打，先達到目標勝局的一方贏下整場。",
+        "en-US": "Set a round limit and a win target, then play against a cat that picks a random hand each round. Ties are replayed, and the first to hit the target wins."
+      },
+      "privacyNote": {
+        "zh-CN": "游戏在本地离线运行，无权限申请，不收集或保存数据。",
+        "zh-TW": "遊戲在本機離線執行，無權限申請，不收集或儲存資料。",
+        "en-US": "The game runs offline and requests no permissions. It collects and stores no data."
+      },
+      "sourcePath": "skills/cat-rock-paper-scissors",
+      "packFile": "packs/cat-rock-paper-scissors@1.0.0.kcskill.json",
+      "packSha256": "831c479de3a020580965c0483339a360965047e71b5d65c9fd0b1fcd7c1f67e3",
+      "packBytes": 16679,
+      "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\">\n  <rect x=\"1\" y=\"1\" width=\"22\" height=\"22\" rx=\"6\" fill=\"#e5dbff\" />\n  <path d=\"M5 11 5.7 5.4 9.1 8.4a12 12 0 0 1 5.8 0l3.4-3 0.7 5.6c1 4.3-2.1 6.7-7 6.7S4 15.3 5 11Z\" fill=\"#432a72\" />\n  <circle cx=\"9\" cy=\"12.1\" r=\"1\" fill=\"#fff8fd\" />\n  <circle cx=\"15\" cy=\"12.1\" r=\"1\" fill=\"#fff8fd\" />\n  <path d=\"m10.8 14.1 1.2.8 1.2-.8\" fill=\"none\" stroke=\"#f0bdf4\" stroke-linecap=\"round\" />\n  <path d=\"M8 20h8\" stroke=\"#7b55b7\" stroke-width=\"1.5\" stroke-linecap=\"round\" />\n</svg>"
+    },
+    {
+      "schemaVersion": 1,
       "id": "daily-typing-report",
       "code": "KCS-DAILY-STATS",
       "version": "1.0.6",
