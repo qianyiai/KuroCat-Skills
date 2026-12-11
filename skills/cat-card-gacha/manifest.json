@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "cat-card-gacha",
+  "code": "KCS-CAT-GACHA",
+  "version": "1.2.0",
+  "apiVersion": 1,
+  "minClientVersion": "5.2.3",
+  "author": "Big Cat Meow",
+  "license": "MIT",
+  "official": false,
+  "featured": false,
+  "category": "fun",
+  "platforms": [
+    "windows",
+    "macos",
+    "linux"
+  ],
+  "offlineOnly": true,
+  "permissions": [
+    "activity.daily_stats",
+    "pet.snapshot",
+    "pet.meta",
+    "storage.local"
+  ],
+  "window": {
+    "width": 320,
+    "height": 460,
+    "resizable": true,
+    "minWidth": 300,
+    "minHeight": 400
+  },
+  "name": {
+    "zh-CN": "猫猫抽卡",
+    "zh-TW": "貓貓抽卡",
+    "en-US": "Cat Card Gacha",
+    "ja-JP": "ねこカードガチャ",
+    "ko-KR": "고양이 카드 가챠",
+    "es-ES": "Gacha de Cartas de Gato",
+    "pt-BR": "Gacha de Cartas de Gato",
+    "ru-RU": "Гача с кошачьими картами",
+    "de-DE": "Katzen-Karten-Gacha"
+  },
+  "tagline": {
+    "zh-CN": "桌面小挂件：打字赚猫爪币，抽卡收集 24 张猫咪卡牌，让加成反哺产出",
+    "zh-TW": "打字賺貓爪幣，抽卡收集，讓卡牌回饋你的產出效率",
+    "en-US": "Desktop widget: type for paw coins, collect 24 cat cards, boost your output",
+    "ja-JP": "タイピングで肉球コインを稼ぎ、カードを引いて生産効率を強化",
+    "ko-KR": "타이핑으로 발바닥 코인을 벌고 카드를 뽑아 생산 효율을 높이세요",
+    "es-ES": "Escribe para ganar monedas y saca cartas que potencian tu rendimiento",
+    "pt-BR": "Digite para ganhar moedas e tire cartas que impulsionam seu rendimento",
+    "ru-RU": "Печатайте, копите монеты и вытягивайте карты, усиливающие вашу продуктивность",
+    "de-DE": "Tippe für Pfotenmünzen, ziehe Karten und steigere deine Produktivität"
+  },
+  "description": {
+    "zh-CN": "轻量桌面挂件：把今天的真实打字量变成游戏资源——每按一次键或点击一次都攒猫爪币，用猫爪币抽卡。共 500 张卡牌、10 大系列，每个系列对应一种独立加成：键盘加输入倍率、鼠标加点击倍率、咖啡触发爆发双倍、零食加总倍率、饮品提升抽卡幸运、猫咪提供挂机收益、桌面降低抽卡成本、工具加快免费抽卡、玩具提供连击加成、天气按当前时段加成。所有卡牌名都是现实中真实存在的物品型号，无虚构后缀。含概率公示与 20 抽保底。全程纯本地计算，只读脱敏后的每小时按键与点击次数，绝不记录任何按键内容，零网络请求。",
+    "zh-TW": "把你今天的真實打字量變成遊戲資源：每按一次鍵攢 1 枚貓爪幣，用貓爪幣抽卡。抽到的卡牌會永久提升你後續的產幣效率，重複卡還能升級疊加強化。包含 8 張卡牌、3 檔稀有度、機率公示與保底機制。全程純本地計算，只讀取脫敏後的每小時按鍵次數，絕不記錄任何按鍵內容，零網路請求。",
+    "en-US": "A lightweight desktop widget: turn today's real typing into game resources — 1 paw coin per keystroke, coins draw cards. 24 cards across 4 rarities (incl. legendary); drawn cards permanently boost yield and duplicates level up. Includes published odds, a 20-draw pity system and a free draw per 1000 keys. The collection lives in a slide-out panel so the widget body stays minimal: coins / draw / result. Theme color follows your active cat skin. Fully local: reads anonymized hourly key counts only, never logs key contents, zero network.",
+    "ja-JP": "今日の実際のタイピング量がゲームのリソースに：キーを1回押すごとに肉球コイン1枚、コインでカードを引けます。引いたカードは以後のコイン生産効率を永久に強化し、重複カードはレベルアップでさらに強化。8枚のカード、3段階レアリティ、排出率公開と天井あり。完全ローカル計算で、匿名化された毎時のキー回数のみを読み取り、入力内容は一切記録せず通信もゼロ。",
+    "ko-KR": "오늘의 실제 타이핑량이 게임 자원이 됩니다: 키를 한 번 누를 때마다 발바닥 코인 1개, 코인으로 카드를 뽑습니다. 뽑은 카드는 이후 코인 생산 효율을 영구히 높이고, 중복 카드는 레벨업으로 더 강화됩니다. 8장의 카드, 3단계 희귀도, 확률 공개와 천장 시스템 포함. 전부 로컬 계산으로 익명화된 시간별 키 횟수만 읽고 입력 내용은 기록하지 않으며 네트워크 요청이 없습니다.",
+    "es-ES": "Convierte tu escritura real de hoy en recursos del juego: cada tecla suma 1 moneda de pata y las monedas sirven para sacar cartas. Las cartas obtenidas aumentan permanentemente tu producción de monedas, y las repetidas suben de nivel. Incluye 8 cartas, 3 rarezas, tasas publicadas y sistema de garantía. Todo local: solo lee recuentos horarios anonimizados, nunca registra el contenido tecleado ni hace peticiones de red.",
+    "pt-BR": "Transforme sua digitação real de hoje em recursos do jogo: cada tecla rende 1 moeda de patinha, e as moedas servem para tirar cartas. As cartas obtidas aumentam permanentemente sua produção de moedas, e as repetidas sobem de nível. Inclui 8 cartas, 3 raridades, taxas publicadas e sistema de garantia. Tudo local: lê apenas contagens horárias anonimizadas, nunca registra o conteúdo digitado nem faz requisições de rede.",
+    "ru-RU": "Превратите реальный набор текста за сегодня в игровой ресурс: каждое нажатие клавиши даёт 1 монету-лапку, а монеты открывают карты. Полученные карты навсегда повышают доход монет, а дубликаты повышают уровень. Включено 8 карт, 3 редкости, открытые шансы и гарантия. Всё локально: читаются только обезличенные почасовые счётчики, содержимое клавиш не записывается, сетевых запросов нет.",
+    "de-DE": "Verwandle dein heutiges echtes Tippen in Spielressourcen: jeder Tastendruck bringt 1 Pfotenmünze, mit Münzen ziehst du Karten. Gezogene Karten steigern dauerhaft deine Münzproduktion, Duplikate steigen im Level. Enthält 8 Karten, 3 Seltenheiten, offene Chancen und Garantiesystem. Alles lokal: liest nur anonymisierte stündliche Tastenzahlen, protokolliert keine Inhalte und sendet keine Netzwerkanfragen."
+  },
+  "privacyNote": {
+    "zh-CN": "100% 纯本地离线：只读取内核脱敏后的每小时按键总次数用于计算猫爪币，绝不接触按键字符、密码框或窗口标题；进度仅存在本机隔离存储（小于 64 KB），零网络请求。",
+    "zh-TW": "100% 純本地離線：只讀取內核脫敏後的每小時按鍵總次數用於計算貓爪幣，絕不接觸按鍵字元、密碼框或視窗標題；進度僅存在本機隔離儲存（小於 64 KB），零網路請求。",
+    "en-US": "100% local and offline: reads only anonymized hourly key totals to compute paw coins, never touches key characters, password fields or window titles; progress is stored in local isolated storage (<64 KB) with zero network requests.",
+    "ja-JP": "完全ローカル・オフライン：肉球コインの計算には匿名化された毎時のキー合計回数のみを使用し、キー文字・パスワード欄・ウィンドウタイトルには一切触れません。進行状況はローカルの隔離ストレージ（64KB未満）に保存され、通信はゼロです。",
+    "ko-KR": "100% 로컬 오프라인: 발바닥 코인 계산에는 익명화된 시간별 키 합계만 사용하며 키 문자, 비밀번호 입력란, 창 제목에 접근하지 않습니다. 진행 상황은 로컬 격리 저장소(64KB 미만)에 저장되고 네트워크 요청은 없습니다.",
+    "es-ES": "100% local y sin conexión: solo lee totales horarios anonimizados para calcular monedas, nunca accede a caracteres, campos de contraseña ni títulos de ventana; el progreso se guarda en almacenamiento local aislado (<64 KB) sin peticiones de red.",
+    "pt-BR": "100% local e offline: lê apenas totais horários anonimizados para calcular moedas, nunca acessa caracteres, campos de senha ou títulos de janela; o progresso fica em armazenamento local isolado (<64 KB) sem requisições de rede.",
+    "ru-RU": "100% локально и офлайн: для расчёта монет читаются только обезличенные почасовые суммы нажатий, без доступа к символам, полям паролей и заголовкам окон; прогресс хранится в локальном изолированном хранилище (<64 КБ), сетевых запросов нет.",
+    "de-DE": "100% lokal & offline: zur Berechnung der Münzen werden nur anonymisierte stündliche Tastensummen gelesen, kein Zugriff auf Zeichen, Passwortfelder oder Fenstertitel; Fortschritt liegt im lokalen isolierten Speicher (<64 KB), keine Netzwerkanfragen."
+  }
+}
