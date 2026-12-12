@@ -26,6 +26,7 @@
 | 🍅 猫咪番茄钟 (`tomato-clock`) | `KCS-TOMATO-CLOCK` | 15 / 25 / 45 分钟三档番茄专注 + 5 分钟休息自动轮转，猫咪坐镇进度环中央陪伴并支持到点提醒与专注战绩卡导出（社区投稿 by 半夏） | Windows / macOS / Linux | [skills/tomato-clock](skills/tomato-clock) |
 | 🐟 摸鱼倒计时 (`slack-countdown`) | `KCS-SLACK-COUNTDOWN` | 下班秒级倒数 + 日薪按秒累加（精确到分、到点封顶）+ 0–100 今日摸鱼指数与摸鱼战报 PNG 导出（社区投稿 by 半夏） | Windows / macOS / Linux | [skills/slack-countdown](skills/slack-countdown) |
 | 🥤 喝水久坐提醒 (`hydration-reminder`) | `KCS-HYDRATE` | 内置 20 种饮品图标与自定义容量、按体重估算每日推荐饮水量、工作时段喝水/久坐双提醒、深浅色与 6 款强调色及分享图导出（社区投稿 by YuS.） | Windows / macOS / Linux | [skills/hydration-reminder](skills/hydration-reminder) |
+| 🎯 星轨弹珠台 2.0 (`starlight-pinball`) | `KCS-STARLIGHT-PINBALL` | 键鼠活跃实时充能起珠，伴随挂机与手动瞄准双玩法、4 大特色星盘、8 件可升级肉鸽遗物、实拍桌宠同色系主题与星环进化及 960×640 战绩卡导出（社区投稿 by [@nix18](https://github.com/nix18)） | Windows / macOS / Linux | [skills/starlight-pinball](skills/starlight-pinball) |
 
 ## 如何使用
 
@@ -69,3 +70,4 @@
 - **[@Hxc0815](https://github.com/Hxc0815)（老吴）** — 社区投稿开源技能 **⏰ 下班倒计时 (`KCS-WORK-COUNTDOWN`)**（[#3](https://github.com/qianyiai/KuroCat-Skills/pull/3)）
 - **[半夏](https://cnb.cool/banxia.abc)** — 社区投稿开源技能 **🏅 敲键成就徽章墙 (`KCS-KEY-BADGES`)**、**🍅 猫咪番茄钟 (`KCS-TOMATO-CLOCK`)**、**🐟 摸鱼倒计时 (`KCS-SLACK-COUNTDOWN`)**（[CNB PR #1](https://cnb.cool/kurocat/KuroCat-Skills/-/pulls/1)）
 - **YuS.** — 社区投稿开源技能 **🥤 喝水久坐提醒 (`KCS-HYDRATE`)**（[CNB Issue #7](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/7)）
+- **[@nix18](https://github.com/nix18)（NanamiAshimato / 康宇佳）** — 社区投稿开源技能 **🎯 星轨弹珠台 2.0 (`KCS-STARLIGHT-PINBALL`)**（[#6](https://github.com/qianyiai/KuroCat-Skills/pull/6) · [KuroCat#274](https://github.com/qianyiai/KuroCat/pull/274)）
