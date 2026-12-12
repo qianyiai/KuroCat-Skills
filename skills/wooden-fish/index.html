@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KuroCat 小猫敲木鱼</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <main class="merit-card" id="merit-card">
+      <header class="card-head">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">🪵</span>
+          <div>
+            <h1 class="brand-title" id="brand-title">小猫敲木鱼</h1>
+            <p class="brand-sub" id="brand-sub">功德 +1 · 心静自然凉</p>
+          </div>
+        </div>
+        <span class="offline-pill" id="offline-pill">🔒 纯本地</span>
+      </header>
+
+      <section class="cat-strip" id="cat-strip">
+        <div class="cat-frame">
+          <img id="cat-img" class="cat-img hidden" alt="你正在养的猫咪" draggable="false" />
+          <div id="cat-fallback" class="cat-fallback" aria-hidden="true">🐈‍⬛</div>
+        </div>
+        <div class="cat-info">
+          <div class="cat-name" id="cat-name">KuroCat</div>
+          <div class="cat-tip" id="cat-tip">小猫陪你一起攒功德</div>
+          <button type="button" class="mini-btn" id="btn-refresh-cat" title="重新抓拍当前猫咪">↻ 抓拍</button>
+        </div>
+      </section>
+
+      <section class="merit-hero">
+        <div class="merit-label" id="merit-label">今日功德</div>
+        <div class="merit-value" id="merit-value">0</div>
+        <div class="merit-meta">
+          <span class="meta-chip" id="chip-total">累计 0</span>
+          <span class="meta-chip" id="chip-combo">连击 0</span>
+          <span class="meta-chip" id="chip-auto">自动 关</span>
+        </div>
+      </section>
+
+      <section class="fish-stage" id="fish-stage">
+        <div class="knock-cat" id="knock-cat" aria-hidden="true">
+          <img id="knock-cat-img" class="knock-cat-img hidden" alt="" draggable="false" />
+          <div id="knock-cat-fallback" class="knock-cat-fallback">🐈‍⬛</div>
+          <svg viewBox="0 0 60 60" class="knock-paw" aria-hidden="true">
+            <g fill="#fffdfa" stroke="#e0cdaf" stroke-width="2">
+              <ellipse cx="30" cy="38" rx="16" ry="13" />
+              <circle cx="16" cy="24" r="6" /><circle cx="27" cy="18" r="6" />
+              <circle cx="39" cy="19" r="6" /><circle cx="48" cy="26" r="5" />
+            </g>
+          </svg>
+        </div>
+        <button type="button" class="fish-btn" id="btn-fish" aria-label="敲木鱼">
+          <svg viewBox="0 0 200 120" class="fish-art" aria-hidden="true">
+            <ellipse cx="96" cy="92" rx="76" ry="11" fill="rgba(120,84,45,0.16)" />
+            <path d="M34 56c0-22 25-38 62-38s62 16 62 38v18c0 11-10 18-24 18H58c-14 0-24-7-24-18V56z" fill="#a86f3d" />
+            <path d="M36 54c0-20 25-35 60-35s60 15 60 35c0 7-5 11-13 11H49c-8 0-13-4-13-11z" fill="#c99258" />
+            <path d="M56 42c9-7 22-10 40-10s31 3 40 10" fill="none" stroke="#8d5a2e" stroke-width="4" stroke-linecap="round" />
+            <ellipse cx="96" cy="56" rx="44" ry="8" fill="#7f5229" opacity="0.35" />
+            <circle cx="66" cy="70" r="5" fill="#6f4724" />
+            <circle cx="126" cy="70" r="5" fill="#6f4724" />
+            <path d="M86 76c6 6 22 6 28 0" fill="none" stroke="#6f4724" stroke-width="3.5" stroke-linecap="round" />
+          </svg>
+          <svg viewBox="0 0 120 90" class="mallet-art" id="mallet" aria-hidden="true">
+            <path d="M62 52L18 14" stroke="#8d5a2e" stroke-width="6" stroke-linecap="round" />
+            <circle cx="70" cy="46" r="16" fill="#d9a76b" stroke="#8d5a2e" stroke-width="3" />
+          </svg>
+          <span class="fish-hint" id="fish-hint">敲一下 · 功德 +1</span>
+        </button>
+        <div class="ripple-layer" id="ripple-layer" aria-hidden="true"></div>
+        <div class="zen-quote" id="zen-quote">一声木鱼一声禅，敲走烦恼敲走烦。</div>
+      </section>
+
+      <section class="settings-card" id="settings-card">
+        <div class="settings-head">
+          <span id="settings-title">⚙️ 敲击设置</span>
+          <button type="button" class="mini-btn" id="btn-settings-toggle" aria-expanded="false">展开 ▾</button>
+        </div>
+        <div class="settings-body hidden" id="settings-body">
+          <label class="setting-row" for="chk-auto">
+            <span id="lbl-auto">自动敲木鱼（按击键折算）</span>
+            <input type="checkbox" id="chk-auto" />
+          </label>
+          <label class="setting-row" for="inp-ratio">
+            <span id="lbl-ratio">每多少键 +1 功德</span>
+            <input type="number" id="inp-ratio" min="10" max="500" step="10" value="50" />
+          </label>
+          <div class="setting-note" id="setting-note">仅读取小时聚合次数，不记录你按了什么键。</div>
+          <div class="kpi-row">
+            <span id="kpi-keys-label">今日击键</span>
+            <strong id="kpi-keys">0</strong>
+            <span class="kpi-sep">·</span>
+            <span id="kpi-auto-label">自动功德</span>
+            <strong id="kpi-auto-merit">0</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="action-bar">
+        <button type="button" class="primary-btn" id="btn-copy-img">
+          <span id="lbl-copy">复制功德图</span>
+        </button>
+        <button type="button" class="secondary-btn" id="btn-save-img">
+          <span id="lbl-save">保存 PNG</span>
+        </button>
+      </section>
+
+      <div class="footer-meta">
+        <button type="button" class="text-btn" id="btn-reset">重置今日</button>
+        <span class="privacy-pill" id="privacy-pill">🔒 零外网 · 不记录按键 · MIT</span>
+      </div>
+
+      <div class="toast hidden" id="toast" role="status"></div>
+    </main>
+  </div>
+
+  <script src="./skill.js"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "wooden-fish",
+  "code": "KCS-WOODEN-FISH",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "minClientVersion": "5.2.3",
+  "author": "lex",
+  "license": "MIT",
+  "official": false,
+  "featured": false,
+  "category": "entertainment",
+  "platforms": ["windows", "macos", "linux"],
+  "offlineOnly": true,
+  "permissions": [
+    "activity.daily_stats",
+    "pet.snapshot",
+    "pet.meta",
+    "storage.local",
+    "image.export"
+  ],
+  "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/wooden-fish",
+  "window": {
+    "width": 460,
+    "height": 720,
+    "resizable": true,
+    "minWidth": 400,
+    "minHeight": 620
+  },
+  "name": {
+    "zh-CN": "小猫敲木鱼",
+    "zh-TW": "貓貓敲木魚",
+    "en-US": "Cat & Wooden Fish",
+    "ja-JP": "ねこと木魚",
+    "ko-KR": "고양이 목어"
+  },
+  "tagline": {
+    "zh-CN": "点一下敲木鱼，打字也能攒功德 · 猫咪陪你静心",
+    "zh-TW": "點一下敲木魚，打字也能攢功德 · 貓咪陪你靜心",
+    "en-US": "Tap the wooden fish, earn merit as you type, with your cat",
+    "ja-JP": "タップで木魚、入力で功徳、猫と一緒にリラックス",
+    "ko-KR": "탭해서 목어를 두드리고 타이핑으로 공덕을 쌓아요"
+  },
+  "description": {
+    "zh-CN": "一个 100% 纯本地离线运行的 KuroCat 桌面技能。点击木鱼敲一下 +1 功德，猫爪会跟着敲；开启自动模式后，按你真实击键数折算功德（每 N 键 +1，比例可调）。面板用 pet.snapshot 实拍你当前正在养的猫咪，功德与设置保存在本地隔离存储，并支持把「猫咪 + 今日功德 + 木鱼」合成 1080×1440 高清 PNG 分享图，可复制或保存。全程零外网请求，不读取任何按键内容。",
+    "zh-TW": "一個 100% 純本機離線執行的 KuroCat 桌面技能。點擊木魚敲一下 +1 功德，貓爪跟著敲；開啟自動模式後，依真實按鍵數折算功德（每 N 鍵 +1，比例可調）。面板用 pet.snapshot 實拍你目前正在養的貓咪，功德與設定存於本機隔離儲存，並支援把「貓咪＋今日功德＋木魚」合成 1080×1440 高清 PNG 分享圖，可複製或儲存。全程零外網請求，不讀取任何按鍵內容。",
+    "en-US": "A fully local, offline KuroCat desktop skill. Tap the wooden fish to earn +1 merit with a paw tap; enable auto mode to convert real keystrokes into merit (every N keys = +1, adjustable). The panel shows your currently active cat via pet.snapshot, keeps merit and settings in isolated local storage, and exports a 1080x1440 PNG share card with your cat, merit and wooden fish. Zero network requests, never reads key contents.",
+    "ja-JP": "完全ローカル・オフラインで動くKuroCatデスクトップスキル。木魚をタップすると+1功徳、猫の爪も連動。自動モードでは実際のキー入力数から功徳を換算（Nキーごとに+1、調整可）。pet.snapshotで現在育てている猫を実写表示し、功徳と設定はローカル隔離ストレージに保存。「猫＋今日の功徳＋木魚」を1080×1440のPNG共有画像にしてコピー／保存できます。外部通信ゼロ、キー内容は一切読みません。",
+    "ko-KR": "100% 로컬 오프라인 KuroCat 데스크톱 스킬. 목어를 탭하면 공덕 +1과 함께 고양이 발이 움직입니다. 자동 모드에서는 실제 키 입력 수를 공덕으로 환산합니다(N키당 +1, 조절 가능). pet.snapshot으로 현재 키우는 고양이를 표시하고, 공덕과 설정은 격리된 로컬 저장소에 보관하며, 「고양이 + 오늘 공덕 + 목어」를 1080×1440 PNG 공유 이미지로 내보낼 수 있습니다. 외부 통신 없으며 키 입력 내용은 읽지 않습니다."
+  },
+  "privacyNote": {
+    "zh-CN": "100% 纯本地离线运行：功德只用数字计数，击键折算只读取每小时聚合总数，绝不记录按键内容、不上传、零网络请求。",
+    "zh-TW": "100% 純本機離線執行：功德僅以數字計數，按鍵折算只讀取每小時彙總總數，絕不記錄按鍵內容、不上傳、零網路請求。",
+    "en-US": "100% local and offline: merit is numeric only, keystroke conversion reads aggregated hourly totals, never logs key contents, never uploads, zero network requests.",
+    "ja-JP": "完全ローカル・オフライン：功徳は数値のみ、入力換算は時間別集計値だけを読み、キー内容は記録せず、アップロードも通信もありません。",
+    "ko-KR": "100% 로컬 오프라인: 공덕은 숫자만 저장하며 키 환산은 시간별 집계값만 읽습니다. 키 입력 내용을 기록하거나 업로드하지 않으며 외부 통신이 없습니다."
+  }
+}
