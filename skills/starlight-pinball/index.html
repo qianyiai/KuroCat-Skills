@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>星轨弹珠台 2.0 · Starlight Typing Pinball 2.0</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-header">
+      <div class="brand-group">
+        <span class="brand-badge" id="orbit-badge" title="Starlight Orbit">✨ Lv.0</span>
+        <div class="brand-titles">
+          <h1 id="skill-title">星轨弹珠台 2.0</h1>
+          <p class="brand-sub" id="pet-subtitle">KuroCat · 100% 离线</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="btn-mute" title="音效开关" aria-pressed="false">🔊</button>
+        <button type="button" class="icon-btn" id="btn-copy-card" title="复制战绩卡">📋</button>
+        <button type="button" class="icon-btn primary-icon" id="btn-save-card" title="保存战绩卡 PNG">📷</button>
+      </div>
+    </header>
+
+    <section class="control-panel" aria-label="游戏设置">
+      <div class="control-row">
+        <div class="seg-group" id="play-mode-group" role="group">
+          <button type="button" class="seg-btn" data-play="companion" id="btn-mode-companion">✨ 伴随</button>
+          <button type="button" class="seg-btn" data-play="manual" id="btn-mode-manual">🎯 手动</button>
+        </div>
+        <div class="seg-group" id="rule-mode-group" role="group">
+          <button type="button" class="seg-btn" data-rule="casual" id="btn-rule-casual">🌿 休闲</button>
+          <button type="button" class="seg-btn" data-rule="focus" id="btn-rule-focus">⌨️ 专注</button>
+        </div>
+        <div class="charge-pill" id="charge-pill">
+          <span class="charge-label" id="charge-text">⭐ 1 · 🔮 5</span>
+          <span class="charge-bar"><i id="charge-fill"></i></span>
+        </div>
+      </div>
+
+      <div class="control-row secondary-row">
+        <div class="board-pills" id="board-pills" role="group"></div>
+        <div class="theme-dots" id="theme-dots" role="group"></div>
+      </div>
+    </section>
+
+    <main class="arena-wrap" id="arena-wrap">
+      <canvas id="pinball-canvas" width="452" height="468"></canvas>
+      <div class="arena-toast hidden" id="arena-toast" role="status"></div>
+      <div class="arena-modal hidden" id="arena-modal" role="dialog" aria-modal="true"></div>
+    </main>
+
+    <section class="action-bar">
+      <button type="button" class="act-btn act-primary" id="btn-launch">🎯 发射</button>
+      <button type="button" class="act-btn" id="btn-flip-left" title="左爪拨片 (Z / ←)">🐾 左爪</button>
+      <button type="button" class="act-btn" id="btn-tail-whip" title="第三只手尾击 (Enter / Shift)">⚡ 尾击</button>
+      <button type="button" class="act-btn" id="btn-flip-right" title="右爪拨片 (X / →)">右爪 🐾</button>
+      <button type="button" class="act-btn act-ghost" id="btn-reset" title="开始新局">🔄</button>
+    </section>
+
+    <section class="stats-strip" id="stats-strip">
+      <div class="stat-chip"><span class="stat-k" id="lbl-high">最高</span><strong id="val-high">0</strong></div>
+      <div class="stat-chip"><span class="stat-k" id="lbl-total">累计</span><strong id="val-total">0</strong></div>
+      <div class="stat-chip"><span class="stat-k" id="lbl-combo">连击</span><strong id="val-combo">0</strong></div>
+      <div class="stat-chip"><span class="stat-k" id="lbl-best-ball">单球</span><strong id="val-best-ball">0</strong></div>
+      <div class="stat-chip"><span class="stat-k" id="lbl-relics">遗物</span><strong id="val-relics">0/8</strong></div>
+      <div class="stat-chip"><span class="stat-k" id="lbl-today">今日键鼠</span><strong id="val-today">0 / 0</strong></div>
+    </section>
+
+    <footer class="bottom-foot">
+      <span id="hint-line">鼠标瞄准点击 / Space 发射 · Z/X 左右爪 · Enter 尾击</span>
+      <span class="credit-line">MIT · NanamiAshimato (@nix18) · KCS-STARLIGHT-PINBALL</span>
+    </footer>
+  </div>
+
+  <script src="./skill.js"></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "id": "starlight-pinball",
+  "code": "KCS-STARLIGHT-PINBALL",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "minClientVersion": "5.2.3",
+  "author": "NanamiAshimato (nix18)",
+  "authorUrl": "https://github.com/nix18",
+  "license": "MIT",
+  "official": false,
+  "featured": false,
+  "category": "companion",
+  "platforms": [
+    "windows",
+    "macos",
+    "linux"
+  ],
+  "offlineOnly": true,
+  "permissions": [
+    "activity.daily_stats",
+    "pet.meta",
+    "pet.snapshot",
+    "storage.local",
+    "image.export"
+  ],
+  "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/starlight-pinball",
+  "window": {
+    "width": 480,
+    "height": 760,
+    "resizable": true,
+    "minWidth": 420,
+    "minHeight": 620
+  },
+  "name": {
+    "zh-CN": "星轨弹珠台 2.0",
+    "zh-TW": "星軌彈珠台 2.0",
+    "en-US": "Starlight Typing Pinball 2.0",
+    "ja-JP": "スターライト・ピンボール 2.0",
+    "ko-KR": "스타라이트 타이핑 핀볼 2.0",
+    "es-ES": "Pinball Estelar 2.0",
+    "pt-BR": "Pinball Estelar 2.0",
+    "ru-RU": "Звёздный Пинбол 2.0",
+    "de-DE": "Sternenlicht-Flipper 2.0"
+  },
+  "tagline": {
+    "zh-CN": "键鼠活跃实时充能起珠 · 4大星盘 × 8件肉鸽遗物 × 实拍桌宠星环进化与战绩卡导出",
+    "zh-TW": "鍵鼠活躍即時充能起珠 · 4大星盤 × 8件肉鴿遺物 × 實拍桌寵星環進化與戰績卡匯出",
+    "en-US": "Typing & click powered pinball · 4 boards × 8 roguelike relics × live pet halo & trophy card export",
+    "ja-JP": "タイピング＆クリック連動ピンボール · 4盤面×8レリック×愛猫オービット進化＆戦績カード出力",
+    "ko-KR": "타이핑·클릭 연동 핀볼 · 4보드 × 8유물 × 실사 펫 오빗 진화 및 전적 카드 저장",
+    "es-ES": "Pinball impulsado por teclas y clics · 4 tableros × 8 reliquias × mascota en vivo y tarjeta PNG",
+    "pt-BR": "Pinball movido a digitação e cliques · 4 tabuleiros × 8 relíquias × pet ao vivo e cartão PNG",
+    "ru-RU": "Пинбол от нажатий и кликов · 4 поля × 8 реликвий × живой питомец и экспорт карточки",
+    "de-DE": "Tipp- & Klick-Flipper · 4 Boards × 8 Relikte × Haustier-Halo & Trophäenkarten-Export"
+  },
+  "description": {
+    "zh-CN": "将日常打字与鼠标点击化作璀璨星轨弹珠！支持「伴随挂机」与「手动瞄准」双玩法、「休闲」与「专注（键鼠充能）」双规则，内置 4 张机制迥异的星盘（星辉拱廊、双子星盘、潮汐瀑布、王冠金库）、8 件可升级至 Lv.3 的肉鸽遗物、水晶宝箱彩蛋、头顶星环暴击、左右爪星轨拨片与第三只手尾击蓄力。自动抓拍你当前正在养的猫咪或皮肤广场角色（支持 3D/2D）坐镇星盘中央并提取同色系主题配色，随累计分数解锁 Lv.1–Lv.4 星环进化与 6 套配色主题，支持超大分值防溢出智能单位（万/亿/兆）与高清战绩卡 PNG 一键保存/复制。纯前端零素材与 Web Audio 合成音效，100% 本地离线运行。源自 nix18/KuroCat 与上游 PR #274 开源改编。",
+    "zh-TW": "將日常打字與滑鼠點擊化作璀璨星軌彈珠！支援「伴隨掛機」與「手動瞄準」雙玩法、「休閒」與「專注」雙規則，內建 4 張特色星盤、8 件可升級肉鴿遺物、水晶寶箱、頭頂星環暴擊、左右爪撥片與尾擊蓄力。自動抓拍目前桌寵坐鎮中央並提取同色系主題，隨分數解鎖 Lv.1–Lv.4 星環進化與 6 套配色，支援防溢出智能單位（萬/億/兆）與高清戰績卡 PNG 匯出。純離線零素材，源自 nix18/KuroCat 開源改編。",
+    "en-US": "Turn everyday typing and mouse clicks into a luminous roguelike starlight pinball arena! Includes Companion (auto-launch from live activity counts) and Manual aim modes, Casual & Focus rules, 4 signature boards (Archway, Twin-Star Constellation, Moving Cascade, x2 Crown Vault), 8 upgradeable relics (Lv.1–3), Crystal Chest pinata, Pet Head-Bonk halo, Paw Star-Flippers, and Tail-Whip super-shots. Captures your active KuroCat or Skin Plaza pet in both idle and happy poses, auto-samples a matching Skin-Sync luminous palette, evolves your Starlight Orbit from Lv.1 to Lv.4, formats huge scores cleanly (K/M/B/T/Qa) without overflow, synthesizes all SFX via Web Audio with zero external assets, and exports a 960×640 PNG Trophy Card. Adapted and open-sourced from nix18/KuroCat & PR #274.",
+    "ja-JP": "毎日のタイピングとクリックを星軌ピンボールに変換！伴走オート＆手動狙撃の2モード、カジュアル＆集中ルール、4種の特色盤面、Lv.3まで強化可能な8種のローグライクレリック、クリスタル宝箱、ヘッドボンク、肉球フリッパー、尻尾アタックを搭載。現在飼育中の猫やスキン広場キャラを実写キャプチャして中央に配置し、同系色パレット自動抽出・スターオービットLv.1〜4進化・桁溢れ防止単位（万/億/兆）・戦績PNG書き出しに対応。完全オフライン動作。",
+    "ko-KR": "일상 타이핑과 클릭을 반짝이는 별빛 핀볼로! 자동 동반·수동 조준 2모드, 캐주얼·집중 규칙, 4개 보드, Lv.3까지 강화되는 8종 로그라이크 유물, 크리스털 보물상자, 헤드봉크, 발바닥 플리퍼, 꼬리 강타를 지원합니다. 현재 키우는 펫 스냅샷을 중앙에 배치하고 스킨 맞춤 팔레트를 자동 추출하며, 스타라이트 오빗 Lv.1~4 진화, 오버플로 방지 스마트 단위(만/억/조), 전적 카드 PNG 저장을 모두 오프라인으로 제공합니다.",
+    "es-ES": "Convierte tu escritura y clics diarios en un pinball estelar roguelike. Incluye modos Compañero y Manual, reglas Casual y Enfoque, 4 tableros únicos, 8 reliquias mejorables (Nv.1–3), cofre cristalino, rebote en halo, aletas de patita y golpe de cola. Captura a tu mascota actual, sincroniza su paleta luminosa, evoluciona la Órbita Estelar (Nv.1–4), formatea puntuaciones gigantes sin desbordamiento y exporta tarjetas trofeo PNG 100 % sin conexión.",
+    "pt-BR": "Transforme sua digitação e cliques diários em um pinball estelar roguelike! Modos Companheiro e Manual, regras Casual e Foco, 4 tabuleiros exclusivos, 8 relíquias evoluíveis (Nv.1–3), baú de cristal, rebatida no halo, nadadeiras de patinha e golpe de cauda. Captura seu pet atual, extrai paleta luminosa combinando, evolui a Órbita Estelar (Nv.1–4), formata pontuações enormes sem overflow e exporta cartão troféu PNG 100% offline.",
+    "ru-RU": "Превратите ежедневный набор текста и клики в звёздный рогалик-пинбол! Два режима (компаньон и ручной), правила Отдых и Фокус, 4 уникальных поля, 8 улучшаемых реликвий (ур. 1–3), кристальный сундук, отскок от ореола питомца, лапки-флипперы и удар хвостом. Захватывает снимок вашего питомца, подбирает палитру, развивает Звёздную Орбиту (ур. 1–4), безопасно форматирует огромные очки и сохраняет карточку рекордов в PNG полностью офлайн.",
+    "de-DE": "Verwandle tägliches Tippen und Klicken in einen funkelnden Roguelike-Flipper! Begleiter- & Zielmodus, Locker- & Fokus-Regeln, 4 einzigartige Boards, 8 aufwertbare Relikte (Lv.1–3), Kristalltruhe, Kopf-Halo-Abpraller, Pfoten-Flipper und Schweifschlag. Erfasst dein aktives Haustier samt passender Farbpalette, entwickelt den Sternenorbit (Lv.1–4), skaliert riesige Punktzahlen überlaufsicher und exportiert eine PNG-Trophäenkarte – 100 % offline."
+  },
+  "privacyNote": {
+    "zh-CN": "100% 纯本地离线运行（connect-src 'none'）：仅读取 KuroCat 内核脱敏后的今日击键/点击汇总次数用于充能与伴随起珠，绝不记录任何按键字符、密码框或窗口标题；抓拍图像与游戏进度仅保存在本技能隔离存储内（≤64 KB），绝不联网或上传。",
+    "zh-TW": "100% 純本地離線運行（connect-src 'none'）：僅讀取 KuroCat 內核脫敏後的今日擊鍵/點擊彙總次數用於充能與伴隨起珠，絕不記錄任何按鍵字元、密碼框或視窗標題；抓拍圖像與遊戲進度僅保存在本技能隔離儲存內，絕不連網。",
+    "en-US": "100% local & offline (connect-src 'none'): reads only desensitized daily keystroke/click count aggregates from the KuroCat kernel to charge marbles and auto-launch in Companion mode—never reads key characters, password fields, or window titles. Pet snapshots and game progress stay strictly in sandboxed local storage with zero network access.",
+    "ja-JP": "100% ローカル・オフライン動作（connect-src 'none'）：チャージとオート発射のためにカーネルの匿名化済み日次入力回数のみを参照し、キー文字・パスワード欄・ウィンドウ名は一切読み取りません。進行データは本スキルの隔離ストレージのみに保存されます。",
+    "ko-KR": "100% 로컬 오프라인 실행(connect-src 'none'): 구슬 충전과 자동 발사를 위해 커널의 익명화된 일일 키·클릭 합계만 읽으며 입력 문자·비밀번호·창 제목은 절대 수집하지 않습니다. 모든 진행 기록은 격리된 로컬 저장소에만 보관됩니다.",
+    "es-ES": "100 % local y sin conexión (connect-src 'none'): solo lee conteos agregados anónimos de teclas/clics del núcleo para cargar canicas; nunca registra caracteres, contraseñas ni títulos de ventana. Todo progreso se guarda localmente en el sandbox.",
+    "pt-BR": "100% local e offline (connect-src 'none'): lê apenas contagens agregadas anônimas de teclas/cliques do núcleo para carregar bolinhas; nunca registra caracteres, senhas ou títulos de janela. Todo progresso permanece no armazenamento local isolado.",
+    "ru-RU": "100% локально и офлайн (connect-src 'none'): читает только обезличенные суточные счётчики клавиш/кликов ядра; не считывает вводимые символы, пароли или заголовки окон. Прогресс хранится только в изолированном локальном хранилище.",
+    "de-DE": "100 % lokal & offline (connect-src 'none'): liest nur anonymisierte tägliche Tasten-/Klick-Zähler des Kernels zum Aufladen; niemals Zeichen, Passwörter oder Fenstertitel. Fortschritte bleiben ausschließlich im isolierten lokalen Speicher."
+  }
+}
