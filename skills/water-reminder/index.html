@@ -10,8 +10,29 @@
   <div class="app-shell">
     <header class="top-bar">
       <div class="brand">
-        <span class="brand-drop" aria-hidden="true">💧</span>
-        <span class="brand-name" id="brand-name">今日补水战绩</span>
+        <svg class="brand-cup" viewBox="0 0 24 24" aria-hidden="true">
+          <defs>
+            <linearGradient id="brand-cup-water" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#a6daf5" />
+              <stop offset="1" stop-color="#46a3dc" />
+            </linearGradient>
+            <linearGradient id="brand-cup-straw" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#f8bd7c" />
+              <stop offset="1" stop-color="#e8934a" />
+            </linearGradient>
+            <clipPath id="brand-cup-clip">
+              <path d="M6.3 5.1h11.4l-1.05 13.4a2.6 2.6 0 0 1-2.6 2.4h-4.1a2.6 2.6 0 0 1-2.6-2.4L6.3 5.1z" />
+            </clipPath>
+          </defs>
+          <path d="M6.3 5.1h11.4l-1.05 13.4a2.6 2.6 0 0 1-2.6 2.4h-4.1a2.6 2.6 0 0 1-2.6-2.4L6.3 5.1z" fill="#f2faff" />
+          <g clip-path="url(#brand-cup-clip)">
+            <rect x="5" y="13.2" width="14" height="11" fill="url(#brand-cup-water)" />
+          </g>
+          <path d="M6.3 5.1h11.4l-1.05 13.4a2.6 2.6 0 0 1-2.6 2.4h-4.1a2.6 2.6 0 0 1-2.6-2.4L6.3 5.1z" fill="none" stroke="#5fb1e2" stroke-width="1.6" stroke-linejoin="round" />
+          <line x1="5.1" y1="4.6" x2="18.9" y2="4.6" stroke="#57aede" stroke-width="2.1" stroke-linecap="round" />
+          <path d="M16.3 4.1 L13.6 16.4" stroke="url(#brand-cup-straw)" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        <span class="brand-name" id="brand-name">猫猫催水</span>
       </div>
       <div class="top-right">
         <span class="today-date" id="today-date">----</span>
@@ -94,6 +115,13 @@
         </label>
       </section>
 
+      <button type="button" class="badge-rail" id="btn-badges" aria-label="猫猫的徽章">
+        <span class="brl-label" id="lbl-badges">徽章</span>
+        <span class="brl-count" id="badge-rail-count">0 / 9</span>
+        <span class="brl-list" id="badge-strip"></span>
+        <span class="brl-chev" aria-hidden="true">›</span>
+      </button>
+
       <button type="button" class="details-toggle" id="btn-details" aria-expanded="false" aria-controls="details">
         <span class="details-title" id="lbl-details">今天的账本</span>
         <span class="details-sub" id="details-sub">--</span>
@@ -101,9 +129,13 @@
       </button>
 
       <section class="details" id="details" hidden>
-        <div class="details-head">
-          <span class="details-head-title" id="lbl-details-title">今天的账本</span>
-          <span class="details-head-sum" id="details-sum">--</span>
+        <div class="detail-block">
+          <div class="sec-head sec-head-chips">
+            <span id="lbl-history">最近 7 天</span>
+            <span class="sec-tag" id="history-avg">--</span>
+            <span class="range-chips" id="range-chips"></span>
+          </div>
+          <div class="history-bars" id="history-bars"></div>
         </div>
 
         <div class="detail-block">
@@ -116,16 +148,19 @@
 
         <div class="detail-block">
           <div class="sec-head">
-            <span id="lbl-history">最近七天</span>
-            <span class="sec-tag" id="history-avg">--</span>
+            <span id="lbl-badges-wall">猫猫的徽章</span>
+            <span class="sec-tag" id="badge-wall-count">0 / 12</span>
           </div>
-          <div class="history-bars" id="history-bars"></div>
+          <div class="badge-panel">
+            <div class="badge-wall" id="badge-wall"></div>
+            <p class="badge-caption" id="badge-caption">--</p>
+          </div>
         </div>
 
         <div class="detail-block">
           <div class="sec-head">
             <span id="lbl-settings">猫猫的规矩</span>
-            <span class="sec-tag" id="remind-hint">只在卡片开着时催</span>
+            <span class="sec-tag remind-hint" id="remind-hint">最小化窗口才能继续催 · 关窗口就停了（官方接口限制）</span>
           </div>
           <div class="setting-row">
             <span class="setting-label" id="lbl-goal">一天喝够</span>
@@ -143,10 +178,10 @@
 
         <div class="action-row">
           <button type="button" class="btn-primary" id="btn-copy">
-            <span id="lbl-copy">存张战绩图</span>
+            <span id="lbl-copy">复制战绩图</span>
           </button>
           <button type="button" class="btn-secondary" id="btn-save">
-            <span id="lbl-save">存高清 PNG</span>
+            <span id="lbl-save">保存战绩图到桌面</span>
           </button>
         </div>
 

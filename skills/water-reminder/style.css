@@ -33,7 +33,7 @@ body {
 }
 
 /* 只管“多大”，不管“怎么排”：整块 UI 等比放大 1.12 倍，
-   窗口 560×603 对应的 CSS 尺寸仍是 500×538，排版完全不变 */
+   窗口 620×730 对应的 CSS 尺寸仍是 553×652，排版完全不变 */
 html {
   zoom: 1.12;
 }
@@ -55,7 +55,7 @@ body {
 
 .app-shell {
   width: 100%;
-  max-width: 472px;
+  max-width: 500px;
   min-width: 0;
   margin: 0 auto;
   flex: 1 1 auto;
@@ -82,9 +82,11 @@ body {
   min-width: 0;
 }
 
-.brand-drop {
-  font-size: 13px;
-  line-height: 1;
+.brand-cup {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  display: block;
 }
 
 .brand-name {
@@ -159,19 +161,23 @@ body {
   gap: 13px;
 }
 
-/* 主视图在详情打开时整体让位 */
+/* 主视图在详情打开时整体让位；底部那行提醒说明两个视图都留着，位置一致 */
 .hydro-card.details-open > .hero,
 .hydro-card.details-open > .cups-block,
 .hydro-card.details-open > .quick-row,
 .hydro-card.details-open > .remind-row,
+.hydro-card.details-open > .badge-rail,
 .hydro-card.details-open > .details-toggle {
   display: none;
 }
 
+/* 关窗提醒的限制：藏在详情里没人看，放卡片底部、隐私行上面，点一下说清楚 */
 /* ---------- hero ---------- */
 
 .hero {
   display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
   align-items: center;
   gap: 12px;
   padding: 13px 13px 11px;
@@ -233,7 +239,7 @@ body {
 .cat-visual {
   position: relative;
   width: 100%;
-  height: 118px;
+  height: 126px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -241,7 +247,7 @@ body {
 
 .cat-img {
   max-width: 100%;
-  max-height: 114px;
+  max-height: 122px;
   object-fit: contain;
   transform-origin: 50% 100%;
   animation: cat-float 4.4s ease-in-out infinite;
@@ -705,6 +711,19 @@ body {
   cursor: pointer;
 }
 
+/* 关提醒的二次确认：开关抖一下，第二次点才真关 */
+.switch.armed .switch-track {
+  box-shadow: 0 0 0 3px rgba(237, 161, 58, 0.28);
+  animation: switch-shake 0.4s ease;
+}
+
+@keyframes switch-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  60% { transform: translateX(3px); }
+  85% { transform: translateX(-1px); }
+}
+
 .switch input {
   position: absolute;
   opacity: 0;
@@ -783,21 +802,329 @@ body {
 }
 
 .remind-hint {
-  font-size: 10.5px;
-  line-height: 1.45;
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: 9.5px;
+  line-height: 1.4;
   font-weight: 600;
-  color: var(--muted);
+  color: #93a3b0;
+  text-align: right;
 }
 
-.setting-note {
-  font-size: 10.5px;
-  line-height: 1.5;
-  font-weight: 600;
+/* ---------- badges ---------- */
+
+/* 空着的周末柱：柱身虚线、上方挂个小 ＋，整列都是热区 */
+.hb-col.is-gap {
+  cursor: pointer;
+}
+
+.hb-col.is-gap .hb-bar {
+  background: #dbeaf6;
+  border: 1px dashed rgba(63, 159, 224, 0.5);
+}
+
+.hb-plus {
+  position: absolute;
+  z-index: 2; /* 柱子有记录时要压在柱子上，两根周末柱看起来才一致 */
+  left: 50%;
+  bottom: 25px;
+  width: 17px;
+  height: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px dashed rgba(63, 159, 224, 0.58);
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--accent-deep);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.hb-col.is-gap:hover .hb-plus,
+.hb-col.is-gap:focus-visible .hb-plus {
+  border-style: solid;
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  transform: translateX(-50%) scale(1.14);
+}
+
+.hb-col.is-gap:focus-visible {
+  outline: none;
+}
+
+/* 点了空着的柱子：整块图原地换成一条杯条，选完撤掉，不多占版面 */
+.hb-pick {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  gap: 7px;
+  padding: 0 12px;
+  border-radius: 11px;
+  background: linear-gradient(180deg, #fbfdff 0%, #f2f9ff 100%);
+  border: 1px solid rgba(63, 159, 224, 0.34);
+  box-shadow: 0 6px 16px rgba(31, 82, 118, 0.1);
+  animation: pick-in 0.16s ease;
+}
+
+@keyframes pick-in {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.pick-label {
+  flex: 0 0 auto;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.pick-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pick-cups {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 3px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.pick-cup {
+  flex: 0 1 34px;
+  min-width: 5px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: #dcecf8;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.pick-cup:hover,
+.pick-cup.is-preview {
+  background: #c3dff3;
+}
+
+.pick-cup.is-on,
+.pick-cup.is-on.is-preview {
+  background: linear-gradient(180deg, #8dcaef 0%, #55ade0 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.pick-num {
+  flex: 0 0 auto;
+  font-size: 10px;
+  font-weight: 700;
   color: var(--muted);
-  background: #fbfdff;
-  border: 1px dashed var(--line);
-  border-radius: 9px;
-  padding: 6px 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pick-num.is-set {
+  color: var(--accent-deep);
+}
+
+.pick-done {
+  flex: 0 0 auto;
+  padding: 3px 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(63, 159, 224, 0.42);
+  background: #ffffff;
+  color: var(--accent-deep);
+  font-size: 9.5px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+.pick-done:hover {
+  background: var(--accent-soft);
+}
+
+/* 主视图：一行徽章条，点一下进账本看墙 */
+.badge-rail {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fbfdff 0%, #f5fafe 100%);
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+}
+
+.badge-rail:hover {
+  border-color: rgba(63, 159, 224, 0.4);
+  background: #f2f9fd;
+}
+
+.badge-rail:active {
+  transform: scale(0.995);
+}
+
+.brl-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.brl-count {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--accent-deep);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.brl-list {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+}
+
+.brl-chev {
+  margin-left: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #b4c3cf;
+}
+
+/* 徽章本体：一枚圆章。点亮的是浅蓝渐变 + 细描边，没解锁的压成灰色 */
+.badge-seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(63, 159, 224, 0.34);
+  background: linear-gradient(160deg, #ffffff 0%, #dceffc 100%);
+  box-shadow: 0 1px 2px rgba(31, 82, 118, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  font-family: inherit;
+  line-height: 1;
+  padding: 0;
+  transition: transform 0.16s ease, filter 0.2s ease, opacity 0.2s ease;
+}
+
+.badge-seal.rail {
+  width: 24px;
+  height: 24px;
+  font-size: 12px;
+}
+
+.badge-seal.is-off {
+  background: #f7fafc;
+  border-color: #e6eef5;
+  border-style: dashed;
+  box-shadow: none;
+}
+
+.seal-glyph {
+  display: block;
+  line-height: 1;
+}
+
+/* 没解锁：字形压成浅灰剪影，形状认得出，又不至于像一块灰泥 */
+.badge-seal.is-off .seal-glyph {
+  filter: brightness(0) saturate(0);
+  opacity: 0.16;
+}
+
+/* 隐藏章的问号要比普通剪影清楚一点，否则两枚淡格子看着像空的 */
+.badge-seal.is-secret .seal-glyph {
+  opacity: 0.42;
+  font-weight: 700;
+}
+
+.badge-seal.wall {
+  /* 12 枚挤在一行：宽度够就 32px，窗口拖窄就等比缩，不换行 */
+  flex: 1 1 0;
+  width: auto;
+  max-width: 32px;
+  aspect-ratio: 1 / 1;
+  height: auto;
+  font-size: calc(4.4cqw - 2.4px);
+  cursor: pointer;
+}
+
+.badge-seal.wall.is-on {
+  background: linear-gradient(160deg, #f2fbff 0%, #cfe9fb 100%);
+  border-color: rgba(63, 159, 224, 0.5);
+  box-shadow: 0 2px 6px rgba(31, 82, 118, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.badge-seal.wall:hover {
+  transform: translateY(-1px);
+}
+
+/* 选中态只在圈内加深，不往外扩环——否则被选中的那枚看着比邻居大一圈 */
+.badge-seal.wall.is-sel {
+  background: linear-gradient(160deg, #e6f5ff 0%, #b9dff8 100%);
+  box-shadow: inset 0 0 0 2px rgba(63, 159, 224, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.badge-seal.is-new {
+  animation: seal-pop 0.75s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+@keyframes seal-pop {
+  0% { transform: scale(0.9); }
+  45% { transform: scale(1.16) rotate(-6deg); }
+  100% { transform: scale(1); }
+}
+
+/* 徽章卡：徽章墙和下面那句提示同住一个框，看着是一张卡而不是两块 */
+.badge-panel {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px 8px 8px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fbfdff 0%, #f4faff 100%);
+  border: 1px solid var(--line);
+}
+
+/* 徽章墙：一行十二枚（含两枚问号），章距 5px，靠窗口加宽换来不换行 */
+.badge-wall {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.badge-caption {
+  margin: 0;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--muted);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.badge-caption.is-locked {
+  color: #9fb0bd;
 }
 
 .remind-hint.due {
@@ -877,27 +1204,6 @@ body {
   flex: 0 0 auto;
 }
 
-.details-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 0 0 auto;
-}
-
-.details-head-title {
-  font-size: 13px;
-  font-weight: 800;
-  color: var(--ink);
-}
-
-.details-head-sum {
-  margin-left: auto;
-  font-size: 10.5px;
-  font-weight: 600;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
 @keyframes details-in {
   0% { opacity: 0; transform: translateY(-4px); }
   100% { opacity: 1; transform: translateY(0); }
@@ -964,12 +1270,31 @@ body {
   height: 6px;
   border-radius: 50%;
   background: linear-gradient(180deg, #8fd5f6 0%, #4fa9e4 100%);
+  flex: 0 0 auto;
+}
+
+.tl-dot.big {
+  width: 8px;
+  height: 8px;
+}
+
+.tl-dot.small {
+  width: 4px;
+  height: 4px;
+  background: #b6dbf1;
 }
 
 .tl-time {
   font-size: 10px;
   font-weight: 700;
   color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.tl-ml {
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
@@ -983,6 +1308,7 @@ body {
 /* ---------- history ---------- */
 
 .history-bars {
+  position: relative;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -996,6 +1322,7 @@ body {
 }
 
 .hb-col {
+  position: relative;
   flex: 1 1 0;
   display: flex;
   flex-direction: column;
@@ -1034,6 +1361,7 @@ body {
   box-shadow: 0 0 0 2px rgba(63, 159, 224, 0.16);
 }
 
+
 .hb-goal-line {
   position: absolute;
   z-index: 0;
@@ -1053,6 +1381,84 @@ body {
 .hb-label.today {
   color: var(--accent-deep);
   font-weight: 800;
+}
+
+/* 7 / 30 / 90 天切换 */
+.sec-head-chips {
+  align-items: center;
+}
+
+.range-chips {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: #f2f8fd;
+  border: 1px solid var(--line-soft);
+}
+
+.range-chip {
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 2px 7px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.16s ease, background 0.16s ease;
+}
+
+.range-chip:hover {
+  color: var(--accent-deep);
+}
+
+.range-chip.active {
+  background: #ffffff;
+  color: var(--accent-deep);
+  box-shadow: 0 1px 3px rgba(31, 92, 132, 0.12);
+}
+
+/* 30 / 90 天：一条面积折线铺满，看趋势和断档 */
+.history-bars.is-line {
+  display: block;
+  height: 96px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.hist-line {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hl-area {
+  fill: url(#hl-grad);
+}
+
+.hl-line {
+  fill: none;
+  stroke: #4fa8dd;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.hl-goal {
+  stroke: rgba(63, 159, 224, 0.34);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.hl-now {
+  stroke: rgba(63, 159, 224, 0.22);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
 }
 
 /* ---------- actions ---------- */
@@ -1145,6 +1551,9 @@ body {
   justify-content: center;
   gap: 6px;
   flex: 0 0 auto;
+  /* 跟着底部那两行小字一起沉底，读作同一组 */
+  margin-top: auto;
+  padding-top: 4px;
 }
 
 .sheet-sep {
@@ -1173,6 +1582,20 @@ body {
 .btn-text-danger:hover {
   color: var(--danger);
   background: #fdecea;
+}
+
+/* 二次确认态：按钮自己变色 + 描边，告诉用户"再点一下就真执行" */
+.btn-text.armed {
+  color: var(--danger);
+  background: #fdecea;
+  box-shadow: inset 0 0 0 1px rgba(217, 105, 95, 0.35);
+  animation: armed-pulse 0.5s ease;
+}
+
+@keyframes armed-pulse {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.06); }
+  100% { transform: scale(1); }
 }
 
 /* ---------- toast ---------- */
