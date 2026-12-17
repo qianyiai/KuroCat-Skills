@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "id": "tomato-clock",
   "code": "KCS-TOMATO-CLOCK",
-  "version": "1.0.0",
-  "apiVersion": 1,
-  "minClientVersion": "5.2.3",
+  "version": "1.2.0",
+  "apiVersion": 2,
+  "minClientVersion": "5.2.5",
   "author": "半夏",
   "license": "MIT",
   "official": false,
@@ -19,6 +19,7 @@
   "permissions": [
     "pet.snapshot",
     "pet.meta",
+    "pet.react",
     "storage.local",
     "image.export",
     "pet.reminder"
@@ -28,8 +29,8 @@
     "width": 480,
     "height": 700,
     "resizable": true,
-    "minWidth": 400,
-    "minHeight": 600
+    "minWidth": 380,
+    "minHeight": 560
   },
   "name": {
     "zh-CN": "猫咪番茄钟",
@@ -43,36 +44,36 @@
     "de-DE": "Katzen-Pomodoro"
   },
   "tagline": {
-    "zh-CN": "专注 25 分钟，猫在桌前陪你；休息 5 分钟，它先躺给你看",
-    "zh-TW": "專注 25 分鐘，貓在桌前陪你；休息 5 分鐘，牠先躺給你看",
-    "en-US": "25 minutes of focus with your cat at the desk, then a 5-minute break together",
-    "ja-JP": "25分の集中は猫と一緒に、5分の休憩は猫が先に寝て教えてくれる",
-    "ko-KR": "25분 집중은 고양이와 함께, 5분 휴식은 고양이가 먼저 누워 알려줘요",
-    "es-ES": "25 minutos de concentración junto a tu gato y 5 de descanso",
-    "pt-BR": "25 minutos de foco com seu gato e 5 de descanso juntos",
-    "ru-RU": "25 минут фокуса вместе с котом и 5 минут отдыха",
-    "de-DE": "25 Minuten Fokus mit deiner Katze, dann 5 Minuten Pause"
+    "zh-CN": "专注 25 分钟，关窗照常贴猫倒数；一轮结束猫猫欢呼冒泡，自动衔接 5 分钟休息",
+    "zh-TW": "專注 25 分鐘，關窗照常貼貓倒數；一輪結束貓貓歡呼冒泡，自動銜接 5 分鐘休息",
+    "en-US": "25-minute focus that keeps ticking on your cat's dock even after closing the window, with live pet cheers & auto 5-min breaks",
+    "ja-JP": "ウィンドウを閉じても猫のそばでカウントダウン継続。集中後は猫がお祝いして5分休憩へ",
+    "ko-KR": "창을 닫아도 고양이 옆에서 카운트다운이 계속되고, 완료 시 고양이가 응원하며 5분 휴식으로 이어져요",
+    "es-ES": "25 minutos de foco que siguen contando junto a tu gato al cerrar la ventana, con celebraciones y descanso automático",
+    "pt-BR": "25 minutos de foco que continuam contando no dock do gato mesmo ao fechar a janela, com reações e pausa automática",
+    "ru-RU": "25 минут фокуса с обратным отсчётом у кота даже после закрытия окна, реакциями и авто-перерывом на 5 минут",
+    "de-DE": "25 Min. Fokus-Countdown direkt an deiner Katze auch bei geschlossenem Fenster, mit Jubel-Reaktionen und 5 Min. Pause"
   },
   "description": {
-    "zh-CN": "选择 15 / 25 / 45 分钟的专注时长，按下开始，进度环会随着倒计时收拢，你当前养的猫就贴在环心陪你。一轮结束自动切到 5 分钟休息，并在本地提醒；今日完成轮数保存在隔离存储里，关窗再来也不会丢。可以把你和猫的今日战绩导出成 PNG 分享。全部在本地运行，零网络请求，不读取任何按键内容。",
-    "zh-TW": "選擇 15 / 25 / 45 分鐘的專注時長，按下開始，進度環會隨倒數收攏，你現在養的貓就貼在環心陪你。一輪結束自動切到 5 分鐘休息並在本地提醒；今日完成輪數存在隔離儲存裡，關窗再來也不會丟。可以把你和貓的今日戰績匯出成 PNG 分享。全部在本機執行，零網路請求，不讀取按鍵內容。",
-    "en-US": "Pick 15, 25 or 45 minutes, hit start, and the ring closes in as your own cat sits right in the middle of it. Each round auto-switches to a 5-minute break with a local reminder; today's finished rounds persist in isolated storage so closing the window never loses them. Export your session card as a PNG when you want to share it. Everything runs locally with zero network requests and never reads what you type.",
-    "ja-JP": "15／25／45分から選んで開始すると、リングが残り時間に合わせて縮み、いま飼っている猫がリングの中央で寄り添います。1セット終わると自動で5分休憩に切り替わり、ローカルで通知。完了セット数は隔離ストレージに残るので、閉じても消えません。今日の戦績はPNGで書き出せます。すべてローカル動作、通信ゼロ、入力内容は一切読みません。",
-    "ko-KR": "15／25／45분 중 골라 시작하면 링이 남은 시간에 맞춰 줄어들고, 지금 키우는 고양이가 링 한가운데에서 함께합니다. 한 세트가 끝나면 5분 휴식으로 자동 전환되고 로컬에서 알려줍니다. 완료 세트 수는 격리 저장소에 남아 창을 닫아도 사라지지 않습니다. 오늘의 기록은 PNG로 내보낼 수 있습니다. 전부 로컬 실행, 네트워크 요청 없음, 입력 내용은 읽지 않습니다.",
-    "es-ES": "Elige 15, 25 o 45 minutos y pulsa iniciar: el anillo se cierra mientras tu propio gato se sienta en el centro. Al terminar cada ronda pasa sola a 5 minutos de descanso con un aviso local; las rondas completadas se guardan en almacenamiento aislado y no se pierden al cerrar. Puedes exportar la tarjeta del día en PNG. Todo se ejecuta localmente, sin red y sin leer lo que escribes.",
-    "pt-BR": "Escolha 15, 25 ou 45 minutos e comece: o anel fecha conforme o tempo passa e o seu gato fica bem no centro. A cada rodada o app passa sozinho para 5 minutos de descanso com aviso local; as rodadas concluídas ficam em armazenamento isolado e não se perdem ao fechar. Você pode exportar o cartão do dia em PNG. Tudo roda localmente, sem rede e sem ler o que você digita.",
-    "ru-RU": "Выберите 15, 25 или 45 минут и нажмите старт: кольцо сжимается вместе с таймером, а ваш кот сидит в самом центре. После каждого подхода автоматически включается пятиминутный отдых с локальным напоминанием; число завершённых подходов хранится в изолированном хранилище и не пропадает при закрытии. Карточку дня можно сохранить в PNG. Всё работает локально, без сети и без чтения ввода.",
-    "de-DE": "Wähle 15, 25 oder 45 Minuten und starte: Der Ring zieht sich mit dem Countdown zusammen, deine eigene Katze sitzt genau in der Mitte. Nach jeder Runde geht es automatisch in die 5-Minuten-Pause mit lokaler Erinnerung; abgeschlossene Runden bleiben im isolierten Speicher erhalten. Die Tageskarte lässt sich als PNG exportieren. Alles läuft lokal, ohne Netzwerk und ohne Tastatureingaben zu lesen."
+    "zh-CN": "选择 15 / 25 / 45 分钟专注时长，按下开始，进度环随倒计时收拢，你当前养的猫贴在环心陪你。v1.2.0 全面适配 KuroCat v5.2.5 Skill API v2：点开始后直接关掉大窗口，猫旁 Skill Dock 照常由客户端原生每秒精准倒数并显示发光进度条与快捷暂停/继续按钮；一轮专注归零自动弹出头顶提醒气泡、无缝衔接 5 分钟休息倒计时；开始专注、完成一轮与休息结束时，桌上的 2D/3D 猫还会同步做出欢呼、眨眼、伸懒腰等互动动作并播放内置提示音（气泡、小条与桌宠互动均可一键开关）。今日完成轮数与进行中的倒计时实时存入隔离存储，支持导出 720×900 战绩 PNG。100% 本地离线，零网络请求，绝不记录任何按键内容。",
+    "zh-TW": "選擇 15 / 25 / 45 分鐘專注時長，按下開始，進度環隨倒數收攏，你目前養的貓就在環心陪你。v1.2.0 全面適配 KuroCat v5.2.5 Skill API v2：點開始後直接關掉視窗，貓旁小條照常由主程式原生每秒精準倒數，附帶進度條與快捷暫停/繼續按鈕；專注歸零自動彈出頭頂氣泡並銜接 5 分鐘休息倒數；桌上的貓還會同步歡呼、伸懶腰與播放內建提示音（氣泡、小條與桌寵互動皆可獨立開關）。100% 本機離線，零網路請求，絕不記錄任何按鍵內容。",
+    "en-US": "Pick 15, 25, or 45 minutes of focus and start—your own desktop cat sits inside the shrinking ring. Version 1.2.0 is upgraded for KuroCat v5.2.5 Skill API v2: close the window anytime and your cat's Skill Dock keeps counting down natively every second with a glowing progress edge and quick pause/resume controls, pops an overhead celebration bubble at zero, and hands straight off to a 5-minute break countdown. Your live 2D/3D cat also reacts with cheers, stretches, and built-in chimes (bubble, dock, and pet reactions can each be toggled independently). Ongoing timers and daily stats persist in isolated local storage, with 720×900 PNG card export. 100% offline with zero network access and never reads what you type.",
+    "ja-JP": "15／25／45分から選んで開始すると、リングが残り時間に合わせて縮み、いま飼っている猫が中央で寄り添います。v1.2.0ではKuroCat v5.2.5のSkill API v2に対応し、ウィンドウを閉じても猫のそばのDockでネイティブに毎秒カウントダウン継続・プログレスバー＆一時停止ボタン表示・終了時の頭上バブルと5分休憩への自動引き継ぎ、さらに猫のリアクションと効果音にも対応。すべてローカル動作・通信ゼロ・入力内容は一切読みません。",
+    "ko-KR": "15／25／45분 중 골라 시작하면 링이 남은 시간에 맞춰 줄어들고 지금 키우는 고양이가 함께합니다. v1.2.0은 KuroCat v5.2.5 Skill API v2에 최적화되어 창을 닫아도 고양이 옆 Dock에서 매초 네이티브 카운트다운과 진행 바, 빠른 일시정지 버튼이 유지되며 종료 시 머리 위 말풍선과 5분 휴식으로 자동 전환되고 고양이 리액션·효과음까지 연동됩니다. 100% 로컬 오프라인이며 입력 내용은 읽지 않습니다.",
+    "es-ES": "Elige 15, 25 o 45 minutos y empieza junto a tu gato. La versión 1.2.0 aprovecha KuroCat v5.2.5 Skill API v2: al cerrar la ventana, el Skill Dock sigue contando segundo a segundo de forma nativa con barra de progreso y botón rápido de pausa/reanudar, lanza burbuja al terminar, enlaza automáticamente el descanso de 5 minutos y anima a tu gato con reacciones y sonidos integrados. 100% local, sin red y sin leer lo que escribes.",
+    "pt-BR": "Escolha 15, 25 ou 45 minutos e comece com seu gato. A v1.2.0 traz otimização completa para o KuroCat v5.2.5 Skill API v2: mesmo fechando a janela, o Skill Dock continua a contagem regressiva nativamente com barra de progresso e botão rápido de pausar/retomar, exibe bolha de conclusão, inicia automaticamente a pausa de 5 minutos e aciona reações e sons no gato. 100% offline, sem rede e sem registrar o que você digita.",
+    "ru-RU": "Выберите 15, 25 или 45 минут и запустите таймер вместе со своим котом. Версия 1.2.0 обновлена для KuroCat v5.2.5 Skill API v2: даже после закрытия окна Skill Dock нативно продолжает посекундный отсчёт с полосой прогресса и быстрой кнопкой паузы, показывает пузырь по завершении, автоматически запускает 5-минутный перерыв и включает реакции и звуки настольного кота. 100% офлайн, без сети и без чтения ввода.",
+    "de-DE": "Wähle 15, 25 oder 45 Minuten und starte mit deiner Katze. Version 1.2.0 nutzt die KuroCat v5.2.5 Skill API v2: Auch nach dem Schließen des Fensters zählt das Skill Dock nativ im Sekundentakt weiter, zeigt Fortschrittsbalken und Schnell-Pause-Button, blendet eine Abschluss-Blase ein, wechselt automatisch in die 5-Minuten-Pause und löst Reaktionen sowie Sounds der Desktop-Katze aus. 100% lokal, ohne Netzwerk und ohne Tastatur-Aufzeichnung."
   },
   "privacyNote": {
-    "zh-CN": "100% 本地离线：不联网、不记录按键内容，只在你自己的隔离存储里保存完成轮数。",
-    "zh-TW": "100% 本機離線：不連網、不記錄按鍵內容，只在自己的隔離儲存裡保存完成輪數。",
-    "en-US": "100% local and offline: no network access, no keystroke contents, only your own isolated counter.",
-    "ja-JP": "完全ローカル・オフライン：通信なし、入力内容の記録なし、完了数だけを自分の隔離ストレージに保存します。",
-    "ko-KR": "100% 로컬 오프라인: 네트워크 없음, 입력 내용 기록 없음, 완료 횟수만 격리 저장소에 보관합니다.",
-    "es-ES": "100% local y sin conexión: sin red, sin registrar pulsaciones, solo tu contador aislado.",
-    "pt-BR": "100% local e offline: sem rede, sem registrar o que você digita, apenas seu contador isolado.",
-    "ru-RU": "100% локально и офлайн: без сети, без записи ввода, только ваш собственный счётчик.",
-    "de-DE": "100% lokal & offline: kein Netzwerk, keine Tastatureingaben, nur dein eigener Zähler."
+    "zh-CN": "100% 本地离线：不联网、不记录按键内容，只在你自己的隔离存储里保存专注计时与完成轮数。",
+    "zh-TW": "100% 本機離線：不連網、不記錄按鍵內容，只在自己的隔離儲存裡保存專注計時與完成輪數。",
+    "en-US": "100% local and offline: no network access, no keystroke contents, only your own isolated timer state and counter.",
+    "ja-JP": "完全ローカル・オフライン：通信なし、入力内容の記録なし、タイマー状態と完了数だけを隔離ストレージに保存します。",
+    "ko-KR": "100% 로컬 오프라인: 네트워크 없음, 입력 내용 기록 없음, 타이머 상태와 완료 횟수만 격리 저장소에 보관합니다.",
+    "es-ES": "100% local y sin conexión: sin red, sin registrar pulsaciones, solo tu temporizador y contador aislados.",
+    "pt-BR": "100% local e offline: sem rede, sem registrar o que você digita, apenas seu cronômetro e contador isolados.",
+    "ru-RU": "100% локально и офлайн: без сети, без записи ввода, только ваш изолированный таймер и счётчик.",
+    "de-DE": "100% lokal & offline: kein Netzwerk, keine Tastatureingaben, nur dein isolierter Timer und Zähler."
   }
 }

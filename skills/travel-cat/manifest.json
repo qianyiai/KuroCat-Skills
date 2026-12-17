@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "id": "travel-cat",
+  "code": "KCS-TRAVEL-CAT",
+  "version": "1.4.0",
+  "apiVersion": 1,
+  "minClientVersion": "5.2.3",
+  "author": "半夏",
+  "license": "MIT",
+  "official": false,
+  "featured": false,
+  "category": "lifestyle",
+  "platforms": ["windows", "macos", "linux"],
+  "offlineOnly": true,
+  "permissions": [
+    "pet.snapshot",
+    "pet.meta",
+    "storage.local",
+    "activity.daily_stats",
+    "image.export",
+    "pet.reminder"
+  ],
+  "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/travel-cat",
+  "window": {
+    "width": 520,
+    "height": 780,
+    "resizable": true,
+    "minWidth": 440,
+    "minHeight": 640
+  },
+  "name": {
+    "zh-CN": "猫猫旅行记",
+    "zh-TW": "貓貓旅行記",
+    "en-US": "Cat Travel Notes",
+    "ja-JP": "ねこ旅行記",
+    "ko-KR": "고양이 여행기",
+    "es-ES": "Diario de Viaje del Gato",
+    "pt-BR": "Diário de Viagem do Gato",
+    "ru-RU": "Записки кота-путешественника",
+    "de-DE": "Katzen-Reisetagebuch"
+  },
+  "tagline": {
+    "zh-CN": "放它出去走一趟，目的地保密，回来时带回一张省会城市明信片，还能用打字能量加速回家",
+    "zh-TW": "放牠出去走一趟，回來時帶回一張省會城市的明信片",
+    "en-US": "Send your cat out—destination kept secret—and it comes back with a postcard from a Chinese provincial capital; type to boost it home",
+    "ja-JP": "ねこを旅に出して、中国の省都から届くはがきを集めよう",
+    "ko-KR": "고양이를 여행 보내면 중국 성도에서 온 엽서를 물어 옵니다",
+    "es-ES": "Manda a tu gato de viaje y te traerá postales de capitales provinciales de China",
+    "pt-BR": "Mande o gato viajar e ele volta com cartões-postais de capitais chinesas",
+    "ru-RU": "Отправьте кота в путь — он вернётся с открыткой из китайского города",
+    "de-DE": "Schick deine Katze los, sie bringt eine Postkarte aus einer chinesischen Provinzhauptstadt mit"
+  },
+  "description": {
+    "zh-CN": "把《旅行青蛙》那套「放它出门 → 等明信片 → 收特产」搬到桌面猫身上。点「送它出门」，它会自己挑一个目的地——出去的时候故意不告诉你，只留一句「往西南 · 约 1200 公里」，等它回家那一刻才揭晓，在我国 31 个省会城市与直辖市里挑一处，出去 30 分钟到 1.5 小时不等，按 10 分钟一档随机；这段时间你该干嘛干嘛，进度按真实时间推进，关掉窗口、关机重启都不影响。状态卡下方有一条进度条显示离目的地还有多远，还有一个打字能量条：今天打了多少字就能换多少档加速，500 字符一档、3000 字符相当于 1 小时，长按「按住加速」可以连续推进，长按期间有顺风音效与扫光动画；一口气连按 3 档以上还会触发「顺风」，本次稀有度额外 +5%。回来时它带回一张现场绘制的拍立得风格明信片：渐变天空、城市剪影、贴着你自己那只猫的透明照，盖章标出普通 / 少见 / 稀有 / 传说四种等级，四种等级各有不同边框——灰褐实线、靛蓝、金色双线、彩虹渐变；同一座城可以重复收集，卡片上会标「第 N 张」。信箱按时间倒序排列，相册能看到 31 个城市的收集进度与四档卡位（集齐四档盖「满堂彩」章），点开一座城还能看它的城市词条：简介 / 景点 / 美食 / 非遗各占一条，每收到一张该城明信片才解锁一条，没解锁的显示「??」。每天首次打开送一份便当，带便当出门能明显提高稀有明信片的概率，也有几率带回一只路上认识的小动物朋友，特产与朋友都记进背包。客户端 5.2.4 起，旅途中猫旁边会常驻一条倒计时小条，回家那一刻猫头顶冒泡提醒你去拆信，气泡、小条、音效三个开关都能单独关。全部本地离线运行，只读宿主统计的今日活跃度用来换加速额度，绝不记录按键内容。1.2.0 起界面重排：页头右上角一键切换白日 / 黑夜主题，打字能量固定 10 格、不再随剩余时长伸缩，信箱 / 相册 / 背包改成带外框的分段标签、各自独立成页并在页内滚动，首屏不再留大片空白；相册按已收集优先排序、四档边框与图例一目了然，背包补上收藏进度、四档统计、31 城进度条与最近足迹，空信箱有三步引导和「送它出门」按钮。1.3.0 加入叙述彩蛋：每张明信片会记下出门时段（后半夜 / 清早 / 正午 / 午后 / 傍晚 / 夜里，偶尔下雨），第二行写路上遇到的事——帮邮局师傅送信换来一颗水果糖、遇到一只同样在旅行的猫同行两站、街边阿姨硬塞两个橘子、被游客当景点拍、在旧书摊翻到一张几十年前的明信片等 14 种随机事件，没触发时写这座城的一句私房话（31 城各一条）；第三行写带回了什么特产、还顺手捡了什么小物（地铁票根、压干的银杏叶、糖葫芦木签等 12 种）。小物收进背包新的「路上捡的小东西」一格，明信片详情里也能看到「路上」与「小物」两栏。1.4.0 让这座城市和人慢慢认住它：同一座城收到第 3 张起，路上的那行会变成熟客口气——杭州的面馆老板还记得它、多给了一勺浇头，成都的茶馆还留着它常坐的那把竹椅，31 城各一句；赶上节日或节气，明信片第一行会写成「冬至，在西湖十景待了很久」，第二行换成当天的专属句，公历节日（元旦、情人节、愚人节、劳动节、青年节、儿童节、教师节、国庆、双十一、平安夜、圣诞、跨年夜）与二十四节气全部支持，春节、元宵、端午、七夕、中秋、重阳、腊八这些农历节日按 2026—2027 的法定日期硬编码，表外年份不触发也不会算错；同伴也有了成长线，和同一只朋友累计同行 3 次就升级成「老朋友」，明信片上写成「路上认识了白鹭·老朋友」，背包里换成琥珀色徽记并记着同行次数，同时同一只朋友的重逢概率翻倍（上限 34%），老朋友是真的会再见面的。",
+    "zh-TW": "把《旅行青蛙》那套「放牠出門 → 等明信片 → 收特產」搬到桌面貓身上。點「送牠出門」，牠會自己在 31 個省會城市與直轄市裡挑一處，出去 45 分鐘到 5 小時不等；這段時間進度按真實時間推進，關窗、關機重啟都不影響。回來時帶回一張現場繪製的明信片：漸變天空、城市剪影、貼著你自己那隻貓的透明照，蓋章標出普通 / 少見 / 稀有 / 傳說四種等級，四種等級各有不同邊框。信箱按時間倒序排列，相冊能看到 31 個城市的收集進度，沒去過顯示問號，去過可點開大圖並匯出 1200×1600 的 PNG。每天首次開啟送一份便當，帶便當出門可明顯提高稀有機率，有機會帶回一隻路上認識的小動物朋友。全部本機離線，只讀今日活躍度，不記錄按鍵內容。",
+    "en-US": "Brings the Travel Frog loop onto your desktop cat: send it out, wait for a postcard, collect souvenirs. One tap and it picks one of 31 Chinese provincial capitals and municipalities, staying out for 30 to 90 minutes (random in 10-minute steps). The destination is kept secret while it travels—you only see a clue like \"heading southwest, about 1200 km\"—and is revealed the moment it gets home. The trip runs on real timestamps, so closing the window or restarting loses nothing, and a progress bar under the status card shows how far it still has to walk. Typing earns boost steps: 500 characters per 10-minute step, 3000 characters equals a full hour. Hold the boost button to skip ahead (with a tailwind sound and sweep animation); three or more steps in one press trigger a tailwind that adds +5% rarity. It comes back with a Polaroid-style postcard drawn live on canvas—gradient sky, city silhouette, your own cat's transparent snapshot—stamped with one of four rarities and their distinct borders: plain taupe, indigo, double gold, and a rainbow gradient. Cards can be collected repeatedly from the same city, and each one is numbered. The album tracks all 31 cities with four rarity slots each (collect all four for a full-house stamp), and every city opens to its own entries—an intro, sights, food, and intangible heritage—where each new postcard from that city unlocks exactly one entry and the rest stay as \"??\". On client 5.2.4 and newer a countdown dock sits next to the cat while it travels and a bubble pops when it gets home; bubble, dock, and sound can each be switched off. Fully local and offline; today's activity total is only used to fund boosts, and what you type is never recorded. Version 1.2.0 reworks the layout: one-tap day/night theme in the header, a fixed 10-cell energy bar, boxed segmented tabs where the mailbox, album, and bag each get their own page scrolling on its own, an album that lists collected cities first with clear rarity borders, and a fuller bag with rarity totals, city progress, and recent steps. Version 1.3.0 adds narrative easter eggs: every postcard notes the time of day it set out, its second line tells what happened on the road—delivering a letter for the post office in exchange for a candy, meeting another traveling cat for two stops, an auntie pressing two oranges on it, being photographed by tourists, finding a decades-old postcard at a used-book stall, one of 14 random events—and when nothing happened it shows a private line about that city (one per city); the third line lists the souvenir plus any small find like a used metro ticket or a pressed ginkgo leaf, collected in a new bag section. Version 1.4.0 lets cities and companions remember it: from the third postcard of a city onwards the road line turns into a regular's greeting—Hangzhou's noodle shop owner remembers the cat and adds an extra ladle of sauce, Chengdu's teahouse keeps its bamboo chair—one line for each of the 31 cities. On a festival or a solar term the first line becomes \"Winter Solstice, spent a long while at West Lake\", the second line switches to that day's own line, and it covers public holidays plus all 24 solar terms, with lunar festivals (Spring Festival, Lantern, Dragon Boat, Qixi, Mid-Autumn, Double Ninth, Laba) hard-coded to their confirmed 2026–2027 dates so a year outside the table simply never misfires. Companions now grow too: travel three times with the same friend and it is upgraded to an \"old pal\", written on the card as the companion's name with that suffix, shown in the bag with an amber chip and a count of shared trips, while the chance of meeting that same friend doubles (capped at 34%)—old pals really do meet again.",
+    "ja-JP": "『旅かえる』の「出かける → はがきを待つ → おみやげを受け取る」を、デスクトップのねこに。ワンタップで中国の31の省都・直轄市から行き先を選び、45分〜5時間の旅に出ます。旅は実時刻で進むので、ウィンドウを閉じても再起動しても失われません。帰ってくると、グラデーションの空・街のシルエット・自分のねこの透過写真をあしらったはがきを持ち帰り、普通／レア／エピック／伝説の4段階を異なる縁取り（タウプ・藍・金の二重線・虹色グラデーション）で示します。受信箱は新しい順、アルバムは31都市の収集状況を表示し、未訪問は「?」になります。毎日1回お弁当がもらえ、持たせるとレア率が上がります。すべてローカル・オフラインで、入力内容は一切記録しません。",
+    "ko-KR": "『여행 개구리』의 「내보내기 → 엽서 기다리기 → 특산품 받기」를 데스크톱 고양이에게 옮겼습니다. 한 번 누르면 중국 31개 성도·직할시 중 한 곳을 골라 45분에서 5시간까지 여행합니다. 여행은 실제 시각 기준이라 창을 닫거나 재시작해도 그대로 이어집니다. 돌아오면 그라데이션 하늘, 도시 실루엣, 지금 키우는 고양이의 투명 사진이 담긴 엽서를 가져오며, 일반·레어·에픽·전설 네 등급이 각각 다른 테두리(토프·남색·금색 이중선·무지개)로 표시됩니다. 앨범은 31개 도시 수집 현황을 보여 주고, 방문하지 않은 도시는 물음표로 표시됩니다. 하루 한 번 도시락을 받고, 도시락을 챙겨 보내면 레어 확률이 올라갑니다. 전부 로컬 오프라인이며 입력 내용은 저장하지 않습니다.",
+    "es-ES": "Lleva el bucle de Travel Frog a tu gato de escritorio: lo mandas de viaje, esperas la postal y recoges recuerdos. Con un toque elige una de las 31 capitales provinciales y municipios de China y se va de 45 minutos a cinco horas; el viaje corre con marcas de tiempo reales, así que cerrar la ventana o reiniciar no pierde nada. Vuelve con una postal dibujada en vivo: cielo degradado, silueta de la ciudad, la foto transparente de tu propio gato y un sello con una de cuatro rarezas, cada una con su borde: topo, índigo, doble dorado y degradado arcoíris. El buzón ordena por fecha, el álbum muestra el progreso de las 31 ciudades con signos de interrogación en las no visitadas, y cada postal se abre a tamaño completo y se exporta en PNG de 1200×1600. Un bento diario aumenta las probabilidades de rareza. Todo local y sin conexión; nunca se registra lo que escribes.",
+    "pt-BR": "Traz o ciclo de Travel Frog para o seu gato de desktop: manda o gato viajar, espera o cartão-postal e coleciona lembranças. Com um toque ele escolhe uma das 31 capitais provinciais e municípios da China e sai por 45 minutos a cinco horas; a viagem corre por carimbos de tempo reais, então fechar a janela ou reiniciar não perde nada. Ele volta com um cartão desenhado na hora: céu em degradê, silhueta da cidade, a foto transparente do seu próprio gato e um selo com uma de quatro raridades, cada uma com borda própria: taupe, índigo, dourado duplo e degradê arco-íris. A caixa de entrada ordena por data, o álbum mostra o progresso das 31 cidades com interrogações nas não visitadas, e cada cartão abre em tamanho grande e exporta em PNG 1200×1600. Um bento diário aumenta a chance de raridade. Tudo local e offline; o que você digita nunca é registrado.",
+    "ru-RU": "Переносит петлю Travel Frog на вашего настольного кота: отправили гулять — ждёте открытку — собираете сувениры. Одно нажатие, и кот выбирает один из 31 административного центра Китая и уходит на 45 минут — пять часов; поездка идёт по реальным меткам времени, так что закрытие окна или перезагрузка ничего не теряют. Он возвращается с открыткой, нарисованной на месте: градиентное небо, силуэт города, прозрачный снимок вашего кота и штамп одной из четырёх редкостей, у каждой свой кант: серо-коричневый, индиго, двойное золото и радужный градиент. Альбом показывает прогресс по 31 городу, не посещённые отмечены знаком вопроса, а любую открытку можно открыть крупно и выгрузить в PNG 1200×1600. Раз в день выдаётся бенто, повышающее шанс редкой карточки. Всё локально и офлайн; что вы печатаете, не записывается.",
+    "de-DE": "Bringt die Travel-Frog-Schleife auf deine Desktop-Katze: losschicken, auf eine Postkarte warten, Souvenirs sammeln. Ein Klick, und sie wählt eine von 31 chinesischen Provinzhauptstädten und geht 45 Minuten bis fünf Stunden; die Reise läuft über echte Zeitstempel, Fenster schließen oder Neustart verliert also nichts. Zurück kommt eine live gezeichnete Postkarte: Farbverlaufs-Himmel, Stadtsilhouette, der transparente Schnappschuss deiner eigenen Katze und ein Stempel mit einer von vier Seltenheiten, jede mit eigenem Rahmen: Taupe, Indigo, doppeltes Gold und Regenbogen-Verlauf. Das Album zeigt den Fortschritt aller 31 Städte, nicht besuchte mit Fragezeichen, jede Karte öffnet groß und lässt sich als 1200×1600-PNG exportieren. Täglich gibt es ein Bento, das die Chance auf seltene Karten erhöht. Alles lokal und offline; was du tippst, wird nie aufgezeichnet."
+  },
+  "privacyNote": {
+    "zh-CN": "100% 本地离线：明信片全部由 Canvas 现场绘制，零外链、零网络请求；只读今日汇总次数决定出行远近，绝不记录按键内容，行程与收藏只写在本机技能隔离存储。",
+    "zh-TW": "100% 本機離線：明信片全由 Canvas 現場繪製，零外鏈、零網路請求；只讀今日彙總次數決定出行遠近，絕不記錄按鍵內容。",
+    "en-US": "100% local and offline: every postcard is drawn on canvas, no external files, no network. Only today's aggregate counts decide how far the cat goes, and nothing you type is ever recorded.",
+    "ja-JP": "完全ローカル・オフライン：はがきはすべて Canvas で描画し、外部ファイルも通信もありません。入力内容は記録しません。",
+    "ko-KR": "100% 로컬 오프라인: 엽서는 모두 Canvas로 그리며 외부 파일과 네트워크가 없습니다. 입력 내용은 저장하지 않습니다.",
+    "es-ES": "100% local y sin conexión: todas las postales se dibujan en canvas, sin archivos externos ni red. Nunca se registra lo que escribes.",
+    "pt-BR": "100% local e offline: todos os cartões são desenhados em canvas, sem arquivos externos e sem rede. O que você digita nunca é registrado.",
+    "ru-RU": "100% локально и офлайн: все открытки рисуются на canvas, без внешних файлов и без сети. Ввод не записывается.",
+    "de-DE": "100% lokal & offline: alle Postkarten werden im Canvas gezeichnet, keine externen Dateien, kein Netzwerk. Eingaben werden nie aufgezeichnet."
+  }
+}

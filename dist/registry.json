@@ -255,7 +255,7 @@
       "schemaVersion": 1,
       "id": "hydration-reminder",
       "code": "KCS-HYDRATE",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "apiVersion": 1,
       "minClientVersion": "5.2.3",
       "author": "Yus.",
@@ -273,7 +273,8 @@
         "pet.snapshot",
         "pet.meta",
         "storage.local",
-        "image.export"
+        "image.export",
+        "pet.reminder"
       ],
       "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/hydration-reminder",
       "window": {
@@ -292,17 +293,17 @@
         "en-US": "20 drink types, volume tracking, water & stretch reminders, dark theme — with your cat"
       },
       "description": {
-        "zh-CN": "一个轻量的本地喝水记录与健康提醒助手：内置白水、气泡水、柠檬水、蜂蜜水、茶、花茶、红茶、咖啡、牛奶、豆浆、酸奶、果汁、椰子水、苏打水、运动饮料、能量饮料、奶茶、可可、电解质水、汤等 20 种饮品（可展开/收起），每种可自定义容量（100–500ml），自动累计今日饮水量并按每日推荐目标（默认 2000ml，可按体重估算）显示进度；同时按你设置的间隔提醒喝水与起身，只在工作时段生效。界面支持浅色/深色/跟随系统主题与多款强调色。面板顶部实拍你此刻正在养的猫，点「记一杯」或「起身」打卡，并能一键导出带猫咪的高清分享图。全部数据只存本机隔离存储，纯离线运行，不联网、不读取任何按键内容。",
-        "en-US": "A lightweight local hydration tracker and wellness reminder: 20 built-in drink types (water, sparkling water, lemon water, honey water, tea, flower tea, black tea, coffee, milk, soy milk, yogurt, juice, coconut water, soda, sports drink, energy drink, milk tea, cocoa, electrolyte water, soup) with an expandable/collapsible picker and custom serving sizes (100–500ml). It totals your daily intake against a recommended goal (2000ml by default, estimable from body weight), reminds you to drink and stand up on your own schedule during work hours, and offers light/dark/system themes plus accent colors. The panel snapshots your current cat, logs drinks and breaks in one tap, tracks your streak, and exports a crisp share card. All data stays in local sandboxed storage, fully offline, with zero network access and no keystroke reading."
+        "zh-CN": "一个轻量的本地喝水记录与健康提醒助手：内置 20 种饮品与自定义容量（100–500ml）、每日饮水目标（可按体重估算）、浅色/深色主题与高清分享图导出。v1.1.0 全面适配 KuroCat v5.2.5 底部 Skill Dock 与后台托管提醒：猫旁小条常驻饮水发光进度条与免开窗一键「+1」记杯按钮（点一下直接记 250ml 并触发小猫开心与达标气泡），同时注册宿主后台「定时喝水（interval）」与「连续专注久坐起身（focus_streak）」双提醒，关掉大窗口照常在工作时段内喊你喝水和拉伸！全部数据只存本机隔离存储，纯离线零联网、不读取任何按键内容。",
+        "en-US": "A lightweight local hydration tracker and wellness reminder with 20 drink types, custom volumes (100–500ml), weight-based daily goals, dark/light themes, and HD share card export. Version 1.1.0 upgrades for KuroCat v5.2.5 Skill Dock & background reminders: a glowing hydration progress bar plus a window-closed '+1' quick button right beside your cat logs 250ml in one click (with live pet cheers & goal bubble), while host-managed interval (drink) and focus-streak (stand & stretch) reminders keep working during your set work hours even after closing the window. 100% local & offline."
       },
       "privacyNote": {
         "zh-CN": "100% 纯本地离线：仅保存提醒间隔、工作时段、主题与今日饮水/起身数字，猫的截图只在面板内显示、不落盘也不上传；不联网、不读取任何按键或窗口信息。",
         "en-US": "100% local & offline: only your reminder schedule, theme and daily water/break counters are stored; the cat snapshot renders in the panel only and is never saved or uploaded. No network, no keystroke or window data."
       },
       "sourcePath": "skills/hydration-reminder",
-      "packFile": "packs/hydration-reminder@1.0.0.kcskill.json",
-      "packSha256": "83c90320a0e0ed2cdd2a82be027f5443a3eab206ed37179befac0debd4e309a0",
-      "packBytes": 85189,
+      "packFile": "packs/hydration-reminder@1.1.0.kcskill.json",
+      "packSha256": "7ba17fdad12c1aaedbefad96fd5b067acbe9a679c9276540f15244ed982d75d0",
+      "packBytes": 93029,
       "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"64\" height=\"64\">\n  <rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#eaf5ff\"/>\n  <path d=\"M20 23h24l-3.2 27.5h-17.6L20 23z\" fill=\"#c7e8fb\"/>\n  <path d=\"M23 30.5l1.5 20h15l1.5-20z\" fill=\"#7fc4ef\"/>\n  <path d=\"M25.4 20.5h13.2l-1.6 2.5H27l-1.6-2.5z\" fill=\"#e4f4fd\"/>\n  <path d=\"M44 9.5a5.6 5.6 0 0 1-5.6 6.6 5.6 5.6 0 0 0 5.6 6.6\" fill=\"none\" stroke=\"#3f9fe0\" stroke-width=\"2.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n  <circle cx=\"30\" cy=\"36\" r=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/>\n  <circle cx=\"35\" cy=\"42\" r=\"1.6\" fill=\"#ffffff\" opacity=\"0.9\"/>\n</svg>"
     },
     {
@@ -392,9 +393,9 @@
       "schemaVersion": 1,
       "id": "salary-report",
       "code": "KCS-SALARY",
-      "version": "1.0.1",
+      "version": "2.5.3",
       "apiVersion": 1,
-      "minClientVersion": "5.2.3",
+      "minClientVersion": "5.2.5",
       "author": "mizyukuatu",
       "authorUrl": "https://github.com/mizyukuatu",
       "license": "MIT",
@@ -411,13 +412,13 @@
         "pet.snapshot",
         "storage.local"
       ],
-      "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/salary-report",
+      "sourceUrl": "https://github.com/mizyukuatu/kurocat-salary",
       "window": {
         "width": 420,
         "height": 680,
         "resizable": true,
-        "minWidth": 360,
-        "minHeight": 560
+        "minWidth": 340,
+        "minHeight": 460
       },
       "name": {
         "zh-CN": "今日工资",
@@ -432,10 +433,10 @@
         "ja-JP": "給料が秒単位で増えていく。今日稼いだものも一目で"
       },
       "description": {
-        "zh-CN": "在本地按秒计算今天已经赚到的工资：支持日薪与月薪、自定义上下班时间、午休不计薪、加班倍率、发薪日与工作日。展开还能看到时薪、本月累计、距发薪日，以及「今天赚到了一顿火锅」这类心愿单提示和每小时轮换的毒鸡汤。面板顶部会实时拍下你此刻正在养的猫（含皇冠、饰品、键盘），一起看着工资往上跳。全部参数只存在本机，纯离线计算，不联网。【怎么显示/隐藏】右键桌面小猫 → 切到「互动」→ 在「互动技能」里点「今日工资」就会弹出面板；点面板右上角 × 或直接关窗口即可隐藏。桌面浮层版则是双击小猫来显示 / 隐藏。",
-        "zh-TW": "在本機按秒計算今天已經賺到的薪水：支援日薪與月薪、自訂上下班時間、午休不計薪、加班倍率、發薪日與工作日。展開還能看到時薪、本月累計、距發薪日，以及「今天賺到了一頓火鍋」這類心願單提示。所有參數只存在本機，純離線計算。",
-        "en-US": "Counts your pay in real time, second by second: daily or monthly salary, custom work hours, unpaid lunch break, overtime multiplier, payday and workdays. Expand to see hourly rate, month-to-date, days until payday, and what today's earnings could already buy. The panel also snapshots your current cat (crown, accessories and keyboard included) so you can watch the number climb together. Everything stays on your machine and works fully offline. To show or hide it: right-click the cat → \"Interact\" tab → click \"Salary Meter\" under Skills; close the window (×) to hide it again. On the desktop overlay version, double-click the cat to show or hide it.",
-        "ja-JP": "今日すでに稼いだ給料を秒単位で計算します。日給・月給、勤務時間、昼休み除外、残業倍率、給料日、勤務曜日に対応。時給・今月累計・給料日までの日数、そして「今日は映画一回分稼げた」などの達成表示も。設定はすべて端末内に保存され、完全オフラインで動作します。"
+        "zh-CN": "纯插件版（不改动 KuroCat 客户端）：按秒计薪，支持日薪/月薪、自定义上下班时间与午休、加班倍率、发薪日与工作日。面板显示金额、状态、倒计时、上班进度、时薪/本月累计/距发薪日/今日日薪、心愿进度与毒鸡汤；猫头气泡可按「每小时/每 30 分钟/每 2 小时」提醒当前金额与进度，赚到心愿礼物时也会弹气泡（均可在设置里开关）。底部铭牌常驻「¥金额 + 状态 + 原生进度条」（KuroCat 5.2.5+ dock progress API，每秒推送），随主题换色。全部本地离线计算。",
+        "zh-TW": "純外掛版（不改動 KuroCat 客戶端）：按秒計薪，支援日薪/月薪、自訂上下班時間與午休、加班倍率、發薪日與工作日。面板顯示金額、狀態、倒數、上班進度、時薪/本月累計/距發薪日/今日日薪；貓頭氣泡可依「每小時/每 30 分鐘/每 2 小時」提醒金額與進度，賺到心願禮物也會彈（皆可在設定中開關）。底部銘牌常駐「¥金額 + ▰▱ 進度條」並隨主題換色，全部離線計算。",
+        "en-US": "Pure plugin build (no client changes): per-second pay with daily/monthly salary, custom hours, unpaid lunch, overtime multiplier, payday and workdays. The panel shows amount, state, countdown, work progress, hourly rate, month-to-date, days to payday, wish progress and a rotating quote. The cat bubble can remind you hourly / every 30 min / every 2 h with the live amount and progress, and pops when a wish-list gift is earned (both toggleable in Settings). The bottom nameplate pins the live amount + state + native progress bar (KuroCat 5.2.5+ dock progress API, pushed every second), themed with the accent. 100% local and offline.",
+        "ja-JP": "クライアント改変なしの純プラグイン版：秒単位の給与計算（日給/月給、勤務時間、昼休み除外、残業倍率、給料日、勤務曜日）。パネルには金額・状態・カウントダウン・進捗・時給・今月累計・給料日まで・願いリストを表示。猫のバブルは 1時間/30分/2時間 ごとの通知と願い達成時に表示（設定でオン/オフ）。下部ネームプレートは金額＋▰▱ブロック進捗バーを常時表示。完全ローカル・オフライン。"
       },
       "privacyNote": {
         "zh-CN": "100% 本地离线：工资参数只写入技能自身的隔离存储，猫的截图只在面板内显示、不落盘也不上传。不联网、不读取任何按键或窗口信息。",
@@ -444,16 +445,16 @@
         "ja-JP": "100% ローカル・オフライン：給料設定は本スキルの隔離ストレージにのみ保存されます。送信・通信は一切行わず、キー入力やウィンドウ情報も読み取りません。"
       },
       "sourcePath": "skills/salary-report",
-      "packFile": "packs/salary-report@1.0.1.kcskill.json",
-      "packSha256": "8692f4f21275d0124e422f0cb66f7533882882c6859f173da59b29b03708cf47",
-      "packBytes": 49103,
+      "packFile": "packs/salary-report@2.5.3.kcskill.json",
+      "packSha256": "d8fa3256430b962323566ca031c8b36e897a40327e4af8fed49a315177c1212f",
+      "packBytes": 57223,
       "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"64\" height=\"64\" role=\"img\" aria-label=\"Salary\">\n  <defs>\n    <linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n      <stop offset=\"0%\" stop-color=\"#d9ff5e\"/>\n      <stop offset=\"100%\" stop-color=\"#7ce38b\"/>\n    </linearGradient>\n  </defs>\n  <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"url(#g)\"/>\n  <circle cx=\"32\" cy=\"32\" r=\"23\" fill=\"#16181f\"/>\n  <path d=\"M20 20 L32 34 L44 20\" fill=\"none\" stroke=\"#c8f538\" stroke-width=\"3.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n  <path d=\"M32 34 L32 48\" stroke=\"#c8f538\" stroke-width=\"3.4\" stroke-linecap=\"round\"/>\n  <path d=\"M23 37 L41 37\" stroke=\"#c8f538\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n  <path d=\"M23 43 L41 43\" stroke=\"#c8f538\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n</svg>"
     },
     {
       "schemaVersion": 1,
       "id": "slack-countdown",
       "code": "KCS-SLACK-COUNTDOWN",
-      "version": "1.0.1",
+      "version": "1.2.0",
       "apiVersion": 1,
       "minClientVersion": "5.2.3",
       "author": "半夏",
@@ -506,9 +507,9 @@
         "de-DE": "Wie lange bis Feierabend und wie viel du heute schon verdient hast, auf den Cent"
       },
       "description": {
-        "zh-CN": "在本机设好上班时间、下班时间和日薪，界面一边倒计时到点，一边按「日薪 ÷ 当日工时秒数」算出每秒工资，从上班那一刻开始累加，金额四舍五入到分、每秒刷新，到点后定格在整日薪；到点时还会弹一次本地提醒叫你别忘了收工。同时用宿主统计的今日键鼠总量算出一个 0-100 的摸鱼指数：打得越少、干得越轻松，指数越高，猫的反应也跟着变——从「今天真干了不少活」一路到「摸得理直气壮」。今日键鼠数字同步展示，下午茶时段点开看一眼，知道自己今天忙到什么程度、挣到了几块几毛。可以把这天的摸鱼战报导出成 PNG。全部本地离线，只读汇总数字，日薪只存在本机隔离存储。",
-        "zh-TW": "在本機設好上班時間、下班時間和日薪，介面一邊倒數到點，一邊按「日薪 ÷ 當日工時秒數」算出每秒工資，從上班那一刻開始累加，金額四捨五入到分、每秒刷新，到點後定格在整日薪；到點時還會彈一次本機提醒叫你别忘了收工。同時用宿主統計的今日鍵鼠總量算出一個 0-100 的摸魚指數：打得越少、幹得越輕鬆，指數越高，貓的反應也跟著變——從「今天真幹了不少活」一路到「摸得理直氣壯」。今日鍵鼠數字同步展示，下午茶時段點開看一眼，知道自己今天忙到什麼程度、掙到了幾塊幾毛。可以把這天的摸魚戰報匯出成 PNG。全部本機離線，只讀匯總數字，日薪只存在本機隔離儲存。",
-        "en-US": "Set your clock-in time, clock-out time and daily pay locally: the app counts down to clock-out while dividing your daily pay by the length of your shift to get a per-second rate, adding it up from the moment you clock in, rounding to the cent and refreshing every second, then freezing at the full daily pay once the shift is over. It fires one local nudge at clock-out so you actually stop working. Meanwhile the host's daily keystroke and click totals become a 0-100 slack index: the fewer keys you hit, the higher your slack, and your cat reacts along a scale from \"you really worked today\" to \"unapologetically slacking\". Today's counts are shown live, and the daily report exports as a PNG. Fully local, only aggregated numbers; your daily pay stays in local isolated storage.",
+        "zh-CN": "在本机设好上班时间、下班时间和日薪，界面一边倒计时到点，一边按「日薪 ÷ 当日工时秒数」算出每秒工资并结合今日键鼠总量计算 0-100 摸鱼指数，支持导出摸鱼战报 PNG。v1.2.0 基于半夏 v1.1.0 进一步适配 KuroCat v5.2.5 底部 Skill Dock：上班时段猫旁小条支持关窗原生下班倒数、工时发光进度条与今日已挣金额徽章（到点自动弹出日薪落袋气泡并切换为绿标「已下班」），摸鱼指数跨档同样会冒泡提醒，气泡与小条开关均可独立控制。全部本地离线，只读汇总数字，日薪仅存在本机隔离存储。",
+        "zh-TW": "在本機設好上班時間、下班時間和日薪，介面一邊倒數到點，一邊按秒累加今日已掙工資並計算 0-100 摸魚指數，支援匯出摸魚戰報 PNG。v1.2.0 全面適配 KuroCat v5.2.5 底部 Skill Dock：關窗照常下班倒數、工時發光進度條與已掙金額徽章，到點自動彈收工氣泡。全部本機離線，只讀匯總數字。",
+        "en-US": "Set your clock-in time, clock-out time and daily pay locally: counts down to clock-out, accrues per-second daily pay, computes a 0-100 slack index from daily input counts, and exports a PNG report. Version 1.2.0 builds on v1.1.0 for KuroCat v5.2.5 Skill Dock: live window-closed clock-out countdown, glowing workday progress bar, accrued pay badge, automatic clock-out celebration bubble & Off-Work handoff, plus slack-band bubbles (bubble & dock toggles at the bottom). 100% local & offline.",
         "ja-JP": "退勤時刻をローカルに設定すると、その時刻までカウントダウンし、終了時にローカル通知で「もう仕事を終えていい」と教えてくれます。さらにホストが集計した今日のキー入力・クリック合計から 0〜100 のサボり指数を算出。打鍵が少ないほど指数は上がり、猫の反応も「今日はかなり働いた」から「堂々とサボっている」まで変化します。出勤・退勤時刻と日給を入力すると、日給÷勤務秒数で1秒あたりの給与を計算し、出勤からの累積額を1円単位に四捨五入して毎秒更新、退勤時に日給で確定します。今日の数値もリアルタイム表示。戦報は PNG で書き出せます。",
         "ko-KR": "퇴근 시간을 로컬에 설정하면 그때까지 카운트다운하고, 종료 시 로컬 알림으로 일을 마치라고 알려 줍니다. 호스트가 집계한 오늘의 키 입력·클릭 합계로 0~100 몰래 쉬기 지수를 계산합니다. 입력이 적을수록 지수가 높아지고 고양이 반응도 \"오늘 많이 일했네\"에서 \"뻔뻔하게 놀고 있네\"까지 바뀝니다. 출근·퇴근 시각과 일당을 입력하면 초당 급여를 계산해 출근부터 누적 금액을 1원 단위로 반올림해 매초 보여 주고, 퇴근 시 일당으로 확정됩니다. 오늘 수치도 실시간 표시, 전적은 PNG로 내보낼 수 있습니다.",
         "es-ES": "Configura tu hora de salida en local y la app cuenta atrás hasta ella, con un aviso local para que dejes de trabajar. Mientras tanto, los totales diarios de teclas y clics del host se convierten en un índice de relax de 0 a 100: menos pulsaciones, más relax, y tu gato reacciona desde «hoy trabajaste de verdad» hasta «descanso descarado». Además, con tu hora de entrada, salida y el jornal diario, calcula el sueldo por segundo y muestra lo ya ganado redondeado al céntimo. Los números del día se muestran en vivo y el informe se exporta en PNG.",
@@ -528,10 +529,10 @@
         "de-DE": "100% lokal & offline: nur Summenwerte, niemals Inhalte, kein Netzwerk."
       },
       "sourcePath": "skills/slack-countdown",
-      "packFile": "packs/slack-countdown@1.0.1.kcskill.json",
-      "packSha256": "e42559f159096850403d08b5de85d0e8942f3595f37f222c09b0419d4f1f1491",
-      "packBytes": 41693,
-      "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <circle cx=\"12\" cy=\"11\" r=\"6.4\" fill=\"rgba(120,150,220,0.2)\" />\n  <path d=\"M12 6.6v4.6l3 1.8\" />\n  <path d=\"M8.4 3.6c-1.2-.8-1.5-2-1.4-2.8.9.1 2.1.6 2.9 1.5\" />\n  <path d=\"M15.6 3.6c1.2-.8 1.5-2 1.4-2.8-.9.1-2.1.6-2.9 1.5\" />\n  <path d=\"M4.6 20.4c1.6.9 3.5.9 5.1 0\" />\n</svg>"
+      "packFile": "packs/slack-countdown@1.2.0.kcskill.json",
+      "packSha256": "672a39475305f7a50820e0da3237b4e747e21049cd0061ab5b3d579d8a01106c",
+      "packBytes": 56957,
+      "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\r\n  <circle cx=\"12\" cy=\"11\" r=\"6.4\" fill=\"rgba(120,150,220,0.2)\" />\r\n  <path d=\"M12 6.6v4.6l3 1.8\" />\r\n  <path d=\"M8.4 3.6c-1.2-.8-1.5-2-1.4-2.8.9.1 2.1.6 2.9 1.5\" />\r\n  <path d=\"M15.6 3.6c1.2-.8 1.5-2 1.4-2.8-.9.1-2.1.6-2.9 1.5\" />\r\n  <path d=\"M4.6 20.4c1.6.9 3.5.9 5.1 0\" />\r\n</svg>"
     },
     {
       "schemaVersion": 1,
@@ -621,9 +622,9 @@
       "schemaVersion": 1,
       "id": "tomato-clock",
       "code": "KCS-TOMATO-CLOCK",
-      "version": "1.0.0",
-      "apiVersion": 1,
-      "minClientVersion": "5.2.3",
+      "version": "1.2.0",
+      "apiVersion": 2,
+      "minClientVersion": "5.2.5",
       "author": "半夏",
       "license": "MIT",
       "official": false,
@@ -638,6 +639,7 @@
       "permissions": [
         "pet.snapshot",
         "pet.meta",
+        "pet.react",
         "storage.local",
         "image.export",
         "pet.reminder"
@@ -647,8 +649,8 @@
         "width": 480,
         "height": 700,
         "resizable": true,
-        "minWidth": 400,
-        "minHeight": 600
+        "minWidth": 380,
+        "minHeight": 560
       },
       "name": {
         "zh-CN": "猫咪番茄钟",
@@ -662,51 +664,135 @@
         "de-DE": "Katzen-Pomodoro"
       },
       "tagline": {
-        "zh-CN": "专注 25 分钟，猫在桌前陪你；休息 5 分钟，它先躺给你看",
-        "zh-TW": "專注 25 分鐘，貓在桌前陪你；休息 5 分鐘，牠先躺給你看",
-        "en-US": "25 minutes of focus with your cat at the desk, then a 5-minute break together",
-        "ja-JP": "25分の集中は猫と一緒に、5分の休憩は猫が先に寝て教えてくれる",
-        "ko-KR": "25분 집중은 고양이와 함께, 5분 휴식은 고양이가 먼저 누워 알려줘요",
-        "es-ES": "25 minutos de concentración junto a tu gato y 5 de descanso",
-        "pt-BR": "25 minutos de foco com seu gato e 5 de descanso juntos",
-        "ru-RU": "25 минут фокуса вместе с котом и 5 минут отдыха",
-        "de-DE": "25 Minuten Fokus mit deiner Katze, dann 5 Minuten Pause"
+        "zh-CN": "专注 25 分钟，关窗照常贴猫倒数；一轮结束猫猫欢呼冒泡，自动衔接 5 分钟休息",
+        "zh-TW": "專注 25 分鐘，關窗照常貼貓倒數；一輪結束貓貓歡呼冒泡，自動銜接 5 分鐘休息",
+        "en-US": "25-minute focus that keeps ticking on your cat's dock even after closing the window, with live pet cheers & auto 5-min breaks",
+        "ja-JP": "ウィンドウを閉じても猫のそばでカウントダウン継続。集中後は猫がお祝いして5分休憩へ",
+        "ko-KR": "창을 닫아도 고양이 옆에서 카운트다운이 계속되고, 완료 시 고양이가 응원하며 5분 휴식으로 이어져요",
+        "es-ES": "25 minutos de foco que siguen contando junto a tu gato al cerrar la ventana, con celebraciones y descanso automático",
+        "pt-BR": "25 minutos de foco que continuam contando no dock do gato mesmo ao fechar a janela, com reações e pausa automática",
+        "ru-RU": "25 минут фокуса с обратным отсчётом у кота даже после закрытия окна, реакциями и авто-перерывом на 5 минут",
+        "de-DE": "25 Min. Fokus-Countdown direkt an deiner Katze auch bei geschlossenem Fenster, mit Jubel-Reaktionen und 5 Min. Pause"
       },
       "description": {
-        "zh-CN": "选择 15 / 25 / 45 分钟的专注时长，按下开始，进度环会随着倒计时收拢，你当前养的猫就贴在环心陪你。一轮结束自动切到 5 分钟休息，并在本地提醒；今日完成轮数保存在隔离存储里，关窗再来也不会丢。可以把你和猫的今日战绩导出成 PNG 分享。全部在本地运行，零网络请求，不读取任何按键内容。",
-        "zh-TW": "選擇 15 / 25 / 45 分鐘的專注時長，按下開始，進度環會隨倒數收攏，你現在養的貓就貼在環心陪你。一輪結束自動切到 5 分鐘休息並在本地提醒；今日完成輪數存在隔離儲存裡，關窗再來也不會丟。可以把你和貓的今日戰績匯出成 PNG 分享。全部在本機執行，零網路請求，不讀取按鍵內容。",
-        "en-US": "Pick 15, 25 or 45 minutes, hit start, and the ring closes in as your own cat sits right in the middle of it. Each round auto-switches to a 5-minute break with a local reminder; today's finished rounds persist in isolated storage so closing the window never loses them. Export your session card as a PNG when you want to share it. Everything runs locally with zero network requests and never reads what you type.",
-        "ja-JP": "15／25／45分から選んで開始すると、リングが残り時間に合わせて縮み、いま飼っている猫がリングの中央で寄り添います。1セット終わると自動で5分休憩に切り替わり、ローカルで通知。完了セット数は隔離ストレージに残るので、閉じても消えません。今日の戦績はPNGで書き出せます。すべてローカル動作、通信ゼロ、入力内容は一切読みません。",
-        "ko-KR": "15／25／45분 중 골라 시작하면 링이 남은 시간에 맞춰 줄어들고, 지금 키우는 고양이가 링 한가운데에서 함께합니다. 한 세트가 끝나면 5분 휴식으로 자동 전환되고 로컬에서 알려줍니다. 완료 세트 수는 격리 저장소에 남아 창을 닫아도 사라지지 않습니다. 오늘의 기록은 PNG로 내보낼 수 있습니다. 전부 로컬 실행, 네트워크 요청 없음, 입력 내용은 읽지 않습니다.",
-        "es-ES": "Elige 15, 25 o 45 minutos y pulsa iniciar: el anillo se cierra mientras tu propio gato se sienta en el centro. Al terminar cada ronda pasa sola a 5 minutos de descanso con un aviso local; las rondas completadas se guardan en almacenamiento aislado y no se pierden al cerrar. Puedes exportar la tarjeta del día en PNG. Todo se ejecuta localmente, sin red y sin leer lo que escribes.",
-        "pt-BR": "Escolha 15, 25 ou 45 minutos e comece: o anel fecha conforme o tempo passa e o seu gato fica bem no centro. A cada rodada o app passa sozinho para 5 minutos de descanso com aviso local; as rodadas concluídas ficam em armazenamento isolado e não se perdem ao fechar. Você pode exportar o cartão do dia em PNG. Tudo roda localmente, sem rede e sem ler o que você digita.",
-        "ru-RU": "Выберите 15, 25 или 45 минут и нажмите старт: кольцо сжимается вместе с таймером, а ваш кот сидит в самом центре. После каждого подхода автоматически включается пятиминутный отдых с локальным напоминанием; число завершённых подходов хранится в изолированном хранилище и не пропадает при закрытии. Карточку дня можно сохранить в PNG. Всё работает локально, без сети и без чтения ввода.",
-        "de-DE": "Wähle 15, 25 oder 45 Minuten und starte: Der Ring zieht sich mit dem Countdown zusammen, deine eigene Katze sitzt genau in der Mitte. Nach jeder Runde geht es automatisch in die 5-Minuten-Pause mit lokaler Erinnerung; abgeschlossene Runden bleiben im isolierten Speicher erhalten. Die Tageskarte lässt sich als PNG exportieren. Alles läuft lokal, ohne Netzwerk und ohne Tastatureingaben zu lesen."
+        "zh-CN": "选择 15 / 25 / 45 分钟专注时长，按下开始，进度环随倒计时收拢，你当前养的猫贴在环心陪你。v1.2.0 全面适配 KuroCat v5.2.5 Skill API v2：点开始后直接关掉大窗口，猫旁 Skill Dock 照常由客户端原生每秒精准倒数并显示发光进度条与快捷暂停/继续按钮；一轮专注归零自动弹出头顶提醒气泡、无缝衔接 5 分钟休息倒计时；开始专注、完成一轮与休息结束时，桌上的 2D/3D 猫还会同步做出欢呼、眨眼、伸懒腰等互动动作并播放内置提示音（气泡、小条与桌宠互动均可一键开关）。今日完成轮数与进行中的倒计时实时存入隔离存储，支持导出 720×900 战绩 PNG。100% 本地离线，零网络请求，绝不记录任何按键内容。",
+        "zh-TW": "選擇 15 / 25 / 45 分鐘專注時長，按下開始，進度環隨倒數收攏，你目前養的貓就在環心陪你。v1.2.0 全面適配 KuroCat v5.2.5 Skill API v2：點開始後直接關掉視窗，貓旁小條照常由主程式原生每秒精準倒數，附帶進度條與快捷暫停/繼續按鈕；專注歸零自動彈出頭頂氣泡並銜接 5 分鐘休息倒數；桌上的貓還會同步歡呼、伸懶腰與播放內建提示音（氣泡、小條與桌寵互動皆可獨立開關）。100% 本機離線，零網路請求，絕不記錄任何按鍵內容。",
+        "en-US": "Pick 15, 25, or 45 minutes of focus and start—your own desktop cat sits inside the shrinking ring. Version 1.2.0 is upgraded for KuroCat v5.2.5 Skill API v2: close the window anytime and your cat's Skill Dock keeps counting down natively every second with a glowing progress edge and quick pause/resume controls, pops an overhead celebration bubble at zero, and hands straight off to a 5-minute break countdown. Your live 2D/3D cat also reacts with cheers, stretches, and built-in chimes (bubble, dock, and pet reactions can each be toggled independently). Ongoing timers and daily stats persist in isolated local storage, with 720×900 PNG card export. 100% offline with zero network access and never reads what you type.",
+        "ja-JP": "15／25／45分から選んで開始すると、リングが残り時間に合わせて縮み、いま飼っている猫が中央で寄り添います。v1.2.0ではKuroCat v5.2.5のSkill API v2に対応し、ウィンドウを閉じても猫のそばのDockでネイティブに毎秒カウントダウン継続・プログレスバー＆一時停止ボタン表示・終了時の頭上バブルと5分休憩への自動引き継ぎ、さらに猫のリアクションと効果音にも対応。すべてローカル動作・通信ゼロ・入力内容は一切読みません。",
+        "ko-KR": "15／25／45분 중 골라 시작하면 링이 남은 시간에 맞춰 줄어들고 지금 키우는 고양이가 함께합니다. v1.2.0은 KuroCat v5.2.5 Skill API v2에 최적화되어 창을 닫아도 고양이 옆 Dock에서 매초 네이티브 카운트다운과 진행 바, 빠른 일시정지 버튼이 유지되며 종료 시 머리 위 말풍선과 5분 휴식으로 자동 전환되고 고양이 리액션·효과음까지 연동됩니다. 100% 로컬 오프라인이며 입력 내용은 읽지 않습니다.",
+        "es-ES": "Elige 15, 25 o 45 minutos y empieza junto a tu gato. La versión 1.2.0 aprovecha KuroCat v5.2.5 Skill API v2: al cerrar la ventana, el Skill Dock sigue contando segundo a segundo de forma nativa con barra de progreso y botón rápido de pausa/reanudar, lanza burbuja al terminar, enlaza automáticamente el descanso de 5 minutos y anima a tu gato con reacciones y sonidos integrados. 100% local, sin red y sin leer lo que escribes.",
+        "pt-BR": "Escolha 15, 25 ou 45 minutos e comece com seu gato. A v1.2.0 traz otimização completa para o KuroCat v5.2.5 Skill API v2: mesmo fechando a janela, o Skill Dock continua a contagem regressiva nativamente com barra de progresso e botão rápido de pausar/retomar, exibe bolha de conclusão, inicia automaticamente a pausa de 5 minutos e aciona reações e sons no gato. 100% offline, sem rede e sem registrar o que você digita.",
+        "ru-RU": "Выберите 15, 25 или 45 минут и запустите таймер вместе со своим котом. Версия 1.2.0 обновлена для KuroCat v5.2.5 Skill API v2: даже после закрытия окна Skill Dock нативно продолжает посекундный отсчёт с полосой прогресса и быстрой кнопкой паузы, показывает пузырь по завершении, автоматически запускает 5-минутный перерыв и включает реакции и звуки настольного кота. 100% офлайн, без сети и без чтения ввода.",
+        "de-DE": "Wähle 15, 25 oder 45 Minuten und starte mit deiner Katze. Version 1.2.0 nutzt die KuroCat v5.2.5 Skill API v2: Auch nach dem Schließen des Fensters zählt das Skill Dock nativ im Sekundentakt weiter, zeigt Fortschrittsbalken und Schnell-Pause-Button, blendet eine Abschluss-Blase ein, wechselt automatisch in die 5-Minuten-Pause und löst Reaktionen sowie Sounds der Desktop-Katze aus. 100% lokal, ohne Netzwerk und ohne Tastatur-Aufzeichnung."
       },
       "privacyNote": {
-        "zh-CN": "100% 本地离线：不联网、不记录按键内容，只在你自己的隔离存储里保存完成轮数。",
-        "zh-TW": "100% 本機離線：不連網、不記錄按鍵內容，只在自己的隔離儲存裡保存完成輪數。",
-        "en-US": "100% local and offline: no network access, no keystroke contents, only your own isolated counter.",
-        "ja-JP": "完全ローカル・オフライン：通信なし、入力内容の記録なし、完了数だけを自分の隔離ストレージに保存します。",
-        "ko-KR": "100% 로컬 오프라인: 네트워크 없음, 입력 내용 기록 없음, 완료 횟수만 격리 저장소에 보관합니다.",
-        "es-ES": "100% local y sin conexión: sin red, sin registrar pulsaciones, solo tu contador aislado.",
-        "pt-BR": "100% local e offline: sem rede, sem registrar o que você digita, apenas seu contador isolado.",
-        "ru-RU": "100% локально и офлайн: без сети, без записи ввода, только ваш собственный счётчик.",
-        "de-DE": "100% lokal & offline: kein Netzwerk, keine Tastatureingaben, nur dein eigener Zähler."
+        "zh-CN": "100% 本地离线：不联网、不记录按键内容，只在你自己的隔离存储里保存专注计时与完成轮数。",
+        "zh-TW": "100% 本機離線：不連網、不記錄按鍵內容，只在自己的隔離儲存裡保存專注計時與完成輪數。",
+        "en-US": "100% local and offline: no network access, no keystroke contents, only your own isolated timer state and counter.",
+        "ja-JP": "完全ローカル・オフライン：通信なし、入力内容の記録なし、タイマー状態と完了数だけを隔離ストレージに保存します。",
+        "ko-KR": "100% 로컬 오프라인: 네트워크 없음, 입력 내용 기록 없음, 타이머 상태와 완료 횟수만 격리 저장소에 보관합니다.",
+        "es-ES": "100% local y sin conexión: sin red, sin registrar pulsaciones, solo tu temporizador y contador aislados.",
+        "pt-BR": "100% local e offline: sem rede, sem registrar o que você digita, apenas seu cronômetro e contador isolados.",
+        "ru-RU": "100% локально и офлайн: без сети, без записи ввода, только ваш изолированный таймер и счётчик.",
+        "de-DE": "100% lokal & offline: kein Netzwerk, keine Tastatureingaben, nur dein isolierter Timer und Zähler."
       },
       "sourcePath": "skills/tomato-clock",
-      "packFile": "packs/tomato-clock@1.0.0.kcskill.json",
-      "packSha256": "9cde9a90a4617c2702ba086a8b75347d01d71968c51fac2e98f779449244051a",
-      "packBytes": 32648,
+      "packFile": "packs/tomato-clock@1.2.0.kcskill.json",
+      "packSha256": "7b06e70032e9bcf6205d9dfd82aedab13167ed68c9f89aea4e6e1409bc23707f",
+      "packBytes": 57259,
       "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <ellipse cx=\"12\" cy=\"14\" rx=\"7.2\" ry=\"6.4\" fill=\"rgba(235,112,124,0.22)\" />\n  <path d=\"M8.6 7.4c-1.7-1.1-2.4-3-2.3-4.1 1.2.1 2.9.9 3.9 2.1\" />\n  <path d=\"M15.4 7.4c1.7-1.1 2.4-3 2.3-4.1-1.2.1-2.9.9-3.9 2.1\" />\n  <path d=\"M12 4.6c1.5 0 2.7.9 3.4 2.2\" />\n  <circle cx=\"9.4\" cy=\"13.4\" r=\"1.15\" fill=\"currentColor\" stroke=\"none\" />\n  <circle cx=\"14.6\" cy=\"13.4\" r=\"1.15\" fill=\"currentColor\" stroke=\"none\" />\n  <path d=\"M10.6 16.2c.7.9 2.1.9 2.8 0\" />\n  <path d=\"M5 19.4h14\" />\n</svg>"
+    },
+    {
+      "schemaVersion": 1,
+      "id": "travel-cat",
+      "code": "KCS-TRAVEL-CAT",
+      "version": "1.4.0",
+      "apiVersion": 1,
+      "minClientVersion": "5.2.3",
+      "author": "半夏",
+      "license": "MIT",
+      "official": false,
+      "featured": false,
+      "category": "lifestyle",
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "offlineOnly": true,
+      "permissions": [
+        "pet.snapshot",
+        "pet.meta",
+        "storage.local",
+        "activity.daily_stats",
+        "image.export",
+        "pet.reminder"
+      ],
+      "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/travel-cat",
+      "window": {
+        "width": 520,
+        "height": 780,
+        "resizable": true,
+        "minWidth": 440,
+        "minHeight": 640
+      },
+      "name": {
+        "zh-CN": "猫猫旅行记",
+        "zh-TW": "貓貓旅行記",
+        "en-US": "Cat Travel Notes",
+        "ja-JP": "ねこ旅行記",
+        "ko-KR": "고양이 여행기",
+        "es-ES": "Diario de Viaje del Gato",
+        "pt-BR": "Diário de Viagem do Gato",
+        "ru-RU": "Записки кота-путешественника",
+        "de-DE": "Katzen-Reisetagebuch"
+      },
+      "tagline": {
+        "zh-CN": "放它出去走一趟，目的地保密，回来时带回一张省会城市明信片，还能用打字能量加速回家",
+        "zh-TW": "放牠出去走一趟，回來時帶回一張省會城市的明信片",
+        "en-US": "Send your cat out—destination kept secret—and it comes back with a postcard from a Chinese provincial capital; type to boost it home",
+        "ja-JP": "ねこを旅に出して、中国の省都から届くはがきを集めよう",
+        "ko-KR": "고양이를 여행 보내면 중국 성도에서 온 엽서를 물어 옵니다",
+        "es-ES": "Manda a tu gato de viaje y te traerá postales de capitales provinciales de China",
+        "pt-BR": "Mande o gato viajar e ele volta com cartões-postais de capitais chinesas",
+        "ru-RU": "Отправьте кота в путь — он вернётся с открыткой из китайского города",
+        "de-DE": "Schick deine Katze los, sie bringt eine Postkarte aus einer chinesischen Provinzhauptstadt mit"
+      },
+      "description": {
+        "zh-CN": "把《旅行青蛙》那套「放它出门 → 等明信片 → 收特产」搬到桌面猫身上。点「送它出门」，它会自己挑一个目的地——出去的时候故意不告诉你，只留一句「往西南 · 约 1200 公里」，等它回家那一刻才揭晓，在我国 31 个省会城市与直辖市里挑一处，出去 30 分钟到 1.5 小时不等，按 10 分钟一档随机；这段时间你该干嘛干嘛，进度按真实时间推进，关掉窗口、关机重启都不影响。状态卡下方有一条进度条显示离目的地还有多远，还有一个打字能量条：今天打了多少字就能换多少档加速，500 字符一档、3000 字符相当于 1 小时，长按「按住加速」可以连续推进，长按期间有顺风音效与扫光动画；一口气连按 3 档以上还会触发「顺风」，本次稀有度额外 +5%。回来时它带回一张现场绘制的拍立得风格明信片：渐变天空、城市剪影、贴着你自己那只猫的透明照，盖章标出普通 / 少见 / 稀有 / 传说四种等级，四种等级各有不同边框——灰褐实线、靛蓝、金色双线、彩虹渐变；同一座城可以重复收集，卡片上会标「第 N 张」。信箱按时间倒序排列，相册能看到 31 个城市的收集进度与四档卡位（集齐四档盖「满堂彩」章），点开一座城还能看它的城市词条：简介 / 景点 / 美食 / 非遗各占一条，每收到一张该城明信片才解锁一条，没解锁的显示「??」。每天首次打开送一份便当，带便当出门能明显提高稀有明信片的概率，也有几率带回一只路上认识的小动物朋友，特产与朋友都记进背包。客户端 5.2.4 起，旅途中猫旁边会常驻一条倒计时小条，回家那一刻猫头顶冒泡提醒你去拆信，气泡、小条、音效三个开关都能单独关。全部本地离线运行，只读宿主统计的今日活跃度用来换加速额度，绝不记录按键内容。1.2.0 起界面重排：页头右上角一键切换白日 / 黑夜主题，打字能量固定 10 格、不再随剩余时长伸缩，信箱 / 相册 / 背包改成带外框的分段标签、各自独立成页并在页内滚动，首屏不再留大片空白；相册按已收集优先排序、四档边框与图例一目了然，背包补上收藏进度、四档统计、31 城进度条与最近足迹，空信箱有三步引导和「送它出门」按钮。1.3.0 加入叙述彩蛋：每张明信片会记下出门时段（后半夜 / 清早 / 正午 / 午后 / 傍晚 / 夜里，偶尔下雨），第二行写路上遇到的事——帮邮局师傅送信换来一颗水果糖、遇到一只同样在旅行的猫同行两站、街边阿姨硬塞两个橘子、被游客当景点拍、在旧书摊翻到一张几十年前的明信片等 14 种随机事件，没触发时写这座城的一句私房话（31 城各一条）；第三行写带回了什么特产、还顺手捡了什么小物（地铁票根、压干的银杏叶、糖葫芦木签等 12 种）。小物收进背包新的「路上捡的小东西」一格，明信片详情里也能看到「路上」与「小物」两栏。1.4.0 让这座城市和人慢慢认住它：同一座城收到第 3 张起，路上的那行会变成熟客口气——杭州的面馆老板还记得它、多给了一勺浇头，成都的茶馆还留着它常坐的那把竹椅，31 城各一句；赶上节日或节气，明信片第一行会写成「冬至，在西湖十景待了很久」，第二行换成当天的专属句，公历节日（元旦、情人节、愚人节、劳动节、青年节、儿童节、教师节、国庆、双十一、平安夜、圣诞、跨年夜）与二十四节气全部支持，春节、元宵、端午、七夕、中秋、重阳、腊八这些农历节日按 2026—2027 的法定日期硬编码，表外年份不触发也不会算错；同伴也有了成长线，和同一只朋友累计同行 3 次就升级成「老朋友」，明信片上写成「路上认识了白鹭·老朋友」，背包里换成琥珀色徽记并记着同行次数，同时同一只朋友的重逢概率翻倍（上限 34%），老朋友是真的会再见面的。",
+        "zh-TW": "把《旅行青蛙》那套「放牠出門 → 等明信片 → 收特產」搬到桌面貓身上。點「送牠出門」，牠會自己在 31 個省會城市與直轄市裡挑一處，出去 45 分鐘到 5 小時不等；這段時間進度按真實時間推進，關窗、關機重啟都不影響。回來時帶回一張現場繪製的明信片：漸變天空、城市剪影、貼著你自己那隻貓的透明照，蓋章標出普通 / 少見 / 稀有 / 傳說四種等級，四種等級各有不同邊框。信箱按時間倒序排列，相冊能看到 31 個城市的收集進度，沒去過顯示問號，去過可點開大圖並匯出 1200×1600 的 PNG。每天首次開啟送一份便當，帶便當出門可明顯提高稀有機率，有機會帶回一隻路上認識的小動物朋友。全部本機離線，只讀今日活躍度，不記錄按鍵內容。",
+        "en-US": "Brings the Travel Frog loop onto your desktop cat: send it out, wait for a postcard, collect souvenirs. One tap and it picks one of 31 Chinese provincial capitals and municipalities, staying out for 30 to 90 minutes (random in 10-minute steps). The destination is kept secret while it travels—you only see a clue like \"heading southwest, about 1200 km\"—and is revealed the moment it gets home. The trip runs on real timestamps, so closing the window or restarting loses nothing, and a progress bar under the status card shows how far it still has to walk. Typing earns boost steps: 500 characters per 10-minute step, 3000 characters equals a full hour. Hold the boost button to skip ahead (with a tailwind sound and sweep animation); three or more steps in one press trigger a tailwind that adds +5% rarity. It comes back with a Polaroid-style postcard drawn live on canvas—gradient sky, city silhouette, your own cat's transparent snapshot—stamped with one of four rarities and their distinct borders: plain taupe, indigo, double gold, and a rainbow gradient. Cards can be collected repeatedly from the same city, and each one is numbered. The album tracks all 31 cities with four rarity slots each (collect all four for a full-house stamp), and every city opens to its own entries—an intro, sights, food, and intangible heritage—where each new postcard from that city unlocks exactly one entry and the rest stay as \"??\". On client 5.2.4 and newer a countdown dock sits next to the cat while it travels and a bubble pops when it gets home; bubble, dock, and sound can each be switched off. Fully local and offline; today's activity total is only used to fund boosts, and what you type is never recorded. Version 1.2.0 reworks the layout: one-tap day/night theme in the header, a fixed 10-cell energy bar, boxed segmented tabs where the mailbox, album, and bag each get their own page scrolling on its own, an album that lists collected cities first with clear rarity borders, and a fuller bag with rarity totals, city progress, and recent steps. Version 1.3.0 adds narrative easter eggs: every postcard notes the time of day it set out, its second line tells what happened on the road—delivering a letter for the post office in exchange for a candy, meeting another traveling cat for two stops, an auntie pressing two oranges on it, being photographed by tourists, finding a decades-old postcard at a used-book stall, one of 14 random events—and when nothing happened it shows a private line about that city (one per city); the third line lists the souvenir plus any small find like a used metro ticket or a pressed ginkgo leaf, collected in a new bag section. Version 1.4.0 lets cities and companions remember it: from the third postcard of a city onwards the road line turns into a regular's greeting—Hangzhou's noodle shop owner remembers the cat and adds an extra ladle of sauce, Chengdu's teahouse keeps its bamboo chair—one line for each of the 31 cities. On a festival or a solar term the first line becomes \"Winter Solstice, spent a long while at West Lake\", the second line switches to that day's own line, and it covers public holidays plus all 24 solar terms, with lunar festivals (Spring Festival, Lantern, Dragon Boat, Qixi, Mid-Autumn, Double Ninth, Laba) hard-coded to their confirmed 2026–2027 dates so a year outside the table simply never misfires. Companions now grow too: travel three times with the same friend and it is upgraded to an \"old pal\", written on the card as the companion's name with that suffix, shown in the bag with an amber chip and a count of shared trips, while the chance of meeting that same friend doubles (capped at 34%)—old pals really do meet again.",
+        "ja-JP": "『旅かえる』の「出かける → はがきを待つ → おみやげを受け取る」を、デスクトップのねこに。ワンタップで中国の31の省都・直轄市から行き先を選び、45分〜5時間の旅に出ます。旅は実時刻で進むので、ウィンドウを閉じても再起動しても失われません。帰ってくると、グラデーションの空・街のシルエット・自分のねこの透過写真をあしらったはがきを持ち帰り、普通／レア／エピック／伝説の4段階を異なる縁取り（タウプ・藍・金の二重線・虹色グラデーション）で示します。受信箱は新しい順、アルバムは31都市の収集状況を表示し、未訪問は「?」になります。毎日1回お弁当がもらえ、持たせるとレア率が上がります。すべてローカル・オフラインで、入力内容は一切記録しません。",
+        "ko-KR": "『여행 개구리』의 「내보내기 → 엽서 기다리기 → 특산품 받기」를 데스크톱 고양이에게 옮겼습니다. 한 번 누르면 중국 31개 성도·직할시 중 한 곳을 골라 45분에서 5시간까지 여행합니다. 여행은 실제 시각 기준이라 창을 닫거나 재시작해도 그대로 이어집니다. 돌아오면 그라데이션 하늘, 도시 실루엣, 지금 키우는 고양이의 투명 사진이 담긴 엽서를 가져오며, 일반·레어·에픽·전설 네 등급이 각각 다른 테두리(토프·남색·금색 이중선·무지개)로 표시됩니다. 앨범은 31개 도시 수집 현황을 보여 주고, 방문하지 않은 도시는 물음표로 표시됩니다. 하루 한 번 도시락을 받고, 도시락을 챙겨 보내면 레어 확률이 올라갑니다. 전부 로컬 오프라인이며 입력 내용은 저장하지 않습니다.",
+        "es-ES": "Lleva el bucle de Travel Frog a tu gato de escritorio: lo mandas de viaje, esperas la postal y recoges recuerdos. Con un toque elige una de las 31 capitales provinciales y municipios de China y se va de 45 minutos a cinco horas; el viaje corre con marcas de tiempo reales, así que cerrar la ventana o reiniciar no pierde nada. Vuelve con una postal dibujada en vivo: cielo degradado, silueta de la ciudad, la foto transparente de tu propio gato y un sello con una de cuatro rarezas, cada una con su borde: topo, índigo, doble dorado y degradado arcoíris. El buzón ordena por fecha, el álbum muestra el progreso de las 31 ciudades con signos de interrogación en las no visitadas, y cada postal se abre a tamaño completo y se exporta en PNG de 1200×1600. Un bento diario aumenta las probabilidades de rareza. Todo local y sin conexión; nunca se registra lo que escribes.",
+        "pt-BR": "Traz o ciclo de Travel Frog para o seu gato de desktop: manda o gato viajar, espera o cartão-postal e coleciona lembranças. Com um toque ele escolhe uma das 31 capitais provinciais e municípios da China e sai por 45 minutos a cinco horas; a viagem corre por carimbos de tempo reais, então fechar a janela ou reiniciar não perde nada. Ele volta com um cartão desenhado na hora: céu em degradê, silhueta da cidade, a foto transparente do seu próprio gato e um selo com uma de quatro raridades, cada uma com borda própria: taupe, índigo, dourado duplo e degradê arco-íris. A caixa de entrada ordena por data, o álbum mostra o progresso das 31 cidades com interrogações nas não visitadas, e cada cartão abre em tamanho grande e exporta em PNG 1200×1600. Um bento diário aumenta a chance de raridade. Tudo local e offline; o que você digita nunca é registrado.",
+        "ru-RU": "Переносит петлю Travel Frog на вашего настольного кота: отправили гулять — ждёте открытку — собираете сувениры. Одно нажатие, и кот выбирает один из 31 административного центра Китая и уходит на 45 минут — пять часов; поездка идёт по реальным меткам времени, так что закрытие окна или перезагрузка ничего не теряют. Он возвращается с открыткой, нарисованной на месте: градиентное небо, силуэт города, прозрачный снимок вашего кота и штамп одной из четырёх редкостей, у каждой свой кант: серо-коричневый, индиго, двойное золото и радужный градиент. Альбом показывает прогресс по 31 городу, не посещённые отмечены знаком вопроса, а любую открытку можно открыть крупно и выгрузить в PNG 1200×1600. Раз в день выдаётся бенто, повышающее шанс редкой карточки. Всё локально и офлайн; что вы печатаете, не записывается.",
+        "de-DE": "Bringt die Travel-Frog-Schleife auf deine Desktop-Katze: losschicken, auf eine Postkarte warten, Souvenirs sammeln. Ein Klick, und sie wählt eine von 31 chinesischen Provinzhauptstädten und geht 45 Minuten bis fünf Stunden; die Reise läuft über echte Zeitstempel, Fenster schließen oder Neustart verliert also nichts. Zurück kommt eine live gezeichnete Postkarte: Farbverlaufs-Himmel, Stadtsilhouette, der transparente Schnappschuss deiner eigenen Katze und ein Stempel mit einer von vier Seltenheiten, jede mit eigenem Rahmen: Taupe, Indigo, doppeltes Gold und Regenbogen-Verlauf. Das Album zeigt den Fortschritt aller 31 Städte, nicht besuchte mit Fragezeichen, jede Karte öffnet groß und lässt sich als 1200×1600-PNG exportieren. Täglich gibt es ein Bento, das die Chance auf seltene Karten erhöht. Alles lokal und offline; was du tippst, wird nie aufgezeichnet."
+      },
+      "privacyNote": {
+        "zh-CN": "100% 本地离线：明信片全部由 Canvas 现场绘制，零外链、零网络请求；只读今日汇总次数决定出行远近，绝不记录按键内容，行程与收藏只写在本机技能隔离存储。",
+        "zh-TW": "100% 本機離線：明信片全由 Canvas 現場繪製，零外鏈、零網路請求；只讀今日彙總次數決定出行遠近，絕不記錄按鍵內容。",
+        "en-US": "100% local and offline: every postcard is drawn on canvas, no external files, no network. Only today's aggregate counts decide how far the cat goes, and nothing you type is ever recorded.",
+        "ja-JP": "完全ローカル・オフライン：はがきはすべて Canvas で描画し、外部ファイルも通信もありません。入力内容は記録しません。",
+        "ko-KR": "100% 로컬 오프라인: 엽서는 모두 Canvas로 그리며 외부 파일과 네트워크가 없습니다. 입력 내용은 저장하지 않습니다.",
+        "es-ES": "100% local y sin conexión: todas las postales se dibujan en canvas, sin archivos externos ni red. Nunca se registra lo que escribes.",
+        "pt-BR": "100% local e offline: todos os cartões são desenhados em canvas, sem arquivos externos e sem rede. O que você digita nunca é registrado.",
+        "ru-RU": "100% локально и офлайн: все открытки рисуются на canvas, без внешних файлов и без сети. Ввод не записывается.",
+        "de-DE": "100% lokal & offline: alle Postkarten werden im Canvas gezeichnet, keine externen Dateien, kein Netzwerk. Eingaben werden nie aufgezeichnet."
+      },
+      "sourcePath": "skills/travel-cat",
+      "packFile": "packs/travel-cat@1.4.0.kcskill.json",
+      "packSha256": "ddec75e3d7f8d45cc27c5607ac4c6b7361334649357a5aeb6c9b28f7c26e62b3",
+      "packBytes": 174576,
+      "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\r\n  <rect x=\"3.2\" y=\"6.4\" width=\"17.6\" height=\"12.4\" rx=\"2.4\" fill=\"rgba(45,74,99,0.1)\" />\r\n  <path d=\"M3.2 10.2h17.6\" />\r\n  <path d=\"M9.6 6.4V4.6c0-.7.6-1.3 1.3-1.3h2.2c.7 0 1.3.6 1.3 1.3v1.8\" />\r\n  <circle cx=\"9\" cy=\"14.6\" r=\"1.05\" fill=\"currentColor\" stroke=\"none\" />\r\n  <circle cx=\"15\" cy=\"14.6\" r=\"1.05\" fill=\"currentColor\" stroke=\"none\" />\r\n  <path d=\"M10.8 17.2c.7.7 1.7.7 2.4 0\" />\r\n  <path d=\"M15.4 20.4l2.6 2.2-2.6 2.2\" opacity=\"0\" />\r\n</svg>"
     },
     {
       "schemaVersion": 1,
       "id": "water-reminder",
       "code": "KCS-WATER-REMIND",
-      "version": "1.1.0",
-      "apiVersion": 1,
-      "minClientVersion": "5.2.3",
+      "version": "1.2.0",
+      "apiVersion": 2,
+      "minClientVersion": "5.2.5",
       "author": "玉帅",
       "authorUrl": "https://github.com/yushuaige",
       "license": "MIT",
@@ -722,7 +808,8 @@
       "permissions": [
         "pet.snapshot",
         "storage.local",
-        "image.export"
+        "image.export",
+        "pet.reminder"
       ],
       "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/water-reminder",
       "window": {
@@ -755,38 +842,38 @@
         "de-DE": "Helle Wasser-Karte mit deiner aktuellen Katze, Tagesfortschritt und sanften Trink-Impulsen"
       },
       "description": {
-        "zh-CN": "一张浅色补水卡：左边是你此刻正在养的猫（3D 或 2D 实时抓拍，透明背景），右边是今日饮水进度环、8 格水杯刻度与连续达标天数。点「喝一杯」即可打卡，支持半杯、撤销、按杯量自动折算；今日饮水时间轴，加上可切换 7 / 30 / 90 天的趋势图（长区间自动换成面积折线），帮你看清节奏。可自定义每日目标（1200~3000 ml）与单杯容量（150~300 ml），并按 30/45/60/90 分钟的间隔让猫猫轻声提醒你补水，没喝会持续追催（仅卡片打开时生效，点最小化才继续，深夜静音）。十二枚猫猫徽章随记录自动点亮（含 2 枚隐藏章），周末空着不算断签、可一键补记；一键复制或保存 1080×1440 补水战绩卡，纯本地运行、零联网、不读取任何按键内容。",
-        "zh-TW": "一張淺色補水卡：左邊是你此刻正在養的貓（3D 或 2D 即時抓拍，透明背景），右邊是今日飲水進度環、8 格水杯刻度與連續達標天數。點「喝一杯」即可打卡，支援半杯、撤銷、按杯量自動換算；近 7 天柱狀圖與今日飲水時間軸幫你看清節奏。可自訂每日目標（1200~3000 ml）與單杯容量（150~300 ml），並按 30/45/60/90 分鐘的間隔讓貓貓輕聲提醒你補水（僅卡片開啟時生效，深夜靜音）。一鍵複製或儲存 1080×1440 補水戰績卡，純本機執行、零連網、不讀取任何按鍵內容。",
-        "en-US": "A light hydration card: your active cat on the left (live 3D or 2D snapshot on transparent background) and today's progress ring, 8-cup gauge and streak on the right. Tap to log a glass, with half-glass, undo and automatic ml maths; a sip timeline plus a trend chart you can switch between 7 / 30 / 90 days (long ranges turn into an area line) keep the rhythm visible. Customise your daily goal (1200–3000 ml) and cup size (150–300 ml), and let your cat nudge you every 30/45/60/90 minutes, repeating until you actually drink (active while the card is open — minimize rather than close; quiet at night). Twelve cat badges light up from your own logs (two are secret), empty weekends never break a streak and can be backfilled in one tap; copy or save a 1080×1440 hydration card — fully local, zero network, never reads keystrokes.",
-        "ja-JP": "明るい水分カード：左に今の愛猫（3D/2D のリアルタイム撮影・透過背景）、右に今日の進捗リング・8杯メモリ・連続達成日数。ワンタップで記録、ハーフ・取り消し・ml 自動計算対応。7日間グラフと今日の飲水タイムラインでリズムを確認。目標（1200〜3000 ml）と1杯量（150〜300 ml）を変更でき、30/45/60/90分間隔で猫がやさしく促します（カード表示中のみ、深夜は静音）。1080×1440 の記録カードをコピー／保存。完全ローカル、通信ゼロ、キー入力内容は一切読み取りません。",
-        "ko-KR": "밝은 수분 카드: 왼쪽에는 지금 키우는 고양이(3D/2D 실시간 캡처, 투명 배경), 오른쪽에는 오늘의 진행 링·8잔 눈금·연속 달성 일수. 한 번 눌러 기록하고 반 잔·되돌리기·ml 자동 계산을 지원합니다. 7일 막대 그래프와 오늘의 물 타임라인으로 리듬을 확인하고, 목표(1200~3000 ml)와 잔 용량(150~300 ml)을 설정해 30/45/60/90분 간격으로 고양이가 부드럽게 알려줍니다(카드가 열려 있을 때만, 심야는 무음). 1080×1440 카드 복사·저장. 완전 로컬, 네트워크 없음, 키 입력 내용 미수집.",
-        "es-ES": "Una tarjeta clara de hidratación: tu gato actual a la izquierda (captura 3D o 2D en tiempo real con fondo transparente) y a la derecha el anillo de progreso, la escala de 8 vasos y la racha. Un toque registra un vaso, con medio vaso, deshacer y cálculo automático en ml; el gráfico de 7 días y la línea de tiempo muestran el ritmo. Ajusta objetivo (1200–3000 ml) y vaso (150–300 ml), y deja que tu gato te avise cada 30/45/60/90 minutos (solo con la tarjeta abierta, silencio nocturno). Copia o guarda una tarjeta 1080×1440. Todo local, sin red y sin leer pulsaciones.",
-        "pt-BR": "Um cartão claro de hidratação: seu gato atual à esquerda (captura 3D ou 2D em tempo real, fundo transparente) e à direita o anel de progresso, a escala de 8 copos e a sequência. Um toque registra um copo, com meio copo, desfazer e cálculo automático em ml; o gráfico de 7 dias e a linha do tempo mostram o ritmo. Ajuste meta (1200–3000 ml) e copo (150–300 ml), e deixe o gato avisar a cada 30/45/60/90 minutos (só com o cartão aberto, silêncio à noite). Copie ou salve um cartão 1080×1440. Tudo local, sem rede e sem ler teclas.",
-        "ru-RU": "Светлая карточка воды: слева ваш текущий кот (снимок 3D/2D в реальном времени на прозрачном фоне), справа кольцо прогресса, шкала из 8 стаканов и серия дней. Одно нажатие фиксирует стакан, есть половина, отмена и автопересчёт в мл; график за 7 дней и шкала времени показывают ритм. Настройте цель (1200–3000 мл) и объём стакана (150–300 мл), и кот будет мягко напоминать каждые 30/45/60/90 минут (только при открытой карточке, ночью тихо). Копируйте или сохраняйте карточку 1080×1440. Всё локально, без сети и без чтения клавиш.",
-        "de-DE": "Eine helle Wasser-Karte: links deine aktuelle Katze (3D- oder 2D-Liveaufnahme auf transparentem Hintergrund), rechts Fortschrittsring, 8-Tassen-Skala und Serie. Ein Tippen protokolliert ein Glas, inklusive halbem Glas, Rückgängig und automatischer ml-Rechnung; 7-Tage-Balken und Tages-Zeitachse zeigen den Rhythmus. Ziel (1200–3000 ml) und Glasgröße (150–300 ml) sind einstellbar, und deine Katze erinnert alle 30/45/60/90 Minuten (nur bei geöffneter Karte, nachts still). Karte als 1080×1440 kopieren oder speichern. Rein lokal, kein Netzwerk, keine Tastatureingaben."
+        "zh-CN": "一张浅色补水卡：左边是你此刻正在养的猫（3D 或 2D 实时抓拍，透明背景），右边是今日饮水进度环、8 格水杯刻度与连续达标天数。点「喝一杯」即可打卡，支持半杯、撤销、按杯量自动折算；今日饮水时间轴，加上可切换 7 / 30 / 90 天的趋势图（长区间自动换成面积折线），帮你看清节奏。可自定义每日目标（1200~3000 ml）与单杯容量（150~300 ml），并按 30/45/60/90 分钟的间隔让猫猫轻声提醒你补水，没喝会持续追催，关掉卡片后由宿主在桌宠头顶继续提醒，深夜静音。十二枚猫猫徽章随记录自动点亮（含 2 枚隐藏章），周末空着不算断签、可一键补记；一键复制或保存 1080×1440 补水战绩卡，纯本地运行、零联网、不读取任何按键内容。",
+        "zh-TW": "一張淺色補水卡：左邊是你此刻正在養的貓（3D 或 2D 即時抓拍，透明背景），右邊是今日飲水進度環、8 格水杯刻度與連續達標天數。點「喝一杯」即可打卡，支援半杯、撤銷、按杯量自動換算；近 7 天柱狀圖與今日飲水時間軸幫你看清節奏。可自訂每日目標（1200~3000 ml）與單杯容量（150~300 ml），並按 30/45/60/90 分鐘的間隔讓貓貓輕聲提醒你補水；關閉卡片後由宿主在桌寵頭頂繼續提醒，深夜靜音。一鍵複製或儲存 1080×1440 補水戰績卡，純本機執行、零連網、不讀取任何按鍵內容。",
+        "en-US": "A light hydration card: your active cat on the left (live 3D or 2D snapshot on transparent background) and today's progress ring, 8-cup gauge and streak on the right. Tap to log a glass, with half-glass, undo and automatic ml maths; a sip timeline plus a trend chart you can switch between 7 / 30 / 90 days (long ranges turn into an area line) keep the rhythm visible. Customise your daily goal (1200–3000 ml) and cup size (150–300 ml), and let your cat nudge you every 30/45/60/90 minutes, repeating until you actually drink — even after the card is closed the host keeps nudging from above the desktop pet; quiet at night. Twelve cat badges light up from your own logs (two are secret), empty weekends never break a streak and can be backfilled in one tap; copy or save a 1080×1440 hydration card — fully local, zero network, never reads keystrokes.",
+        "ja-JP": "明るい水分カード：左に今の愛猫（3D/2D のリアルタイム撮影・透過背景）、右に今日の進捗リング・8杯メモリ・連続達成日数。ワンタップで記録、ハーフ・取り消し・ml 自動計算対応。7日間グラフと今日の飲水タイムラインでリズムを確認。目標（1200〜3000 ml）と1杯量（150〜300 ml）を変更でき、30/45/60/90分間隔で猫がやさしく促します（カードを閉じてもホストがデスクトップ猫の頭上で引き続き通知、深夜は静音）。1080×1440 の記録カードをコピー／保存。完全ローカル、通信ゼロ、キー入力内容は一切読み取りません。",
+        "ko-KR": "밝은 수분 카드: 왼쪽에는 지금 키우는 고양이(3D/2D 실시간 캡처, 투명 배경), 오른쪽에는 오늘의 진행 링·8잔 눈금·연속 달성 일수. 한 번 눌러 기록하고 반 잔·되돌리기·ml 자동 계산을 지원합니다. 7일 막대 그래프와 오늘의 물 타임라인으로 리듬을 확인하고, 목표(1200~3000 ml)와 잔 용량(150~300 ml)을 설정해 30/45/60/90분 간격으로 고양이가 부드럽게 알려줍니다(카드를 닫아도 호스트가 데스크톱 고양이 머리 위에서 계속 알려 주며 심야는 무음). 1080×1440 카드 복사·저장. 완전 로컬, 네트워크 없음, 키 입력 내용 미수집.",
+        "es-ES": "Una tarjeta clara de hidratación: tu gato actual a la izquierda (captura 3D o 2D en tiempo real con fondo transparente) y a la derecha el anillo de progreso, la escala de 8 vasos y la racha. Un toque registra un vaso, con medio vaso, deshacer y cálculo automático en ml; el gráfico de 7 días y la línea de tiempo muestran el ritmo. Ajusta objetivo (1200–3000 ml) y vaso (150–300 ml), y deja que tu gato te avise cada 30/45/60/90 minutos (aunque cierres la tarjeta, el anfitrión sigue avisando sobre el gato del escritorio; silencio nocturno). Copia o guarda una tarjeta 1080×1440. Todo local, sin red y sin leer pulsaciones.",
+        "pt-BR": "Um cartão claro de hidratação: seu gato atual à esquerda (captura 3D ou 2D em tempo real, fundo transparente) e à direita o anel de progresso, a escala de 8 copos e a sequência. Um toque registra um copo, com meio copo, desfazer e cálculo automático em ml; o gráfico de 7 dias e a linha do tempo mostram o ritmo. Ajuste meta (1200–3000 ml) e copo (150–300 ml), e deixe o gato avisar a cada 30/45/60/90 minutos (mesmo com o cartão fechado, o host continua avisando sobre o gato da área de trabalho; silêncio à noite). Copie ou salve um cartão 1080×1440. Tudo local, sem rede e sem ler teclas.",
+        "ru-RU": "Светлая карточка воды: слева ваш текущий кот (снимок 3D/2D в реальном времени на прозрачном фоне), справа кольцо прогресса, шкала из 8 стаканов и серия дней. Одно нажатие фиксирует стакан, есть половина, отмена и автопересчёт в мл; график за 7 дней и шкала времени показывают ритм. Настройте цель (1200–3000 мл) и объём стакана (150–300 мл), и кот будет мягко напоминать каждые 30/45/60/90 минут (даже после закрытия карточки хост продолжает напоминать над котом на рабочем столе; ночью тихо). Копируйте или сохраняйте карточку 1080×1440. Всё локально, без сети и без чтения клавиш.",
+        "de-DE": "Eine helle Wasser-Karte: links deine aktuelle Katze (3D- oder 2D-Liveaufnahme auf transparentem Hintergrund), rechts Fortschrittsring, 8-Tassen-Skala und Serie. Ein Tippen protokolliert ein Glas, inklusive halbem Glas, Rückgängig und automatischer ml-Rechnung; 7-Tage-Balken und Tages-Zeitachse zeigen den Rhythmus. Ziel (1200–3000 ml) und Glasgröße (150–300 ml) sind einstellbar, und deine Katze erinnert alle 30/45/60/90 Minuten (auch bei geschlossener Karte erinnert der Host weiter über der Desktop-Katze; nachts still). Karte als 1080×1440 kopieren oder speichern. Rein lokal, kein Netzwerk, keine Tastatureingaben."
       },
       "privacyNote": {
-        "zh-CN": "100% 纯本地离线运行：不申请键鼠统计权限、不接触任何按键内容或窗口标题；饮水记录只存在本地应用数据目录，零网络请求。提醒由卡片内的本地定时器触发，关窗即停止。",
-        "zh-TW": "100% 純本機離線執行：不申請鍵鼠統計權限、不接觸任何按鍵內容或視窗標題；飲水紀錄只存在本機應用資料目錄，零網路請求。提醒由卡片內的本地計時器觸發，關窗即停止。",
-        "en-US": "100% local & offline: no keystroke-statistics permission is requested, and no key contents or window titles are ever touched. Water logs live only in the local app data directory with zero network requests. Reminders come from an in-card local timer and stop when the card closes.",
-        "ja-JP": "完全ローカル・オフライン：キー統計の権限は要求せず、入力内容やウィンドウタイトルには触れません。記録はローカルのみ、通信ゼロ。リマインダーはカード内のローカルタイマーで動作し、閉じると停止します。",
-        "ko-KR": "100% 로컬 오프라인: 키 통계 권한을 요청하지 않으며 입력 내용이나 창 제목을 읽지 않습니다. 기록은 로컬 앱 데이터에만 저장되고 네트워크 요청은 없습니다. 알림은 카드 내부 로컬 타이머로 동작하며 창을 닫으면 멈춥니다.",
-        "es-ES": "100% local y sin conexión: no se solicita permiso de estadísticas de teclado ni se tocan pulsaciones o títulos de ventana. Los registros quedan solo en el directorio local, sin red. Los avisos usan un temporizador interno y se detienen al cerrar la tarjeta.",
-        "pt-BR": "100% local e offline: não solicita permissão de estatísticas de teclado nem acessa teclas ou títulos de janela. Os registros ficam apenas no diretório local, sem rede. Os lembretes usam um temporizador interno e param ao fechar o cartão.",
-        "ru-RU": "100% локально и офлайн: разрешение на статистику клавиатуры не запрашивается, содержимое клавиш и заголовки окон не читаются. Записи хранятся только локально, сетевых запросов нет. Напоминания работают на внутреннем таймере и останавливаются при закрытии карточки.",
-        "de-DE": "100% lokal & offline: keine Berechtigung für Tastenstatistik, kein Zugriff auf Tasteneingaben oder Fenstertitel. Protokolle bleiben ausschließlich im lokalen App-Datenordner, ohne Netzwerkanfragen. Erinnerungen laufen über einen internen Timer und enden beim Schließen der Karte."
+        "zh-CN": "100% 纯本地离线运行：不申请键鼠统计权限、不接触任何按键内容或窗口标题；饮水记录只存在本地应用数据目录，零网络请求。提醒除卡片内本地定时器外，还会通过宿主 pet.reminder 在关窗后由桌宠头顶气泡继续催水；该权限会让宿主开启仅做计数的聚合活跃度统计（不读取任何按键内容或窗口标题）。",
+        "zh-TW": "100% 純本機離線執行：不申請鍵鼠統計權限、不接觸任何按鍵內容或視窗標題；飲水紀錄只存在本機應用資料目錄，零網路請求。提醒除卡片內的本地計時器外，也會透過宿主 pet.reminder 在關窗後由桌寵頭頂氣泡繼續催水；該權限會讓宿主開啟僅做計數的聚合活躍度統計（不讀取任何按鍵內容或視窗標題）。",
+        "en-US": "100% local & offline: no keystroke-statistics permission is requested, and no key contents or window titles are ever touched. Water logs live only in the local app data directory with zero network requests. Besides the in-card timer, reminders also run through the host pet.reminder channel so the desktop pet keeps nudging after the card closes; that permission turns on the host's aggregate activity counting (counts only — never key contents or window titles).",
+        "ja-JP": "完全ローカル・オフライン：キー統計の権限は要求せず、入力内容やウィンドウタイトルには触れません。記録はローカルのみ、通信ゼロ。リマインダーはカード内タイマーに加え、閉じた後もホストの pet.reminder でデスクトップ猫の頭上から通知します。この権限によりホストの集計のみのアクティビティ統計が有効になります（入力内容やウィンドウタイトルは読み取りません）。",
+        "ko-KR": "100% 로컬 오프라인: 키 통계 권한을 요청하지 않으며 입력 내용이나 창 제목을 읽지 않습니다. 기록은 로컬 앱 데이터에만 저장되고 네트워크 요청은 없습니다. 알림은 카드 내부 타이머 외에도 호스트 pet.reminder를 통해 창을 닫은 뒤 데스크톱 고양이 머리 위 말풍선으로 계속 이어집니다. 이 권한은 호스트의 집계 전용 활동 통계를 켭니다(입력 내용·창 제목은 읽지 않음).",
+        "es-ES": "100% local y sin conexión: no se solicita permiso de estadísticas de teclado ni se tocan pulsaciones o títulos de ventana. Los registros quedan solo en el directorio local, sin red. Además del temporizador interno, los avisos también usan pet.reminder del anfitrión para seguir asomando sobre el gato del escritorio al cerrar la tarjeta; ese permiso activa el conteo agregado de actividad del anfitrión (solo conteos, nunca pulsaciones ni títulos).",
+        "pt-BR": "100% local e offline: não solicita permissão de estatísticas de teclado nem acessa teclas ou títulos de janela. Os registros ficam apenas no diretório local, sem rede. Além do temporizador interno, os lembretes também usam pet.reminder do host para continuar aparecendo sobre o gato da área de trabalho após fechar o cartão; essa permissão ativa a contagem agregada de atividade do host (apenas contagens, nunca teclas ou títulos).",
+        "ru-RU": "100% локально и офлайн: разрешение на статистику клавиатуры не запрашивается, содержимое клавиш и заголовки окон не читаются. Записи хранятся только локально, сетевых запросов нет. Помимо внутреннего таймера, напоминания также идут через хостовый pet.reminder, чтобы после закрытия карточки кот продолжал напоминать над рабочим столом; это разрешение включает агрегированный подсчёт активности хоста (только счётчики — без содержимого клавиш и заголовков окон).",
+        "de-DE": "100% lokal & offline: keine Berechtigung für Tastenstatistik, kein Zugriff auf Tasteneingaben oder Fenstertitel. Protokolle bleiben ausschließlich im lokalen App-Datenordner, ohne Netzwerkanfragen. Neben dem internen Timer laufen Erinnerungen auch über pet.reminder des Hosts, damit die Desktop-Katze nach dem Schließen der Karte weiter erinnert; diese Berechtigung aktiviert die aggregierte Aktivitätszählung des Hosts (nur Zähler — nie Tasteneingaben oder Fenstertitel)."
       },
       "sourcePath": "skills/water-reminder",
-      "packFile": "packs/water-reminder@1.1.0.kcskill.json",
-      "packSha256": "68e4df7b4a62f047218eceac9fc45a40cda28b7c3de4391eed11dcdea625bad2",
-      "packBytes": 153567,
+      "packFile": "packs/water-reminder@1.2.0.kcskill.json",
+      "packSha256": "8dd33422a544be3fd95856dc3310bf0fea3906626402b8e427412cf61add8c15",
+      "packBytes": 161867,
       "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M12 3.2c2.9 3.4 5.6 6.4 5.6 9.7A5.6 5.6 0 0 1 12 18.5a5.6 5.6 0 0 1-5.6-5.6C6.4 9.6 9.1 6.6 12 3.2z\" fill=\"rgba(63,169,224,0.18)\"/>\n  <path d=\"M8.6 7.1 7.4 4.6l3 1.1M15.4 7.1l1.2-2.5-3 1.1\"/>\n  <path d=\"M9.7 19.4h4.6a1.9 1.9 0 0 0 1.9-1.9v-2.1H7.8v2.1a1.9 1.9 0 0 0 1.9 1.9z\"/>\n  <path d=\"M7.8 16.6h8.4\"/>\n</svg>"
     },
     {
       "schemaVersion": 1,
       "id": "work-countdown",
       "code": "KCS-WORK-COUNTDOWN",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "apiVersion": 1,
       "minClientVersion": "5.2.3",
       "author": "老吴 (Hxc0815)",
@@ -828,9 +915,9 @@
         "ja-JP": "退勤までの残り時間がひと目で分かり、時間になると猫が知らせます"
       },
       "description": {
-        "zh-CN": "一个只做一件事的倒计时面板：把上班时间和下班时间填进去，它会实时倒数距离下班还有多久，并用一条进度条显示今天已经走完了百分之多少。到下班时间，小猫会自动弹一条提醒，也可以选择直接打开这个面板。面板底部还有今日按键与鼠标的活跃量、每小时活跃柱状图，数据全部来自 KuroCat 内核脱敏后的每小时数字聚合，只统计次数、不记录任何按下的内容。上下班时间与提醒偏好只写进本技能自己的隔离存储，纯离线运行、不联网。【怎么用】右键小猫 →「互动」→「互动技能」里点「下班倒计时」打开面板；改完时间即时生效，关掉窗口不影响提醒。",
-        "zh-TW": "只做一件事的倒數面板：填入上班與下班時間，它會即時倒數距離下班還有多久，並用進度條顯示今天已走完多少。到下班時間小貓會自動提醒，也可以選擇直接開啟面板。面板下方顯示今日按鍵與滑鼠活躍量、每小時活躍柱狀圖，資料來自 KuroCat 內核脫敏後的每小時數字聚合，只統計次數、不記錄任何按鍵內容。設定只寫入本技能自己的隔離儲存，純離線、不連網。",
-        "en-US": "A countdown panel that does one job: set your start and end time and it ticks down to clock-out, with a progress bar showing how much of the workday is already behind you. When the clock hits your end time the cat pops a reminder — optionally opening this panel. Below you get today's keystroke and click totals plus an hourly activity chart, all read from KuroCat's desensitised hourly number aggregates: counts only, never any key content. Your times and reminder preference live only in this skill's sandboxed storage and everything runs fully offline.",
+        "zh-CN": "一个只做一件事的倒计时面板：把上班时间和下班时间填进去，它会实时倒数距离下班还有多久，并用一条进度条显示今天已经走完了百分之多少。v1.1.0 全面适配 KuroCat v5.2.5 底部 Skill Dock：关掉窗口后小猫旁照常由客户端原生秒级倒数并展示工作日发光进度条，到点自动弹头顶「到点下班啦」气泡并切换为绿标「已下班」（同时支持待上班 → 工作中自动衔接）。面板底部还有今日按键与鼠标的活跃量、每小时活跃柱状图，数据全部来自 KuroCat 内核脱敏后的每小时数字聚合，只统计次数、不记录任何按下的内容。上下班时间与提醒偏好只写进本技能自己的隔离存储，纯离线运行、不联网。",
+        "zh-TW": "只做一件事的倒數面板：填入上班與下班時間，它會即時倒數距離下班還有多久，並用進度條顯示今天已走完多少。v1.1.0 全面適配 KuroCat v5.2.5 底部 Skill Dock：關窗後小貓旁照常原生秒級倒數與進度條，到點自動彈下班氣泡並切換已下班綠標。面板下方顯示今日按鍵與滑鼠活躍量、每小時活躍柱狀圖，純離線、不連網。",
+        "en-US": "A countdown panel that does one job: set your start and end time and it ticks down to clock-out with a workday progress bar. Version 1.1.0 integrates KuroCat v5.2.5 Skill Dock: close the window anytime and your cat's dock keeps counting down natively every second with a glowing workday progress bar, pops a clock-out celebration bubble at zero, and automatically switches to an Off-Work badge (even auto-chaining from before-work into work hours). Below you get today's desensitised keystroke/click counts and hourly chart—100% offline.",
         "ja-JP": "やることは一つ、退勤までのカウントダウン。始業時刻と終業時刻を入れると残り時間をリアルタイムで表示し、勤務時間の進捗バーも表示します。終業時刻になると猫がリマインドし、パネルを自動で開くこともできます。下部には今日のキー入力・クリック回数と時間帯別のアクティブ推移を表示しますが、これは KuroCat カーネルが匿名化した毎時の数値集計のみで、入力内容は一切記録しません。設定は本スキルの隔離ストレージにのみ保存され、完全オフラインで動作します。"
       },
       "privacyNote": {
@@ -840,9 +927,9 @@
         "ja-JP": "100% ローカル・オフライン：勤務時間とリマインダー設定は本スキルの隔離ストレージにのみ保存されます。アクティブ度はカーネルが匿名化した毎時の回数のみを参照し、キー入力内容・パスワード欄・ウィンドウタイトルは一切読み取りません。"
       },
       "sourcePath": "skills/work-countdown",
-      "packFile": "packs/work-countdown@1.0.0.kcskill.json",
-      "packSha256": "22d0c6ebd4ae2bec305f7ec7002cffb00365394e23cfd21bc48845efb8accd86",
-      "packBytes": 28618,
+      "packFile": "packs/work-countdown@1.1.0.kcskill.json",
+      "packSha256": "e0c807fc96e85417723de49faa2c24f6a42d2e2474afbfda7e0d2d4ef3d786ef",
+      "packBytes": 35971,
       "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"64\" height=\"64\">\n  <rect x=\"2\" y=\"2\" width=\"60\" height=\"60\" rx=\"16\" fill=\"#12160f\"/>\n  <circle cx=\"32\" cy=\"30\" r=\"17\" fill=\"none\" stroke=\"#2c3527\" stroke-width=\"4\"/>\n  <path d=\"M32 13a17 17 0 0 1 14.7 8.5\" fill=\"none\" stroke=\"#c7f24a\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n  <path d=\"M32 21v10l7 4\" fill=\"none\" stroke=\"#f7f4ed\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n  <rect x=\"16\" y=\"51\" width=\"32\" height=\"6\" rx=\"3\" fill=\"#2c3527\"/>\n  <rect x=\"16\" y=\"51\" width=\"22\" height=\"6\" rx=\"3\" fill=\"#c7f24a\"/>\n</svg>"
     }
   ]

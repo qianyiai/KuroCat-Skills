@@ -253,6 +253,39 @@ h1 {
   gap: 8px;
 }
 
+/* v5.2.5 桌面桥接开关：猫头顶气泡 / 猫旁小条 / 桌宠互动 */
+.pet-bridge {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.mini {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 7px 6px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0.45;
+  transition: opacity 0.18s ease, border-style 0.18s ease;
+}
+
+.mini.is-on {
+  opacity: 1;
+  border-style: solid;
+  font-weight: 600;
+}
+
+.mini:hover {
+  opacity: 0.85;
+}
+
 .note {
   margin: 10px 0 0;
   font-size: 10px;

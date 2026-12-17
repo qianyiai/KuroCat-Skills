@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "hydration-reminder",
   "code": "KCS-HYDRATE",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "apiVersion": 1,
   "minClientVersion": "5.2.3",
   "author": "Yus.",
@@ -20,7 +20,8 @@
     "pet.snapshot",
     "pet.meta",
     "storage.local",
-    "image.export"
+    "image.export",
+    "pet.reminder"
   ],
   "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/hydration-reminder",
   "window": {
@@ -39,8 +40,8 @@
     "en-US": "20 drink types, volume tracking, water & stretch reminders, dark theme — with your cat"
   },
   "description": {
-    "zh-CN": "一个轻量的本地喝水记录与健康提醒助手：内置白水、气泡水、柠檬水、蜂蜜水、茶、花茶、红茶、咖啡、牛奶、豆浆、酸奶、果汁、椰子水、苏打水、运动饮料、能量饮料、奶茶、可可、电解质水、汤等 20 种饮品（可展开/收起），每种可自定义容量（100–500ml），自动累计今日饮水量并按每日推荐目标（默认 2000ml，可按体重估算）显示进度；同时按你设置的间隔提醒喝水与起身，只在工作时段生效。界面支持浅色/深色/跟随系统主题与多款强调色。面板顶部实拍你此刻正在养的猫，点「记一杯」或「起身」打卡，并能一键导出带猫咪的高清分享图。全部数据只存本机隔离存储，纯离线运行，不联网、不读取任何按键内容。",
-    "en-US": "A lightweight local hydration tracker and wellness reminder: 20 built-in drink types (water, sparkling water, lemon water, honey water, tea, flower tea, black tea, coffee, milk, soy milk, yogurt, juice, coconut water, soda, sports drink, energy drink, milk tea, cocoa, electrolyte water, soup) with an expandable/collapsible picker and custom serving sizes (100–500ml). It totals your daily intake against a recommended goal (2000ml by default, estimable from body weight), reminds you to drink and stand up on your own schedule during work hours, and offers light/dark/system themes plus accent colors. The panel snapshots your current cat, logs drinks and breaks in one tap, tracks your streak, and exports a crisp share card. All data stays in local sandboxed storage, fully offline, with zero network access and no keystroke reading."
+    "zh-CN": "一个轻量的本地喝水记录与健康提醒助手：内置 20 种饮品与自定义容量（100–500ml）、每日饮水目标（可按体重估算）、浅色/深色主题与高清分享图导出。v1.1.0 全面适配 KuroCat v5.2.5 底部 Skill Dock 与后台托管提醒：猫旁小条常驻饮水发光进度条与免开窗一键「+1」记杯按钮（点一下直接记 250ml 并触发小猫开心与达标气泡），同时注册宿主后台「定时喝水（interval）」与「连续专注久坐起身（focus_streak）」双提醒，关掉大窗口照常在工作时段内喊你喝水和拉伸！全部数据只存本机隔离存储，纯离线零联网、不读取任何按键内容。",
+    "en-US": "A lightweight local hydration tracker and wellness reminder with 20 drink types, custom volumes (100–500ml), weight-based daily goals, dark/light themes, and HD share card export. Version 1.1.0 upgrades for KuroCat v5.2.5 Skill Dock & background reminders: a glowing hydration progress bar plus a window-closed '+1' quick button right beside your cat logs 250ml in one click (with live pet cheers & goal bubble), while host-managed interval (drink) and focus-streak (stand & stretch) reminders keep working during your set work hours even after closing the window. 100% local & offline."
   },
   "privacyNote": {
     "zh-CN": "100% 纯本地离线：仅保存提醒间隔、工作时段、主题与今日饮水/起身数字，猫的截图只在面板内显示、不落盘也不上传；不联网、不读取任何按键或窗口信息。",

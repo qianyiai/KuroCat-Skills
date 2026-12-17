@@ -19,9 +19,19 @@ const ALLOWED_PERMISSIONS = new Set([
   'activity.daily_stats',
   'pet.snapshot',
   'pet.meta',
+  'pet.memory',
+  'pet.react',
   'storage.local',
   'image.export',
   'pet.reminder',
+  'system.status',
+  'file.local',
+]);
+
+const API_V2_ONLY_PERMISSIONS = new Set([
+  'pet.react',
+  'system.status',
+  'file.local',
 ]);
 
 const FORBIDDEN_PATTERNS = [
@@ -39,7 +49,7 @@ const FORBIDDEN_PATTERNS = [
   { name: 'external script/link http(s)', re: /<(?:script|link|iframe|object|embed)\b[^>]*(?:src|href)\s*=\s*["']https?:/i },
 ];
 
-const MAX_PACK_BYTES = 512 * 1024; // 512 KB cap per skill package
+const MAX_PACK_BYTES = 2 * 1024 * 1024; // 2 MB cap per skill package
 
 function sha256Hex(str) {
   return crypto.createHash('sha256').update(str, 'utf8').digest('hex');
@@ -59,14 +69,58 @@ function auditText(fileLabel, text) {
   }
 }
 
+function resolveSafeLocalAsset(skillDir, relRef, expectedExt) {
+  const clean = relRef.trim();
+  assert(
+    clean.startsWith('./') && !clean.includes('..') && !clean.includes('\\') && !clean.includes('://'),
+    `${path.basename(skillDir)}: invalid local asset reference "${relRef}"`,
+  );
+  assert(
+    clean.toLowerCase().endsWith(expectedExt),
+    `${path.basename(skillDir)}: local asset "${relRef}" must end with ${expectedExt}`,
+  );
+  const abs = path.resolve(skillDir, clean);
+  const rel = path.relative(skillDir, abs);
+  assert(
+    rel && !rel.startsWith('..') && !path.isAbsolute(rel),
+    `${path.basename(skillDir)}: asset "${relRef}" escapes skill directory`,
+  );
+  assert(fs.existsSync(abs), `${path.basename(skillDir)}: referenced asset not found "${relRef}"`);
+  return { abs, rel: rel.replace(/\\/g, '/') };
+}
+
 function buildBundleHtml(skillDir, html, css, js) {
+  const dirLabel = path.basename(skillDir);
   let out = html;
-  const cssLinkRe = /<link\s+rel=["']stylesheet["']\s+href=["']\.\/style\.css["']\s*\/?>/i;
-  const jsScriptRe = /<script\s+src=["']\.\/skill\.js["']\s*><\/script>/i;
-  assert(cssLinkRe.test(out), `${path.basename(skillDir)}: index.html must include <link rel="stylesheet" href="./style.css" />`);
-  assert(jsScriptRe.test(out), `${path.basename(skillDir)}: index.html must include <script src="./skill.js"></script>`);
-  out = out.replace(cssLinkRe, () => `<style>\n${css.trim()}\n</style>`);
-  out = out.replace(jsScriptRe, () => `<script>\n${js.trim()}\n</script>`);
+  const cssLinkRe = /<link\s+rel=["']stylesheet["']\s+href=["'](\.\/[^"']+)["']\s*\/?>/gi;
+  const jsScriptRe = /<script\s+src=["'](\.\/[^"']+)["']\s*><\/script>/gi;
+
+  let sawMainCss = false;
+  out = out.replace(cssLinkRe, (_m, href) => {
+    if (href === './style.css') {
+      sawMainCss = true;
+      return `<style>\n${css.trim()}\n</style>`;
+    }
+    const { abs, rel } = resolveSafeLocalAsset(skillDir, href, '.css');
+    const content = fs.readFileSync(abs, 'utf8');
+    auditText(`${dirLabel}/${rel}`, content);
+    return `<style>\n${content.trim()}\n</style>`;
+  });
+
+  let sawMainJs = false;
+  out = out.replace(jsScriptRe, (_m, src) => {
+    if (src === './skill.js') {
+      sawMainJs = true;
+      return `<script>\n${js.trim()}\n</script>`;
+    }
+    const { abs, rel } = resolveSafeLocalAsset(skillDir, src, '.js');
+    const content = fs.readFileSync(abs, 'utf8');
+    auditText(`${dirLabel}/${rel}`, content);
+    return `<script>\n${content.trim()}\n</script>`;
+  });
+
+  assert(sawMainCss, `${dirLabel}: index.html must include <link rel="stylesheet" href="./style.css" />`);
+  assert(sawMainJs, `${dirLabel}: index.html must include <script src="./skill.js"></script>`);
   return out;
 }
 
@@ -102,7 +156,10 @@ function main() {
 
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
     assert(manifest.schemaVersion === 1, `${dirName}: schemaVersion must be 1`);
-    assert(manifest.apiVersion === 1, `${dirName}: apiVersion must be 1`);
+    assert(
+      manifest.apiVersion === 1 || manifest.apiVersion === 2,
+      `${dirName}: apiVersion must be 1 or 2`,
+    );
     assert(manifest.id === dirName, `${dirName}: manifest.id must match folder name`);
     assert(/^[a-z0-9][a-z0-9-]{2,48}$/.test(manifest.id), `${dirName}: invalid skill id`);
     assert(/^KCS-[A-Z0-9-]{3,32}$/.test(manifest.code), `${dirName}: invalid skill code "${manifest.code}"`);
@@ -116,6 +173,12 @@ function main() {
     assert(Array.isArray(manifest.permissions), `${dirName}: permissions must be an array`);
     for (const perm of manifest.permissions) {
       assert(ALLOWED_PERMISSIONS.has(perm), `${dirName}: unknown permission "${perm}"`);
+      if (API_V2_ONLY_PERMISSIONS.has(perm)) {
+        assert(
+          manifest.apiVersion >= 2,
+          `${dirName}: permission "${perm}" requires apiVersion: 2`,
+        );
+      }
     }
 
     const iconSvg = fs.readFileSync(iconPath, 'utf8').trim();

@@ -12,6 +12,10 @@
   // 只是让提醒"别错过"，不进账本、不影响计时基准。5 分钟 = 气泡消失后
   // 还有几分钟安静，不至于变成骚扰。
   var RENUDGE_MS = 5 * 60 * 1000;
+  // 宿主托管提醒（KuroCat v5.2.5 / Skill API v2）：关窗后由宿主按 interval 规则在桌宠头顶气泡催水。
+  // 窗口开着时：到点那一次交给宿主响，窗口这边只做卡内动画；5 分钟追催仍由卡内发。
+  var HOST_RULE_ID = 'water-nudge';
+  var HOST_FRESH_MS = 75 * 1000;
 
   // 心跳：每 60 秒落一次盘，用来判断"上次窗口是不是被关掉了"。
   // 只写一个时间戳，不动账本，也不影响计时。
@@ -44,6 +48,9 @@
       remindMet: '猫猫下班了',
       remindMetMeta: '明天再催你',
       remindNext: '{m} 分钟后',
+      hostRemindTitle: '该喝水啦',
+      hostRemindSub: '{ml} / {goal} ml · 点开记一杯',
+      hostRemindAction: '记一杯',
       dockUnit: '杯',
       dockDue: '该喝了',
       dockMet: '达标',
@@ -52,9 +59,9 @@
       detailsTitle: '今天的账本',
       detailsEmpty: '杯子干净得像新的',
       detailsFmt: '{n} 次 · {ml} ml',
-      detailsNote: '最小化窗口才能继续催 · 关窗口就停了（官方接口限制）',
-      remindOffArm: '关了就不催了。再点一次真关 —— 想继续的话，缩到最小化更稳。',
-      gapNotice: '窗口关了 {m} 分钟，猫猫在外面喊不动你',
+      detailsNote: '关窗后由宿主在桌宠头顶继续催 · 23:00–08:00 静音',
+      remindOffArm: '关了就不催了。再点一次真关。',
+      gapNotice: '窗口关了 {m} 分钟，猫猫在窗外也喊过你了',
       streakFmt: '连喝 {n} 天，猫猫服气',
       streakZero: '今天还没喝够',
       cupsFmt: '{d} / {t} 杯',
@@ -235,6 +242,9 @@
       remindMet: 'Cat is off duty',
       remindMetMeta: 'back tomorrow',
       remindNext: 'in {m} min',
+      hostRemindTitle: 'Time for a sip',
+      hostRemindSub: '{ml} / {goal} ml · open to log a glass',
+      hostRemindAction: 'Log a glass',
       dockUnit: 'cups',
       dockDue: 'time to sip',
       dockMet: 'goal met',
@@ -243,9 +253,9 @@
       detailsTitle: 'Today\u2019s ledger',
       detailsEmpty: 'Cup is untouched, like new',
       detailsFmt: '{n} sips · {ml} ml',
-      detailsNote: 'Minimize to keep nudges · closing stops them (host API limit)',
-      remindOffArm: 'Nudges stop here. Tap again to really turn off — minimizing is safer if you want to keep them.',
-      gapNotice: 'Window was closed for {m} min — the cat could not reach you',
+      detailsNote: 'Host keeps nudging from the cat once the card closes · quiet 23:00–08:00',
+      remindOffArm: 'Nudges stop here. Tap again to really turn off.',
+      gapNotice: 'Window was closed for {m} min — the cat also nudged you from outside',
       streakFmt: '{n}-day streak — cat approves',
       streakZero: 'Not enough yet today',
       cupsFmt: '{d} / {t} cups',
@@ -440,7 +450,10 @@
     badgeSel: '',
     badgePulse: '',
     pickKey: '',
-    trackFrom: ''
+    trackFrom: '',
+    hostSig: '',
+    hostRuleOn: false,
+    hostFiredAt: 0
   };
 
   function $(id) {
@@ -1344,6 +1357,7 @@
 
 
   function renderReminder() {
+    syncHostReminder();
     var d = dict();
     var enabled = !!state.prefs.reminderEnabled;
     $('chk-remind').checked = enabled;
@@ -1522,6 +1536,7 @@
 
   function tick() {
     var now = Date.now();
+    refreshHostFired();
     if (
       state.prefs.reminderEnabled &&
       ensureDay().ml < goalMl() &&
@@ -1529,7 +1544,9 @@
       now >= nextDueAt() &&
       now - (state.lastNudgeAt || 0) >= RENUDGE_MS
     ) {
-      fireNudge();
+      // 宿主规则在附近（刚响过或马上要响）时，头顶气泡让给宿主，窗口这边只做卡内动画；
+      // 没响的 5 分钟追催仍由卡内补一个头顶气泡。
+      fireNudge(!hostWillOrDidFire(now));
       // 只记"这次催过"，不动 lastActionAt：没喝就一直算超时，
       // 每 5 分钟再催一次，直到真的打卡（以前的写法一催就把计时推后一整轮，
       // 等于催完就放你走了）。
@@ -1553,10 +1570,141 @@
   // 关窗后重新打开：如果正好是"该催没催"的那一段，说一句实话，别装作没事。
   function checkGap() {
     if (!state.hbAt || !state.prefs.reminderEnabled) return;
+    // 宿主托管提醒生效期间，关窗后猫猫仍在外面按时催过，不再说"喊不动你"
+    if (hostReminderApi()) return;
     var gap = Date.now() - state.hbAt;
     if (gap < GAP_MIN_MS) return;
     if (Date.now() < nextDueAt()) return;
     showToast(fmt(dict().gapNotice, { m: Math.round(gap / 60000) }));
+  }
+
+  /* ---------- host-managed reminder (Skill API v2, v5.2.5+) ---------- */
+
+  function hostReminderApi() {
+    var ks = window.KuroSkill;
+    if (!ks || !ks.reminder || typeof ks.reminder.set !== 'function') return null;
+    return ks.reminder;
+  }
+
+  function hhmmNow() {
+    var d = new Date();
+    return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  function hostIntervalMin() {
+    return clamp(Number(state.prefs.intervalMin) || 45, 10, 240);
+  }
+
+  // 达标后让宿主静默到次日 08:00。静默起点取今天最后一次打卡的时间，落盘后保持稳定，
+  // 避免每过一分钟就重写一次规则（upsert 对相同日程不会重置 lastFiredAt）。
+  function metQuietStart() {
+    var day = ensureDay();
+    if (day.log && day.log.length) {
+      var last = day.log[day.log.length - 1].t;
+      if (/^\d{2}:\d{2}$/.test(last)) return last;
+    }
+    return hhmmNow();
+  }
+
+  function hostRuleSpec() {
+    if (!state.prefs.reminderEnabled) return null;
+    var d = dict();
+    var goal = goalMl();
+    var ml = ensureDay().ml;
+    var met = ml >= goal;
+    return {
+      id: HOST_RULE_ID,
+      kind: 'interval',
+      enabled: true,
+      intervalMinutes: hostIntervalMin(),
+      quietStart: met ? metQuietStart() : pad2(QUIET_START_HOUR) + ':00',
+      quietEnd: pad2(QUIET_END_HOUR) + ':00',
+      title: d.hostRemindTitle,
+      sub: fmt(d.hostRemindSub, { ml: num(ml), goal: num(goal) }),
+      icon: '\uD83D\uDCA7',
+      accent: 'violet',
+      actionLabel: d.hostRemindAction,
+      ttlMs: 14000,
+      reaction: 'curious',
+      sfx: 'notice'
+    };
+  }
+
+  // 把当前状态同步成宿主的一条 interval 规则：
+  // 关闭提醒 → 删除规则；正常 → 23:00–08:00 静默、按饮水间隔提醒；
+  // 今日达标 → 规则静默窗改成「末次打卡 → 次日 08:00」，当晚不催，次日 08:00 恢复。
+  // 每次需要重锚（打卡/撤销/改间隔/改目标）都 remove + set：宿主对相同日程的 upsert
+  // 不会重置 lastFiredAt，只有新建规则才会把下一次提醒锚在"现在 + 间隔"。
+  function syncHostReminder() {
+    var rem = hostReminderApi();
+    if (!rem) return;
+    var desired = null;
+    try { desired = hostRuleSpec(); } catch (e) { desired = null; }
+    var sig = '';
+    try { sig = desired ? JSON.stringify(desired) : 'off'; } catch (e) { sig = ''; }
+    if (!sig || sig === state.hostSig) return;
+    state.hostSig = sig;
+    try {
+      if (!desired) {
+        state.hostRuleOn = false;
+        var r0 = rem.remove(HOST_RULE_ID);
+        if (r0 && typeof r0.catch === 'function') {
+          r0.catch(function () { state.hostSig = ''; });
+        }
+        return;
+      }
+      state.hostRuleOn = true;
+      // 新建规则的 last_fired_at = 当前时间，本地同步记下，用来估算下一次宿主触发时刻
+      state.hostFiredAt = Date.now();
+      var r1 = rem.remove(HOST_RULE_ID);
+      var chain = r1 && typeof r1.then === 'function'
+        ? r1.then(function () { return rem.set(desired); })
+        : rem.set(desired);
+      if (chain && typeof chain.catch === 'function') {
+        chain.catch(function () {
+          state.hostSig = '';
+          state.hostRuleOn = false;
+        });
+      }
+    } catch (e) {
+      state.hostSig = '';
+      state.hostRuleOn = false;
+    }
+  }
+
+  function refreshHostFired() {
+    var rem = hostReminderApi();
+    if (!rem || typeof rem.list !== 'function') return;
+    try {
+      var p = rem.list();
+      if (!p || typeof p.then !== 'function') return;
+      p.then(function (rules) {
+        if (!Array.isArray(rules)) return;
+        var found = null;
+        for (var i = 0; i < rules.length; i++) {
+          if (rules[i] && rules[i].id === HOST_RULE_ID) { found = rules[i]; break; }
+        }
+        if (!found) {
+          if (state.hostRuleOn) {
+            state.hostRuleOn = false;
+            state.hostSig = '';
+          }
+          return;
+        }
+        state.hostRuleOn = true;
+        var at = Number(found.lastFiredAt) || 0;
+        if (at > 0 && at * 1000 > state.hostFiredAt) state.hostFiredAt = at * 1000;
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  // 宿主在附近（刚响过或马上要响）时，窗口这边不重复发头顶气泡。
+  function hostWillOrDidFire(now) {
+    if (!hostReminderApi() || !state.hostRuleOn) return false;
+    if (state.hostFiredAt && now - state.hostFiredAt < HOST_FRESH_MS) return true;
+    if (!state.hostFiredAt) return false;
+    var expected = state.hostFiredAt + hostIntervalMin() * 60000;
+    return now >= expected - 3000 && now <= expected + 25000;
   }
 
   var dockSig = '';
@@ -1574,7 +1722,8 @@
     var badge = met ? d.dockMet || '' : overdue ? d.dockDue || '' : '';
     var accent = met ? 'lime' : overdue ? 'amber' : 'violet';
     var tip = num(ml) + ' / ' + num(goal) + ' ml';
-    var sig = filled + '/' + total + '|' + badge + '|' + accent + '|' + tip;
+    var progress = Math.round(clamp(goal > 0 ? ml / goal : 0, 0, 1) * 1000) / 1000;
+    var sig = filled + '/' + total + '|' + badge + '|' + accent + '|' + tip + '|' + progress;
     if (sig === dockSig) return;
     dockSig = sig;
     try {
@@ -1583,7 +1732,8 @@
         unit: d.dockUnit || '',
         badge: badge,
         accent: accent,
-        tooltip: tip
+        tooltip: tip,
+        progress: progress
       });
       if (res && typeof res.catch === 'function') res.catch(function () {});
     } catch (e) {}
@@ -1614,14 +1764,14 @@
     } catch (e) {}
   }
 
-  function fireNudge() {
+  function fireNudge(showTopBubble) {
     var day = ensureDay();
     day.nudge = (Number(day.nudge) || 0) + 1;
     saveStore();
     var el = $('cat-bubble');
     el.dataset.locked = '1';
     el.textContent = pickBubble();
-    skillBubble(el.textContent);
+    if (showTopBubble !== false) skillBubble(el.textContent);
     el.classList.remove('pop');
     void el.offsetWidth;
     el.classList.add('pop');

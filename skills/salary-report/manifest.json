@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "id": "salary-report",
   "code": "KCS-SALARY",
-  "version": "1.0.1",
+  "version": "2.5.3",
   "apiVersion": 1,
-  "minClientVersion": "5.2.3",
+  "minClientVersion": "5.2.5",
   "author": "mizyukuatu",
   "authorUrl": "https://github.com/mizyukuatu",
   "license": "MIT",
@@ -21,13 +21,13 @@
     "pet.snapshot",
     "storage.local"
   ],
-  "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/salary-report",
+  "sourceUrl": "https://github.com/mizyukuatu/kurocat-salary",
   "window": {
     "width": 420,
     "height": 680,
     "resizable": true,
-    "minWidth": 360,
-    "minHeight": 560
+    "minWidth": 340,
+    "minHeight": 460
   },
   "name": {
     "zh-CN": "今日工资",
@@ -42,10 +42,10 @@
     "ja-JP": "給料が秒単位で増えていく。今日稼いだものも一目で"
   },
   "description": {
-    "zh-CN": "在本地按秒计算今天已经赚到的工资：支持日薪与月薪、自定义上下班时间、午休不计薪、加班倍率、发薪日与工作日。展开还能看到时薪、本月累计、距发薪日，以及「今天赚到了一顿火锅」这类心愿单提示和每小时轮换的毒鸡汤。面板顶部会实时拍下你此刻正在养的猫（含皇冠、饰品、键盘），一起看着工资往上跳。全部参数只存在本机，纯离线计算，不联网。【怎么显示/隐藏】右键桌面小猫 → 切到「互动」→ 在「互动技能」里点「今日工资」就会弹出面板；点面板右上角 × 或直接关窗口即可隐藏。桌面浮层版则是双击小猫来显示 / 隐藏。",
-    "zh-TW": "在本機按秒計算今天已經賺到的薪水：支援日薪與月薪、自訂上下班時間、午休不計薪、加班倍率、發薪日與工作日。展開還能看到時薪、本月累計、距發薪日，以及「今天賺到了一頓火鍋」這類心願單提示。所有參數只存在本機，純離線計算。",
-    "en-US": "Counts your pay in real time, second by second: daily or monthly salary, custom work hours, unpaid lunch break, overtime multiplier, payday and workdays. Expand to see hourly rate, month-to-date, days until payday, and what today's earnings could already buy. The panel also snapshots your current cat (crown, accessories and keyboard included) so you can watch the number climb together. Everything stays on your machine and works fully offline. To show or hide it: right-click the cat → \"Interact\" tab → click \"Salary Meter\" under Skills; close the window (×) to hide it again. On the desktop overlay version, double-click the cat to show or hide it.",
-    "ja-JP": "今日すでに稼いだ給料を秒単位で計算します。日給・月給、勤務時間、昼休み除外、残業倍率、給料日、勤務曜日に対応。時給・今月累計・給料日までの日数、そして「今日は映画一回分稼げた」などの達成表示も。設定はすべて端末内に保存され、完全オフラインで動作します。"
+    "zh-CN": "纯插件版（不改动 KuroCat 客户端）：按秒计薪，支持日薪/月薪、自定义上下班时间与午休、加班倍率、发薪日与工作日。面板显示金额、状态、倒计时、上班进度、时薪/本月累计/距发薪日/今日日薪、心愿进度与毒鸡汤；猫头气泡可按「每小时/每 30 分钟/每 2 小时」提醒当前金额与进度，赚到心愿礼物时也会弹气泡（均可在设置里开关）。底部铭牌常驻「¥金额 + 状态 + 原生进度条」（KuroCat 5.2.5+ dock progress API，每秒推送），随主题换色。全部本地离线计算。",
+    "zh-TW": "純外掛版（不改動 KuroCat 客戶端）：按秒計薪，支援日薪/月薪、自訂上下班時間與午休、加班倍率、發薪日與工作日。面板顯示金額、狀態、倒數、上班進度、時薪/本月累計/距發薪日/今日日薪；貓頭氣泡可依「每小時/每 30 分鐘/每 2 小時」提醒金額與進度，賺到心願禮物也會彈（皆可在設定中開關）。底部銘牌常駐「¥金額 + ▰▱ 進度條」並隨主題換色，全部離線計算。",
+    "en-US": "Pure plugin build (no client changes): per-second pay with daily/monthly salary, custom hours, unpaid lunch, overtime multiplier, payday and workdays. The panel shows amount, state, countdown, work progress, hourly rate, month-to-date, days to payday, wish progress and a rotating quote. The cat bubble can remind you hourly / every 30 min / every 2 h with the live amount and progress, and pops when a wish-list gift is earned (both toggleable in Settings). The bottom nameplate pins the live amount + state + native progress bar (KuroCat 5.2.5+ dock progress API, pushed every second), themed with the accent. 100% local and offline.",
+    "ja-JP": "クライアント改変なしの純プラグイン版：秒単位の給与計算（日給/月給、勤務時間、昼休み除外、残業倍率、給料日、勤務曜日）。パネルには金額・状態・カウントダウン・進捗・時給・今月累計・給料日まで・願いリストを表示。猫のバブルは 1時間/30分/2時間 ごとの通知と願い達成時に表示（設定でオン/オフ）。下部ネームプレートは金額＋▰▱ブロック進捗バーを常時表示。完全ローカル・オフライン。"
   },
   "privacyNote": {
     "zh-CN": "100% 本地离线：工资参数只写入技能自身的隔离存储，猫的截图只在面板内显示、不落盘也不上传。不联网、不读取任何按键或窗口信息。",

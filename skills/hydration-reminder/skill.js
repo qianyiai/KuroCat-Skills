@@ -527,6 +527,179 @@
     inp = $('in-weight'); if (inp) inp.value = state.settings.weight ? state.settings.weight : '';
   }
 
+  var dockSig = '';
+  var hostReminderSig = '';
+
+  function dockCounterKey() {
+    return 'dock_cups_' + todayIsoLocal();
+  }
+
+  function goalCupCount() {
+    var goal = Math.max(500, Number(state.settings.goal) || 2000);
+    return Math.max(1, Math.ceil(goal / 250));
+  }
+
+  function showCatBubble(title, sub, icon, accent) {
+    var ks = window.KuroSkill;
+    if (!ks || !ks.bubble || typeof ks.bubble.show !== 'function') return;
+    try {
+      var res = ks.bubble.show({
+        title: title,
+        sub: sub || '',
+        icon: icon || '💧',
+        actionLabel: state.lang === 'zh' ? '去打卡' : 'Log now',
+        accent: accent || 'sky',
+        ttlMs: 14000
+      });
+      if (res && typeof res.catch === 'function') res.catch(function () {});
+    } catch (e) {}
+  }
+
+  function syncHostReminders() {
+    var ks = window.KuroSkill;
+    if (!ks || !ks.reminder || typeof ks.reminder.set !== 'function') return;
+    var zh = state.lang === 'zh';
+    var goal = Math.max(500, Number(state.settings.goal) || 2000);
+    var ml = Number(state.today.waterMl) || 0;
+    var met = ml >= goal;
+    var drinkMin = Math.max(5, Math.min(240, Number(state.settings.drinkMin) || 45));
+    var standMin = Math.max(5, Math.min(240, Number(state.settings.standMin) || 60));
+    var qStart = state.settings.workEnd || '18:00';
+    var qEnd = state.settings.workStart || '09:00';
+    var sig = [met ? '1' : '0', drinkMin, standMin, qStart, qEnd, zh ? 'zh' : 'en', state.today.servings || 0].join('|');
+    if (sig === hostReminderSig) return;
+    hostReminderSig = sig;
+    try {
+      if (met) {
+        if (typeof ks.reminder.remove === 'function') {
+          var rm = ks.reminder.remove('hydrate-drink');
+          if (rm && typeof rm.catch === 'function') rm.catch(function () {});
+        }
+      } else {
+        var r1 = ks.reminder.set({
+          id: 'hydrate-drink',
+          kind: 'interval',
+          enabled: true,
+          intervalMinutes: drinkMin,
+          quietStart: qStart,
+          quietEnd: qEnd,
+          title: zh ? '该喝水啦 💧' : 'Time for some water 💧',
+          sub: zh
+            ? '今日已喝 ' + ml + ' / ' + goal + ' ml · 点小条旁 +1 就能记杯'
+            : ml + ' / ' + goal + ' ml today · tap +1 on the dock',
+          icon: '🥤',
+          accent: 'sky',
+          actionLabel: zh ? '记一杯' : 'Log cup',
+          ttlMs: 14000,
+          reaction: 'curious',
+          sfx: 'notice'
+        });
+        if (r1 && typeof r1.catch === 'function') r1.catch(function () {});
+      }
+      var r2 = ks.reminder.set({
+        id: 'hydrate-stand',
+        kind: 'focus_streak',
+        enabled: true,
+        thresholdMinutes: standMin,
+        quietStart: qStart,
+        quietEnd: qEnd,
+        title: zh ? '久坐啦，起来伸个懒腰 🚶' : 'Time to stand & stretch 🚶',
+        sub: zh
+          ? '已连续专注超过 ' + standMin + ' 分钟，活动一下肩颈吧'
+          : 'Focused for ' + standMin + '+ min — take a quick stretch',
+        icon: '🚶',
+        accent: 'amber',
+        actionLabel: zh ? '已起身' : 'Stretched',
+        ttlMs: 15000,
+        reaction: 'stretch',
+        sfx: 'notice'
+      });
+      if (r2 && typeof r2.catch === 'function') r2.catch(function () {});
+    } catch (e) {}
+  }
+
+  function syncDock(force) {
+    syncHostReminders();
+    var ks = window.KuroSkill;
+    if (!ks || !ks.dock || typeof ks.dock.set !== 'function') return;
+    var zh = state.lang === 'zh';
+    var goal = Math.max(500, Number(state.settings.goal) || 2000);
+    var ml = Number(state.today.waterMl) || 0;
+    var servings = Math.max(0, Math.floor(Number(state.today.servings) || 0));
+    var totalCups = goalCupCount();
+    var met = ml >= goal;
+    var prog = Math.max(0, Math.min(1, ml / goal));
+    var cKey = dockCounterKey();
+    var badge = met ? (zh ? '已达标' : 'Goal!') : ml + 'ml';
+    var accent = met ? 'lime' : 'violet';
+    var tip = (zh ? '今日饮水 ' : 'Today ') + ml + ' / ' + goal + ' ml · ' + (zh ? '起身 ' : 'Stands ') + (state.today.stand || 0);
+    var sig = [servings, totalCups, badge, accent, prog.toFixed(2), cKey, tip].join('|');
+    if (!force && sig === dockSig) return;
+    dockSig = sig;
+    var payload = {
+      value: servings + '/' + totalCups,
+      unit: zh ? '杯' : 'cups',
+      badge: badge,
+      accent: accent,
+      tooltip: tip
+    };
+    if (ks.dock.supportsProgress) {
+      payload.progress = prog;
+    }
+    if (ks.dock.supportsQuickAction) {
+      payload.quickAction = {
+        id: 'log-water',
+        label: '+1',
+        tooltip: zh ? '记一杯白水（250ml，无需开窗）' : 'Log 250ml water (no window needed)',
+        reaction: 'happy',
+        sfx: 'chime',
+        counter: {
+          storageKey: cKey,
+          delta: 1,
+          min: 0,
+          max: Math.max(totalCups * 2, 24),
+          format: '{value}/' + totalCups,
+          unit: zh ? '杯' : 'cups',
+          goalValue: totalCups,
+          goalBubble: {
+            icon: '🥤',
+            title: zh ? '今日补水目标达成！' : 'Daily hydration goal reached!',
+            sub: zh ? '已喝满目标水量，别忘了偶尔起身拉伸~' : 'Water goal met — remember to stretch too~',
+            accent: 'lime',
+            ttlMs: 12000
+          }
+        }
+      };
+    }
+    try {
+      var res = ks.dock.set(payload);
+      if (res && typeof res.catch === 'function') res.catch(function () {});
+    } catch (e) {}
+  }
+
+  function applyQuickWaterCups(diff, showFeedback) {
+    if (diff <= 0) return;
+    rollDayIfNeeded();
+    var count = Math.min(24, Math.floor(diff));
+    var now = new Date();
+    var mins = now.getHours() * 60 + now.getMinutes();
+    if (!state.today.log) state.today.log = [];
+    for (var i = 0; i < count; i++) {
+      state.today.waterMl += 250;
+      state.today.servings += 1;
+      state.today.log.push({ id: 'water', amount: 250, t: mins });
+    }
+    if (state.today.log.length > 8) state.today.log = state.today.log.slice(-8);
+    state.drinkDueAt = Date.now() + state.settings.drinkMin * MINUTE_MS;
+    markActive();
+    persist();
+    renderAll();
+    if (showFeedback) {
+      var drink = findDrink('water');
+      showToast(fmt(dict().toastLogged, { name: drinkName(drink), ml: count * 250 }));
+    }
+  }
+
   function renderAll() {
     applyI18n();
     applyTheme();
@@ -538,6 +711,7 @@
     renderCountdown();
     renderSettingsInputs();
     renderThemeControls();
+    syncDock(false);
   }
 
   function showToast(msg) {
@@ -565,6 +739,9 @@
       streak: state.streak,
       lastActiveDay: state.lastActiveDay
     };
+    try {
+      window.KuroSkill.storage.set(dockCounterKey(), Math.max(0, Math.floor(Number(state.today.servings) || 0))).catch(function () {});
+    } catch (e) {}
     window.KuroSkill.storage.set(STORAGE_KEY, payload).catch(function () {});
   }
 
@@ -636,11 +813,25 @@
       state.drinkDueAt = now + state.settings.drinkMin * MINUTE_MS;
       showToast(dict().toastDrink);
       flashCard('card-drink');
+      showCatBubble(
+        dict().toastDrink,
+        state.lang === 'zh'
+          ? '今日已喝 ' + (state.today.waterMl || 0) + ' / ' + (state.settings.goal || 2000) + ' ml'
+          : (state.today.waterMl || 0) + ' / ' + (state.settings.goal || 2000) + ' ml today',
+        '🥤',
+        'sky'
+      );
     }
     if (state.standDueAt && now >= state.standDueAt) {
       state.standDueAt = now + state.settings.standMin * MINUTE_MS;
       showToast(dict().toastStand);
       flashCard('card-stand');
+      showCatBubble(
+        dict().toastStand,
+        state.lang === 'zh' ? '站起来活动一下肩颈，喝口水更精神~' : 'Stretch your shoulders and take a quick break~',
+        '🚶',
+        'amber'
+      );
     }
   }
 
@@ -892,14 +1083,35 @@
           if (typeof saved.lastActiveDay === 'string') state.lastActiveDay = saved.lastActiveDay;
         }
         rollDayIfNeeded();
+        return window.KuroSkill.storage
+          .get(dockCounterKey())
+          .catch(function () { return null; })
+          .then(function (rawCups) {
+            var cur = Math.max(0, Math.floor(Number(state.today.servings) || 0));
+            var dockCups = typeof rawCups === 'number' && isFinite(rawCups) ? Math.floor(rawCups) : -1;
+            if (dockCups > cur) {
+              applyQuickWaterCups(dockCups - cur, false);
+            }
+          });
+      })
+      .then(function () {
         resetTimers();
         state.wasInWindow = isInWorkWindow();
         persist();
         renderAll();
+        syncDock(true);
         startTicker();
         refreshCatSnapshot();
         if (window.KuroSkill.on) {
           window.KuroSkill.on('pet-changed', function () { refreshCatSnapshot(); });
+          window.KuroSkill.on('dock-action', function (payload) {
+            if (!payload || payload.actionId !== 'log-water') return;
+            var cur = Math.max(0, Math.floor(Number(state.today.servings) || 0));
+            var next = typeof payload.value === 'number' && isFinite(payload.value) ? Math.floor(payload.value) : cur + 1;
+            if (next > cur) {
+              applyQuickWaterCups(next - cur, true);
+            }
+          });
         }
       })
       .catch(function () {

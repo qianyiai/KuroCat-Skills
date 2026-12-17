@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "slack-countdown",
   "code": "KCS-SLACK-COUNTDOWN",
-  "version": "1.0.1",
+  "version": "1.2.0",
   "apiVersion": 1,
   "minClientVersion": "5.2.3",
   "author": "半夏",
@@ -55,9 +55,9 @@
     "de-DE": "Wie lange bis Feierabend und wie viel du heute schon verdient hast, auf den Cent"
   },
   "description": {
-    "zh-CN": "在本机设好上班时间、下班时间和日薪，界面一边倒计时到点，一边按「日薪 ÷ 当日工时秒数」算出每秒工资，从上班那一刻开始累加，金额四舍五入到分、每秒刷新，到点后定格在整日薪；到点时还会弹一次本地提醒叫你别忘了收工。同时用宿主统计的今日键鼠总量算出一个 0-100 的摸鱼指数：打得越少、干得越轻松，指数越高，猫的反应也跟着变——从「今天真干了不少活」一路到「摸得理直气壮」。今日键鼠数字同步展示，下午茶时段点开看一眼，知道自己今天忙到什么程度、挣到了几块几毛。可以把这天的摸鱼战报导出成 PNG。全部本地离线，只读汇总数字，日薪只存在本机隔离存储。",
-    "zh-TW": "在本機設好上班時間、下班時間和日薪，介面一邊倒數到點，一邊按「日薪 ÷ 當日工時秒數」算出每秒工資，從上班那一刻開始累加，金額四捨五入到分、每秒刷新，到點後定格在整日薪；到點時還會彈一次本機提醒叫你别忘了收工。同時用宿主統計的今日鍵鼠總量算出一個 0-100 的摸魚指數：打得越少、幹得越輕鬆，指數越高，貓的反應也跟著變——從「今天真幹了不少活」一路到「摸得理直氣壯」。今日鍵鼠數字同步展示，下午茶時段點開看一眼，知道自己今天忙到什麼程度、掙到了幾塊幾毛。可以把這天的摸魚戰報匯出成 PNG。全部本機離線，只讀匯總數字，日薪只存在本機隔離儲存。",
-    "en-US": "Set your clock-in time, clock-out time and daily pay locally: the app counts down to clock-out while dividing your daily pay by the length of your shift to get a per-second rate, adding it up from the moment you clock in, rounding to the cent and refreshing every second, then freezing at the full daily pay once the shift is over. It fires one local nudge at clock-out so you actually stop working. Meanwhile the host's daily keystroke and click totals become a 0-100 slack index: the fewer keys you hit, the higher your slack, and your cat reacts along a scale from \"you really worked today\" to \"unapologetically slacking\". Today's counts are shown live, and the daily report exports as a PNG. Fully local, only aggregated numbers; your daily pay stays in local isolated storage.",
+    "zh-CN": "在本机设好上班时间、下班时间和日薪，界面一边倒计时到点，一边按「日薪 ÷ 当日工时秒数」算出每秒工资并结合今日键鼠总量计算 0-100 摸鱼指数，支持导出摸鱼战报 PNG。v1.2.0 基于半夏 v1.1.0 进一步适配 KuroCat v5.2.5 底部 Skill Dock：上班时段猫旁小条支持关窗原生下班倒数、工时发光进度条与今日已挣金额徽章（到点自动弹出日薪落袋气泡并切换为绿标「已下班」），摸鱼指数跨档同样会冒泡提醒，气泡与小条开关均可独立控制。全部本地离线，只读汇总数字，日薪仅存在本机隔离存储。",
+    "zh-TW": "在本機設好上班時間、下班時間和日薪，介面一邊倒數到點，一邊按秒累加今日已掙工資並計算 0-100 摸魚指數，支援匯出摸魚戰報 PNG。v1.2.0 全面適配 KuroCat v5.2.5 底部 Skill Dock：關窗照常下班倒數、工時發光進度條與已掙金額徽章，到點自動彈收工氣泡。全部本機離線，只讀匯總數字。",
+    "en-US": "Set your clock-in time, clock-out time and daily pay locally: counts down to clock-out, accrues per-second daily pay, computes a 0-100 slack index from daily input counts, and exports a PNG report. Version 1.2.0 builds on v1.1.0 for KuroCat v5.2.5 Skill Dock: live window-closed clock-out countdown, glowing workday progress bar, accrued pay badge, automatic clock-out celebration bubble & Off-Work handoff, plus slack-band bubbles (bubble & dock toggles at the bottom). 100% local & offline.",
     "ja-JP": "退勤時刻をローカルに設定すると、その時刻までカウントダウンし、終了時にローカル通知で「もう仕事を終えていい」と教えてくれます。さらにホストが集計した今日のキー入力・クリック合計から 0〜100 のサボり指数を算出。打鍵が少ないほど指数は上がり、猫の反応も「今日はかなり働いた」から「堂々とサボっている」まで変化します。出勤・退勤時刻と日給を入力すると、日給÷勤務秒数で1秒あたりの給与を計算し、出勤からの累積額を1円単位に四捨五入して毎秒更新、退勤時に日給で確定します。今日の数値もリアルタイム表示。戦報は PNG で書き出せます。",
     "ko-KR": "퇴근 시간을 로컬에 설정하면 그때까지 카운트다운하고, 종료 시 로컬 알림으로 일을 마치라고 알려 줍니다. 호스트가 집계한 오늘의 키 입력·클릭 합계로 0~100 몰래 쉬기 지수를 계산합니다. 입력이 적을수록 지수가 높아지고 고양이 반응도 \"오늘 많이 일했네\"에서 \"뻔뻔하게 놀고 있네\"까지 바뀝니다. 출근·퇴근 시각과 일당을 입력하면 초당 급여를 계산해 출근부터 누적 금액을 1원 단위로 반올림해 매초 보여 주고, 퇴근 시 일당으로 확정됩니다. 오늘 수치도 실시간 표시, 전적은 PNG로 내보낼 수 있습니다.",
     "es-ES": "Configura tu hora de salida en local y la app cuenta atrás hasta ella, con un aviso local para que dejes de trabajar. Mientras tanto, los totales diarios de teclas y clics del host se convierten en un índice de relax de 0 a 100: menos pulsaciones, más relax, y tu gato reacciona desde «hoy trabajaste de verdad» hasta «descanso descarado». Además, con tu hora de entrada, salida y el jornal diario, calcula el sueldo por segundo y muestra lo ya ganado redondeado al céntimo. Los números del día se muestran en vivo y el informe se exporta en PNG.",

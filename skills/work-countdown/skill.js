@@ -10,7 +10,11 @@
     today: null,
     locale: 'zh-CN',
     petName: 'KuroCat',
-    timer: null
+    timer: null,
+    lastDockKey: '',
+    lastDockPhase: '',
+    lastProgressBucket: -1,
+    notifiedOffDate: ''
   };
 
   function copy(obj) {
@@ -59,6 +63,199 @@
   function nowMinutes() {
     var d = new Date();
     return d.getHours() * 60 + d.getMinutes();
+  }
+
+  function todayIso() {
+    var d = new Date();
+    var p = function (n) { return n < 10 ? '0' + n : '' + n; };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+
+  function isZh() {
+    return String(state.locale || 'zh-CN').toLowerCase().indexOf('zh') === 0;
+  }
+
+  function todayTsAt(minutes) {
+    var d = new Date();
+    d.setHours(Math.floor(minutes / 60), minutes % 60, 0, 0);
+    return d.getTime();
+  }
+
+  function fmtHMS(ms) {
+    var total = Math.max(0, Math.ceil(ms / 1000));
+    var h = Math.floor(total / 3600);
+    var m = Math.floor((total % 3600) / 60);
+    var s = total % 60;
+    var p = function (n) { return n < 10 ? '0' + n : '' + n; };
+    return h > 0 ? h + ':' + p(m) + ':' + p(s) : p(m) + ':' + p(s);
+  }
+
+  function buildOffBubble(startText, endText) {
+    if (!state.cfg.remind) return undefined;
+    var zh = isZh();
+    return {
+      icon: '🎉',
+      title: zh ? '到点下班啦！' : 'Clock-out time!',
+      sub: zh ? '今天 ' + startText + ' - ' + endText + ' 顺利收工' : startText + ' - ' + endText + ' shift complete',
+      actionLabel: zh ? '看今日活跃' : 'View stats',
+      accent: 'lime',
+      ttlMs: 25000
+    };
+  }
+
+  function syncDock(force) {
+    var k = api();
+    if (!k || !k.dock || typeof k.dock.set !== 'function') return;
+    var startMin = toMin(state.cfg.start);
+    var endMin = toMin(state.cfg.end);
+    if (startMin === null) startMin = toMin(DEFAULT_CFG.start);
+    if (endMin === null) endMin = toMin(DEFAULT_CFG.end);
+    if (endMin <= startMin) endMin = startMin + 60;
+
+    var startText = toHHMM(startMin);
+    var endText = toHHMM(endMin);
+    var startTs = todayTsAt(startMin);
+    var endTs = todayTsAt(endMin);
+    var now = Date.now();
+    var zh = isZh();
+    var supportsCountdown = !!k.dock.supportsCountdown;
+    var supportsProgress = !!k.dock.supportsProgress;
+
+    var phase = now < startTs ? 'before' : now >= endTs ? 'off' : 'working';
+    var progress = phase === 'off' ? 1 : phase === 'before' ? 0 : Math.max(0, Math.min(1, (now - startTs) / Math.max(1, endTs - startTs)));
+    var progBucket = Math.floor(progress * 20);
+
+    if (
+      !force &&
+      supportsCountdown &&
+      phase === state.lastDockPhase &&
+      (phase === 'off' || !supportsProgress || progBucket === state.lastProgressBucket)
+    ) {
+      return;
+    }
+
+    var payload;
+    if (phase === 'before') {
+      payload = {
+        value: fmtHMS(startTs - now),
+        unit: zh ? '上班' : 'start',
+        badge: zh ? '待上班' : 'Soon',
+        accent: 'violet',
+        tooltip: zh ? '今天 ' + startText + ' 上班 · ' + endText + ' 收工' : 'Starts ' + startText + ' · Ends ' + endText
+      };
+      if (supportsProgress) payload.progress = 0;
+      if (supportsCountdown) {
+        payload.countdownTo = startTs;
+        payload.onFinishNext = {
+          value: fmtHMS(endTs - startTs),
+          unit: zh ? '下班' : 'left',
+          badge: zh ? '工作中' : 'Work',
+          accent: 'amber',
+          tooltip: zh ? '预计 ' + endText + ' 收工 · 点击查看下班倒计时' : 'Clock-out ' + endText + ' · Click to open',
+          progress: 0,
+          countdownTo: endTs,
+          onFinish: 'keep',
+          onFinishBubble: buildOffBubble(startText, endText)
+        };
+      }
+    } else if (phase === 'working') {
+      payload = {
+        value: fmtHMS(endTs - now),
+        unit: zh ? '下班' : 'left',
+        badge: zh ? '工作中' : 'Work',
+        accent: 'amber',
+        tooltip: zh ? '预计 ' + endText + ' 收工 · 已完成 ' + Math.round(progress * 100) + '%' : 'Clock-out ' + endText + ' · ' + Math.round(progress * 100) + '%'
+      };
+      if (supportsProgress) payload.progress = progress;
+      if (supportsCountdown) {
+        payload.countdownTo = endTs;
+        var offBubble = buildOffBubble(startText, endText);
+        if (offBubble) payload.onFinishBubble = offBubble;
+        payload.onFinishNext = {
+          value: zh ? '已下班' : 'Off work',
+          badge: zh ? '收工啦' : 'Done',
+          accent: 'lime',
+          progress: 1,
+          tooltip: zh ? '今天已收工 · 点击查看今日活跃' : 'Shift done · Click to view stats'
+        };
+      }
+    } else {
+      payload = {
+        value: zh ? '已下班' : 'Off work',
+        badge: zh ? '收工啦' : 'Done',
+        accent: 'lime',
+        tooltip: zh ? '今天 ' + startText + ' - ' + endText + ' 已走完 · 点击查看今日活跃' : 'Shift ' + startText + ' - ' + endText + ' complete'
+      };
+      if (supportsProgress) payload.progress = 1;
+      if (state.lastDockPhase === 'working' && state.cfg.remind && state.notifiedOffDate !== todayIso()) {
+        state.notifiedOffDate = todayIso();
+        if (k.bubble && typeof k.bubble.show === 'function') {
+          var b = buildOffBubble(startText, endText);
+          if (b) {
+            try {
+              var br = k.bubble.show(b);
+              if (br && typeof br.catch === 'function') br.catch(function () {});
+            } catch (e) {}
+          }
+        }
+      }
+    }
+
+    var key = [
+      phase,
+      payload.countdownTo || payload.value,
+      payload.unit || '',
+      payload.badge || '',
+      typeof payload.progress === 'number' ? payload.progress.toFixed(2) : '',
+      state.cfg.remind ? '1' : '0'
+    ].join('|');
+    state.lastDockPhase = phase;
+    state.lastProgressBucket = progBucket;
+    if (!force && key === state.lastDockKey) return;
+    state.lastDockKey = key;
+    try {
+      var res = k.dock.set(payload);
+      if (res && typeof res.catch === 'function') res.catch(function () {});
+    } catch (e) {}
+  }
+
+  function handleWindowUnload() {
+    var k = api();
+    if (!k || !k.dock || typeof k.dock.set !== 'function') return;
+    if (k.dock.supportsCountdown) {
+      syncDock(true);
+      return;
+    }
+    var startMin = toMin(state.cfg.start);
+    var endMin = toMin(state.cfg.end);
+    if (startMin === null) startMin = toMin(DEFAULT_CFG.start);
+    if (endMin === null) endMin = toMin(DEFAULT_CFG.end);
+    if (endMin <= startMin) endMin = startMin + 60;
+    var now = Date.now();
+    var startTs = todayTsAt(startMin);
+    var endTs = todayTsAt(endMin);
+    var zh = isZh();
+    if (now >= startTs && now < endTs) {
+      try {
+        k.dock.set({
+          value: toHHMM(endMin),
+          unit: zh ? '下班' : 'off',
+          badge: zh ? '工作中' : 'Work',
+          accent: 'amber',
+          tooltip: zh ? '预计 ' + toHHMM(endMin) + ' 下班 · 点击打开' : 'Clock-out ' + toHHMM(endMin)
+        });
+      } catch (e) {}
+    } else if (now < startTs) {
+      try {
+        k.dock.set({
+          value: toHHMM(startMin),
+          unit: zh ? '上班' : 'start',
+          badge: zh ? '待上班' : 'Soon',
+          accent: 'violet',
+          tooltip: zh ? '今天 ' + toHHMM(startMin) + ' 上班' : 'Starts ' + toHHMM(startMin)
+        });
+      } catch (e) {}
+    }
   }
 
   function showToast(text) {
@@ -221,6 +418,7 @@
     saveCfg();
     syncWorkdayConfig();
     renderAll();
+    syncDock(true);
   }
 
   function bind() {
@@ -338,6 +536,7 @@
     if (state.timer) window.clearInterval(state.timer);
     state.timer = window.setInterval(function () {
       renderCountdown();
+      syncDock(false);
     }, TICK_MS);
   }
 
@@ -372,11 +571,13 @@
     }
 
     renderAll();
+    syncDock(true);
     startTimer();
     syncWorkdayConfig();
     refreshToday();
     listenEvents();
-    startTimer();
+    window.addEventListener('beforeunload', handleWindowUnload);
+    window.addEventListener('pagehide', handleWindowUnload);
 
     if (k && k.activity && typeof k.activity.getWorkdayConfig === 'function') {
       k.activity

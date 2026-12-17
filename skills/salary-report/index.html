@@ -90,6 +90,13 @@
       <div class="field col"><label>工作日</label><div class="weekdays" id="weekdays"></div></div>
       <div class="field"><label>下班后算加班</label><button type="button" class="switch" id="sw-ot" aria-pressed="false"><i></i></button></div>
       <div class="field" id="row-otrate"><label for="in-otrate">加班倍率</label><input id="in-otrate" type="number" min="1" max="10" step="0.1" inputmode="decimal" /></div>
+      <div class="field"><label for="in-bubblemins">猫头气泡提醒间隔</label><select id="in-bubblemins">
+        <option value="0">关闭气泡提醒</option>
+        <option value="30">每 30 分钟</option>
+        <option value="60">每小时</option>
+        <option value="120">每 2 小时</option>
+      </select></div>
+      <div class="field"><label>心愿礼物达成时弹气泡</label><button type="button" class="switch" id="sw-bubblegift" aria-pressed="true"><i></i></button></div>
       <div class="field col"><label for="in-wish">心愿单（每行「名称=价格」）</label><textarea id="in-wish" rows="4" spellcheck="false"></textarea></div>
       <div class="field col"><label for="in-quotes">毒鸡汤（每行一条，每小时轮换）</label><textarea id="in-quotes" rows="3" spellcheck="false"></textarea></div>
 

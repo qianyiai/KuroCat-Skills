@@ -397,19 +397,37 @@ body[data-theme='violet'] {
 }
 
 .bar {
-  height: 3px;
+  height: 10px;
   margin-top: 10px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.09);
+  border-radius: 999px;
+  background: #23262d;
   overflow: hidden;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.45);
+}
+
+.bar-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 5px;
+  font-size: 10.5px;
+  color: var(--text-faint);
+}
+
+.bar-meta > b {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
 }
 
 .bar > i {
   display: block;
   height: 100%;
   width: 0;
-  border-radius: 99px;
-  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  border-radius: 999px;
+  background: linear-gradient(90deg, #c8f538 0%, #a9ef6a 46%, #7ce38b 100%);
+  box-shadow: 0 0 6px rgba(200, 245, 56, 0.35);
   transition: width 0.45s linear;
 }
 
@@ -516,6 +534,7 @@ body[data-theme='violet'] {
 
 input[type='number'],
 input[type='time'],
+select,
 textarea {
   appearance: none;
   width: 116px;
@@ -674,4 +693,13 @@ input[type='time']::-webkit-calendar-picker-indicator {
 
 .hint.ok {
   color: var(--accent-2);
+}
+
+.drag-hint {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+  opacity: 0.55;
+  letter-spacing: 0.2px;
 }
