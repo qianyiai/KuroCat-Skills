@@ -10,7 +10,6 @@
   <div class="scene" id="scene">
     <div class="bg" aria-hidden="true"></div>
     <div class="glow" aria-hidden="true"></div>
-    <div class="tree-dim" aria-hidden="true"></div>
 
     <div class="snow" aria-hidden="true">
       <span class="flake f1"></span><span class="flake f2"></span><span class="flake f3"></span>
@@ -19,7 +18,12 @@
       <span class="flake f10"></span><span class="flake f11"></span><span class="flake f12"></span>
     </div>
 
-    <button type="button" class="tree-hit" id="treeButton" aria-label="切换圣诞树彩灯" aria-pressed="true"></button>
+    <button type="button" class="tree-hit" id="treeButton" aria-label="切换圣诞树彩灯" aria-pressed="true">
+      <span class="tree-wrap" aria-hidden="true">
+        <span class="tree-img"></span>
+        <span class="bulbs" id="bulbs"></span>
+      </span>
+    </button>
 
     <div class="cat-zone">
       <div class="cat-frame" id="catFrame">

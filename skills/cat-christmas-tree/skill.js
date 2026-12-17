@@ -5,10 +5,25 @@
   var STORE_KEY = "xmas-lights-on";
   var DEFAULT_ON = true;
 
+  /* 彩灯位置（相对树图的百分比），颜色轮转后逐颗错峰闪 */
+  var BULB_ROWS = [
+    [20, [46, 54]],
+    [27, [42, 50, 58]],
+    [34, [38, 46, 54, 62]],
+    [42, [35, 43, 51, 59, 67]],
+    [50, [31, 39, 47, 55, 63, 71]],
+    [58, [28, 36, 44, 52, 60, 68, 76]],
+    [66, [25, 33, 41, 49, 57, 65, 73, 81]],
+    [74, [26, 36, 46, 56, 66, 76]],
+    [80, [32, 42, 52, 62, 72]]
+  ];
+  var BULB_COLORS = ["#ffd166", "#ff8a8a", "#7fe3d1", "#b39bff", "#ffb3d9"];
+
   var sceneEl = document.getElementById("scene");
   var catFrame = document.getElementById("catFrame");
   var catImg = document.getElementById("catImg");
   var treeButton = document.getElementById("treeButton");
+  var bulbsEl = document.getElementById("bulbs");
 
   var lightsOn = DEFAULT_ON;
   var catFallbackEl = null;
@@ -26,7 +41,28 @@
     }
   }
 
-  /* ---------- 灯态渲染：只压暗树，天空与雪地保持明亮 ---------- */
+  /* ---------- 彩灯点位 ---------- */
+  function buildBulbs() {
+    if (!bulbsEl) return;
+    var index = 0;
+    for (var r = 0; r < BULB_ROWS.length; r++) {
+      var row = BULB_ROWS[r];
+      var top = row[0];
+      var xs = row[1];
+      for (var i = 0; i < xs.length; i++) {
+        var dot = document.createElement("span");
+        dot.className = "bulb";
+        dot.style.left = xs[i] + "%";
+        dot.style.top = top + "%";
+        dot.style.setProperty("--c", BULB_COLORS[index % BULB_COLORS.length]);
+        dot.style.animationDelay = ((index * 0.37) % 3.6).toFixed(2) + "s";
+        bulbsEl.appendChild(dot);
+        index++;
+      }
+    }
+  }
+
+  /* ---------- 灯态渲染：只有彩灯熄灭，树与雪夜不变 ---------- */
   function renderLights() {
     if (sceneEl) sceneEl.classList.toggle("lights-off", !lightsOn);
     if (treeButton) treeButton.setAttribute("aria-pressed", lightsOn ? "true" : "false");
@@ -156,6 +192,7 @@
   }
 
   function boot() {
+    buildBulbs();
     renderLights();
     bindEvents();
 
