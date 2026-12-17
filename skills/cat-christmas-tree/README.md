@@ -32,6 +32,17 @@
 - 不使用 `localStorage` / `sessionStorage` / cookie，数据只进技能隔离存储
 - 无广告、无付费、无外链脚本与样式；圣诞树图片以 data URI 内嵌，雪花与光晕由 CSS 绘制
 
+## 无边框模式（预留，待客户端支持）
+
+manifest 里已经提前声明 `"frameless": false, "transparent": false`，当前客户端会照旧画系统标题栏，界面上也看不到任何多余元素。
+
+等 KuroCat 客户端支持技能窗口无边框后，把这两个值改成 `true` 就生效，代码不用改：
+
+- 页面自动加上 `body.is-frameless`，顶部出现自绘拖拽条与圆形关闭按钮
+- 拖拽调用 `KuroSkill.window.startDrag()`，关闭调用 `KuroSkill.window.close()`
+- 两个 API 都做了存在性检测：客户端没提供时关闭按钮自动隐藏，不会出现“点了没反应”的假按钮
+- CSS 里同时写了 `-webkit-app-region: drag`，Electron 壳即使不暴露 JS API 也能拖
+
 ## 素材说明
 
 两张素材均为 AI 生成（无版权争议、可随技能以 MIT 分发），已去除生成水印：

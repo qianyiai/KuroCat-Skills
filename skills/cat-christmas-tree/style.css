@@ -28,6 +28,54 @@ body {
   border-radius: 12px;
 }
 
+/* 无边框模式（等客户端支持后才会显示）：自绘拖拽条与关闭按钮 */
+.win-bar {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 30px;
+  z-index: 6;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 7px;
+}
+
+body.is-frameless .win-bar {
+  display: flex;
+}
+
+.win-drag {
+  flex: 1;
+  height: 100%;
+  cursor: grab;
+  -webkit-app-region: drag;
+}
+
+.win-drag:active {
+  cursor: grabbing;
+}
+
+.win-close {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(9, 17, 32, 0.55);
+  color: #dfe8ff;
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+.win-close:hover {
+  background: rgba(255, 106, 106, 0.22);
+  border-color: rgba(255, 140, 140, 0.5);
+}
+
 .bg {
   position: absolute;
   inset: 0;

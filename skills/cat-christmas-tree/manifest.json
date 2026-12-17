@@ -19,7 +19,9 @@
     "height": 470,
     "resizable": true,
     "minWidth": 340,
-    "minHeight": 420
+    "minHeight": 420,
+    "frameless": false,
+    "transparent": false
   },
   "name": {
     "zh-CN": "猫咪圣诞树",

@@ -24,6 +24,8 @@
   var catImg = document.getElementById("catImg");
   var treeButton = document.getElementById("treeButton");
   var bulbsEl = document.getElementById("bulbs");
+  var winDrag = document.getElementById("winDrag");
+  var winClose = document.getElementById("winClose");
 
   var lightsOn = DEFAULT_ON;
   var catFallbackEl = null;
@@ -184,6 +186,36 @@
       });
   }
 
+  /* ---------- 无边框模式（预留）----------
+     客户端支持 window.frameless / supportsFrameless 时，
+     隐藏系统标题栏并改用自绘的拖拽条 + 关闭按钮；不支持时这段完全不生效。 */
+  function setupFrameless() {
+    var skill = api();
+    var win = skill && skill.window;
+    var supported = !!(win && (win.frameless === true || win.supportsFrameless === true));
+    if (!supported) return;
+
+    document.body.classList.add("is-frameless");
+
+    if (winDrag && typeof win.startDrag === "function") {
+      winDrag.addEventListener("mousedown", function () {
+        safeCall(function () {
+          return win.startDrag();
+        });
+      });
+    }
+
+    if (winClose && typeof win.close === "function") {
+      winClose.addEventListener("click", function () {
+        safeCall(function () {
+          return win.close();
+        });
+      });
+    } else if (winClose) {
+      winClose.hidden = true;
+    }
+  }
+
   /* ---------- 初始化 ---------- */
   function bindEvents() {
     if (treeButton) {
@@ -194,6 +226,7 @@
   function boot() {
     buildBulbs();
     renderLights();
+    setupFrameless();
     bindEvents();
 
     readLightsState().then(function (saved) {
