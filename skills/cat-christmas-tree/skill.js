@@ -109,6 +109,7 @@
   var detailOpen = false;
   var revealOpen = false;
   var revealTimer = null;
+  var revealLine = null;
 
   /* 礼物状态：current 树下已有的，pending 关灯期间新产出待领取的 */
   var giftState = { current: null, pending: null, darkMs: 0, offAt: 0 };
@@ -365,6 +366,7 @@
       giftState.offAt = 0;
       writeGiftState();
       bubbleGift(giftState.current);
+      revealLine = null;
       revealOpen = true;
       renderGift(true);
       scheduleRevealClose();
@@ -377,6 +379,7 @@
   function closeReveal() {
     if (!revealOpen) return;
     revealOpen = false;
+    revealLine = null;
     if (revealTimer) {
       clearTimeout(revealTimer);
       revealTimer = null;
@@ -480,7 +483,7 @@
     if (revealIco) revealIco.textContent = gift.icon;
     if (revealName) revealName.textContent = gift.name;
     if (revealRarity) revealRarity.textContent = rarityLabel(gift.rarity);
-    if (revealPraise) revealPraise.textContent = pickPraise(gift.rarity);
+    if (revealPraise) revealPraise.textContent = revealLine || pickPraise(gift.rarity);
     if (revealBless) revealBless.textContent = gift.bless;
   }
 
@@ -546,9 +549,11 @@
     giftState.pending = null;
     giftState.darkMs = 0;
     giftState.offAt = 0;
-    revealOpen = false;
     writeGiftState();
+    revealLine = "留住了原来那件，它也挺舍不得走";
+    revealOpen = true;
     renderGift(true);
+    scheduleRevealClose();
   }
 
   function handleSwapNew() {
@@ -559,6 +564,7 @@
     giftState.offAt = 0;
     writeGiftState();
     bubbleGift(giftState.current);
+    revealLine = null;
     revealOpen = true;
     renderGift(true);
     scheduleRevealClose();
@@ -659,8 +665,12 @@
       });
     }
     if (giftPanel) {
-      giftPanel.addEventListener("click", function () {
-        if (giftPanel.getAttribute("data-mode") === "reveal") closeReveal();
+      giftPanel.addEventListener("click", function (ev) {
+        if (giftPanel.getAttribute("data-mode") !== "reveal") return;
+        /* 按钮的点击会冒泡到面板，别把刚弹出的拆礼物卡立刻关掉 */
+        var el = ev && ev.target;
+        if (el && typeof el.closest === "function" && el.closest(".gift-btn")) return;
+        closeReveal();
       });
     }
   }
