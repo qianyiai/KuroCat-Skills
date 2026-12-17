@@ -516,15 +516,16 @@ body.is-frameless .win-bar {
 .gift-panel[data-rarity="legendary"] .reveal-rarity { color: #ffd166; }
 
 .reveal-praise {
-  font-size: 10px;
+  font-size: 9.5px;
   font-style: normal;
-  color: rgba(255, 226, 173, 0.92);
+  color: rgba(206, 219, 240, 0.72);
 }
 
 .reveal-bless {
-  font-size: 10px;
-  line-height: 1.45;
-  color: rgba(198, 214, 240, 0.85);
+  font-size: 11.5px;
+  line-height: 1.5;
+  margin-top: 1px;
+  color: rgba(255, 238, 199, 0.96);
 }
 
 .reveal-hint {

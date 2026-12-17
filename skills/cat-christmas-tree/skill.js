@@ -483,7 +483,11 @@
     if (revealIco) revealIco.textContent = gift.icon;
     if (revealName) revealName.textContent = gift.name;
     if (revealRarity) revealRarity.textContent = rarityLabel(gift.rarity);
-    if (revealPraise) revealPraise.textContent = revealLine || pickPraise(gift.rarity);
+    if (revealPraise) {
+      /* 每秒的 tick 都会重渲染，赞美只抽一次，避免一直变 */
+      if (!revealLine) revealLine = pickPraise(gift.rarity);
+      revealPraise.textContent = revealLine;
+    }
     if (revealBless) revealBless.textContent = gift.bless;
   }
 
