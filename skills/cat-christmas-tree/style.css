@@ -367,6 +367,107 @@ body.is-frameless .win-bar {
   box-shadow: 0 8px 26px rgba(255, 178, 54, 0.22);
 }
 
+/* 已获得的礼物：缩小贴在树下，点一下看详情 */
+.gift-spot {
+  position: absolute;
+  left: 64%;
+  bottom: 30px;
+  z-index: 4;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.gift-spot[hidden] {
+  display: none;
+}
+
+.gift-sprite {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  line-height: 1;
+  -webkit-app-region: no-drag;
+  transition: transform 160ms ease;
+}
+
+.gift-sprite:hover {
+  transform: scale(1.14);
+}
+
+.gift-sprite:focus-visible {
+  outline: 2px solid rgba(255, 209, 102, 0.7);
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+
+.gift-sprite-ico {
+  display: block;
+  font-size: 24px;
+  line-height: 1;
+  filter: drop-shadow(0 4px 7px rgba(2, 8, 18, 0.55));
+  animation: giftBob 3.6s ease-in-out infinite;
+}
+
+@keyframes giftBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+.gift-spot[data-rarity="rare"] .gift-sprite-ico {
+  filter: drop-shadow(0 0 6px rgba(111, 180, 255, 0.6));
+}
+
+.gift-spot[data-rarity="epic"] .gift-sprite-ico {
+  filter: drop-shadow(0 0 7px rgba(183, 139, 255, 0.65));
+}
+
+.gift-spot[data-rarity="legendary"] .gift-sprite-ico {
+  filter: drop-shadow(0 0 8px rgba(255, 209, 102, 0.7));
+}
+
+.gift-detail {
+  position: absolute;
+  bottom: 100%;
+  margin-bottom: 2px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(8, 15, 27, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 6px 16px rgba(2, 8, 18, 0.5);
+  white-space: nowrap;
+  color: #e9f1ff;
+}
+
+.gift-detail[hidden] {
+  display: none;
+}
+
+.gift-detail b {
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.gift-detail em {
+  font-size: 9px;
+  font-style: normal;
+  padding: 1px 5px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  color: #cfd8ea;
+}
+
+.gift-spot[data-rarity="rare"] .gift-detail em { color: #6fb4ff; }
+.gift-spot[data-rarity="epic"] .gift-detail em { color: #b78bff; }
+.gift-spot[data-rarity="legendary"] .gift-detail em { color: #ffd166; }
+
 .gift-choice {
   margin-top: 8px;
   display: grid;

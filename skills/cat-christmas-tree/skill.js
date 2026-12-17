@@ -68,6 +68,12 @@
   var winClose = document.getElementById("winClose");
 
   var giftPanel = document.getElementById("giftPanel");
+  var giftSpot = document.getElementById("giftSpot");
+  var giftSprite = document.getElementById("giftSprite");
+  var giftSpriteIco = document.getElementById("giftSpriteIco");
+  var giftDetail = document.getElementById("giftDetail");
+  var giftDetailName = document.getElementById("giftDetailName");
+  var giftDetailRarity = document.getElementById("giftDetailRarity");
   var giftIco = document.getElementById("giftIco");
   var giftTitle = document.getElementById("giftTitle");
   var giftDesc = document.getElementById("giftDesc");
@@ -86,6 +92,7 @@
   var catFallbackEl = null;
   var catTimer = null;
   var giftTimer = null;
+  var detailOpen = false;
 
   /* 礼物状态：current 树下已有的，pending 关灯期间新产出待领取的 */
   var giftState = { current: null, pending: null, darkMs: 0, offAt: 0 };
@@ -337,8 +344,29 @@
     if (giftRarity) giftRarity.textContent = rarityLabel(rarity);
   }
 
+  /* 已获得的礼物缩成小图贴在树下，点它才展开详情 */
+  function renderSprite(gift) {
+    if (!giftSpot || !giftSprite) return;
+    if (!gift) {
+      detailOpen = false;
+      giftSpot.hidden = true;
+      if (giftDetail) giftDetail.hidden = true;
+      return;
+    }
+    giftSpot.hidden = false;
+    giftSpot.setAttribute("data-rarity", gift.rarity);
+    if (giftSpriteIco) giftSpriteIco.textContent = gift.icon;
+    giftSprite.setAttribute("title", gift.name + " · " + rarityLabel(gift.rarity));
+    if (giftDetailName) giftDetailName.textContent = gift.name;
+    if (giftDetailRarity) giftDetailRarity.textContent = rarityLabel(gift.rarity);
+    if (giftDetail) giftDetail.hidden = !detailOpen;
+  }
+
   function renderGift(pop) {
     if (!giftPanel) return;
+
+    var showSprite = lightsOn && giftState.current && !giftState.pending;
+    renderSprite(showSprite ? giftById(giftState.current) : null);
 
     if (pop) {
       giftPanel.classList.add("is-pop");
@@ -353,14 +381,8 @@
     }
 
     if (lightsOn && giftState.current) {
-      var cur = giftById(giftState.current);
-      giftPanel.hidden = false;
-      giftPanel.setAttribute("data-mode", "current");
-      if (giftChoice) giftChoice.hidden = true;
-      if (giftIco) giftIco.textContent = cur ? cur.icon : "🎁";
-      if (giftTitle) giftTitle.textContent = cur ? cur.name : "树下礼物";
-      if (giftDesc) giftDesc.textContent = "树下礼物 · " + rarityLabel(cur ? cur.rarity : "common");
-      setRarity(giftPanel, cur ? cur.rarity : "common");
+      /* 常驻横幅不再显示，礼物交给树下的小图 */
+      giftPanel.hidden = true;
       return;
     }
 
@@ -542,6 +564,12 @@
     }
     if (giftSwap) {
       giftSwap.addEventListener("click", handleSwapNew);
+    }
+    if (giftSprite) {
+      giftSprite.addEventListener("click", function () {
+        detailOpen = !detailOpen;
+        renderGift();
+      });
     }
   }
 
