@@ -5,19 +5,30 @@
   var STORE_KEY = "xmas-lights-on";
   var DEFAULT_ON = true;
 
+  /* 彩灯位置（相对树图的百分比），颜色轮转后逐颗错峰闪 */
+  var BULB_ROWS = [
+    [20, [46, 54]],
+    [27, [42, 50, 58]],
+    [34, [38, 46, 54, 62]],
+    [42, [35, 43, 51, 59, 67]],
+    [50, [31, 39, 47, 55, 63, 71]],
+    [58, [28, 36, 44, 52, 60, 68, 76]],
+    [66, [25, 33, 41, 49, 57, 65, 73, 81]],
+    [74, [26, 36, 46, 56, 66, 76]],
+    [80, [32, 42, 52, 62, 72]]
+  ];
+  var BULB_COLORS = ["#ffd166", "#ff8a8a", "#7fe3d1", "#b39bff", "#ffb3d9"];
+
+  var sceneEl = document.getElementById("scene");
+  var catFrame = document.getElementById("catFrame");
   var catImg = document.getElementById("catImg");
-  var catFallback = document.getElementById("catFallback");
-  var catFallbackText = document.getElementById("catFallbackText");
-  var catNameEl = document.getElementById("catName");
-  var treeEl = document.getElementById("tree");
   var treeButton = document.getElementById("treeButton");
-  var toggleBtn = document.getElementById("toggleBtn");
-  var toggleIcon = document.getElementById("toggleIcon");
-  var toggleLabel = document.getElementById("toggleLabel");
-  var hintEl = document.getElementById("hint");
+  var bulbsEl = document.getElementById("bulbs");
+  var winDrag = document.getElementById("winDrag");
+  var winClose = document.getElementById("winClose");
 
   var lightsOn = DEFAULT_ON;
-  var catName = "";
+  var catFallbackEl = null;
   var catTimer = null;
 
   function api() {
@@ -32,30 +43,41 @@
     }
   }
 
-  /* ---------- 灯态渲染 ---------- */
+  /* ---------- 彩灯点位 ---------- */
+  function buildBulbs() {
+    if (!bulbsEl) return;
+    var index = 0;
+    for (var r = 0; r < BULB_ROWS.length; r++) {
+      var row = BULB_ROWS[r];
+      var top = row[0];
+      var xs = row[1];
+      for (var i = 0; i < xs.length; i++) {
+        var dot = document.createElement("span");
+        dot.className = "bulb";
+        dot.style.left = xs[i] + "%";
+        dot.style.top = top + "%";
+        dot.style.setProperty("--c", BULB_COLORS[index % BULB_COLORS.length]);
+        dot.style.animationDelay = ((index * 0.37) % 3.6).toFixed(2) + "s";
+        bulbsEl.appendChild(dot);
+        index++;
+      }
+    }
+  }
+
+  /* ---------- 灯态渲染：只有彩灯熄灭，树与雪夜不变 ---------- */
   function renderLights() {
-    if (treeEl) treeEl.classList.toggle("lights-off", !lightsOn);
+    if (sceneEl) sceneEl.classList.toggle("lights-off", !lightsOn);
     if (treeButton) treeButton.setAttribute("aria-pressed", lightsOn ? "true" : "false");
-    if (toggleIcon) toggleIcon.textContent = lightsOn ? "💡" : "🌙";
-    if (toggleLabel) toggleLabel.textContent = lightsOn ? "关灯" : "开灯";
-    if (hintEl) hintEl.textContent = lightsOn ? "彩灯亮着，点一下让树休息" : "树睡着了，点一下把它点亮";
   }
 
   /* ---------- 桌面联动：猫头顶气泡 ---------- */
-  function bubbleFeedback(isOn, byTree) {
+  function bubbleFeedback(isOn) {
     var skill = api();
     if (!skill || !skill.bubble || typeof skill.bubble.show !== "function") return;
-    var title = isOn ? "灯亮啦 🎄" : "晚安，灯关了 🌙";
-    var sub;
-    if (byTree) {
-      sub = isOn ? "你点了圣诞树，彩灯全亮" : "你点了圣诞树，彩灯熄灭";
-    } else {
-      sub = isOn ? "圣诞树又亮起来了" : "圣诞树进入休息模式";
-    }
     safeCall(function () {
       var res = skill.bubble.show({
-        title: title,
-        sub: sub,
+        title: isOn ? "灯亮啦 🎄" : "晚安，灯关了 🌙",
+        sub: isOn ? "你点了圣诞树，彩灯全亮" : "你点了圣诞树，彩灯熄灭",
         icon: isOn ? "🎄" : "🌙",
         accent: isOn ? "amber" : "violet",
         ttlMs: 3200
@@ -109,54 +131,34 @@
   }
 
   /* ---------- 切换 ---------- */
-  function setLights(next, byTree) {
-    lightsOn = !!next;
+  function toggleLights() {
+    lightsOn = !lightsOn;
     renderLights();
     writeLightsState();
-    bubbleFeedback(lightsOn, byTree);
+    bubbleFeedback(lightsOn);
     dockFeedback();
-  }
-
-  function toggleLights(byTree) {
-    setLights(!lightsOn, byTree);
-  }
-
-  /* ---------- 猫咪名字 ---------- */
-  function loadCatMeta() {
-    var skill = api();
-    if (!skill || !skill.pet || typeof skill.pet.getMeta !== "function") {
-      return Promise.resolve(null);
-    }
-    return Promise.resolve(safeCall(function () {
-      return skill.pet.getMeta();
-    }))
-      .then(function (meta) {
-        if (meta && typeof meta.name === "string" && meta.name.trim()) {
-          catName = meta.name.trim();
-          if (catNameEl) catNameEl.textContent = "🐾 " + catName;
-        }
-        return meta;
-      })
-      .catch(function () {
-        return null;
-      });
   }
 
   /* ---------- 猫咪透明抓拍 ---------- */
   function showCatFallback(text) {
-    if (catFallbackText) catFallbackText.textContent = text;
-    if (catFallback) catFallback.style.display = "flex";
     if (catImg) catImg.hidden = true;
+    if (!catFrame) return;
+    if (!catFallbackEl) {
+      catFallbackEl = document.createElement("div");
+      catFallbackEl.className = "cat-fallback";
+      catFrame.appendChild(catFallbackEl);
+    }
+    catFallbackEl.textContent = text;
   }
 
   function loadCatSnapshot() {
     var skill = api();
     if (!skill || !skill.pet || typeof skill.pet.captureSnapshot !== "function") {
-      showCatFallback("这个版本还不支持抓拍猫咪，先把圣诞树点亮吧 🎄");
+      showCatFallback("这个版本还不支持抓拍猫咪，圣诞树先替你亮着 🎄");
       return Promise.resolve();
     }
     return Promise.resolve(safeCall(function () {
-      return skill.pet.captureSnapshot({ pose: "current", width: 420, height: 470 });
+      return skill.pet.captureSnapshot({ pose: "current", width: 320, height: 400 });
     }))
       .then(function (res) {
         var url = "";
@@ -176,29 +178,55 @@
           catImg.src = url;
           catImg.hidden = false;
         }
-        if (catFallback) catFallback.style.display = "none";
+        if (catFallbackEl) catFallbackEl.remove();
+        catFallbackEl = null;
       })
       .catch(function () {
         showCatFallback("抓拍猫咪需要一次授权，没给也没关系，树照常亮 🎄");
       });
   }
 
-  /* ---------- 初始化 ---------- */
-  function bindEvents() {
-    if (toggleBtn) {
-      toggleBtn.addEventListener("click", function () {
-        toggleLights(false);
+  /* ---------- 无边框模式（预留）----------
+     客户端支持 window.frameless / supportsFrameless 时，
+     隐藏系统标题栏并改用自绘的拖拽条 + 关闭按钮；不支持时这段完全不生效。 */
+  function setupFrameless() {
+    var skill = api();
+    var win = skill && skill.window;
+    var supported = !!(win && (win.frameless === true || win.supportsFrameless === true));
+    if (!supported) return;
+
+    document.body.classList.add("is-frameless");
+
+    if (winDrag && typeof win.startDrag === "function") {
+      winDrag.addEventListener("mousedown", function () {
+        safeCall(function () {
+          return win.startDrag();
+        });
       });
     }
-    if (treeButton) {
-      treeButton.addEventListener("click", function () {
-        toggleLights(true);
+
+    if (winClose && typeof win.close === "function") {
+      winClose.addEventListener("click", function () {
+        safeCall(function () {
+          return win.close();
+        });
       });
+    } else if (winClose) {
+      winClose.hidden = true;
+    }
+  }
+
+  /* ---------- 初始化 ---------- */
+  function bindEvents() {
+    if (treeButton) {
+      treeButton.addEventListener("click", toggleLights);
     }
   }
 
   function boot() {
+    buildBulbs();
     renderLights();
+    setupFrameless();
     bindEvents();
 
     readLightsState().then(function (saved) {
@@ -207,7 +235,6 @@
       dockFeedback();
     });
 
-    loadCatMeta();
     loadCatSnapshot();
 
     /* 猫会走动换姿势，每分钟补拍一次；窗口隐藏时浏览器会自动降频 */
