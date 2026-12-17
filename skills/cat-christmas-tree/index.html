@@ -35,6 +35,36 @@
         <img id="catImg" class="cat-img" alt="你的猫咪" hidden />
       </div>
     </div>
+
+    <div class="gift-panel" id="giftPanel" data-rarity="common" hidden>
+      <div class="gift-row">
+        <span class="gift-ico" id="giftIco">🎁</span>
+        <span class="gift-info">
+          <b id="giftTitle">悄悄准备礼物</b>
+          <em id="giftDesc">还需 01:00</em>
+        </span>
+        <span class="gift-rarity" id="giftRarity">普通</span>
+      </div>
+
+      <div class="gift-choice" id="giftChoice" hidden>
+        <div class="gift-opt" id="optOld">
+          <span class="opt-tag">原来的</span>
+          <span class="opt-ico" id="optOldIco">🍎</span>
+          <b id="optOldName">红苹果</b>
+          <em id="optOldRarity">普通</em>
+        </div>
+        <div class="gift-opt is-new" id="optNew">
+          <span class="opt-tag">新获得</span>
+          <span class="opt-ico" id="optNewIco">💻</span>
+          <b id="optNewName">笔记本电脑</b>
+          <em id="optNewRarity">传说</em>
+        </div>
+        <div class="gift-actions">
+          <button type="button" class="gift-btn" id="giftKeep">留原来的</button>
+          <button type="button" class="gift-btn is-primary" id="giftSwap">要新的</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script src="./skill.js"></script>
