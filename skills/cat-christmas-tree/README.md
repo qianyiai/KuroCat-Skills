@@ -57,6 +57,8 @@
 
 ## 无边框模式（预留，待客户端支持）
 
+> 客户端能力需求已提交主仓 Issue：[qianyiai/KuroCat-Skills#28](https://github.com/qianyiai/KuroCat-Skills/issues/28)
+
 manifest 里已经提前声明 `"frameless": false, "transparent": false`，当前客户端会照旧画系统标题栏，界面上也看不到任何多余元素。
 
 等 KuroCat 客户端支持技能窗口无边框后，把这两个值改成 `true` 就生效，代码不用改：
