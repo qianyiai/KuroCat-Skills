@@ -5,11 +5,10 @@
   var STORE_KEY = "xmas-lights-on";
   var DEFAULT_ON = true;
 
+  var sceneEl = document.getElementById("scene");
+  var catFrame = document.getElementById("catFrame");
   var catImg = document.getElementById("catImg");
-  var catFallback = document.getElementById("catFallback");
-  var catFallbackText = document.getElementById("catFallbackText");
   var catNameEl = document.getElementById("catName");
-  var treeEl = document.getElementById("tree");
   var treeButton = document.getElementById("treeButton");
   var toggleBtn = document.getElementById("toggleBtn");
   var toggleIcon = document.getElementById("toggleIcon");
@@ -17,7 +16,7 @@
   var hintEl = document.getElementById("hint");
 
   var lightsOn = DEFAULT_ON;
-  var catName = "";
+  var catFallbackEl = null;
   var catTimer = null;
 
   function api() {
@@ -34,11 +33,11 @@
 
   /* ---------- 灯态渲染 ---------- */
   function renderLights() {
-    if (treeEl) treeEl.classList.toggle("lights-off", !lightsOn);
+    if (sceneEl) sceneEl.classList.toggle("lights-off", !lightsOn);
     if (treeButton) treeButton.setAttribute("aria-pressed", lightsOn ? "true" : "false");
     if (toggleIcon) toggleIcon.textContent = lightsOn ? "💡" : "🌙";
     if (toggleLabel) toggleLabel.textContent = lightsOn ? "关灯" : "开灯";
-    if (hintEl) hintEl.textContent = lightsOn ? "彩灯亮着，点一下让树休息" : "树睡着了，点一下把它点亮";
+    if (hintEl) hintEl.textContent = lightsOn ? "点树或按钮切换彩灯" : "彩灯已熄灭，点一下再点亮";
   }
 
   /* ---------- 桌面联动：猫头顶气泡 ---------- */
@@ -132,8 +131,10 @@
     }))
       .then(function (meta) {
         if (meta && typeof meta.name === "string" && meta.name.trim()) {
-          catName = meta.name.trim();
-          if (catNameEl) catNameEl.textContent = "🐾 " + catName;
+          if (catNameEl) {
+            catNameEl.textContent = "🐾 " + meta.name.trim();
+            catNameEl.classList.add("is-on");
+          }
         }
         return meta;
       })
@@ -144,19 +145,24 @@
 
   /* ---------- 猫咪透明抓拍 ---------- */
   function showCatFallback(text) {
-    if (catFallbackText) catFallbackText.textContent = text;
-    if (catFallback) catFallback.style.display = "flex";
     if (catImg) catImg.hidden = true;
+    if (!catFrame) return;
+    if (!catFallbackEl) {
+      catFallbackEl = document.createElement("div");
+      catFallbackEl.className = "cat-fallback";
+      catFrame.appendChild(catFallbackEl);
+    }
+    catFallbackEl.textContent = text;
   }
 
   function loadCatSnapshot() {
     var skill = api();
     if (!skill || !skill.pet || typeof skill.pet.captureSnapshot !== "function") {
-      showCatFallback("这个版本还不支持抓拍猫咪，先把圣诞树点亮吧 🎄");
+      showCatFallback("这个版本还不支持抓拍猫咪，圣诞树先替你亮着 🎄");
       return Promise.resolve();
     }
     return Promise.resolve(safeCall(function () {
-      return skill.pet.captureSnapshot({ pose: "current", width: 420, height: 470 });
+      return skill.pet.captureSnapshot({ pose: "current", width: 320, height: 400 });
     }))
       .then(function (res) {
         var url = "";
@@ -176,7 +182,8 @@
           catImg.src = url;
           catImg.hidden = false;
         }
-        if (catFallback) catFallback.style.display = "none";
+        if (catFallbackEl) catFallbackEl.remove();
+        catFallbackEl = null;
       })
       .catch(function () {
         showCatFallback("抓拍猫咪需要一次授权，没给也没关系，树照常亮 🎄");

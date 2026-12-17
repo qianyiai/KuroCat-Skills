@@ -27,7 +27,7 @@
 | 🐟 摸鱼倒计时 (`slack-countdown`) | `KCS-SLACK-COUNTDOWN` | 下班秒级倒数 + 日薪按秒累加（精确到分、到点封顶）+ 0–100 今日摸鱼指数与摸鱼战报 PNG 导出（社区投稿 by 半夏） | Windows / macOS / Linux | [skills/slack-countdown](skills/slack-countdown) |
 | 🥤 喝水久坐提醒 (`hydration-reminder`) | `KCS-HYDRATE` | 内置 20 种饮品图标与自定义容量、按体重估算每日推荐饮水量、工作时段喝水/久坐双提醒、深浅色与 6 款强调色及分享图导出（社区投稿 by YuS.） | Windows / macOS / Linux | [skills/hydration-reminder](skills/hydration-reminder) |
 | 🎯 星轨弹珠台 2.0 (`starlight-pinball`) | `KCS-STARLIGHT-PINBALL` | 键鼠活跃实时充能起珠，伴随挂机与手动瞄准双玩法、4 大特色星盘、8 件可升级肉鸽遗物、实拍桌宠同色系主题与星环进化、贴猫 Skill Dock 实时战绩与头顶里程碑气泡及 960×640 战绩卡导出（社区投稿 by [@nix18](https://github.com/nix18)） | Windows / macOS / Linux | [skills/starlight-pinball](skills/starlight-pinball) |
-| 🎄 猫咪圣诞树 (`cat-christmas-tree`) | `KCS-CAT-XMAS-TREE` | 雪夜小场景：飘雪与月亮 + 你正在养的猫（实拍透明图与名字）+ 一棵可开灯关灯的圣诞树，按钮或直接点树都能切换，灯态本地记忆并联动猫头顶气泡与贴猫 Dock（社区投稿 by 小白） | Windows / macOS / Linux | [skills/cat-christmas-tree](skills/cat-christmas-tree) |
+| 🎄 猫咪圣诞树 (`cat-christmas-tree`) | `KCS-CAT-XMAS-TREE` | 380×470 雪夜桌面小挂件：3D 雪压圣诞树 + 你正在养的猫（实拍透明图与名字）并排站，按钮或直接点树都能开关彩灯，灯态本地记忆并联动猫头顶气泡与贴猫 Dock（社区投稿 by 小白） | Windows / macOS / Linux | [skills/cat-christmas-tree](skills/cat-christmas-tree) |
 
 ## 如何使用
 
