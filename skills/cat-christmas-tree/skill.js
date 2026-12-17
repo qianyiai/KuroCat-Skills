@@ -31,32 +31,40 @@
     { key: "legendary", label: "传说", weight: 6 }
   ];
 
-  /* 礼物池：苹果、苹果手机、电脑、手表、耳环…… */
+  /* 礼物池：苹果、苹果手机、电脑、手表、耳环……每件都自带一句祝福 */
   var GIFTS = {
     common: [
-      { id: "apple", name: "红苹果", icon: "🍎" },
-      { id: "orange", name: "砂糖橘", icon: "🍊" },
-      { id: "sock", name: "毛线袜", icon: "🧦" },
-      { id: "gingerbread", name: "姜饼人", icon: "🍪" },
-      { id: "pinecone", name: "松果", icon: "🌰" }
+      { id: "apple", name: "红苹果", icon: "🍎", bless: "愿你每一口都脆甜，日子也是" },
+      { id: "orange", name: "砂糖橘", icon: "🍊", bless: "小小的甜，能化开一整天的凉" },
+      { id: "sock", name: "毛线袜", icon: "🧦", bless: "脚暖了，走到哪儿都不算远" },
+      { id: "gingerbread", name: "姜饼人", icon: "🍪", bless: "把人捏得圆一点，日子也软一点" },
+      { id: "pinecone", name: "松果", icon: "🌰", bless: "愿你的努力都结成这样的塔" }
     ],
     rare: [
-      { id: "scarf", name: "手织围巾", icon: "🧣" },
-      { id: "watch", name: "腕表", icon: "⌚" },
-      { id: "earring", name: "水晶耳环", icon: "💎" },
-      { id: "cocoa", name: "热可可", icon: "☕" }
+      { id: "scarf", name: "手织围巾", icon: "🧣", bless: "风大的时候，记得有人在惦记你" },
+      { id: "watch", name: "腕表", icon: "⌚", bless: "愿你不赶时间，时间也不赶你" },
+      { id: "earring", name: "水晶耳环", icon: "💎", bless: "愿你走在光里，也发着自己的光" },
+      { id: "cocoa", name: "热可可", icon: "☕", bless: "慢一点喝，暖是留给耐心的" }
     ],
     epic: [
-      { id: "phone", name: "苹果手机", icon: "📱" },
-      { id: "headphone", name: "头戴耳机", icon: "🎧" },
-      { id: "camera", name: "拍立得", icon: "📷" },
-      { id: "candle", name: "香薰蜡烛", icon: "🕯️" }
+      { id: "phone", name: "苹果手机", icon: "📱", bless: "愿你收到的消息全是好消息" },
+      { id: "headphone", name: "头戴耳机", icon: "🎧", bless: "把喧闹调小一点，世界就柔了" },
+      { id: "camera", name: "拍立得", icon: "📷", bless: "把普通的一天拍下来，它就成纪念" },
+      { id: "candle", name: "香薰蜡烛", icon: "🕯️", bless: "点一会儿吧，让房间先替你松口气" }
     ],
     legendary: [
-      { id: "laptop", name: "笔记本电脑", icon: "💻" },
-      { id: "crown", name: "小皇冠", icon: "👑" },
-      { id: "goldapple", name: "金苹果", icon: "🍏" }
+      { id: "laptop", name: "笔记本电脑", icon: "💻", bless: "愿你的每个想法都被写下并实现" },
+      { id: "crown", name: "小皇冠", icon: "👑", bless: "愿你偶尔也给自己加冕一次" },
+      { id: "goldapple", name: "金苹果", icon: "🍏", bless: "愿你想要的，都刚刚好够得着" }
     ]
+  };
+
+  /* 拆开礼物时的赞美，按品质随机抽一句 */
+  var PRAISE = {
+    common: ["小确幸，不贵但正好用得上", "朴素的一件，也挺暖", "踏实的好运，收着吧"],
+    rare: ["手气不错，这件可不多见", "运气转暖了，树下发光的就是它", "有点稀罕，别弄丢了"],
+    epic: ["哇，这种可不常掉", "今晚的运气有点超标", "稀有的缘分，正好落在你手里"],
+    legendary: ["传说级！今天的树很偏爱你", "这概率都能中，去许个愿吧", "传家宝级别，收稳了"]
   };
 
   var sceneEl = document.getElementById("scene");
@@ -74,6 +82,12 @@
   var giftDetail = document.getElementById("giftDetail");
   var giftDetailName = document.getElementById("giftDetailName");
   var giftDetailRarity = document.getElementById("giftDetailRarity");
+  var giftReveal = document.getElementById("giftReveal");
+  var revealIco = document.getElementById("revealIco");
+  var revealName = document.getElementById("revealName");
+  var revealRarity = document.getElementById("revealRarity");
+  var revealPraise = document.getElementById("revealPraise");
+  var revealBless = document.getElementById("revealBless");
   var giftIco = document.getElementById("giftIco");
   var giftTitle = document.getElementById("giftTitle");
   var giftDesc = document.getElementById("giftDesc");
@@ -93,6 +107,8 @@
   var catTimer = null;
   var giftTimer = null;
   var detailOpen = false;
+  var revealOpen = false;
+  var revealTimer = null;
 
   /* 礼物状态：current 树下已有的，pending 关灯期间新产出待领取的 */
   var giftState = { current: null, pending: null, darkMs: 0, offAt: 0 };
@@ -264,11 +280,29 @@
       var pool = GIFTS[key];
       for (var j = 0; j < pool.length; j++) {
         if (pool[j].id === id) {
-          return { id: pool[j].id, name: pool[j].name, icon: pool[j].icon, rarity: key };
+          return {
+            id: pool[j].id,
+            name: pool[j].name,
+            icon: pool[j].icon,
+            bless: pool[j].bless,
+            rarity: key
+          };
         }
       }
     }
     return null;
+  }
+
+  function rarityRank(key) {
+    for (var i = 0; i < RARITIES.length; i++) {
+      if (RARITIES[i].key === key) return i;
+    }
+    return 0;
+  }
+
+  function pickPraise(rarity) {
+    var list = PRAISE[rarity] || PRAISE.common;
+    return list[Math.floor(Math.random() * list.length)];
   }
 
   function rollRarity() {
@@ -318,7 +352,7 @@
     renderGift();
   }
 
-  /* ---------- 礼物：开灯领取 ---------- */
+  /* ---------- 礼物：开灯领取（开灯那一刻才算拆开） ---------- */
   function claimPending() {
     if (!giftState.pending) {
       renderGift();
@@ -331,19 +365,31 @@
       giftState.offAt = 0;
       writeGiftState();
       bubbleGift(giftState.current);
+      revealOpen = true;
       renderGift(true);
+      scheduleRevealClose();
       return;
     }
     /* 已有礼物：留在面板里让用户二选一 */
     renderGift(true);
   }
 
-  /* ---------- 礼物：渲染 ---------- */
-  function setRarity(panel, rarity) {
-    panel.setAttribute("data-rarity", rarity);
-    if (giftRarity) giftRarity.textContent = rarityLabel(rarity);
+  function closeReveal() {
+    if (!revealOpen) return;
+    revealOpen = false;
+    if (revealTimer) {
+      clearTimeout(revealTimer);
+      revealTimer = null;
+    }
+    renderGift();
   }
 
+  function scheduleRevealClose() {
+    if (revealTimer) clearTimeout(revealTimer);
+    revealTimer = setTimeout(closeReveal, 9000);
+  }
+
+  /* ---------- 礼物：渲染 ---------- */
   /* 已获得的礼物缩成小图贴在树下，点它才展开详情 */
   function renderSprite(gift) {
     if (!giftSpot || !giftSprite) return;
@@ -365,7 +411,7 @@
   function renderGift(pop) {
     if (!giftPanel) return;
 
-    var showSprite = lightsOn && giftState.current && !giftState.pending;
+    var showSprite = lightsOn && giftState.current && !giftState.pending && !revealOpen;
     renderSprite(showSprite ? giftById(giftState.current) : null);
 
     if (pop) {
@@ -380,39 +426,70 @@
       return;
     }
 
-    if (lightsOn && giftState.current) {
-      /* 常驻横幅不再显示，礼物交给树下的小图 */
-      giftPanel.hidden = true;
+    if (lightsOn && revealOpen && giftState.current) {
+      renderReveal();
       return;
     }
 
     if (lightsOn) {
+      /* 常驻横幅不再显示，礼物交给树下的小图 */
       giftPanel.hidden = true;
+      if (giftReveal) giftReveal.hidden = true;
       return;
     }
 
     giftPanel.hidden = false;
     if (giftChoice) giftChoice.hidden = true;
+    if (giftReveal) giftReveal.hidden = true;
 
     if (giftState.pending) {
-      var pending = giftById(giftState.pending);
+      /* 盲盒：关灯阶段不透露礼物种类与品质 */
       giftPanel.setAttribute("data-mode", "ready");
+      giftPanel.setAttribute("data-rarity", "unknown");
       giftPanel.style.setProperty("--gift-progress", "100%");
-      if (giftIco) giftIco.textContent = pending ? pending.icon : "🎁";
+      if (giftIco) giftIco.textContent = "🎁";
       if (giftTitle) giftTitle.textContent = "礼物已备好";
       if (giftDesc) giftDesc.textContent = "开灯才能拆开";
-      setRarity(giftPanel, pending ? pending.rarity : "common");
+      if (giftRarity) giftRarity.textContent = "未知";
       return;
     }
 
     var elapsed = Math.min(darkElapsed(), GIFT_PERIOD_MS);
     giftPanel.setAttribute("data-mode", "counting");
+    giftPanel.setAttribute("data-rarity", "unknown");
     giftPanel.style.setProperty("--gift-progress", ((elapsed / GIFT_PERIOD_MS) * 100).toFixed(1) + "%");
     if (giftIco) giftIco.textContent = "🎁";
     if (giftTitle) giftTitle.textContent = "关灯准备礼物";
     if (giftDesc) giftDesc.textContent = "还需 " + formatMs(GIFT_PERIOD_MS - elapsed);
-    setRarity(giftPanel, "common");
     if (giftRarity) giftRarity.textContent = "计时中";
+  }
+
+  /* 拆开礼物：大字展示名称 / 品质 / 赞美 / 这件礼物自带的祝福 */
+  function renderReveal() {
+    var gift = giftById(giftState.current);
+    if (!gift) {
+      revealOpen = false;
+      giftPanel.hidden = true;
+      return;
+    }
+    giftPanel.hidden = false;
+    giftPanel.setAttribute("data-mode", "reveal");
+    giftPanel.setAttribute("data-rarity", gift.rarity);
+    if (giftChoice) giftChoice.hidden = true;
+    if (giftReveal) giftReveal.hidden = false;
+    if (revealIco) revealIco.textContent = gift.icon;
+    if (revealName) revealName.textContent = gift.name;
+    if (revealRarity) revealRarity.textContent = rarityLabel(gift.rarity);
+    if (revealPraise) revealPraise.textContent = pickPraise(gift.rarity);
+    if (revealBless) revealBless.textContent = gift.bless;
+  }
+
+  /* 二选一时按“新比旧高 / 低 / 一样”给不同的话术 */
+  function choiceLine(oldRarity, newRarity) {
+    var diff = rarityRank(newRarity) - rarityRank(oldRarity);
+    if (diff > 0) return "这次拆到的更稀罕，要换吗";
+    if (diff < 0) return "树下那件成色更好，舍得吗";
+    return "两件差不多的成色，看你更喜欢";
   }
 
   function renderChoice() {
@@ -424,11 +501,13 @@
     }
     giftPanel.hidden = false;
     giftPanel.setAttribute("data-mode", "choice");
+    giftPanel.setAttribute("data-rarity", newGift.rarity);
+    if (giftReveal) giftReveal.hidden = true;
     if (giftChoice) giftChoice.hidden = false;
     if (giftIco) giftIco.textContent = "🎁";
-    if (giftTitle) giftTitle.textContent = "又有新礼物了";
-    if (giftDesc) giftDesc.textContent = "只能留一个，选吧";
-    setRarity(giftPanel, newGift.rarity);
+    if (giftTitle) giftTitle.textContent = "又拆到一件";
+    if (giftDesc) giftDesc.textContent = choiceLine(oldGift.rarity, newGift.rarity);
+    if (giftRarity) giftRarity.textContent = rarityLabel(newGift.rarity);
 
     if (optOldIco) optOldIco.textContent = oldGift.icon;
     if (optOldName) optOldName.textContent = oldGift.name;
@@ -444,6 +523,11 @@
       /* 关灯：从现在开始计时，之前没攒够的进度保留 */
       giftState.offAt = Date.now();
       lightsOn = false;
+      revealOpen = false;
+      if (revealTimer) {
+        clearTimeout(revealTimer);
+        revealTimer = null;
+      }
     } else {
       /* 开灯：结算已累计时间，准备领取 */
       giftState.darkMs = Math.min(darkElapsed(), GIFT_PERIOD_MS);
@@ -462,6 +546,7 @@
     giftState.pending = null;
     giftState.darkMs = 0;
     giftState.offAt = 0;
+    revealOpen = false;
     writeGiftState();
     renderGift(true);
   }
@@ -474,7 +559,9 @@
     giftState.offAt = 0;
     writeGiftState();
     bubbleGift(giftState.current);
+    revealOpen = true;
     renderGift(true);
+    scheduleRevealClose();
   }
 
   /* ---------- 猫咪透明抓拍 ---------- */
@@ -571,6 +658,11 @@
         renderGift();
       });
     }
+    if (giftPanel) {
+      giftPanel.addEventListener("click", function () {
+        if (giftPanel.getAttribute("data-mode") === "reveal") closeReveal();
+      });
+    }
   }
 
   function boot() {
@@ -609,6 +701,10 @@
       if (giftTimer) {
         clearInterval(giftTimer);
         giftTimer = null;
+      }
+      if (revealTimer) {
+        clearTimeout(revealTimer);
+        revealTimer = null;
       }
     });
   }

@@ -468,6 +468,71 @@ body.is-frameless .win-bar {
 .gift-spot[data-rarity="epic"] .gift-detail em { color: #b78bff; }
 .gift-spot[data-rarity="legendary"] .gift-detail em { color: #ffd166; }
 
+/* 拆礼物：开灯之后才揭晓，关灯阶段只显示盲盒 */
+.gift-panel[data-mode="reveal"] .gift-row {
+  display: none;
+}
+
+.gift-reveal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+  padding: 1px 0;
+}
+
+.gift-reveal[hidden] {
+  display: none;
+}
+
+.reveal-ico {
+  font-size: 26px;
+  line-height: 1;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
+}
+
+.reveal-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.reveal-head b {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.reveal-rarity {
+  font-size: 9px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  color: #cfd8ea;
+}
+
+.gift-panel[data-rarity="rare"] .reveal-rarity { color: #6fb4ff; }
+.gift-panel[data-rarity="epic"] .reveal-rarity { color: #b78bff; }
+.gift-panel[data-rarity="legendary"] .reveal-rarity { color: #ffd166; }
+
+.reveal-praise {
+  font-size: 10px;
+  font-style: normal;
+  color: rgba(255, 226, 173, 0.92);
+}
+
+.reveal-bless {
+  font-size: 10px;
+  line-height: 1.45;
+  color: rgba(198, 214, 240, 0.85);
+}
+
+.reveal-hint {
+  margin-top: 1px;
+  font-size: 9px;
+  color: rgba(160, 176, 200, 0.6);
+}
+
 .gift-choice {
   margin-top: 8px;
   display: grid;
