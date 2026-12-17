@@ -9,6 +9,9 @@
   /* 关灯后满 1 分钟产出一个礼物，开灯才能领取 */
   var GIFT_PERIOD_MS = 60000;
 
+  /* 拆礼物卡停留时长 */
+  var REVEAL_MS = 9000;
+
   /* 彩灯位置（相对树图的百分比），颜色轮转后逐颗错峰闪 */
   var BULB_ROWS = [
     [20, [46, 54]],
@@ -109,6 +112,7 @@
   var detailOpen = false;
   var revealOpen = false;
   var revealTimer = null;
+  var revealHideAt = 0;
   var revealLine = null;
 
   /* 礼物状态：current 树下已有的，pending 关灯期间新产出待领取的 */
@@ -338,6 +342,11 @@
   }
 
   function tickGift() {
+    /* 兜底：客户端把 setTimeout 节流/丢掉了也要能收起拆礼物卡 */
+    if (revealOpen && revealHideAt && Date.now() >= revealHideAt) {
+      closeReveal();
+      return;
+    }
     if (lightsOn || giftState.pending) {
       renderGift();
       return;
@@ -380,6 +389,7 @@
     if (!revealOpen) return;
     revealOpen = false;
     revealLine = null;
+    revealHideAt = 0;
     if (revealTimer) {
       clearTimeout(revealTimer);
       revealTimer = null;
@@ -389,7 +399,8 @@
 
   function scheduleRevealClose() {
     if (revealTimer) clearTimeout(revealTimer);
-    revealTimer = setTimeout(closeReveal, 9000);
+    revealHideAt = Date.now() + REVEAL_MS;
+    revealTimer = setTimeout(closeReveal, REVEAL_MS);
   }
 
   /* ---------- 礼物：渲染 ---------- */
@@ -531,6 +542,7 @@
       giftState.offAt = Date.now();
       lightsOn = false;
       revealOpen = false;
+      revealHideAt = 0;
       if (revealTimer) {
         clearTimeout(revealTimer);
         revealTimer = null;
