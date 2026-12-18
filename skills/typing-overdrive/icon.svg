@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- 猫耳 -->
+  <path d="M13 23 L9 6 L24 14 Z" fill="#2a161c"/>
+  <path d="M51 23 L55 6 L40 14 Z" fill="#2a161c"/>
+  <path d="M14.5 20 L12 12 L20 16 Z" fill="#fb7185"/>
+  <path d="M49.5 20 L52 12 L44 16 Z" fill="#fb7185"/>
+  <!-- 键盘底座 -->
+  <rect x="6" y="27" width="52" height="29" rx="9" fill="#2a161c"/>
+  <!-- 键帽 -->
+  <rect x="12" y="33" width="10" height="6" rx="2" fill="#fff7f2"/>
+  <rect x="25" y="33" width="10" height="6" rx="2" fill="#fff7f2"/>
+  <rect x="38" y="33" width="14" height="6" rx="2" fill="#e11d48"/>
+  <rect x="12" y="43" width="20" height="5" rx="2" fill="#fff7f2"/>
+  <rect x="35" y="43" width="17" height="5" rx="2" fill="#fff7f2"/>
+  <!-- 火焰 -->
+  <path d="M32 25 C27 19 32 13 32 7 C37 12 42 17 38 23 C36 21 34 21 32 25 Z" fill="#e11d48"/>
+</svg>

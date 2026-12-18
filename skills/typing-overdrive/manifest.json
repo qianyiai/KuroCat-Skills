@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "typing-overdrive",
+  "code": "KCS-TYPING-OVERDRIVE",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "minClientVersion": "5.2.5",
+  "author": "ChaosXeon",
+  "license": "MIT",
+  "official": false,
+  "featured": false,
+  "category": "fun",
+  "platforms": ["windows", "macos", "linux"],
+  "offlineOnly": true,
+  "permissions": [
+    "activity.daily_stats",
+    "pet.snapshot",
+    "pet.react",
+    "storage.local",
+    "image.export"
+  ],
+  "sourceUrl": "https://cnb.cool/kurocat/KuroCat-Skills/-/tree/main/skills/typing-overdrive",
+  "window": {
+    "width": 540,
+    "height": 700,
+    "resizable": true,
+    "minWidth": 460,
+    "minHeight": 620
+  },
+  "name": {
+    "zh-CN": "火力全开 · 手速暴走",
+    "zh-TW": "火力全開 · 手速暴走",
+    "en-US": "Typing Overdrive",
+    "ja-JP": "タイピング・オーバードライブ",
+    "ko-KR": "타이핑 오버드라이브"
+  },
+  "tagline": {
+    "zh-CN": "手速冲过阈值并稳住 3 秒就暴走：猫头顶冒泡欢呼，Dock 变红，今日暴走战绩一键成图",
+    "zh-TW": "手速衝過門檻並穩住 3 秒就暴走：貓頭頂冒泡歡呼，Dock 變紅，今日暴走戰績一鍵成圖",
+    "en-US": "Hold over your CPM threshold for 3 seconds and the cat goes wild: bubbles, a red dock and a share card",
+    "ja-JP": "打鍵速度がしきい値を3秒キープで暴走モード：猫が頭上バブルで祝福、Dockが赤く、戦績カードも出力",
+    "ko-KR": "타속이 기준선을 3초 넘어서면 폭주 모드: 고양이가 버블로 환호하고 Dock이 빨개지며 전적 카드까지"
+  },
+  "description": {
+    "zh-CN": "把键盘敲成发动机：实时读取宿主脱敏后的手速（键/分），暴走阈值可在 120–480 之间调节，每档 20。手速超过阈值并连续稳住 3 秒即进入暴走——猫头顶冒泡、猫咪欢呼、播放内置警示音，卡片与猫旁 Dock 同时切换为红色暴走状态；回落到阈值 85% 以下自动退出，8 秒内不会重复计数。自动统计今日暴走次数、今日峰值、历史峰值与最长一次暴走时长，刷新历史纪录时猫头顶冒泡祝贺。可保存或复制 1080×1440 战绩分享图，卡上是你此刻正在养的猫。",
+    "zh-TW": "把鍵盤敲成引擎：即時讀取宿主去識別化後的打鍵速度（鍵/分），暴走門檻可在 120–480 之間調整，每檔 20。打鍵速度超過門檻並連續穩住 3 秒即進入暴走——貓頭頂冒泡、貓咪歡呼、播放內建警示音，卡片與貓旁 Dock 同時切換為紅色暴走狀態；回落至門檻 85% 以下自動退出，8 秒內不重複計數。自動統計今日暴走次數、今日峰值、歷史峰值與最長一次暴走時長，刷新歷史紀錄時貓頭頂冒泡祝賀。可儲存或複製 1080×1440 戰績分享圖，卡上是你此刻正在養的貓。",
+    "en-US": "Turn your keyboard into an engine: the skill reads the host's de-identified typing speed (CPM) every second, with a tunable overdrive threshold from 120 to 480 in steps of 20. Hold above the threshold for 3 seconds and you enter Overdrive — the cat pops a bubble and cheers, a built-in alert sound plays, and both the card and the dock next to your cat go red. Drop below 85% of the threshold and it disengages, with an 8-second cooldown before the next burst can count. It tracks today's burst count, today's peak, the all-time peak and the longest burst, and pops a bubble when a new record lands. Save or copy a 1080×1440 share card featuring the cat you are raising right now.",
+    "ja-JP": "キーボードをエンジンに：ホストの匿名化されたリアルタイム打鍵速度（CPM）を毎秒読み取り、暴走しきい値は 120〜480（20刻み）で調整可能。しきい値を 3 秒連続で超えると暴走モードに入り、猫が頭上バブルで喜び、内蔵アラート音が鳴り、カードと猫脇の Dock が赤く染まります。しきい値の 85% を下回ると終了し、8 秒間は再カウントしません。今日の暴走回数・今日のピーク・歴代ピーク・最長暴走時間を記録し、新記録が出るとバブルで祝福。育てている猫入りの 1080×1440 共有カードを保存 / コピーできます。",
+    "ko-KR": "키보드를 엔진으로: 호스트의 비식별화된 실시간 타속(CPM)을 매초 읽고, 폭주 기준선은 120~480(20 단위)에서 조절할 수 있습니다. 기준선을 3초 연속 넘으면 폭주 모드에 들어가 고양이가 머리 위 버블로 환호하고 내장 경보음이 울리며, 카드와 고양이 옆 Dock이 빨갛게 바뀝니다. 기준선의 85% 아래로 떨어지면 종료되고 8초 동안 다시 집계하지 않습니다. 오늘의 폭주 횟수·오늘 최고치·역대 최고치·최장 폭주 시간을 기록하고, 신기록이 나오면 버블로 축하합니다. 지금 키우는 고양이가 담긴 1080×1440 공유 카드를 저장/복사할 수 있습니다."
+  },
+  "privacyNote": {
+    "zh-CN": "仅读取宿主脱敏后的数字聚合（每分钟手速、键数），不接触任何按键字符或窗口内容；阈值与战绩只存本地隔离存储，零网络请求、零外链资源。",
+    "zh-TW": "僅讀取宿主去識別化後的數字彙總（每分鐘手速、鍵數），不接觸任何按鍵字元或視窗內容；門檻與戰績只存本機隔離儲存，零網路請求、零外鏈資源。",
+    "en-US": "Reads only the host's de-identified numeric aggregates (CPM, key counts); never sees key characters or window contents. Threshold and stats stay in the skill's isolated local storage with zero network requests and zero external resources.",
+    "ja-JP": "ホストの匿名化された数値集計（CPM・キー数）のみを読み取り、キーの文字やウィンドウ内容にはアクセスしません。しきい値と戦績は分離ストレージにのみ保存し、通信・外部リソースはゼロです。",
+    "ko-KR": "호스트의 비식별화된 숫자 집계(CPM, 키 수)만 읽으며 키 문자나 창 내용은 전혀 보지 않습니다. 기준선과 전적은 격리 저장소에만 저장하고 네트워크 요청과 외부 리소스는 없습니다."
+  }
+}

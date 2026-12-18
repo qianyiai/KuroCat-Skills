@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KuroCat Typing Overdrive</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- 可导出的浅色战绩卡主体 -->
+    <main class="od-card" id="od-card">
+      <div class="od-burst" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+      <header class="card-head">
+        <div class="head-left">
+          <h1 class="app-title" id="app-title">火力全开</h1>
+          <span class="status-pill connecting" id="status-pill">连接中…</span>
+        </div>
+        <div class="cat-wrap">
+          <img id="cat-img" class="cat-img hidden" alt="我的猫" draggable="false" />
+          <div id="cat-fallback" class="cat-fallback" aria-hidden="true">🐱</div>
+          <button type="button" class="cat-refresh" id="btn-refresh-cat" title="重新抓拍我的猫">↻</button>
+        </div>
+      </header>
+
+      <!-- 实时手速读数 -->
+      <section class="hero">
+        <div class="hero-readout">
+          <span class="hero-value" id="val-cpm">0</span>
+          <span class="hero-unit" id="val-unit">键 / 分</span>
+        </div>
+        <div class="tier-row">
+          <span class="tier-chip tier-cool" id="tier-chip">冷却中</span>
+          <span class="burst-chip" id="burst-chip">今日暴走 ×0</span>
+        </div>
+        <div class="overdrive-label" id="overdrive-label" aria-live="polite"></div>
+      </section>
+
+      <!-- 暴走进度条与阈值调节 -->
+      <section class="meter-card">
+        <div class="meter-head">
+          <span id="meter-title">暴走进度</span>
+          <span class="meter-target" id="meter-target">阈值 240 键/分</span>
+        </div>
+        <div class="meter-track">
+          <div class="meter-fill" id="meter-fill"></div>
+        </div>
+        <div class="threshold-row">
+          <button type="button" class="step-btn" id="btn-thr-down" aria-label="降低阈值">−</button>
+          <input type="range" class="threshold-slider" id="thr-slider" min="120" max="480" step="20" value="240" aria-label="暴走阈值" />
+          <button type="button" class="step-btn" id="btn-thr-up" aria-label="提高阈值">+</button>
+        </div>
+      </section>
+
+      <!-- 今日与历史战绩 -->
+      <section class="stat-grid">
+        <div class="stat">
+          <span class="stat-label" id="lbl-bursts">今日暴走</span>
+          <span class="stat-value accent" id="val-bursts">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label" id="lbl-peak">今日峰值</span>
+          <span class="stat-value" id="val-peak">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label" id="lbl-best">历史峰值</span>
+          <span class="stat-value" id="val-best">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label" id="lbl-longest">最长暴走</span>
+          <span class="stat-value" id="val-longest">0 秒</span>
+        </div>
+      </section>
+
+      <footer class="quote-bar">
+        <span id="quote-text">键盘不是敌人，别把它敲穿。</span>
+      </footer>
+    </main>
+
+    <!-- 卡片外操作区 -->
+    <section class="control-dock">
+      <div class="action-bar">
+        <button type="button" class="primary-btn" id="btn-save">
+          <span id="lbl-save">保存分享图</span>
+        </button>
+        <button type="button" class="secondary-btn" id="btn-copy">
+          <span id="lbl-copy">复制战绩</span>
+        </button>
+        <button type="button" class="toggle-btn on" id="btn-dock" title="猫旁 Dock 实时小条开关">
+          <span id="lbl-dock">Dock 开</span>
+        </button>
+      </div>
+      <div class="footer-row">
+        <span class="privacy-pill" id="privacy-pill">🔒 本地脱敏读数 · 零按键内容 · 零联网</span>
+      </div>
+      <div class="toast hidden" id="toast" role="status"></div>
+    </section>
+  </div>
+
+  <script src="./skill.js"></script>
+</body>
+</html>

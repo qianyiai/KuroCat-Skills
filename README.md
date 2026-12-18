@@ -66,6 +66,7 @@
 | ⏱️ 工资到账计时器 (`salary-ticker`) | `KCS-SALARY-TICKER` | v1.0.0 · API v1 | 每一秒都在到账，你的猫陪你数钱 | 牛马 | [skills/salary-ticker](skills/salary-ticker) |
 | 🧻 摸鱼bot · 带薪马桶 (`toilet-slack-bot`) | `KCS-TOILET-SLACK` | v1.0.0 · API v1 | 白瓷马桶上蹲着你的猫，低头刷手机，冲一次水记一次带薪拉屎 | 不喝百事 | [skills/toilet-slack-bot](skills/toilet-slack-bot) |
 | 🐭 码字抓鼠 (`typing-mouse-hunt`) | `KCS-TYPING-MOUSE` | v1.0.0 · API v1 | 你敲的每个字都变成爪力，看小猫在院子里抓住小老鼠 | 佳佳 | [skills/typing-mouse-hunt](skills/typing-mouse-hunt) |
+| 🔥 火力全开 · 手速暴走 (`typing-overdrive`) | `KCS-TYPING-OVERDRIVE` | v1.0.0 · API v2 | 3 秒蓄力冲进红黑暴走态：猫猫欢呼冒泡、贴猫 Dock 实时键速，暴走次数与最长纪录一键生成战绩卡 | ChaosXeon | [skills/typing-overdrive](skills/typing-overdrive) |
 | 🪵 小猫敲木鱼 (`wooden-fish`) | `KCS-WOODEN-FISH` | v1.0.0 · API v1 | 点一下敲木鱼，打字也能攒功德 · 猫咪陪你静心 | lex | [skills/wooden-fish](skills/wooden-fish) |
 
 ## 如何使用
@@ -153,3 +154,4 @@
 - **无限进化** — **🎸 猫咪乐队 (`KCS-CAT-BAND`)**（[CNB Issue #46](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/46)）
 - **牛马（自渡）** — **⏱️ 工资到账计时器 (`KCS-SALARY-TICKER`)**（[CNB KuroCat #2](https://cnb.cool/kurocat/KuroCat/-/issues/2)）
 - **小蛤蟆（HAMA）** — **🧘 赛博木鱼·键鼠版 (`KCS-CYBER-WOODEN-FISH`)**（[CNB KuroCat #4](https://cnb.cool/kurocat/KuroCat/-/issues/4)）
+- **ChaosXeon** — **🔥 火力全开 · 手速暴走 (`KCS-TYPING-OVERDRIVE`)**
