@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>猫医生 PC 体检</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app" class="wrap">
+    <header class="hero card">
+      <div class="hero-left">
+        <div class="brand">
+          <span class="brand-emoji">🩺</span>
+          <div>
+            <h1 id="title" data-i18n="title">猫医生 PC 体检</h1>
+            <p id="petLine" class="pet-line">…</p>
+          </div>
+        </div>
+        <div id="demoNote" class="demo-note hidden"></div>
+        <div id="gradeChip" class="grade-chip">—</div>
+      </div>
+      <div class="hero-right">
+        <div class="score-ring">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ring-track" cx="60" cy="60" r="50" />
+            <circle id="ringFg" class="ring-fg" cx="60" cy="60" r="50" />
+          </svg>
+          <div class="score-num">
+            <span id="scoreVal">—</span>
+            <small id="scoreUnit">/100</small>
+          </div>
+        </div>
+        <div class="cat-shot"><img id="catImg" alt="cat" /></div>
+      </div>
+    </header>
+
+    <section class="metric-grid">
+      <div class="card metric" id="cardBattery">
+        <div class="metric-head"><span class="m-emoji">🔋</span><span class="m-name" data-i18n="mBattery">电量</span></div>
+        <div class="metric-val"><b id="battVal">—</b><small id="battUnit">%</small></div>
+        <div class="bar"><i id="battBar"></i></div>
+        <p class="m-sub" id="battSub">—</p>
+      </div>
+      <div class="card metric">
+        <div class="metric-head"><span class="m-emoji">⌨️</span><span class="m-name" data-i18n="mTyping">键鼠手速</span></div>
+        <div class="metric-val"><b id="cpmVal">—</b><small>cpm</small></div>
+        <div class="bar"><i id="cpmBar"></i></div>
+        <p class="m-sub" id="cpmSub">—</p>
+      </div>
+      <div class="card metric">
+        <div class="metric-head"><span class="m-emoji">🎯</span><span class="m-name" data-i18n="mFocus">连续专注</span></div>
+        <div class="metric-val"><b id="focusVal">—</b><small id="focusUnit">min</small></div>
+        <div class="bar"><i id="focusBar"></i></div>
+        <p class="m-sub" id="focusSub">—</p>
+      </div>
+      <div class="card metric">
+        <div class="metric-head"><span class="m-emoji">💤</span><span class="m-name" data-i18n="mIdle">发呆 / 久坐</span></div>
+        <div class="metric-val"><b id="idleVal">—</b><small id="idleUnit">min</small></div>
+        <div class="bar"><i id="idleBar"></i></div>
+        <p class="m-sub" id="idleSub">—</p>
+      </div>
+    </section>
+
+    <div id="statusChips" class="chips hidden"></div>
+
+    <section class="card panel">
+      <div class="panel-head">
+        <h2 data-i18n="careTitle">🔋 电量养护（笔记本）</h2>
+        <label class="switch"><input type="checkbox" id="careToggle" /><i></i></label>
+      </div>
+      <div id="careBody" class="panel-body">
+        <div class="row-2">
+          <label class="field">
+            <span data-i18n="careHigh">充满目标（提醒拔电）</span>
+            <span class="stepper"><button type="button" data-step="-5" data-target="highPct">−</button><b id="highPct">80%</b><button type="button" data-step="5" data-target="highPct">＋</button></span>
+          </label>
+          <label class="field">
+            <span data-i18n="careLow">低电量线（提醒插电）</span>
+            <span class="stepper"><button type="button" data-step="-5" data-target="lowPct">−</button><b id="lowPct">20%</b><button type="button" data-step="5" data-target="lowPct">＋</button></span>
+          </label>
+        </div>
+        <canvas id="battSpark" width="540" height="96"></canvas>
+        <p class="hint" data-i18n="careHint">提醒在本技能窗口开启时实时生效；关闭窗口后仍可使用「每日体检」托管提醒。</p>
+      </div>
+    </section>
+
+    <section class="card panel">
+      <div class="panel-head">
+        <h2 data-i18n="dockTitle">📌 贴猫 Dock 挂件</h2>
+      </div>
+      <div class="panel-body">
+        <p class="hint" data-i18n="dockHint">勾选的指标会在猫旁小挂件上每 6 秒自动轮播。</p>
+        <div class="check-row" id="dockChecks">
+          <label><input type="checkbox" value="score" /><span data-i18n="dockScore">健康分</span></label>
+          <label><input type="checkbox" value="battery" /><span data-i18n="dockBattery">电量</span></label>
+          <label><input type="checkbox" value="cpm" /><span data-i18n="dockCpm">手速</span></label>
+          <label><input type="checkbox" value="focus" /><span data-i18n="dockFocus">专注</span></label>
+        </div>
+      </div>
+    </section>
+
+    <section class="card panel">
+      <div class="panel-head">
+        <h2 data-i18n="remindTitle">⏰ 提醒（关窗照常运行）</h2>
+      </div>
+      <div class="panel-body">
+        <div class="remind-row">
+          <label class="switch"><input type="checkbox" id="dailyToggle" /><i></i></label>
+          <span data-i18n="remindDaily">每日定时体检冒泡</span>
+          <input type="time" id="dailyTime" value="10:00" />
+        </div>
+        <div class="remind-row">
+          <label class="switch"><input type="checkbox" id="idleToggle" /><i></i></label>
+          <span data-i18n="remindIdle">久坐起身提醒</span>
+          <span class="stepper"><button type="button" data-step="-15" data-target="idleMin">−</button><b id="idleMin">60min</b><button type="button" data-step="15" data-target="idleMin">＋</button></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="actions">
+      <button id="btnCheck" class="btn primary" data-i18n="btnCheck">🩺 立即体检</button>
+      <button id="btnExport" class="btn ghost" data-i18n="btnExport">🖼 导出报告卡</button>
+    </section>
+
+    <section class="card history">
+      <h2 data-i18n="histTitle">📋 最近体检记录</h2>
+      <ul id="histList"><li class="empty" data-i18n="histEmpty">还没有体检记录，点上方「立即体检」试试～</li></ul>
+    </section>
+
+    <footer class="foot">
+      <span>KCS-PC-CHECKUP · v1.0.0 · MIT · by 温小水</span>
+      <span class="foot-privacy" data-i18n="footPrivacy">100% 纯本地离线 · 不记录任何按键内容</span>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="./skill.js"></script>
+</body>
+</html>
