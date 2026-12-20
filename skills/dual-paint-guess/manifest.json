@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "id": "dual-paint-guess",
+  "code": "KCS-DUAL-PAINT-GUESS",
+  "version": "1.0.0",
+  "apiVersion": 3,
+  "minClientVersion": "5.2.7",
+  "author": "KuroCat Fei",
+  "license": "MIT",
+  "official": false,
+  "featured": false,
+  "category": "coop",
+  "platforms": [
+    "windows",
+    "macos",
+    "linux"
+  ],
+  "offlineOnly": false,
+  "permissions": [
+    "visit.coop",
+    "pet.meta",
+    "pet.react",
+    "storage.local"
+  ],
+  "window": {
+    "mode": "panel",
+    "width": 600,
+    "height": 660,
+    "resizable": true,
+    "minWidth": 480,
+    "minHeight": 560
+  },
+  "name": {
+    "zh-CN": "双猫你画我猜",
+    "zh-TW": "雙貓你畫我猜",
+    "en-US": "Dual-Cat Paint & Guess",
+    "ja-JP": "ふた猫お絵かき当て",
+    "ko-KR": "듀얼 고양이 그림 맞히기",
+    "es-ES": "Dibuja y Adivina Doble Gato",
+    "pt-BR": "Desenhe e Adivinhe Gato Duplo",
+    "ru-RU": "Два Кота: Нарисуй и Угадай",
+    "de-DE": "Zwei Katzen: Malen & Raten"
+  },
+  "tagline": {
+    "zh-CN": "双猫实时你画我猜：20 Hz 笔画流同步、题库编号选词、陌生人房零自由文本、猜对双猫同步欢呼",
+    "zh-TW": "雙貓即時你畫我猜：20 Hz 筆畫流同步、題庫編號選詞、陌生人房零自由文字、猜對雙貓同步歡呼",
+    "en-US": "Real-time two-cat Pictionary: 20 Hz stroke streaming, numbered word-bank picks, zero free text in stranger rooms, synced cheer on a correct guess",
+    "ja-JP": "リアルタイム二人お絵かき当て：20 Hz ストローク配信、番号付きお題帳、ストレンジャー部屋は自由文ゼロ、正解で二匹が同時に喜ぶ",
+    "ko-KR": "실시간 두 고양이 그림 맞히기: 20 Hz 획 스트리밍, 번호 선택 단어장, 낯선 방 자유 텍스트 금지, 정답 시 두 고양이 동시 환호",
+    "es-ES": "Pictionary en tiempo real para dos gatos: trazos a 20 Hz, banco de palabras numerado, cero texto libre en salas de desconocidos y alegría sincronizada al acertar",
+    "pt-BR": "Pictionary em tempo real para dois gatos: traços a 20 Hz, banco de palavras numerado, zero texto livre em salas de estranhos e comemoração sincronizada ao acertar",
+    "ru-RU": "Нарисуй и угадай в реальном времени: поток штрихов 20 Гц, нумерованный запас слов, без свободного текста в чужих комнатах, синхронное ликование при угадывании",
+    "de-DE": "Echtzeit-Pictionary für zwei Katzen: 20-Hz-Strichstreaming, nummerierte Wortbank, kein Freitext in Fremden-Räumen, synchrones Jubeln bei richtiger Antwort"
+  },
+  "description": {
+    "zh-CN": "适配 KuroCat Skills API v3.1 的双人实时你画我猜。画手从 48 题内置题库随机抽 1 题（3 选 1），以 20 Hz 笔画坐标流实时同步到对方画布；猜手在题库编号按钮中点选作答，陌生人房间全程零自由文本、纯数字与短 ASCII 枚举通信。猜对后双猫同步欢呼：本地与来访桌宠一起触发开心动画与音效，并自动切换出题方。支持一键邀请好友（未安装自动安全代装）、4 种合规猫语预设气泡、加好友解锁自由聊天、Web Audio 画笔沙沙声与清脆提示音、本地战绩保存与单人 AI 陪画兜底。",
+    "zh-TW": "適配 KuroCat Skills API v3.1 的雙人即時你畫我猜。畫手從 48 題內建題庫隨機抽 1 題（3 選 1），以 20 Hz 筆畫座標流即時同步到對方畫布；猜手在題庫編號按鈕中點選作答，陌生人房間全程零自由文字、純數字與短 ASCII 枚舉通訊。猜對後雙貓同步歡呼：本機與來訪桌寵一起觸發開心動畫與音效，並自動切換出題方。支援一鍵邀請好友（未安裝自動安全代裝）、4 種合規貓語預設氣泡、加好友解鎖自由聊天、Web Audio 畫筆沙沙聲與清脆提示音、本機戰績保存與單人 AI 陪畫兜底。",
+    "en-US": "Real-time two-player Pictionary ported to KuroCat Skills API v3.1. The artist is dealt one of 48 numbered word-bank entries (pick 1 of 3) and streams strokes at 20 Hz to the peer canvas. The guesser answers by tapping numbered word-bank buttons; stranger rooms use only numbers and short ASCII enums with zero free text. A correct guess triggers a synced cheer: both the local cat and the visiting guest pet play happy animations and sound while the artist role hands over automatically. Includes one-click friend invite with automatic safe install, 4 compliant preset cat-speech bubbles, friend-unlocked free chat, Web Audio pencil scratch and chimes, local stats, and a solo AI draw-along fallback.",
+    "ja-JP": "KuroCat Skills API v3.1 対応のリアルタイム二人お絵かき当て。描き手は48語のお題帳から1題（3択1）を受け取り、20 Hz のストローク座標を相手のキャンバスへリアルタイム配信します。当てる側はお題番号ボタンで回答し、ストレンジャー部屋では自由文ゼロ、数字と短い ASCII 列挙のみで通信します。正解すると二匹が同時に喜び、ローカル猫と来訪ゲスト猫が一緒にアニメーションと効果音を再生し、描き手を自動で交代します。ワンクリック招待（未インストールは安全自動インストール）、4種の合規プリセット猫語バブル、フレンド解放チャット、Web Audio の鉛筆音とチャイム、ローカル戦績、ソロ AI 陪画フォールバックを搭載。",
+    "ko-KR": "KuroCat Skills API v3.1에 맞춘 실시간 2인 그림 맞히기. 그리는 고양이는 48개 단어장에서 1문제(3개 중 1개)를 받아 20 Hz 획 좌표를 상대 캔버스로 실시간 전송합니다. 맞히는 쪽은 번호 버튼으로 답하며, 낯선 방에서는 자유 텍스트 없이 숫자와 짧은 ASCII 열거만 사용합니다. 정답이면 두 고양이가 동시에 환호하며 로컬 고양이와 방문 게스트 고양이가 함께 애니메이션과 효과음을 재생하고 출제자가 자동 교대됩니다. 원클릭 친구 초대(미설치 시 안전 자동 설치), 합규 프리셋 말풍선 4종, 친구 해금 채팅, Web Audio 연필 소리·차임, 로컬 전적, 솔로 AI 함께 그리기 폴백 포함.",
+    "es-ES": "Pictionary en tiempo real para dos jugadores adaptado a KuroCat Skills API v3.1. Quien dibuja recibe una palabra de un banco de 48 (elige 1 de 3) y envía trazos a 20 Hz al lienzo del otro. Quien adivina responde tocando botones numerados del banco; en salas de desconocidos solo hay números y enums ASCII cortos, cero texto libre. Al acertar se dispara una alegría sincronizada: la mascota local y el gato visitante reproducen animaciones y sonidos felices, y el turno de dibujo cambia automáticamente. Incluye invitación con un clic e instalación segura automática, 4 burbujas gatunas predefinidas, chat libre al ser amigos, sonidos Web Audio, estadísticas locales y modo solo con IA.",
+    "pt-BR": "Pictionary em tempo real para dois jogadores adaptado à KuroCat Skills API v3.1. Quem desenha recebe uma palavra de um banco de 48 (escolha 1 de 3) e envia traços a 20 Hz para a tela do outro. Quem adivinha responde tocando botões numerados do banco; em salas de estranhos só há números e enums ASCII curtos, zero texto livre. Ao acertar há comemoração sincronizada: o gato local e o gato visitante reproduzem animações e sons felizes, e o turno troca automaticamente. Inclui convite com um clique e instalação segura automática, 4 balões gatunos predefinidos, chat livre ao virar amigos, sons Web Audio, estatísticas locais e modo solo com IA.",
+    "ru-RU": "Нарисуй и угадай для двух игроков в реальном времени под KuroCat Skills API v3.1. Рисующий получает слово из банка на 48 (выбор 1 из 3) и передаёт штрихи на 20 Гц на холст партнёра. Угадывающий отвечает кнопками с номерами; в комнатах с незнакомцами только числа и короткие ASCII-перечисления, без свободного текста. При верном ответе запускается синхронное ликование: локальный кот и гость воспроизводят весёлые анимации и звуки, а роль рисующего автоматически передаётся. Есть приглашение в один клик с безопасной автоустановкой, 4 готовых кошачьих пузыря, чат для друзей, звуки Web Audio, локальная статистика и одиночный режим с ИИ.",
+    "de-DE": "Echtzeit-Pictionary für zwei Spieler, angepasst an KuroCat Skills API v3.1. Wer malt, erhält eines von 48 Wörtern aus der Wortbank (1 aus 3) und überträgt Striche mit 20 Hz auf die Leinwand des Partners. Wer rät, antwortet über nummerierte Wortbank-Buttons; in Fremden-Räumen nur Zahlen und kurze ASCII-Enums, kein Freitext. Bei richtiger Antwort jubeln beide: lokale Katze und Gast-Katze spielen fröhliche Animationen und Sounds, und die Mal-Rolle wechselt automatisch. Enthält Ein-Klick-Einladung mit sicherer Auto-Installation, 4 konforme voreingestellte Katzensprechblasen, Freunde-Chat, Web-Audio-Stift- und Glockentöne, lokale Statistiken und Solo-KI-Mitmalmodus."
+  },
+  "privacyNote": {
+    "zh-CN": "沙箱内零直连外网；笔画坐标、题库编号与短 ASCII 枚举仅经 KuroCat 宿主安全中继发往当前串门好友，陌生人房间全程零自由文本、零按键内容记录，战绩仅保存于本地隔离存储。",
+    "zh-TW": "沙箱內零直連外網；筆畫座標、題庫編號與短 ASCII 枚舉僅經 KuroCat 宿主安全中繼傳給當前串門好友，陌生人房間全程零自由文字、零按鍵內容紀錄，戰績僅存於本機隔離儲存。",
+    "en-US": "Zero direct network access in the sandbox. Stroke coordinates, word-bank IDs and short ASCII enums are relayed strictly through the KuroCat host to your current Visit peer; stranger rooms carry zero free text and no keystrokes are ever recorded. Stats stay in local isolated storage.",
+    "ja-JP": "サンドボックス内からの直接通信なし。ストローク座標・お題番号・短い ASCII 列挙のみホスト安全リレー経由で同室フレンドへ送信され、ストレンジャー部屋は自由文ゼロ、キー入力の記録なし。戦績はローカル隔離ストレージにのみ保存されます。",
+    "ko-KR": "샌드박스 내 직접 네트워크 통신 없음. 획 좌표, 단어장 번호와 짧은 ASCII 열거만 호스트 안전 중계로 현재 방 상대에게 전달되며 낯선 방은 자유 텍스트가 없고 키 입력을 기록하지 않습니다. 전적은 로컬 격리 저장소에만 보관됩니다.",
+    "es-ES": "Sin acceso directo a la red en el sandbox. Las coordenadas, los números de palabra y los enums ASCII cortos solo se retransmiten por el host amigo en la sala; en salas de desconocidos no hay texto libre ni se registran pulsaciones. Las estadísticas quedan en almacenamiento local aislado.",
+    "pt-BR": "Sem acesso direto à rede no sandbox. Traços, números de palavra e enums ASCII curtos são retransmitidos via host ao amigo na sala; em salas de estranhos não há texto livre nem teclas registradas. O placar fica no armazenamento local isolado.",
+    "ru-RU": "Прямой доступ к сети в песочнице отключён. Координаты штрихов, номера слов и короткие ASCII-коды передаются через безопасный ретранслятор хоста другу по комнате; в комнатах с незнакомцами нет свободного текста и не фиксируются нажатия клавиш. Статистика хранится локально.",
+    "de-DE": "Kein direkter Netzwerkzugriff in der Sandbox. Strichkoordinaten, Wortnummern und kurze ASCII-Enums werden ausschließlich über das Host-Relay an den Raum-Partner gesendet; in Fremden-Räumen gibt es keinen Freitext und keine Tastenaufzeichnung. Statistiken bleiben lokal."
+  }
+}
