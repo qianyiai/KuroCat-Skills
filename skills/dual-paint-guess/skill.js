@@ -519,6 +519,7 @@
       clearRoundTimers();
       strokes = [];
       liveStroke = null;
+      activePointerId = null;
       strokesDirty = true;
       boardVersion = 0;
       guessPickedIdx = -1;
@@ -534,6 +535,8 @@
         clearTimeout(flushTimer);
         flushTimer = null;
       }
+      // Immediately wipe both canvases so a new round never inherits old strokes
+      renderCanvasFrame();
     }
 
     function stopDrawingStream() {
@@ -1274,6 +1277,8 @@
       // Side panel content by phase
       renderBoardInteraction();
       renderSidePanel();
+      // Keep the canvas in sync even when only DOM state changed (e.g. next round)
+      if (strokesDirty) renderCanvasFrame();
     }
 
     function renderBoardInteraction() {
