@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>双猫聊天记录 · Dual-Cat Chat Log</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div id="dcl-app" class="dcl-app">
+      <header class="dcl-top">
+        <div class="dcl-head">
+          <span class="dcl-logo" aria-hidden="true">📒</span>
+          <div class="dcl-titles">
+            <h1 class="dcl-title">双猫聊天记录</h1>
+            <p id="dcl-sub" class="dcl-sub">串门好友之间说过的文字，都会留在这里</p>
+          </div>
+          <span id="dcl-status" class="dcl-status off">未进入串门</span>
+        </div>
+        <div class="dcl-actions">
+          <button id="dcl-invite-btn" type="button" class="dcl-btn primary" disabled title="先进入串门房间才能邀请">
+            💌 邀请好友一起记
+          </button>
+          <button id="dcl-friend-btn" type="button" class="dcl-btn hidden" hidden>⭐ 加为好友</button>
+          <button id="dcl-clear-btn" type="button" class="dcl-btn ghost" title="清空本机保存的聊天记录">🧹 清空</button>
+        </div>
+      </header>
+
+      <section id="dcl-invite-banner" class="dcl-invite-banner hidden" role="status">
+        <span id="dcl-invite-text" class="dcl-invite-text">💌 好友邀请你一起用「双猫聊天记录」！</span>
+        <div class="dcl-invite-actions">
+          <button id="dcl-invite-accept" type="button" class="dcl-btn primary">接受</button>
+          <button id="dcl-invite-decline" type="button" class="dcl-btn ghost">拒绝</button>
+        </div>
+      </section>
+
+      <section class="dcl-peers" aria-label="聊天双方">
+        <div class="dcl-peer">
+          <img id="dcl-self-avatar" class="dcl-avatar hidden" alt="我的猫猫头像" />
+          <span id="dcl-self-fallback" class="dcl-avatar dcl-avatar-fallback" aria-hidden="true">🐱</span>
+          <div class="dcl-peer-meta">
+            <strong id="dcl-self-nick" class="dcl-nick">我的猫猫</strong>
+            <small class="dcl-role">我</small>
+          </div>
+        </div>
+        <span class="dcl-heart" aria-hidden="true">💞</span>
+        <div class="dcl-peer peer">
+          <img id="dcl-peer-avatar" class="dcl-avatar hidden" alt="好友猫猫头像" />
+          <span id="dcl-peer-fallback" class="dcl-avatar dcl-avatar-fallback peer" aria-hidden="true">🐈</span>
+          <div class="dcl-peer-meta">
+            <strong id="dcl-peer-nick" class="dcl-nick">等待好友…</strong>
+            <small id="dcl-peer-role" class="dcl-role">串门好友</small>
+          </div>
+        </div>
+      </section>
+
+      <main class="dcl-log-wrap">
+        <div id="dcl-log" class="dcl-log" role="log" aria-live="polite" aria-label="聊天记录" tabindex="0"></div>
+        <div id="dcl-empty" class="dcl-empty">
+          <div class="dcl-empty-icon" aria-hidden="true">📜</div>
+          <p class="dcl-empty-title">还没有聊天记录</p>
+          <p class="dcl-empty-text">和好友串门后，在下面输入文字发消息，双方这里都会记下来（不会再像头顶气泡那样几秒就消失）。</p>
+        </div>
+      </main>
+
+      <footer class="dcl-compose">
+        <div id="dcl-stranger-tip" class="dcl-tip hidden">🔒 陌生人阶段仅支持下面的预设短语气泡；互加好友后就能自由打字，并把聊天记在这里啦～</div>
+        <div id="dcl-presets" class="dcl-presets hidden" aria-label="预设短语"></div>
+        <div id="dcl-free-row" class="dcl-free-row hidden">
+          <input
+            id="dcl-input"
+            class="dcl-input"
+            type="text"
+            maxlength="120"
+            autocomplete="off"
+            placeholder="说点什么…（会同步进双方记录）"
+            aria-label="输入聊天消息"
+          />
+          <button id="dcl-send-btn" type="button" class="dcl-btn primary dcl-send">发送</button>
+        </div>
+        <div id="dcl-idle-tip" class="dcl-tip">🪟 还没有进入串门房间：先到「联机 → 好友」敲门或匹配，和好友同处一室后再来聊天哦～</div>
+        <div class="dcl-foot-row">
+          <label class="dcl-toggle">
+            <input id="dcl-bubble-toggle" type="checkbox" checked />
+            <span>发送时同时在双猫头顶弹气泡</span>
+          </label>
+          <span id="dcl-count" class="dcl-count">已记录 0 条</span>
+        </div>
+      </footer>
+
+      <div id="dcl-note" class="dcl-note hidden" role="status" aria-live="polite"></div>
+    </div>
+    <script src="./skill.js"></script>
+  </body>
+</html>

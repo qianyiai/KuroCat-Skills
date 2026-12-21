@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "dual-chat-log",
+  "code": "KCS-DUAL-CHATLOG",
+  "version": "1.0.0",
+  "apiVersion": 3,
+  "minClientVersion": "5.2.7",
+  "author": "FgFvl",
+  "license": "MIT",
+  "official": false,
+  "featured": false,
+  "category": "coop",
+  "platforms": [
+    "windows",
+    "macos",
+    "linux"
+  ],
+  "offlineOnly": false,
+  "permissions": [
+    "visit.coop",
+    "pet.meta",
+    "pet.react",
+    "storage.local"
+  ],
+  "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/dual-chat-log",
+  "window": {
+    "mode": "panel",
+    "width": 480,
+    "height": 600,
+    "resizable": true,
+    "minWidth": 380,
+    "minHeight": 440
+  },
+  "name": {
+    "zh-CN": "双猫聊天记录",
+    "zh-TW": "雙貓聊天記錄",
+    "en-US": "Dual-Cat Chat Log"
+  },
+  "tagline": {
+    "zh-CN": "串门好友之间的聊天小本：发过的文字不再像气泡一样几秒消失，双方同步可滚动翻看，还能顺手弹头顶气泡",
+    "zh-TW": "串門好友之間的聊天小本：說過的文字不再像氣泡一樣幾秒消失，雙方同步可捲動翻看，還能順手彈頭頂氣泡",
+    "en-US": "A shared chat notebook for visiting friends: messages stay in a scrollable log on both sides instead of vanishing like bubbles, with optional overhead bubbles."
+  },
+  "description": {
+    "zh-CN": "为双猫串门联机打造的聊天记录本。好友都安装本技能后，在面板底部输入文字发送，双方会实时看到同一条记录并按时间顺序保留（最多 160 条，保存在本机隔离存储，重启后仍在）；每条消息还可同时在双猫头顶弹出气泡。顶部展示双方真实 2D/3D 头像与昵称，支持一键邀请当前串门好友、陌生人房仅提供预设气泡与加好友入口（互加好友后解锁自由文字记录），并可一键清空本机记录。",
+    "zh-TW": "為雙貓串門聯機打造的聊天記錄本。好友都安裝本技能後，在面板底部輸入文字發送，雙方會即時看到同一條記錄並按時間順序保留（最多 160 條，存在本機隔離儲存，重啟後仍在）；每則訊息還可同時在雙貓頭頂彈出氣泡。頂部顯示雙方真實 2D/3D 頭像與暱稱，支援一鍵邀請目前串門好友、陌生人房僅提供預設氣泡與加好友入口（互加好友後解鎖自由文字記錄），並可一鍵清空本機記錄。",
+    "en-US": "A chat notebook built for dual-cat co-op visits. Once both friends have the skill, type at the bottom to send: both panels stay in sync, keep the conversation in order (up to 160 entries in local isolated storage, persisted across restarts), and can mirror each message as an overhead bubble. The header shows both real 2D/3D avatars and nicknames, supports one-click inviting your visiting friend, offers preset bubbles plus a friend-request button in stranger rooms (free text unlocks after becoming friends), and lets you clear the local log."
+  },
+  "privacyNote": {
+    "zh-CN": "沙箱内零直连外网；聊天文字与预设气泡仅经 KuroCat 宿主安全中继发往当前串门好友，未装本技能的陌生房间不会发送自由文字；聊天记录只保存在本机隔离存储（≤ 512 KB 限额内，最多 160 条），不上传、不写入系统其它位置，可随时清空。",
+    "zh-TW": "沙箱內零直連外網；聊天文字與預設氣泡僅經 KuroCat 宿主安全中繼傳給目前串門好友，未裝本技能的陌生房間不會發送自由文字；聊天記錄只保存在本機隔離儲存（≤ 512 KB 限額內，最多 160 條），不上傳、不寫入系統其他位置，可隨時清空。",
+    "en-US": "No direct network access inside the sandbox. Chat text and preset bubbles are relayed only through the KuroCat host to your current visiting friend; free text is never sent in stranger rooms. The chat log is stored only in this skill's isolated local storage (well under the 512 KB cap, up to 160 entries), never uploaded, and can be cleared anytime."
+  }
+}
