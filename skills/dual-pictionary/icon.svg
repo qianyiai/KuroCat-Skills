@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Dual-Cat Pictionary">
+  <defs>
+    <linearGradient id="kc-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff8ec"/>
+      <stop offset="1" stop-color="#ffe6c7"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="30" fill="url(#kc-bg)" stroke="#2e2a24" stroke-width="6"/>
+  <!-- easel paper -->
+  <rect x="26" y="28" width="60" height="50" rx="10" fill="#fffdf7" stroke="#2e2a24" stroke-width="4"/>
+  <!-- brush stroke on paper -->
+  <path d="M36 62c8-16 14 6 22-6 6-9 12 4 18-4" fill="none" stroke="#ff7a59" stroke-width="6" stroke-linecap="round"/>
+  <!-- paw -->
+  <g transform="translate(66 84) rotate(-12)">
+    <ellipse cx="0" cy="0" rx="21" ry="17" fill="#ffe0c2" stroke="#2e2a24" stroke-width="4"/>
+    <ellipse cx="-13" cy="-15" rx="7" ry="8" fill="#ffe0c2" stroke="#2e2a24" stroke-width="4"/>
+    <ellipse cx="0" cy="-19" rx="7" ry="8" fill="#ffe0c2" stroke="#2e2a24" stroke-width="4"/>
+    <ellipse cx="13" cy="-15" rx="7" ry="8" fill="#ffe0c2" stroke="#2e2a24" stroke-width="4"/>
+    <ellipse cx="-16" cy="4" rx="6" ry="6" fill="#ff9f8f"/>
+    <ellipse cx="16" cy="4" rx="6" ry="6" fill="#ff9f8f"/>
+    <ellipse cx="0" cy="6" rx="8" ry="6" fill="#ff9f8f"/>
+  </g>
+  <!-- pencil -->
+  <g transform="translate(94 46) rotate(28)">
+    <rect x="-4" y="-30" width="8" height="34" rx="2" fill="#ffc94d" stroke="#2e2a24" stroke-width="3.5"/>
+    <path d="M-4 4 L4 4 L0 14 Z" fill="#ffe9b8" stroke="#2e2a24" stroke-width="3"/>
+    <path d="M-1.6 10 L1.6 10 L0 14 Z" fill="#2e2a24"/>
+    <rect x="-4" y="-36" width="8" height="8" rx="2" fill="#ff8fb1" stroke="#2e2a24" stroke-width="3"/>
+  </g>
+</svg>

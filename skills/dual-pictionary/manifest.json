@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "dual-pictionary",
+  "code": "KCS-DUAL-PICTIONARY",
+  "version": "1.0.0",
+  "apiVersion": 3,
+  "minClientVersion": "5.2.7",
+  "author": "堺涟",
+  "license": "MIT",
+  "official": false,
+  "featured": false,
+  "category": "coop",
+  "tags": ["coop", "drawing", "guess", "cartoon", "party"],
+  "platforms": ["windows", "macos", "linux"],
+  "offlineOnly": true,
+  "permissions": ["visit.coop", "pet.meta", "pet.react", "storage.local"],
+  "sourceUrl": "https://cnb.cool/kurocat/KuroCat-Skills",
+  "window": {
+    "mode": "panel",
+    "width": 820,
+    "height": 690,
+    "resizable": true,
+    "minWidth": 700,
+    "minHeight": 580
+  },
+  "name": {
+    "zh-CN": "双猫你画我猜",
+    "zh-TW": "雙貓你畫我猜",
+    "en-US": "Dual-Cat Pictionary",
+    "ja-JP": "ふた猫お絵かき当て",
+    "ko-KR": "듀얼 고양이 그림 맞히기",
+    "es-ES": "Pictionary Doble Gato",
+    "pt-BR": "Pictionary Gato Duplo",
+    "ru-RU": "Крокодил на двух котов",
+    "de-DE": "Zwei-Katzen-Pictionary"
+  },
+  "tagline": {
+    "zh-CN": "卡通猫爪执笔 · 20 Hz 笔画实时同步 · 陌生人房纯题库编号选题猜画，猜对双猫同步欢呼",
+    "zh-TW": "卡通貓爪執筆 · 20 Hz 筆畫即時同步 · 陌生人房純題庫編號選題猜畫，猜對雙貓同步歡呼",
+    "en-US": "Cartoon paw-drawn strokes streaming at 20 Hz. Stranger rooms guess by word-bank number only, and both cats cheer together.",
+    "ja-JP": "肉球で描く20 Hzリアルタイム同期。知らない相手とも番号だけの安全な出題・回答、正解でふた猫がいっしょに喜びます。",
+    "ko-KR": "고양이 발바닥 붓으로 20 Hz 실시간 필기 동기화. 낯선 방에서는 문제 번호로만 고르고 맞히며, 정답이면 두 고양이가 함께 환호합니다.",
+    "es-ES": "Trazos dibujados con la pata sincronizados a 20 Hz. En salas con desconocidos se adivina solo por número de palabra y ambos gatos celebran.",
+    "pt-BR": "Traços desenhados com a pata sincronizados a 20 Hz. Em salas com estranhos a resposta é só por número, e os dois gatos comemoram juntos.",
+    "ru-RU": "Штрихи от кошачьей лапы синхронизируются на 20 Гц. В комнатах с незнакомцами ответ только по номеру слова, а оба кота радуются вместе.",
+    "de-DE": "Mit der Pfote gezeichnete Striche in 20 Hz synchronisiert. In Fremden-Räumen wird nur per Wortnummer geraten, beide Katzen jubeln gemeinsam."
+  },
+  "description": {
+    "zh-CN": "一款双猫联机共玩的卡通你画我猜：双方真实 2D/3D 头像与猫爪手臂贴图 1:1 上桌，画画的一方用自家猫爪握笔，笔画坐标以 20 Hz 紧凑坐标流实时同步到对面画布。每轮出题方从 3 张词卡中选一张，对面只在本地内置的 36 词题库里按编号猜画——陌生串门房全程零自由文本，只传整数坐标、回合号与短枚举。5 轮合作计分、90 秒倒计时、猜对时双猫同步欢呼（宿主猫咪动画 + 音效 + 桌面气泡 + 彩纸），并提供单人「猫猫猜画」陪练、本地最佳战绩与一键邀请（对方未安装也能一键安全入局）。",
+    "zh-TW": "一款雙貓聯機共玩的卡通用畫我猜：雙方真實 2D/3D 頭像與貓爪手臂貼圖 1:1 上桌，畫畫的一方用自家貓爪握筆，筆畫座標以 20 Hz 緊湊座標流即時同步到對面畫布。每輪出題方從 3 張詞卡中選一張，對面只在本機內建的 36 詞題庫裡按編號猜畫——陌生串門房全程零自由文字，只傳整數座標、回合號與短枚舉。5 輪合作計分、90 秒倒數、猜對時雙貓同步歡呼，並提供單人「貓貓猜畫」陪練、本機最佳戰績與一鍵邀請。",
+    "en-US": "A cartoon cooperative Pictionary for two visiting cats. Both real 2D/3D portraits and paw sprite come to the table, and the drawer literally holds the brush with their own paw while stroke coordinates stream to the partner canvas at 20 Hz. Each round the drawer picks one of three word cards and the partner answers only by number from the built-in 36-word bank, so stranger rooms carry zero free text - just integer coordinates, round ids and short enums. Five cooperative rounds, a 90 second countdown, synchronized double-cat cheering (host animation, sound, desktop bubble, confetti), a solo cat-guess practice mode, local best records and one-click invites that auto-install for friends without the skill.",
+    "ja-JP": "ふた猫で遊ぶカートゥーン版お絵かき当て。双方のリアルな2D/3Dアイコンと肉球スプライトがそのまま盤面に登場し、描く側は自分の肉球で筆を持ちます。ストローク座標は20 Hzのコンパクトな座標ストリームとして相手のキャンバスへ同期。毎ラウンド出題側が3枚の単語カードから1枚を選び、相手は内蔵36語の番号だけで回答するため、知らない相手の部屋でも自由文は一切流れません。5ラウンド協力スコア、90秒タイマー、正解時のふた猫同時歓声、ソロの猫当て練習、ローカル戦績、ワンクリック招待を搭載。",
+    "ko-KR": "두 고양이가 함께 즐기는 카툰 그림 맞히기. 양쪽의 실제 2D/3D 아바타와 발바닥 스프라이트가 그대로 등장하고, 그리는 쪽은 자기 발바닥으로 붓을 잡습니다. 필기 좌표는 20 Hz 압축 좌표 스트림으로 상대 캔버스에 동기화됩니다. 매 라운드 출제자는 3장의 단어 카드 중 하나를 고르고, 상대는 내장 36단어 번호로만 답하므로 낯선 방에서도 자유 텍스트가 오가지 않습니다. 5라운드 협동 점수, 90초 타이머, 정답 시 두 고양이 동시 환호, 솔로 연습, 로컬 전적, 원클릭 초대를 지원합니다.",
+    "es-ES": "Un Pictionary cooperativo de dibujos animados para dos gatos. Los retratos reales 2D/3D y el sprite de la pata llegan a la mesa: quien dibuja sostiene el pincel con su propia pata y los trazos se sincronizan a 20 Hz con el lienzo del compañero. Cada ronda el dibujante elige una de tres tarjetas y el otro responde solo por número del banco interno de 36 palabras, así que en salas con desconocidos no viaja texto libre. Cinco rondas cooperativas, cuenta atrás de 90 s, celebración simultánea de ambos gatos, práctica individual, récords locales e invitación en un clic.",
+    "pt-BR": "Um Pictionary cooperativo em estilo cartoon para dois gatos. Os retratos reais 2D/3D e o sprite da pata entram na mesa: quem desenha segura o pincel com a própria pata e os traços são sincronizados a 20 Hz no quadro do parceiro. A cada rodada o desenhista escolhe uma de três cartas e o outro responde apenas por número do banco interno de 36 palavras, então em salas com estranhos nenhum texto livre é transmitido. Cinco rodadas cooperativas, contagem de 90 s, comemoração simultânea dos dois gatos, treino individual, recordes locais e convite em um clique.",
+    "ru-RU": "Мультяшный кооперативный «Крокодил» для двух котов. Реальные 2D/3D-портреты и спрайт лапы выходят на стол: рисующий держит кисть собственной лапой, а координаты штрихов передаются на холст партнёра с частотой 20 Гц. Каждый раунд рисующий выбирает одну из трёх карточек, а партнёр отвечает только номером из встроенного банка на 36 слов — в комнатах с незнакомцами свободный текст не передаётся вовсе. Пять кооперативных раундов, таймер 90 секунд, синхронное ликование обоих котов, одиночная тренировка, локальные рекорды и приглашение в один клик.",
+    "de-DE": "Ein cartooniges kooperatives Pictionary für zwei Katzen. Beide echten 2D/3D-Porträts und der Pfoten-Sprite kommen auf den Tisch: Wer zeichnet, hält den Stift mit der eigenen Pfote, und die Striche werden mit 20 Hz auf die Leinwand des Partners gestreamt. Jede Runde wählt der Zeichner eine von drei Wortkarten, der Partner antwortet nur per Nummer aus dem eingebauten 36-Wörter-Bank - in Fremden-Räumen gibt es also keinen freien Text. Fünf kooperative Runden, 90-Sekunden-Countdown, gemeinsames Katzenjubeln, Solo-Übung, lokale Rekorde und Ein-Klick-Einladung."
+  },
+  "privacyNote": {
+    "zh-CN": "沙箱内零直连外网、零外链脚本样式。联机只经 KuroCat 宿主安全中继传输笔画整数坐标（0–1000）、回合号与题库编号/短枚举，陌生串门房全程零自由文本，也从不发送输入的汉字与按键内容；头像与猫爪贴图仅来自本机宿主 pet.meta，不回传、不落盘；战绩与设置只写入本技能 512 KB 隔离存储。",
+    "zh-TW": "沙箱內零直連外網、零外鏈腳本樣式。聯機只經 KuroCat 宿主安全中繼傳輸筆畫整數座標（0–1000）、回合號與題庫編號／短枚舉，陌生串門房全程零自由文字，也從不發送輸入的漢字與按鍵內容；頭像與貓爪貼圖僅來自本機宿主 pet.meta，不回傳、不落盤；戰績與設定只寫入本技能 512 KB 隔離儲存。",
+    "en-US": "No direct network access and no external scripts or styles in the sandbox. Only integer stroke coordinates (0-1000), round ids and word-bank numbers/short enums cross the host relay; stranger rooms carry zero free text and no typed characters or keystrokes are ever read. Avatars and paw sprites come from the local pet.meta, are never uploaded or cached to disk, and stats stay inside this skill's 512 KB isolated storage.",
+    "ja-JP": "サンドボックス内は外部通信なし、外部スクリプト・スタイルもなし。中継されるのは整数のストローク座標（0〜1000）、ラウンド番号、単語番号と短い列挙のみで、知らない相手の部屋では自由文も入力文字も一切流れません。アイコンと肉球画像は端末の pet.meta からのみ取得し、送信も保存もしません。戦績は512 KBの隔離ストレージにのみ保存されます。",
+    "ko-KR": "샌드박스 안에서는 외부 통신과 외부 스크립트·스타일이 없습니다. 중계되는 것은 정수 필기 좌표(0~1000), 라운드 번호, 단어 번호와 짧은 열거뿐이며 낯선 방에서는 자유 텍스트도 입력 문자도 전혀 오가지 않습니다. 아바타와 발바닥 이미지는 로컬 pet.meta에서만 오고 전송·저장되지 않으며, 전적은 512 KB 격리 저장소에만 기록됩니다.",
+    "es-ES": "Sin red directa ni scripts o estilos externos dentro del sandbox. Solo viajan por el relé del host coordenadas enteras de trazo (0-1000), número de ronda y números de palabra o enums cortos; en salas con desconocidos no hay texto libre ni se leen caracteres escritos. Los avatares y patas vienen del pet.meta local, nunca se suben ni se guardan, y el historial vive en el almacenamiento aislado de 512 KB.",
+    "pt-BR": "Sem rede direta e sem scripts ou estilos externos no sandbox. Pelo relé do host passam apenas coordenadas inteiras de traço (0-1000), número da rodada e números de palavra ou enums curtos; em salas com estranhos não há texto livre nem leitura de caracteres digitados. Avatares e patas vêm do pet.meta local, nunca são enviados nem gravados, e o histórico fica no armazenamento isolado de 512 KB.",
+    "ru-RU": "В песочнице нет прямого доступа к сети, внешних скриптов и стилей. Через ретранслятор хоста идут только целые координаты штрихов (0–1000), номер раунда и номера слов либо короткие перечисления; в комнатах с незнакомцами свободного текста нет, введённые символы и клавиши не читаются. Аватары и лапы берутся из локального pet.meta, не отправляются и не кэшируются, а статистика хранится только в изолированном хранилище 512 КБ.",
+    "de-DE": "Kein direkter Netzwerkzugriff, keine externen Skripte oder Styles in der Sandbox. Über das Host-Relay gehen nur ganzzahlige Strichkoordinaten (0-1000), Rundennummern sowie Wortnummern und kurze Enums; in Fremden-Räumen gibt es keinen freien Text, und getippte Zeichen oder Tasten werden nie gelesen. Avatare und Pfoten stammen aus dem lokalen pet.meta, werden nie gesendet oder gespeichert; Statistiken liegen nur im isolierten 512-KB-Speicher."
+  }
+}

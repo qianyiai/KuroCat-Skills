@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>双猫你画我猜 · Dual-Cat Pictionary</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div id="dp-app" class="dp-app">
+      <header class="dp-bar">
+        <div class="dp-bar-left">
+          <span class="dp-logo" aria-hidden="true">🎨</span>
+          <span class="dp-title">双猫你画我猜</span>
+          <span id="dp-live-pill" class="dp-pill demo">🐾 单人 · 猫猫猜画</span>
+          <span id="dp-score-pill" class="dp-chip">合作 0 / 5</span>
+        </div>
+        <div class="dp-bar-right">
+          <button type="button" id="dp-btn-invite" class="dp-btn primary" disabled title="请先进入串门房间再邀请好友">
+            🎮 邀请好友共画
+          </button>
+          <button type="button" id="dp-btn-solo" class="dp-btn ghost hidden" title="退出本次联机，回到单人猫猫猜画">
+            🐾 单人
+          </button>
+          <button type="button" id="dp-btn-mute" class="dp-btn icon" title="开关画笔与欢呼音效">🔊</button>
+        </div>
+      </header>
+
+      <section id="dp-invite-banner" class="dp-banner hidden" role="status">
+        <span id="dp-invite-text" class="dp-banner-text">🎨 好友邀请你来一局双猫你画我猜！</span>
+        <div class="dp-banner-actions">
+          <button type="button" id="dp-invite-accept" class="dp-btn ok">接受</button>
+          <button type="button" id="dp-invite-decline" class="dp-btn ghost">婉拒</button>
+        </div>
+      </section>
+
+      <main class="dp-body">
+        <aside class="dp-side">
+          <div class="dp-player" id="dp-player-self">
+            <div class="dp-avatar" id="dp-avatar-self"><span class="dp-avatar-fallback">🐱</span></div>
+            <div class="dp-player-meta">
+              <span class="dp-player-name" id="dp-name-self">本机猫猫</span>
+              <span class="dp-role" id="dp-role-self">出题方</span>
+            </div>
+          </div>
+
+          <div class="dp-round-card">
+            <div class="dp-round-line">
+              <span id="dp-round-label">第 1 / 5 轮</span>
+              <span id="dp-timer" class="dp-timer">1:30</span>
+            </div>
+            <div class="dp-timer-track"><div id="dp-timer-bar" class="dp-timer-bar"></div></div>
+            <p id="dp-turn-hint" class="dp-turn-hint">轮到你出题啦，选一张词卡开画～</p>
+          </div>
+
+          <div class="dp-player peer" id="dp-player-peer">
+            <div class="dp-avatar" id="dp-avatar-peer"><span class="dp-avatar-fallback">🐈</span></div>
+            <div class="dp-player-meta">
+              <span class="dp-player-name" id="dp-name-peer">好友猫猫</span>
+              <span class="dp-role" id="dp-role-peer">猜画方</span>
+            </div>
+          </div>
+
+          <div class="dp-bubbles">
+            <span class="dp-bubbles-label">猫语</span>
+            <div id="dp-bubble-row" class="dp-bubble-row"></div>
+          </div>
+        </aside>
+
+        <section class="dp-stage">
+          <div class="dp-canvas-wrap" id="dp-canvas-wrap">
+            <canvas id="dp-canvas" width="900" height="640"></canvas>
+            <canvas id="dp-fx" class="dp-fx" width="900" height="640"></canvas>
+            <img id="dp-paw" class="dp-paw hidden" alt="" />
+            <div id="dp-mini-timer" class="dp-mini-timer">1:30</div>
+            <div id="dp-canvas-hint" class="dp-canvas-hint">
+              <strong>等你开画喵～</strong>
+              <span>选一张词卡，然后用自家猫爪握笔</span>
+            </div>
+            <div id="dp-toast" class="dp-toast hidden"></div>
+          </div>
+
+          <div class="dp-tools">
+            <div id="dp-palette" class="dp-palette" aria-label="画笔颜色"></div>
+            <div id="dp-sizes" class="dp-sizes" aria-label="画笔粗细"></div>
+            <div class="dp-tools-right">
+              <button type="button" id="dp-btn-undo" class="dp-btn small">↩️ 撤销</button>
+              <button type="button" id="dp-btn-clear" class="dp-btn small">🧽 清空</button>
+              <button type="button" id="dp-btn-reroll" class="dp-btn small ghost">🔀 换组词</button>
+            </div>
+          </div>
+        </section>
+
+        <aside class="dp-panel">
+          <div id="dp-block-choose" class="dp-block">
+            <h3 class="dp-block-title">🎴 选一张词卡</h3>
+            <p class="dp-block-sub">对方只会收到题号哈希，看不到文字</p>
+            <div id="dp-choices" class="dp-choices"></div>
+          </div>
+
+          <div id="dp-block-guess" class="dp-block hidden">
+            <h3 class="dp-block-title">🕵️ 按编号猜画</h3>
+            <p class="dp-block-sub">题库内置在本机，联机只传编号</p>
+            <div id="dp-guess-grid" class="dp-guess-grid"></div>
+          </div>
+
+          <div id="dp-block-solo" class="dp-block hidden">
+            <h3 class="dp-block-title">🐾 猫猫猜画</h3>
+            <p class="dp-block-sub" id="dp-solo-tip">画得越多线索越足，猫猫最多猜 3 次</p>
+            <button type="button" id="dp-btn-ai" class="dp-btn primary wide">让猫猫猜猜</button>
+          </div>
+
+          <div id="dp-block-result" class="dp-block hidden">
+            <h3 class="dp-block-title" id="dp-result-title">本轮结果</h3>
+            <p class="dp-block-sub" id="dp-result-text">…</p>
+            <button type="button" id="dp-btn-next" class="dp-btn primary wide">下一轮</button>
+          </div>
+
+          <div class="dp-wordbank-note">
+            <span>题库 36 词 · MIT 开源 · 纯本地离线</span>
+            <span id="dp-best">最佳 0 轮</span>
+          </div>
+        </aside>
+      </main>
+
+      <div id="dp-overlay" class="dp-overlay hidden">
+        <div class="dp-overlay-card">
+          <h2 id="dp-overlay-title">双猫合作猜对 4 / 5！</h2>
+          <p id="dp-overlay-sub">你俩的画风，猫界独一份～</p>
+          <div class="dp-overlay-actions">
+            <button type="button" id="dp-overlay-btn" class="dp-btn primary">再来一局</button>
+            <button type="button" id="dp-overlay-close" class="dp-btn ghost">先歇一会</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="./skill.js"></script>
+  </body>
+</html>
