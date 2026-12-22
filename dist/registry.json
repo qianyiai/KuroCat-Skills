@@ -1531,6 +1531,53 @@
     },
     {
       "schemaVersion": 1,
+      "apiVersion": 1,
+      "id": "christmas-sapling",
+      "code": "KCS-CHRISTMAS-SAPLING",
+      "name": {
+        "zh-CN": "喵喵树",
+        "en-US": "Meow Tree"
+      },
+      "tagline": {
+        "zh-CN": "打字攒水，把小树苗养成圣诞树",
+        "en-US": "Type to collect water, grow a tree, and decorate your garden"
+      },
+      "version": "0.2.4",
+      "minClientVersion": "5.2.7",
+      "permissions": [
+        "activity.daily_stats",
+        "storage.local"
+      ],
+      "privacyNote": "仅使用 KuroCat 的每日敲键总数来计算水量。小树、装饰、喵喵币和家园布置仅保存在本机。",
+      "window": {
+        "mode": "panel",
+        "width": 520,
+        "height": 502,
+        "resizable": false
+      },
+      "author": "wuxian93",
+      "license": "MIT",
+      "official": false,
+      "category": "fun",
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "offlineOnly": true,
+      "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/christmas-sapling",
+      "changelog": {
+        "zh-CN": "五级小树、长按浇水、满级自动兑换喵喵币，支持装饰小树和布置家园。",
+        "en-US": "Five growth stages, hold to water, earn coins from mature trees, and decorate your garden."
+      },
+      "sourcePath": "skills/christmas-sapling",
+      "packFile": "packs/christmas-sapling@0.2.4.kcskill.json",
+      "packSha256": "4fa1e7244e49fc180b05be7dbd6adb528719c81aa29d70ee7dcf15e68af58a81",
+      "packBytes": 1199588,
+      "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\">\n  <path d=\"M32 5 18 24h7L13 38h38L39 24h7Z\" fill=\"#8d9e63\" stroke=\"#405137\" stroke-width=\"3\" stroke-linejoin=\"round\"/>\n  <path d=\"M32 37v10\" stroke=\"#775437\" stroke-width=\"5\"/>\n  <path d=\"M17 45h30l-4 13H21Z\" fill=\"#e3ba8f\" stroke=\"#775437\" stroke-width=\"3\" stroke-linejoin=\"round\"/>\n  <circle cx=\"26\" cy=\"31\" r=\"3\" fill=\"#f19c88\"/>\n</svg>"
+    },
+    {
+      "schemaVersion": 1,
       "id": "clock-out-ritual",
       "code": "KCS-CLOCK-OUT",
       "version": "1.0.1",
