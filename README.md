@@ -13,7 +13,7 @@
 3. **零按键内容记录**：统计类技能只能读取 Rust 内核脱敏后的每小时数字聚合，**绝不接触任何按键字符、密码框或窗口标题**。
 4. **SHA-256 强校验 + 多源加速**：客户端安装技能码（如 `KCS-DAILY-STATS`）时自动按 `kurocat.org → 腾讯云 CNB 国内镜像 → GitHub Raw` 容灾拉取，并校验 `registry.json` 中的 SHA-256 哈希。
 
-## 已收录技能（共 63 款）
+## 已收录技能（共 64 款）
 
 | 技能 | 技能码 | 版本 / API | 说明 | 作者 | 源码 |
 | --- | --- | --- | --- | --- | --- |
@@ -29,6 +29,7 @@
 | 📊 今日打字战绩 (`daily-typing-report`) | `KCS-DAILY-STATS` | v1.0.6 · API v1 | 24 小时效率曲线 + 你的专属猫咪战绩图，支持个人榜与下班打卡 | 谦一 | [skills/daily-typing-report](skills/daily-typing-report) |
 | ☕ 猫猫咖啡厅 (`cat-cafe`) | `KCS-CAT-CAFE` | v1.0.1 · API v1 | 无缝切入 3D 透明木质吧台挂机手冲，5 款招牌拉花可放大亲手画，右侧 3 杯点哪杯喝哪杯 | 谦一 | [skills/cat-cafe](skills/cat-cafe) |
 | 🧩 俄罗斯方猫 (`cat-tetris`) | `KCS-CAT-TETRIS` | v1.0.0 · API v2 | 22 只官方与皮肤广场精选猫咪软体方块、活体分身重塑消行、SRS 踢墙旋转、真实 CC0 猫叫与呼噜音效、桌宠联动欢呼 | 谦一 | [skills/cat-tetris](skills/cat-tetris) |
+| 🧶 猫咪叠叠毯 (`cat-loaf-puzzle`) | `KCS-CAT-LOAF` | v1.0.1 · API v2 | 22 只官方与皮肤广场精选猫咪软体多联拼图、4 大主题 24 关异形猫毯、章节独立递进解锁、真实 CC0 猫叫与呼噜合唱、桌宠联动欢呼 | 谦一 | [skills/cat-loaf-puzzle](skills/cat-loaf-puzzle) |
 | 💰 今日工资 (`salary-report`) | `KCS-SALARY` | v2.6.1 · API v2 | 金额按秒滚动，顺手看看今天赚到了什么 | mizyukuatu | [skills/salary-report](skills/salary-report) |
 | 💧 猫猫催水 (`water-reminder`) | `KCS-WATER-REMIND` | v1.2.0 · API v2 | 猫咪守着你今天的水杯：记进度、算杯数，喝不够就隔一会儿来催一口 | 玉帅 | [skills/water-reminder](skills/water-reminder) |
 | ⏰ 下班倒计时 (`work-countdown`) | `KCS-WORK-COUNTDOWN` | v1.2.1 · API v1 | 距离下班还有多久，一眼看清，支持多皮肤、节奏指标、滚轮选时与久坐喝水提醒 | 老吴 (Hxc0815) | [skills/work-countdown](skills/work-countdown) |

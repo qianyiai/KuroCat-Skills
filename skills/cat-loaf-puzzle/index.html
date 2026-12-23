@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>猫咪叠叠毯 · Cat Loaf Puzzle</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app" class="app">
+    <canvas id="game-canvas" class="game-canvas" aria-label="Cat Loaf Puzzle Board"></canvas>
+
+    <!-- Floating Minimal Cozy Top HUD -->
+    <header class="hud-top">
+      <div class="hud-left">
+        <button id="btn-level-select" class="hud-pill level-pill" type="button" aria-haspopup="dialog">
+          <span class="chapter-dot" id="hud-chapter-dot"></span>
+          <span class="level-label" id="hud-level-label">Ch.1 · Lv.1 暖阳初遇</span>
+          <span class="level-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="hud-pill star-pill" id="hud-star-pill" title="总星数">
+          <span class="star-glyph" aria-hidden="true">★</span>
+          <span id="hud-stars-text">0/72</span>
+        </div>
+        <div class="hud-pill moves-pill" id="hud-moves-pill" title="本关步数">
+          <span id="hud-moves-text">0 步</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btn-hint" class="hud-icon-btn hint-btn" type="button" title="提示 (H)">
+          <span class="btn-emoji" aria-hidden="true">💡</span>
+          <span class="btn-label" id="lbl-hint">提示</span>
+        </button>
+        <button id="btn-reset" class="hud-icon-btn" type="button" title="重置本关">
+          <span class="btn-emoji" aria-hidden="true">↺</span>
+        </button>
+        <button id="btn-gallery" class="hud-icon-btn gallery-btn" type="button" title="猫咪图鉴 (22)">
+          <span class="btn-emoji" aria-hidden="true">🐱</span>
+          <span class="btn-count" id="hud-gallery-count">22</span>
+        </button>
+        <button id="btn-mute" class="hud-icon-btn" type="button" title="开关音效" aria-pressed="false">
+          <span class="btn-emoji" id="hud-mute-icon" aria-hidden="true">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Bottom Floating Info / Hover Cat Pill -->
+    <div class="hud-bottom" id="hud-bottom">
+      <div class="tip-pill" id="tip-pill">
+        <span class="tip-dot" id="tip-dot"></span>
+        <span class="tip-text" id="tip-text">左键拖拽猫咪 · 点击/右键/R/滚轮 旋转 90° · 抚摸已放好猫咪听呼噜~</span>
+      </div>
+    </div>
+
+    <!-- Unobtrusive Bottom Victory Celebration Card (leaves rug & purring cats visible!) -->
+    <section id="victory-card" class="victory-card hidden" role="status" aria-live="polite">
+      <div class="victory-left">
+        <div class="victory-stars" id="victory-stars" aria-label="3 stars">★ ★ ★</div>
+        <div class="victory-info">
+          <div class="victory-title" id="victory-title">全员团成猫饼啦！</div>
+          <div class="victory-sub" id="victory-sub">第 1 关 · 4 步 · 抚摸猫咪听呼噜~</div>
+        </div>
+      </div>
+      <div class="victory-actions">
+        <button id="btn-victory-replay" class="btn-soft" type="button">↺ 重玩</button>
+        <button id="btn-victory-next" class="btn-primary" type="button">下一关 →</button>
+      </div>
+    </section>
+
+    <!-- 24-Level Chapter Drawer Modal -->
+    <div id="modal-levels" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="levels-modal-title">
+      <div class="modal-sheet levels-sheet">
+        <div class="modal-header">
+          <div class="modal-title-wrap">
+            <h2 id="levels-modal-title">选择关卡 · 24 关全章</h2>
+            <p class="modal-subtitle" id="levels-modal-sub">4 大主题猫毯 · 收集满星 72 ★</p>
+          </div>
+          <button id="btn-close-levels" class="modal-close-btn" type="button" aria-label="关闭">✕</button>
+        </div>
+        <div class="chapter-tabs" id="chapter-tabs" role="tablist"></div>
+        <div class="chapter-banner" id="chapter-banner"></div>
+        <div class="levels-grid" id="levels-grid"></div>
+      </div>
+    </div>
+
+    <!-- 22-Cat Collection Gallery Modal -->
+    <div id="modal-gallery" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="gallery-modal-title">
+      <div class="modal-sheet gallery-sheet">
+        <div class="modal-header">
+          <div class="modal-title-wrap">
+            <h2 id="gallery-modal-title">KuroCat 猫咪图鉴</h2>
+            <p class="modal-subtitle" id="gallery-modal-sub">2 只官方萌猫 + 皮肤广场 20 位人气猫星人 · 点击试听叫声</p>
+          </div>
+          <button id="btn-close-gallery" class="modal-close-btn" type="button" aria-label="关闭">✕</button>
+        </div>
+        <div class="gallery-filters" id="gallery-filters" role="tablist">
+          <button class="filter-tab active" data-filter="all" type="button" id="tab-filter-all">全部 (22)</button>
+          <button class="filter-tab" data-filter="official" type="button" id="tab-filter-official">官方萌猫 (2)</button>
+          <button class="filter-tab" data-filter="plaza" type="button" id="tab-filter-plaza">皮肤广场 Top 20</button>
+        </div>
+        <div class="gallery-grid" id="gallery-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./sfx.js"></script>
+  <script src="./levels.js"></script>
+  <script src="./cats.js"></script>
+  <script src="./skill.js"></script>
+</body>
+</html>

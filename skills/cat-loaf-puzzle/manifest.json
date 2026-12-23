@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "id": "cat-loaf-puzzle",
+  "code": "KCS-CAT-LOAF",
+  "version": "1.0.1",
+  "apiVersion": 2,
+  "minClientVersion": "5.2.5",
+  "author": "谦一",
+  "authorUrl": "https://github.com/qianyiai",
+  "license": "MIT",
+  "official": true,
+  "featured": true,
+  "category": "game",
+  "platforms": [
+    "windows",
+    "macos",
+    "linux",
+    "android"
+  ],
+  "offlineOnly": true,
+  "permissions": [
+    "storage.local",
+    "pet.meta",
+    "pet.react"
+  ],
+  "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/cat-loaf-puzzle",
+  "window": {
+    "mode": "panel",
+    "width": 880,
+    "height": 600,
+    "resizable": true,
+    "minWidth": 640,
+    "minHeight": 480
+  },
+  "name": {
+    "zh-CN": "猫咪叠叠毯",
+    "zh-TW": "貓咪疊疊毯",
+    "en-US": "Cat Loaf Puzzle",
+    "ja-JP": "ねこパズル",
+    "ko-KR": "고양이 식빵 퍼즐",
+    "es-ES": "Puzle de Gatos",
+    "pt-BR": "Quebra-Cabeça de Gatos",
+    "ru-RU": "Котики на коврике",
+    "de-DE": "Katzen-Deckenpuzzle"
+  },
+  "tagline": {
+    "zh-CN": "把 22 只黑猫与皮肤广场精选猫咪软绵绵地拼进暖阳猫毯，治愈每一寸空隙",
+    "zh-TW": "把 22 隻黑貓與皮膚廣場精選貓咪軟綿綿地拼進暖陽貓毯，治癒每一吋空隙",
+    "en-US": "Tuck 22 KuroCat & Skin Plaza cats snugly onto cozy sunlit rugs with zero gaps",
+    "ja-JP": "22匹のKuroCat＆スキンプラザ人気猫たちを日向のラグにぎゅっと敷き詰める癒やしパズル",
+    "ko-KR": "22마리 KuroCat과 스킨 광장 인기 고양이들을 따스한 햇살 러그에 포근하게 채워 넣는 힐링 퍼즐",
+    "es-ES": "Acomoda a 22 gatos de KuroCat y la Plaza de Skins sobre cálidas alfombras al sol sin dejar huecos",
+    "pt-BR": "Acomode 22 gatos do KuroCat e da Praça de Skins em tapetes quentinhos ao sol sem deixar espaços",
+    "ru-RU": "Уложите 22 котиков из KuroCat и Площади скинов на тёплые солнечные коврики без единого зазора",
+    "de-DE": "Kuschel 22 Katzen aus KuroCat & der Skin-Plaza lückenlos auf gemütliche Sonnen-Teppiche"
+  },
+  "description": {
+    "zh-CN": "一款软乎乎的猫咪多联骨牌拼图游戏：把 22 只来自 KuroCat 官方与皮肤广场的精选猫咪拖拽、旋转，严丝合缝地窝进 4 大章节共 24 关手工设计的异形猫毯（猫耳、肉垫、爱心、皇冠等），每章第 1 关默认开放、章内逐关递进解锁。每只猫咪都拥有软体果冻般的弹性拉伸与眯眼贴贴动画，轻轻一拎就会发出真实 CC0 录音室软萌喵叫，拼满整张地毯时还会响起治愈呼噜大合唱，并联动你的桌面小猫一起开心欢呼！所有进度与星级保存在本地隔离存储，零网络请求，随时打开就能来一局轻松解压。",
+    "zh-TW": "一款軟乎乎的貓咪多聯骨牌拼圖遊戲：把 22 隻來自 KuroCat 官方與皮膚廣場的精選貓咪拖曳、旋轉，嚴絲合縫地窩進 4 大章節共 24 關手工設計的異形貓毯（貓耳、肉墊、愛心、皇冠等），每章第 1 關預設開放、章內逐關遞進解鎖。每隻貓咪都擁有軟綿綿果凍般的彈性拉伸與瞇眼貼貼動畫，輕輕一拎就會發出真實 CC0 錄音室軟萌喵叫，拼滿整張地毯時還會響起治癒呼嚕大合唱，並聯動你的桌面小貓一起開心歡呼！所有進度與星級儲存在本機隔離儲存中，零網路請求，隨時打開就能來一局輕鬆解壓。",
+    "en-US": "A squishy, cozy polyomino cat-packing puzzle featuring 22 iconic KuroCat official breeds and Skin Plaza favorites. Drag, stretch, and rotate elastic soft-body cats to tuck them snugly into 24 handcrafted shaped rugs across 4 independent chapters—including kitty ears, paw pads, sweet hearts, and a royal crown (first level of each chapter unlocked by default with progressive stage unlocks). Complete with real CC0 studio cat meows, stretchy noodle purrs, a soothing full-rug purr chorus, and live reactions from your desktop pet, all running 100% offline with local star progress.",
+    "ja-JP": "KuroCat 公式＆スキンプラザ厳選の 22 匹の猫たちを、日向のラグにぴったり並べる癒やし系ポリオミノパズルです。猫耳・肉球・ハート・王冠など 4 チャプター全 24 ステージの手作りラグ（各章 1 ステージ目は最初から開放）に、もちもち伸びるソフトボディの猫たちをドラッグ＆回転でぎゅっと収めましょう。本物の CC0 猫ボイスや心地よいゴロゴロ大合唱、デスクトップ愛猫の連動リアクション付き。完全オフラインで星評価と進捗をローカル保存します。",
+    "ko-KR": "KuroCat 공식 고양이와 스킨 광장 인기 고양이 22마리가 등장하는 말랑말랑 힐링 폴리오미노 퍼즐입니다. 고양이 귀, 젤리 발바닥, 하트, 왕관 등 4개 독립 챕터 총 24개의 손수 제작된 러그에 쫀득하게 늘어나는 소프트바디 고양이들을 드래그하고 회전해 빈틈없이 채워 보세요. 실제 CC0 스튜디오 고양이 울음소리, 포근한 골골송 합창, 데스크톱 고양이의 실시간 리액션까지 담았으며, 100% 오프라인으로 진행도와 별점을 로컬에 저장합니다。",
+    "es-ES": "Un acogedor puzle de poliominós protagonizado por 22 gatos oficiales de KuroCat y favoritos de la Plaza de Skins. Arrastra, estira y gira estos gatitos elásticos de cuerpo blando para encajarlos en 24 alfombras artesanales repartidas en 4 capítulos soleados — con formas de orejas, patitas, corazones y corona. Incluye grabaciones reales CC0 de maullidos, un relajante coro de ronroneos y reacciones en vivo de tu gato de escritorio, todo 100% sin conexión.",
+    "pt-BR": "Um quebra-cabeça acolhedor de poliominós estrelado por 22 gatos oficiais do KuroCat e favoritos da Praça de Skins. Arraste, estique e gire os gatinhos elásticos de corpo macio para encaixá-los em 24 tapetes artesanais de 4 capítulos ensolarados — incluindo orelhinhas, patinhas, corações e coroa. Conta com miados reais CC0, coro relaxante de ronronar e reações ao vivo do seu pet na tela, tudo 100% offline.",
+    "ru-RU": "Уютная головоломка-полиомино с 22 официальными котиками KuroCat и любимцами Площади скинов. Перетаскивайте, растягивайте и поворачивайте мягких упругих котиков, чтобы идеально заполнить 24 авторских фигурных коврика в 4 солнечных главах — от ушек и лапок до сердечек и короны. Настоящие CC0-записи мяуканья и уютный хор мурлыканья плюс живые реакции вашего настольного кота — полностью офлайн с локальным сохранением прогресса.",
+    "de-DE": "Ein gemütliches Polyomino-Katzenpuzzle mit 22 offiziellen KuroCat-Katzen und Lieblingen aus der Skin-Plaza. Ziehe, dehne und drehe die weichen, elastischen Katzen, um sie passgenau auf 24 handgefertigten Motiv-Teppichen in 4 sonnigen Kapiteln unterzubringen — darunter Katzenohren, Pfoten, Herzen und eine Krone. Mit echten CC0-Katzenlauten, wohltuendem Schnurrchor und Live-Reaktionen deiner Desktop-Katze — komplett offline mit lokalem Stern-Fortschritt."
+  },
+  "privacyNote": {
+    "zh-CN": "100% 纯本地离线运行：零网络请求，不读取任何按键内容，仅通过技能隔离存储保存你的本地关卡进度、最佳步数、星级评价与音效开关。",
+    "zh-TW": "100% 純本機離線運行：零網路請求，不讀取任何按鍵內容，僅透過技能隔離儲存保存你的本機關卡進度、最佳步數、星級評價與音效開關。",
+    "en-US": "100% local & offline: zero network requests, never reads keystrokes, and only saves your level progress, best moves, star ratings, and audio preference in isolated skill storage.",
+    "ja-JP": "100% 完全ローカル・オフライン動作：通信ゼロ、キー入力は一切読み取らず、ステージ進捗・ベスト手数・星評価・音量設定のみを隔離ストレージにローカル保存します。",
+    "ko-KR": "100% 로컬 오프라인 실행: 네트워크 요청이 전혀 없고 키 입력을 읽지 않으며, 스테이지 진행도·최소 이동 수·별점·소리 설정만 격리 저장소에 보관합니다.",
+    "es-ES": "100% local y sin conexión: cero solicitudes de red, nunca lee tus pulsaciones y solo guarda tu progreso de niveles, estrellas y ajuste de sonido en el almacenamiento aislado.",
+    "pt-BR": "100% local e offline: zero requisições de rede, nunca lê o que você digita e salva apenas seu progresso de fases, estrelas e preferência de som no armazenamento isolado.",
+    "ru-RU": "100% локально и офлайн: никаких сетевых запросов, ввод с клавиатуры не читается — в изолированном хранилище сохраняются только прогресс уровней, звёзды и настройки звука.",
+    "de-DE": "100% lokal & offline: keine Netzwerkzugriffe, kein Mitlesen von Eingaben — im isolierten Skill-Speicher werden nur Level-Fortschritt, Sterne und Toneinstellungen gesichert."
+  },
+  "changelog": {
+    "zh-CN": "v1.0.1：新增按章节独立递进的关卡解锁机制（每章第 1 关默认解锁，通关前置关后依次解锁下一关）。",
+    "en-US": "v1.0.1: Added chapter-independent sequential level progression (first level of each chapter unlocked by default; clear previous level to unlock the next)."
+  }
+}

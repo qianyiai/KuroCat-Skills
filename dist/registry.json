@@ -1107,6 +1107,94 @@
     },
     {
       "schemaVersion": 1,
+      "id": "cat-loaf-puzzle",
+      "code": "KCS-CAT-LOAF",
+      "version": "1.0.1",
+      "apiVersion": 2,
+      "minClientVersion": "5.2.5",
+      "author": "谦一",
+      "authorUrl": "https://github.com/qianyiai",
+      "license": "MIT",
+      "official": true,
+      "featured": true,
+      "category": "game",
+      "platforms": [
+        "windows",
+        "macos",
+        "linux",
+        "android"
+      ],
+      "offlineOnly": true,
+      "permissions": [
+        "storage.local",
+        "pet.meta",
+        "pet.react"
+      ],
+      "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/cat-loaf-puzzle",
+      "window": {
+        "mode": "panel",
+        "width": 880,
+        "height": 600,
+        "resizable": true,
+        "minWidth": 640,
+        "minHeight": 480
+      },
+      "name": {
+        "zh-CN": "猫咪叠叠毯",
+        "zh-TW": "貓咪疊疊毯",
+        "en-US": "Cat Loaf Puzzle",
+        "ja-JP": "ねこパズル",
+        "ko-KR": "고양이 식빵 퍼즐",
+        "es-ES": "Puzle de Gatos",
+        "pt-BR": "Quebra-Cabeça de Gatos",
+        "ru-RU": "Котики на коврике",
+        "de-DE": "Katzen-Deckenpuzzle"
+      },
+      "tagline": {
+        "zh-CN": "把 22 只黑猫与皮肤广场精选猫咪软绵绵地拼进暖阳猫毯，治愈每一寸空隙",
+        "zh-TW": "把 22 隻黑貓與皮膚廣場精選貓咪軟綿綿地拼進暖陽貓毯，治癒每一吋空隙",
+        "en-US": "Tuck 22 KuroCat & Skin Plaza cats snugly onto cozy sunlit rugs with zero gaps",
+        "ja-JP": "22匹のKuroCat＆スキンプラザ人気猫たちを日向のラグにぎゅっと敷き詰める癒やしパズル",
+        "ko-KR": "22마리 KuroCat과 스킨 광장 인기 고양이들을 따스한 햇살 러그에 포근하게 채워 넣는 힐링 퍼즐",
+        "es-ES": "Acomoda a 22 gatos de KuroCat y la Plaza de Skins sobre cálidas alfombras al sol sin dejar huecos",
+        "pt-BR": "Acomode 22 gatos do KuroCat e da Praça de Skins em tapetes quentinhos ao sol sem deixar espaços",
+        "ru-RU": "Уложите 22 котиков из KuroCat и Площади скинов на тёплые солнечные коврики без единого зазора",
+        "de-DE": "Kuschel 22 Katzen aus KuroCat & der Skin-Plaza lückenlos auf gemütliche Sonnen-Teppiche"
+      },
+      "description": {
+        "zh-CN": "一款软乎乎的猫咪多联骨牌拼图游戏：把 22 只来自 KuroCat 官方与皮肤广场的精选猫咪拖拽、旋转，严丝合缝地窝进 4 大章节共 24 关手工设计的异形猫毯（猫耳、肉垫、爱心、皇冠等），每章第 1 关默认开放、章内逐关递进解锁。每只猫咪都拥有软体果冻般的弹性拉伸与眯眼贴贴动画，轻轻一拎就会发出真实 CC0 录音室软萌喵叫，拼满整张地毯时还会响起治愈呼噜大合唱，并联动你的桌面小猫一起开心欢呼！所有进度与星级保存在本地隔离存储，零网络请求，随时打开就能来一局轻松解压。",
+        "zh-TW": "一款軟乎乎的貓咪多聯骨牌拼圖遊戲：把 22 隻來自 KuroCat 官方與皮膚廣場的精選貓咪拖曳、旋轉，嚴絲合縫地窩進 4 大章節共 24 關手工設計的異形貓毯（貓耳、肉墊、愛心、皇冠等），每章第 1 關預設開放、章內逐關遞進解鎖。每隻貓咪都擁有軟綿綿果凍般的彈性拉伸與瞇眼貼貼動畫，輕輕一拎就會發出真實 CC0 錄音室軟萌喵叫，拼滿整張地毯時還會響起治癒呼嚕大合唱，並聯動你的桌面小貓一起開心歡呼！所有進度與星級儲存在本機隔離儲存中，零網路請求，隨時打開就能來一局輕鬆解壓。",
+        "en-US": "A squishy, cozy polyomino cat-packing puzzle featuring 22 iconic KuroCat official breeds and Skin Plaza favorites. Drag, stretch, and rotate elastic soft-body cats to tuck them snugly into 24 handcrafted shaped rugs across 4 independent chapters—including kitty ears, paw pads, sweet hearts, and a royal crown (first level of each chapter unlocked by default with progressive stage unlocks). Complete with real CC0 studio cat meows, stretchy noodle purrs, a soothing full-rug purr chorus, and live reactions from your desktop pet, all running 100% offline with local star progress.",
+        "ja-JP": "KuroCat 公式＆スキンプラザ厳選の 22 匹の猫たちを、日向のラグにぴったり並べる癒やし系ポリオミノパズルです。猫耳・肉球・ハート・王冠など 4 チャプター全 24 ステージの手作りラグ（各章 1 ステージ目は最初から開放）に、もちもち伸びるソフトボディの猫たちをドラッグ＆回転でぎゅっと収めましょう。本物の CC0 猫ボイスや心地よいゴロゴロ大合唱、デスクトップ愛猫の連動リアクション付き。完全オフラインで星評価と進捗をローカル保存します。",
+        "ko-KR": "KuroCat 공식 고양이와 스킨 광장 인기 고양이 22마리가 등장하는 말랑말랑 힐링 폴리오미노 퍼즐입니다. 고양이 귀, 젤리 발바닥, 하트, 왕관 등 4개 독립 챕터 총 24개의 손수 제작된 러그에 쫀득하게 늘어나는 소프트바디 고양이들을 드래그하고 회전해 빈틈없이 채워 보세요. 실제 CC0 스튜디오 고양이 울음소리, 포근한 골골송 합창, 데스크톱 고양이의 실시간 리액션까지 담았으며, 100% 오프라인으로 진행도와 별점을 로컬에 저장합니다。",
+        "es-ES": "Un acogedor puzle de poliominós protagonizado por 22 gatos oficiales de KuroCat y favoritos de la Plaza de Skins. Arrastra, estira y gira estos gatitos elásticos de cuerpo blando para encajarlos en 24 alfombras artesanales repartidas en 4 capítulos soleados — con formas de orejas, patitas, corazones y corona. Incluye grabaciones reales CC0 de maullidos, un relajante coro de ronroneos y reacciones en vivo de tu gato de escritorio, todo 100% sin conexión.",
+        "pt-BR": "Um quebra-cabeça acolhedor de poliominós estrelado por 22 gatos oficiais do KuroCat e favoritos da Praça de Skins. Arraste, estique e gire os gatinhos elásticos de corpo macio para encaixá-los em 24 tapetes artesanais de 4 capítulos ensolarados — incluindo orelhinhas, patinhas, corações e coroa. Conta com miados reais CC0, coro relaxante de ronronar e reações ao vivo do seu pet na tela, tudo 100% offline.",
+        "ru-RU": "Уютная головоломка-полиомино с 22 официальными котиками KuroCat и любимцами Площади скинов. Перетаскивайте, растягивайте и поворачивайте мягких упругих котиков, чтобы идеально заполнить 24 авторских фигурных коврика в 4 солнечных главах — от ушек и лапок до сердечек и короны. Настоящие CC0-записи мяуканья и уютный хор мурлыканья плюс живые реакции вашего настольного кота — полностью офлайн с локальным сохранением прогресса.",
+        "de-DE": "Ein gemütliches Polyomino-Katzenpuzzle mit 22 offiziellen KuroCat-Katzen und Lieblingen aus der Skin-Plaza. Ziehe, dehne und drehe die weichen, elastischen Katzen, um sie passgenau auf 24 handgefertigten Motiv-Teppichen in 4 sonnigen Kapiteln unterzubringen — darunter Katzenohren, Pfoten, Herzen und eine Krone. Mit echten CC0-Katzenlauten, wohltuendem Schnurrchor und Live-Reaktionen deiner Desktop-Katze — komplett offline mit lokalem Stern-Fortschritt."
+      },
+      "privacyNote": {
+        "zh-CN": "100% 纯本地离线运行：零网络请求，不读取任何按键内容，仅通过技能隔离存储保存你的本地关卡进度、最佳步数、星级评价与音效开关。",
+        "zh-TW": "100% 純本機離線運行：零網路請求，不讀取任何按鍵內容，僅透過技能隔離儲存保存你的本機關卡進度、最佳步數、星級評價與音效開關。",
+        "en-US": "100% local & offline: zero network requests, never reads keystrokes, and only saves your level progress, best moves, star ratings, and audio preference in isolated skill storage.",
+        "ja-JP": "100% 完全ローカル・オフライン動作：通信ゼロ、キー入力は一切読み取らず、ステージ進捗・ベスト手数・星評価・音量設定のみを隔離ストレージにローカル保存します。",
+        "ko-KR": "100% 로컬 오프라인 실행: 네트워크 요청이 전혀 없고 키 입력을 읽지 않으며, 스테이지 진행도·최소 이동 수·별점·소리 설정만 격리 저장소에 보관합니다.",
+        "es-ES": "100% local y sin conexión: cero solicitudes de red, nunca lee tus pulsaciones y solo guarda tu progreso de niveles, estrellas y ajuste de sonido en el almacenamiento aislado.",
+        "pt-BR": "100% local e offline: zero requisições de rede, nunca lê o que você digita e salva apenas seu progresso de fases, estrelas e preferência de som no armazenamento isolado.",
+        "ru-RU": "100% локально и офлайн: никаких сетевых запросов, ввод с клавиатуры не читается — в изолированном хранилище сохраняются только прогресс уровней, звёзды и настройки звука.",
+        "de-DE": "100% lokal & offline: keine Netzwerkzugriffe, kein Mitlesen von Eingaben — im isolierten Skill-Speicher werden nur Level-Fortschritt, Sterne und Toneinstellungen gesichert."
+      },
+      "changelog": {
+        "zh-CN": "v1.0.1：新增按章节独立递进的关卡解锁机制（每章第 1 关默认解锁，通关前置关后依次解锁下一关）。",
+        "en-US": "v1.0.1: Added chapter-independent sequential level progression (first level of each chapter unlocked by default; clear previous level to unlock the next)."
+      },
+      "sourcePath": "skills/cat-loaf-puzzle",
+      "packFile": "packs/cat-loaf-puzzle@1.0.1.kcskill.json",
+      "packSha256": "899f053cf417cab77fafff27b740968f378882317c764129dd5ceb7d1abaf141",
+      "packBytes": 522927,
+      "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\" width=\"128\" height=\"128\" role=\"img\" aria-label=\"Cat Loaf Puzzle\">\n  <defs>\n    <linearGradient id=\"clp-bg\" x1=\"0.1\" y1=\"0\" x2=\"0.9\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#FFD48E\"/>\n      <stop offset=\"0.5\" stop-color=\"#F5B86D\"/>\n      <stop offset=\"1\" stop-color=\"#E39747\"/>\n    </linearGradient>\n    <radialGradient id=\"clp-sun\" cx=\"0.22\" cy=\"0.16\" r=\"0.65\">\n      <stop offset=\"0\" stop-color=\"#FFF5D6\" stop-opacity=\"0.6\"/>\n      <stop offset=\"1\" stop-color=\"#FFF5D6\" stop-opacity=\"0\"/>\n    </radialGradient>\n    <linearGradient id=\"clp-rug\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#FDC7CF\"/>\n      <stop offset=\"0.55\" stop-color=\"#FAB7C0\"/>\n      <stop offset=\"1\" stop-color=\"#F09AA7\"/>\n    </linearGradient>\n    <linearGradient id=\"clp-kuro\" x1=\"0.2\" y1=\"0\" x2=\"0.8\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#363C4A\"/>\n      <stop offset=\"0.5\" stop-color=\"#1E212B\"/>\n      <stop offset=\"1\" stop-color=\"#12141B\"/>\n    </linearGradient>\n    <linearGradient id=\"clp-rag\" x1=\"0.2\" y1=\"0\" x2=\"0.8\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#FFFDF9\"/>\n      <stop offset=\"0.58\" stop-color=\"#FAF0E2\"/>\n      <stop offset=\"1\" stop-color=\"#ECD7C0\"/>\n    </linearGradient>\n    <clipPath id=\"clp-rug-clip\">\n      <rect x=\"17.2\" y=\"23.2\" width=\"93.6\" height=\"81.6\" rx=\"17.5\"/>\n    </clipPath>\n  </defs>\n\n  <!-- Warm golden sunlit rounded square -->\n  <rect x=\"4\" y=\"4\" width=\"120\" height=\"120\" rx=\"28\" fill=\"url(#clp-bg)\"/>\n  <rect x=\"4\" y=\"4\" width=\"120\" height=\"120\" rx=\"28\" fill=\"url(#clp-sun)\"/>\n  <rect x=\"6\" y=\"6\" width=\"116\" height=\"116\" rx=\"26\" fill=\"none\" stroke=\"#FFEAC2\" stroke-opacity=\"0.55\" stroke-width=\"2\"/>\n\n  <!-- Rug drop shadow -->\n  <rect x=\"15\" y=\"25\" width=\"98\" height=\"86\" rx=\"20\" fill=\"#B56824\" opacity=\"0.26\"/>\n\n  <!-- Cozy cream rug fringes -->\n  <g fill=\"#FFF7EA\" stroke=\"#DB6E72\" stroke-width=\"1.8\">\n    <rect x=\"8.5\" y=\"34\" width=\"9\" height=\"8.5\" rx=\"4.2\"/>\n    <rect x=\"8.5\" y=\"52\" width=\"9\" height=\"8.5\" rx=\"4.2\"/>\n    <rect x=\"8.5\" y=\"70\" width=\"9\" height=\"8.5\" rx=\"4.2\"/>\n    <rect x=\"8.5\" y=\"88\" width=\"9\" height=\"8.5\" rx=\"4.2\"/>\n    <rect x=\"110.5\" y=\"34\" width=\"9\" height=\"8.5\" rx=\"4.2\"/>\n    <rect x=\"110.5\" y=\"52\" width=\"9\" height=\"8.5\" rx=\"4.2\"/>\n    <rect x=\"110.5\" y=\"70\" width=\"9\" height=\"8.5\" rx=\"4.2\"/>\n    <rect x=\"110.5\" y=\"88\" width=\"9\" height=\"8.5\" rx=\"4.2\"/>\n  </g>\n\n  <!-- Strawberry-pink chevron rug -->\n  <rect x=\"15\" y=\"21\" width=\"98\" height=\"86\" rx=\"20\" fill=\"url(#clp-rug)\" stroke=\"#DB6E72\" stroke-width=\"4.5\"/>\n\n  <!-- Chevron weave bands + inner cream stitch -->\n  <g clip-path=\"url(#clp-rug-clip)\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M14 38 L24 31 L34 38 L44 31 L54 38 L64 31 L74 38 L84 31 L94 38 L104 31 L114 38\" stroke=\"#FFE5E9\" stroke-width=\"4.6\" opacity=\"0.72\"/>\n    <path d=\"M14 58 L24 51 L34 58 L44 51 L54 58 L64 51 L74 58 L84 51 L94 58 L104 51 L114 58\" stroke=\"#FFE5E9\" stroke-width=\"4.6\" opacity=\"0.72\"/>\n    <path d=\"M14 78 L24 71 L34 78 L44 71 L54 78 L64 71 L74 78 L84 71 L94 78 L104 71 L114 78\" stroke=\"#FFE5E9\" stroke-width=\"4.6\" opacity=\"0.72\"/>\n    <path d=\"M14 98 L24 91 L34 98 L44 91 L54 98 L64 91 L74 98 L84 91 L94 98 L104 91 L114 98\" stroke=\"#FFE5E9\" stroke-width=\"4.6\" opacity=\"0.72\"/>\n    <path d=\"M14 42 L24 35 L34 42 L44 35 L54 42 L64 35 L74 42 L84 35 L94 42 L104 35 L114 42\" stroke=\"#DB6E72\" stroke-width=\"1.8\" opacity=\"0.22\"/>\n    <path d=\"M14 82 L24 75 L34 82 L44 75 L54 82 L64 75 L74 82 L84 75 L94 82 L104 75 L114 82\" stroke=\"#DB6E72\" stroke-width=\"1.8\" opacity=\"0.22\"/>\n    <rect x=\"22\" y=\"28\" width=\"84\" height=\"72\" rx=\"13\" stroke=\"#FFF7F8\" stroke-width=\"2\" stroke-dasharray=\"5 5\" opacity=\"0.88\"/>\n  </g>\n\n  <!-- Soft contact shadows under both cats -->\n  <ellipse cx=\"46\" cy=\"89\" rx=\"23\" ry=\"9\" fill=\"#C45661\" opacity=\"0.28\"/>\n  <ellipse cx=\"82\" cy=\"93\" rx=\"23\" ry=\"9\" fill=\"#C45661\" opacity=\"0.28\"/>\n\n  <!-- Cat 1: KuroCat sleek black cat (left-upper loaf) -->\n  <g id=\"clp-cat-kuro\">\n    <!-- Curled sleek tail hugging bottom-left -->\n    <path d=\"M27 77 C20 86 27 96 44 94.5 C51 94 56 92 60 89.5\" fill=\"none\" stroke=\"#161920\" stroke-width=\"8.5\" stroke-linecap=\"round\"/>\n    <path d=\"M27 77 C21 85 28 93.5 43.5 92.5\" fill=\"none\" stroke=\"#363D4D\" stroke-width=\"2.2\" stroke-linecap=\"round\" opacity=\"0.55\"/>\n\n    <!-- Ears -->\n    <path d=\"M28 50 L26 27.5 Q26 24.5 29.5 26.2 L43 36.8 Z\" fill=\"url(#clp-kuro)\" stroke=\"#0F1117\" stroke-width=\"2.1\" stroke-linejoin=\"round\"/>\n    <path d=\"M64 50 L66 27.5 Q66 24.5 62.5 26.2 L49 36.8 Z\" fill=\"url(#clp-kuro)\" stroke=\"#0F1117\" stroke-width=\"2.1\" stroke-linejoin=\"round\"/>\n    <path d=\"M30.5 44 L29.4 31.2 L39 38.2 Z\" fill=\"#5D4253\"/>\n    <path d=\"M61.5 44 L62.6 31.2 L53 38.2 Z\" fill=\"#5D4253\"/>\n\n    <!-- Plump loaf body -->\n    <path d=\"M25 56 C25 40 33.8 34 46 34 C58.2 34 67 40 67 56 L67 74 C67 85 58.8 90 46 90 C33.2 90 25 85 25 74 Z\" fill=\"url(#clp-kuro)\" stroke=\"#0F1117\" stroke-width=\"2.2\"/>\n\n    <!-- Soft top fur sheen -->\n    <ellipse cx=\"46\" cy=\"40.5\" rx=\"12\" ry=\"3.8\" fill=\"#5D6780\" opacity=\"0.28\"/>\n\n    <!-- Iconic bright chartreuse-yellow eyes (#D4F044) -->\n    <ellipse cx=\"38\" cy=\"54\" rx=\"5.5\" ry=\"5.9\" fill=\"#D4F044\"/>\n    <ellipse cx=\"54\" cy=\"54\" rx=\"5.5\" ry=\"5.9\" fill=\"#D4F044\"/>\n    <ellipse cx=\"39\" cy=\"54.2\" rx=\"2.5\" ry=\"3.9\" fill=\"#13161D\"/>\n    <ellipse cx=\"55\" cy=\"54.2\" rx=\"2.5\" ry=\"3.9\" fill=\"#13161D\"/>\n    <circle cx=\"37.2\" cy=\"51.7\" r=\"1.9\" fill=\"#FFFFFF\"/>\n    <circle cx=\"53.2\" cy=\"51.7\" r=\"1.9\" fill=\"#FFFFFF\"/>\n    <circle cx=\"40.4\" cy=\"56.4\" r=\"0.9\" fill=\"#FFFFFF\" opacity=\"0.88\"/>\n    <circle cx=\"56.4\" cy=\"56.4\" r=\"0.9\" fill=\"#FFFFFF\" opacity=\"0.88\"/>\n\n    <!-- Blush, nose & smile -->\n    <ellipse cx=\"31.2\" cy=\"60.5\" rx=\"3.4\" ry=\"2\" fill=\"#F48AA4\" opacity=\"0.34\"/>\n    <ellipse cx=\"60.8\" cy=\"60.5\" rx=\"3.4\" ry=\"2\" fill=\"#F48AA4\" opacity=\"0.34\"/>\n    <path d=\"M44 59.5 Q46 58.2 48 59.5 L46 62 Z\" fill=\"#F79BB0\"/>\n    <path d=\"M42.2 63.2 Q44.1 65.5 46 63.2 Q47.9 65.5 49.8 63.2\" fill=\"none\" stroke=\"#B9C1D4\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n\n    <!-- Snug tucked loaf paws -->\n    <ellipse cx=\"37.5\" cy=\"77.5\" rx=\"6.2\" ry=\"4.5\" fill=\"#2A303D\" stroke=\"#454E61\" stroke-width=\"1.5\"/>\n    <ellipse cx=\"54.5\" cy=\"77.5\" rx=\"6.2\" ry=\"4.5\" fill=\"#2A303D\" stroke=\"#454E61\" stroke-width=\"1.5\"/>\n  </g>\n\n  <!-- Cat 2: Pearl-cream Ragdoll (right-lower snug loaf) -->\n  <g id=\"clp-cat-ragdoll\">\n    <!-- Fluffy cocoa-tipped tail curling up the right side -->\n    <path d=\"M96 81 C107 76 109.5 61 102.5 52 C100 48.8 97.5 47.6 95.5 48.2\" fill=\"none\" stroke=\"#7B5D4E\" stroke-width=\"12.5\" stroke-linecap=\"round\"/>\n    <path d=\"M96 81 C107 76 109.5 61 102.5 52 C100 48.8 97.5 47.6 95.5 48.2\" fill=\"none\" stroke=\"#F6E8D5\" stroke-width=\"8.8\" stroke-linecap=\"round\"/>\n    <path d=\"M104.8 65.5 C106.8 58 104 51.5 100 49\" fill=\"none\" stroke=\"#8C6B5B\" stroke-width=\"8.6\" stroke-linecap=\"round\"/>\n\n    <!-- Seal-point ears -->\n    <path d=\"M65.5 56 L63.8 36.8 Q63.8 33.8 67.3 35.4 L79 45 Z\" fill=\"#8C6B5B\" stroke=\"#6E5245\" stroke-width=\"2.1\" stroke-linejoin=\"round\"/>\n    <path d=\"M98.5 56 L100.2 36.8 Q100.2 33.8 96.7 35.4 L85 45 Z\" fill=\"#8C6B5B\" stroke=\"#6E5245\" stroke-width=\"2.1\" stroke-linejoin=\"round\"/>\n    <path d=\"M67.5 51 L66.5 40.2 L75.2 46.4 Z\" fill=\"#EEACB7\"/>\n    <path d=\"M96.5 51 L97.5 40.2 L88.8 46.4 Z\" fill=\"#EEACB7\"/>\n\n    <!-- Plump pearl-cream body nestled snugly against KuroCat -->\n    <path d=\"M61 62 C61 48 69.5 42 82 42 C94.5 42 103 48 103 62 L103 79 C103 89.5 94.5 95 82 95 C69.5 95 61 89.5 61 79 Z\" fill=\"url(#clp-rag)\" stroke=\"#7B5D4E\" stroke-width=\"2.2\"/>\n\n    <!-- Soft Ragdoll point cheek mask (preserving pearl-cream blaze in center) -->\n    <ellipse cx=\"72.8\" cy=\"61\" rx=\"8.4\" ry=\"6.8\" fill=\"#D4B7A1\" opacity=\"0.58\"/>\n    <ellipse cx=\"91.2\" cy=\"61\" rx=\"8.4\" ry=\"6.8\" fill=\"#D4B7A1\" opacity=\"0.58\"/>\n\n    <!-- Fluffy pearl chest ruff -->\n    <path d=\"M68.5 74 Q74.5 79.8 82 78.2 Q89.5 79.8 95.5 74 Q93.5 84.2 82 85.2 Q70.5 84.2 68.5 74 Z\" fill=\"#FFFFFF\" opacity=\"0.9\"/>\n\n    <!-- Iconic sapphire eyes (#3693F6) -->\n    <ellipse cx=\"74.5\" cy=\"61\" rx=\"5.3\" ry=\"5.7\" fill=\"#3693F6\"/>\n    <ellipse cx=\"89.5\" cy=\"61\" rx=\"5.3\" ry=\"5.7\" fill=\"#3693F6\"/>\n    <ellipse cx=\"74\" cy=\"61\" rx=\"2.7\" ry=\"3.7\" fill=\"#17469C\"/>\n    <ellipse cx=\"89\" cy=\"61\" rx=\"2.7\" ry=\"3.7\" fill=\"#17469C\"/>\n    <ellipse cx=\"74.5\" cy=\"64.1\" rx=\"2.8\" ry=\"1.3\" fill=\"#8CD4FF\" opacity=\"0.88\"/>\n    <ellipse cx=\"89.5\" cy=\"64.1\" rx=\"2.8\" ry=\"1.3\" fill=\"#8CD4FF\" opacity=\"0.88\"/>\n    <circle cx=\"72.6\" cy=\"58.7\" r=\"1.85\" fill=\"#FFFFFF\"/>\n    <circle cx=\"87.6\" cy=\"58.7\" r=\"1.85\" fill=\"#FFFFFF\"/>\n    <circle cx=\"76\" cy=\"63\" r=\"0.85\" fill=\"#FFFFFF\" opacity=\"0.9\"/>\n    <circle cx=\"91\" cy=\"63\" r=\"0.85\" fill=\"#FFFFFF\" opacity=\"0.9\"/>\n\n    <!-- Blush, nose & smile -->\n    <ellipse cx=\"67.5\" cy=\"67\" rx=\"3.4\" ry=\"2.1\" fill=\"#F494A8\" opacity=\"0.5\"/>\n    <ellipse cx=\"96.5\" cy=\"67\" rx=\"3.4\" ry=\"2.1\" fill=\"#F494A8\" opacity=\"0.5\"/>\n    <path d=\"M80 66 Q82 64.8 84 66 L82 68.5 Z\" fill=\"#F28AA2\"/>\n    <path d=\"M78.2 69.8 Q80.1 72 82 69.8 Q83.9 72 85.8 69.8\" fill=\"none\" stroke=\"#78584A\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n\n    <!-- Snug tucked pearl paws -->\n    <ellipse cx=\"74\" cy=\"84\" rx=\"6\" ry=\"4.5\" fill=\"#FFFDF9\" stroke=\"#CBB19E\" stroke-width=\"1.5\"/>\n    <ellipse cx=\"90\" cy=\"84\" rx=\"6\" ry=\"4.5\" fill=\"#FFFDF9\" stroke=\"#CBB19E\" stroke-width=\"1.5\"/>\n  </g>\n\n  <!-- Jewel-like sparkle star accent -->\n  <g id=\"clp-sparkles\">\n    <circle cx=\"104\" cy=\"21\" r=\"10.5\" fill=\"#FFF7CC\" opacity=\"0.48\"/>\n    <path d=\"M104 11.5 Q105.2 19.3 113.5 21 Q105.2 22.7 104 30.5 Q102.8 22.7 94.5 21 Q102.8 19.3 104 11.5 Z\" fill=\"#FFFDF5\" stroke=\"#E99F38\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/>\n    <circle cx=\"113\" cy=\"31.5\" r=\"2.4\" fill=\"#FFFDF5\"/>\n    <circle cx=\"20.5\" cy=\"26.5\" r=\"2.2\" fill=\"#FFF9DE\" opacity=\"0.92\"/>\n  </g>\n</svg>"
+    },
+    {
+      "schemaVersion": 1,
       "id": "cat-memo",
       "code": "KCS-CAT-MEMO",
       "version": "1.0.0",
