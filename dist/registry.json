@@ -2317,6 +2317,66 @@
     },
     {
       "schemaVersion": 1,
+      "id": "eye-water-break",
+      "code": "KCS-EYE-WATER",
+      "version": "1.0.0",
+      "apiVersion": 2,
+      "minClientVersion": "5.2.5",
+      "author": "clhcc",
+      "license": "MIT",
+      "official": false,
+      "featured": false,
+      "category": "health",
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "offlineOnly": true,
+      "permissions": [
+        "pet.reminder",
+        "storage.local",
+        "pet.meta",
+        "pet.snapshot",
+        "pet.react"
+      ],
+      "window": {
+        "mode": "panel",
+        "width": 400,
+        "height": 640,
+        "resizable": true,
+        "minWidth": 340,
+        "minHeight": 520
+      },
+      "name": {
+        "zh-CN": "护眼喝水搭子",
+        "zh-TW": "護眼喝水搭子",
+        "en-US": "Eye & Water Break"
+      },
+      "tagline": {
+        "zh-CN": "关窗也照常提醒：远眺护眼、定时喝水、久坐起身，用你自己的猫看进度",
+        "zh-TW": "關窗也照常提醒：遠眺護眼、定時喝水、久坐起身，用你自己的貓看進度",
+        "en-US": "Runs with the window closed: look-away, water and stand-up nudges, shown with your own cat"
+      },
+      "description": {
+        "zh-CN": "提醒交给 KuroCat 宿主后台托管，关掉窗口也会按时在猫头顶冒泡：按间隔提醒远眺看 6 米外 20 秒并眨眼，连续用电脑久了提醒起身，按间隔提醒喝水，可设为只在工作时段提醒。面板里今天的目标是一杯水，喝一杯水位降一截；护眼用你自家猫的脸，用眼越久越困、到点睡着；久坐是你的猫坐在键盘前，坐太久会累趴。猫旁小条常驻显示今日饮水，点 +1 按默认杯量记一杯，无需开窗。",
+        "zh-TW": "提醒交給 KuroCat 宿主後台託管，關掉視窗也會按時在貓頭頂冒泡：遠眺護眼、起身、喝水，可只在工作時段提醒。面板裡今天的目標是一杯水，護眼用你自家貓的臉，用眼越久越睏；久坐是你的貓坐在鍵盤前。貓旁小條點 +1 記一杯。",
+        "en-US": "Reminders are hosted by KuroCat, so they fire above your cat even with the window closed: look-away breaks, stand-up breaks and water at your intervals, optionally only during work hours. Today's goal is a glass that drains as you log cups; eye time is your own cat's face getting sleepier until it dozes off; sitting time is your cat at its keyboard, worn out when it is time to move. A dock chip shows today's water with a one-tap +1 cup."
+      },
+      "privacyNote": {
+        "zh-CN": "纯本地运行、零网络；不读取任何按键内容。饮水记录、休息次数和设置只保存在本技能的本地隔离存储；猫咪抓拍只在面板里显示，不保存、不外传。",
+        "zh-TW": "純本機運行、零網路；不讀取任何按鍵內容。紀錄與設定只保存在本技能的本機隔離儲存；貓咪抓拍只在面板顯示，不保存。",
+        "en-US": "Fully local with no network access and no keystroke content. Water logs, break counts and settings stay in this skill's isolated local storage; cat snapshots are only shown in the panel and never saved."
+      },
+      "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/eye-water-break",
+      "sourcePath": "skills/eye-water-break",
+      "packFile": "packs/eye-water-break@1.0.0.kcskill.json",
+      "packSha256": "054b00e1abc53e8b788daba8286860d258ffd10d72fa093f063e99c2aded175e",
+      "packBytes": 58506,
+      "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" fill=\"none\"><rect width=\"64\" height=\"64\" rx=\"15\" fill=\"#e8f4ef\"/><path d=\"M8 27C15 17 23 13 32 13C41 13 49 17 56 27C49 37 41 41 32 41C23 41 15 37 8 27Z\" fill=\"#ffffff\" stroke=\"#2f7d66\" stroke-width=\"2.6\" stroke-linejoin=\"round\"/><circle cx=\"32\" cy=\"27\" r=\"8.5\" fill=\"#3a9b80\"/><circle cx=\"32\" cy=\"27\" r=\"4\" fill=\"#173f34\"/><circle cx=\"35\" cy=\"24\" r=\"1.8\" fill=\"#ffffff\"/><path d=\"M42 44C42 44 35.5 51.2 35.5 55.2C35.5 58.8 38.4 61 42 61C45.6 61 48.5 58.8 48.5 55.2C48.5 51.2 42 44 42 44Z\" fill=\"#5fb3e8\" stroke=\"#2f78ad\" stroke-width=\"2\"/><circle cx=\"40\" cy=\"55\" r=\"1.4\" fill=\"#ffffff\"/><path d=\"M18 47h9M18 53h12M18 59h7\" stroke=\"#2f7d66\" stroke-width=\"2.4\" stroke-linecap=\"round\"/></svg>"
+    },
+    {
+      "schemaVersion": 1,
       "id": "fidget-spinner",
       "code": "KCS-FIDGET-SPINNER",
       "version": "1.1.0",

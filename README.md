@@ -66,6 +66,7 @@
 | 🌙 收工仪式 (`clock-out-ritual`) | `KCS-CLOCK-OUT` | v1.0.1 · API v1 | 三步像素打烊：盖章、写明日三件事、猫猫盖被子熄灯，支持每秒原生铭牌倒计时与跨天沿用 | 伟大的Vinkt | [skills/clock-out-ritual](skills/clock-out-ritual) |
 | 🧘 赛博木鱼·键鼠版 (`cyber-wooden-fish`) | `KCS-CYBER-WOODEN-FISH` | v1.0.0 · API v1 | 键鼠都记功德；下班倒计时、午休工资、功德日记与炼气到道祖的累计修为，一页看完。 | 小蛤蟆 | [skills/cyber-wooden-fish](skills/cyber-wooden-fish) |
 | 🦆 抓鸭子抓几只 (`duck-ask-catch`) | `KCS-DUCK-ASK` | v1.0.0 · API v1 | 鸭子围着你家猫转一圈，问“抓几只”，猫随口答 1–5，你只有 2 秒抓全 | 缥缈 | [skills/duck-ask-catch](skills/duck-ask-catch) |
+| 👀 护眼喝水搭子 (`eye-water-break`) | `KCS-EYE-WATER` | v1.0.0 · API v2 | 关窗也照常提醒远眺、起身、喝水；一杯水看今日进度，你自家的猫用眼越久越困、久坐会累趴 | clhcc | [skills/eye-water-break](skills/eye-water-break) |
 | 🌀 指尖陀螺 (`fidget-spinner`) | `KCS-FIDGET-SPINNER` | v1.1.0 · API v1 | 拖动物理转速与三档摩擦、78 枚成就徽章、每日挑战、过热熔毁与三种战绩分享图 | 桃子 | [skills/fidget-spinner](skills/fidget-spinner) |
 | 🐟 猫鱼池塘 (`fish-pond`) | `KCS-FISH-POND` | v1.0.0 · API v1 | 画一尾小鱼在水面游，猫咪蹲守扑鱼，抓到赚金币、金币再兑换画鱼次数 | 桃桃 | [skills/fish-pond](skills/fish-pond) |
 | ⚔️ 猫猫同频远征 (`idle-cat-quest`) | `KCS-IDLE-CAT-QUEST` | v1.0.0 · API v1 | 晴空草地，你打字，猫出爪：手速变成攻速，点击占比变成暴击率 | Loran | [skills/idle-cat-quest](skills/idle-cat-quest) |

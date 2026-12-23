@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>护眼喝水搭子 · Eye &amp; Water Break</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="ewb-app">
+      <header class="ewb-head">
+        <div class="ewb-avatar" id="ewb-avatar">🐱</div>
+        <div class="ewb-head-text">
+          <h1 id="ewb-title">护眼喝水搭子</h1>
+          <p class="ewb-run" id="ewb-run">后台提醒运行中</p>
+        </div>
+      </header>
+
+      <nav class="ewb-tabs" id="ewb-tabs">
+        <button type="button" data-tab="today" class="active" id="ewb-tab-today">今天</button>
+        <button type="button" data-tab="settings" id="ewb-tab-settings">提醒设置</button>
+      </nav>
+
+      <section class="ewb-pane" id="pane-today">
+        <div class="ewb-card">
+          <div class="ewb-water-top">
+            <svg class="ewb-glass" viewBox="0 0 160 200" aria-hidden="true">
+              <defs>
+                <clipPath id="ewb-glass-clip">
+                  <path d="M20 12H140L125 184Q124 194 114 194H46Q36 194 35 184Z" />
+                </clipPath>
+                <linearGradient id="ewb-water-grad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#8fd3f5" />
+                  <stop offset="1" stop-color="#2f86cc" />
+                </linearGradient>
+              </defs>
+              <g clip-path="url(#ewb-glass-clip)">
+                <rect x="0" y="0" width="160" height="200" fill="#f2f8fc" />
+                <g class="ewb-water" id="ewb-water">
+                  <g class="ewb-wave-back">
+                    <path d="M0 8Q20 0 40 8T80 8T120 8T160 8T200 8T240 8V230H0Z" fill="#9fd9f5" opacity="0.6" />
+                  </g>
+                  <g class="ewb-wave-front">
+                    <path d="M0 10Q20 2 40 10T80 10T120 10T160 10T200 10T240 10V230H0Z" fill="url(#ewb-water-grad)" />
+                  </g>
+                  <circle class="ewb-bubble b1" cx="60" cy="150" r="3" fill="#ffffff" opacity="0.7" />
+                  <circle class="ewb-bubble b2" cx="96" cy="170" r="2.2" fill="#ffffff" opacity="0.7" />
+                  <circle class="ewb-bubble b3" cx="80" cy="185" r="2.6" fill="#ffffff" opacity="0.7" />
+                </g>
+              </g>
+              <g class="ewb-ticks" id="ewb-ticks"></g>
+              <path d="M20 12H140L125 184Q124 194 114 194H46Q36 194 35 184Z" fill="none" stroke="#a9cde2" stroke-width="3" stroke-linejoin="round" />
+              <path d="M30 24L40 172" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.55" />
+              <text class="ewb-glass-done hidden" id="ewb-glass-done" x="80" y="110" text-anchor="middle">🎉</text>
+            </svg>
+            <div class="ewb-water-info">
+              <p class="ewb-muted" id="ewb-left-label">杯里还剩</p>
+              <div><span class="ewb-big" id="ewb-left">2000</span><span class="ewb-unit">ml</span></div>
+              <p class="ewb-drunk" id="ewb-drunk">已喝 0 / 2000 ml</p>
+              <span class="ewb-pct" id="ewb-pct">0%</span>
+            </div>
+          </div>
+          <div class="ewb-cups" id="ewb-cups"></div>
+          <div class="ewb-log-row">
+            <button type="button" class="ewb-btn primary" id="ewb-log">💧 记一杯</button>
+            <button type="button" class="ewb-btn" id="ewb-undo">撤销</button>
+          </div>
+          <ul class="ewb-log" id="ewb-log-list"></ul>
+        </div>
+
+        <div class="ewb-card ewb-breaks">
+          <div class="ewb-break" id="ewb-eye-box">
+            <div class="ewb-viz-col">
+              <div class="ewb-face">
+                <div class="ewb-face-pic"><img id="ewb-eye-img" alt="" /><span class="ewb-pic-fallback">🐱</span></div>
+                <span class="ewb-zzz">💤</span>
+              </div>
+              <div class="ewb-time-bar"><i id="ewb-eye-fill"></i></div>
+            </div>
+            <span class="ewb-viz-status" id="ewb-eye-status"></span>
+            <span class="ewb-break-num"><b id="ewb-eye-count">0</b><small id="ewb-eye-target">/12</small> <em id="ewb-eye-label">次远眺</em></span>
+            <div class="ewb-dots eye" id="ewb-eye-dots"></div>
+            <button type="button" class="ewb-btn" id="ewb-eye-start">👀 远眺 20 秒</button>
+          </div>
+          <div class="ewb-break" id="ewb-stand-box">
+            <div class="ewb-viz-col">
+              <div class="ewb-sit-pic"><img id="ewb-stand-img" alt="" /><span class="ewb-pic-fallback">🐱</span></div>
+              <div class="ewb-time-bar"><i id="ewb-stand-fill"></i></div>
+            </div>
+            <span class="ewb-viz-status" id="ewb-stand-status"></span>
+            <span class="ewb-break-num"><b id="ewb-stand-count">0</b><small id="ewb-stand-target">/8</small> <em id="ewb-stand-label">次起身</em></span>
+            <div class="ewb-dots stand" id="ewb-stand-dots"></div>
+            <button type="button" class="ewb-btn" id="ewb-stand-log">🚶 我起来了</button>
+          </div>
+        </div>
+
+        <div class="ewb-card">
+          <p class="ewb-card-title" id="ewb-week-title">近 7 天饮水</p>
+          <div class="ewb-week" id="ewb-week"></div>
+        </div>
+      </section>
+
+      <section class="ewb-pane hidden" id="pane-settings">
+        <div class="ewb-card ewb-form" id="ewb-form"></div>
+        <button type="button" class="ewb-btn primary wide" id="ewb-save">保存并同步到后台</button>
+        <p class="ewb-muted small" id="ewb-save-hint">保存后关掉窗口也会按时提醒。</p>
+      </section>
+
+      <div class="ewb-overlay hidden" id="ewb-overlay">
+        <div class="ewb-ring">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="52" class="ewb-ring-bg" />
+            <circle cx="60" cy="60" r="52" class="ewb-ring-fg" id="ewb-ring-fg" />
+          </svg>
+          <span id="ewb-ring-num">20</span>
+        </div>
+        <p class="ewb-overlay-text" id="ewb-overlay-text">看向 6 米外的远处</p>
+        <button type="button" class="ewb-btn" id="ewb-overlay-stop">结束</button>
+      </div>
+
+      <div class="ewb-toast hidden" id="ewb-toast"></div>
+    </div>
+    <script src="./skill.js"></script>
+  </body>
+</html>
