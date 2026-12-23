@@ -1906,6 +1906,59 @@
     },
     {
       "schemaVersion": 1,
+      "id": "dual-badminton",
+      "code": "KCS-DUAL-BADMINTON",
+      "version": "1.5.3",
+      "apiVersion": 3,
+      "minClientVersion": "5.2.7",
+      "author": "野草",
+      "license": "MIT",
+      "official": false,
+      "category": "coop",
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "offlineOnly": false,
+      "permissions": [
+        "visit.coop",
+        "pet.meta",
+        "pet.react",
+        "storage.local"
+      ],
+      "window": {
+        "mode": "panel",
+        "width": 880,
+        "height": 710,
+        "resizable": true,
+        "minWidth": 540,
+        "minHeight": 590
+      },
+      "name": {
+        "zh-CN": "双猫羽毛球",
+        "en-US": "Dual-Cat Badminton"
+      },
+      "tagline": {
+        "zh-CN": "球可以落地，快乐不能。和你的小猫搭子来一场轻快的羽毛球！",
+        "en-US": "Two cats, one shuttle, a little sunshine."
+      },
+      "description": {
+        "zh-CN": "野草制作的双猫实时羽毛球。清爽俯视平面球场，中央和角落印有淡淡的猫爪底纹，得分方半场外侧两角喷出一秒轻量礼花，独立试玩同步短欢呼与掌声，原生使用宿主庆祝提示音，场内双方各一只真实猫爪握拍，不显示猫咪头脸或全身，真实 2D/3D 头像仅展示在比分栏。鼠标自由跑位，靠近来球再左键轻击或右键高速重击，短挥拍窗口与挥空后摇防止连点自动接球；空格立即闪现到己方预测落点，无需移动鼠标，带一次短时救球，10秒冷却，电弧光环与强化音效；猫爪前端保留各自真实外观贴图，延长手臂后半段为浅白渐变并虚化；7 分短局、2 分领先、10 分封顶。无房间时提供本地 AI 陪练，串门房支持邀请与宿主一键安全安装；房主固定步长统一裁判，12.5Hz 结构化同步、暂停与断线保护。全程不提供自由聊天。",
+        "en-US": "Local AI practice and host-authoritative co-op badminton with real pet portraits and paws, manual pointer movement, timed light hits, faster narrow-window power hits and instant Space teleport to the incoming shuttle landing, recovery on misses, energy VFX and distinct sounds, soft fading forearms, compact 12.5Hz sync and safe preset bubbles."
+      },
+      "privacyNote": {
+        "zh-CN": "技能无直接联网或外链依赖；visit.coop 仅经宿主向当前串门对手同步数字状态和固定枚举，邀请安装也由宿主处理。pet.meta 读取真实猫头像及手臂贴图；pet.react 用于猫咪反应和差异化内置音效，遵守800ms节流及全局静音；独立无宿主试玩可本地合成音效，受面板声音开关控制，宿主中不绕过静音；storage.local 只保存设置和聚合战绩（单键上限 4KB）。仅使用面板鼠标/触控与固定空格动作；只在技能面板内识别空格，不采集、记录、保存或传输键盘内容，不发送昵称、贴图、聊天或原始输入；陌生人和好友均只有官方预设气泡。offlineOnly=false 仅表明可通过宿主联机，不代表技能能访问外网。",
+        "en-US": "No direct networking. Only numeric game state and fixed tokens pass through the host relay. Pet images remain local; no keyboard logging or free chat. One isolated storage key, capped at 4KB."
+      },
+      "sourcePath": "skills/dual-badminton",
+      "packFile": "packs/dual-badminton@1.5.3.kcskill.json",
+      "packSha256": "ee7b000c331918f6d3827a9b81fc29d7cc6ded154167992781e8092170abdcd7",
+      "packBytes": 84543,
+      "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"><rect width=\"128\" height=\"128\" rx=\"30\" fill=\"#dff4e7\"/><path d=\"M17 90h94M64 37v62\" fill=\"none\" stroke=\"#92b8a4\" stroke-width=\"3\"/><path d=\"M19 47l-3-19 20 12 19-12-3 22M77 47l-3-19 20 12 19-12-3 22\" fill=\"#29463f\"/><ellipse cx=\"36\" cy=\"57\" rx=\"24\" ry=\"21\" fill=\"#29463f\"/><ellipse cx=\"94\" cy=\"57\" rx=\"24\" ry=\"21\" fill=\"#e8a55d\"/><path d=\"M26 56h5m10 0h5m38 0h5m10 0h5\" stroke=\"#fff8e5\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M39 102l13-19m37 19L76 83\" stroke=\"#29463f\" stroke-width=\"5\" stroke-linecap=\"round\"/><ellipse cx=\"57\" cy=\"76\" rx=\"12\" ry=\"17\" transform=\"rotate(34 57 76)\" fill=\"none\" stroke=\"#529d7a\" stroke-width=\"4\"/><ellipse cx=\"72\" cy=\"76\" rx=\"12\" ry=\"17\" transform=\"rotate(-34 72 76)\" fill=\"none\" stroke=\"#dd8847\" stroke-width=\"4\"/><path d=\"M59 25l-5-15m9 13V7m4 18 6-15\" stroke=\"#fff\" stroke-width=\"5\" stroke-linecap=\"round\"/><circle cx=\"63\" cy=\"28\" r=\"5\" fill=\"#efb954\"/></svg>"
+    },
+    {
+      "schemaVersion": 1,
       "id": "dual-billiards",
       "code": "KCS-DUAL-BILLIARDS",
       "version": "1.0.2",
