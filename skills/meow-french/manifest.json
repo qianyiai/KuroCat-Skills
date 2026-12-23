@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "meow-french",
+  "code": "KCS-MEOW-FRENCH",
+  "version": "1.0.0",
+  "apiVersion": 3,
+  "minClientVersion": "5.2.7",
+  "author": "ZekeLin",
+  "license": "MIT",
+  "official": false,
+  "featured": false,
+  "category": "productivity",
+  "platforms": ["windows", "macos", "linux"],
+  "offlineOnly": true,
+  "permissions": ["pet.stage", "pet.pose", "pet.overlay", "pet.events", "storage.local"],
+  "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/meow-french",
+  "window": { "mode": "stage-overlay", "width": 400, "height": 452, "resizable": false },
+  "name": {
+    "zh-CN": "喵语法语",
+    "zh-TW": "喵語法語",
+    "en-US": "Meow French",
+    "ja-JP": "にゃんこフランス語",
+    "ko-KR": "야옹이 프랑스어",
+    "es-ES": "Francés Maullido",
+    "pt-BR": "Francês Miau",
+    "ru-RU": "Мяу-французский",
+    "de-DE": "Miau-Französisch"
+  },
+  "tagline": {
+    "zh-CN": "每天 5 个法语词，点猫听发音，拼对了猫就撒娇",
+    "zh-TW": "每天 5 個法語詞，點貓聽發音，拼對了貓就撒嬌",
+    "en-US": "Five French words a day — pet the cat to hear them, spell them right and the cat gets clingy",
+    "ja-JP": "毎日フランス語 5 語。猫を撫でれば読み上げ、綴りが合えば猫が甘えてきます",
+    "ko-KR": "하루에 프랑스어 5단어. 고양이를 쓰다듬으면 읽어 주고, 맞히면 고양이가 애교를 부립니다",
+    "es-ES": "Cinco palabras de francés al día: toca al gato para oírlas y, si las escribes bien, el gato se pone cariñoso",
+    "pt-BR": "Cinco palavras de francês por dia: toque no gato para ouvir e, se acertar a grafia, o gato fica dengoso",
+    "ru-RU": "Пять французских слов в день: погладьте кота, чтобы услышать слово, а за верное написание кот ответит лаской",
+    "de-DE": "Fünf französische Wörter pro Tag: Katze antippen zum Anhören, richtig geschrieben wird sie anhänglich"
+  },
+  "description": {
+    "zh-CN": "桌面上的法语单词小课堂。先定每天的小目标（5 个、10 个或自定义），再选难度（入门 A1、初级 A2、中级 B1、进阶 B2）和领域（日常生活、食物饮品、颜色形状、旅行交通、学习工作、考级核心），猫猫就按你的选择抽词。词卡显示法语、IPA 音标和中文，点一下猫猫会朗读当前单词，然后在输入框里把法语词拼出来；答对猫猫会撒娇、眯眼、伸爪并冒爱心，连对三个还会撒星星，答错只会歪头给提示，不扣分。跨天回来会提示回顾昨天学过的词，结算页有近 30 天日历、连续天数、累计词汇量和各领域已掌握数。全部词库内置，离线可用。",
+    "en-US": "A French vocabulary class that lives on your desktop. Pick a daily goal (5, 10 or your own number), a level (A1 starter, A2 elementary, B1 intermediate, B2 upper) and a topic (daily life, food and drink, colours and shapes, travel and transport, study and work, exam core), and the cat draws words to match. Each card shows the French word, its IPA and the Chinese meaning; pet the cat to hear the word, then spell it in the input box. Get it right and the cat gets clingy — squinting, stretching its paws and bursting hearts; three in a row earns stars. Get it wrong and it only tilts its head and offers a hint, with no penalty. Come back the next day and it offers to review yesterday's words, while the results card shows a 30-day calendar, your streak, total vocabulary and mastered words per topic. The whole word bank is bundled and works offline.",
+    "zh-TW": "桌面上的法語單字小課堂。先定每天的小目標（5 個、10 個或自訂），再選難度（入門 A1、初級 A2、中級 B1、進階 B2）和領域（日常生活、食物飲品、顏色形狀、旅行交通、學習工作、考級核心），貓貓就按你的選擇抽詞。詞卡顯示法語、IPA 音標和中文，點一下貓貓會朗讀目前單字，然後在輸入框把法語詞拼出來；答對貓貓會撒嬌、瞇眼、伸爪並冒愛心，連對三個還會撒星星，答錯只會歪頭給提示，不扣分。跨天回來會提示回顧昨天學過的詞，結算頁有近 30 天日曆、連續天數、累計詞彙量和各領域已掌握數。全部詞庫內建，離線可用。",
+    "ja-JP": "デスクトップで学ぶフランス語単語教室。まず今日の目標（5 語・10 語・自由入力）を決め、難易度（A1 入門・A2 初級・B1 中級・B2 上級）と分野（日常・食事・色と形・旅行と交通・学習と仕事・試験頻出）を選ぶと、猫がその条件で単語を引きます。カードにはフランス語綴り・IPA 発音記号・中国語の意味を表示。猫を撫でると現在の単語を読み上げ、入力欄に綴りを入れます。正解すると猫が甘えて目を細め、前足を伸ばしてハートを出し、3 連続正解で星も降ります。間違えても首をかしげてヒントを出すだけで減点なし。翌日戻ると昨日の単語の復習を提案し、結果画面には 30 日カレンダー・連続日数・累計語彙数・分野別の習得数が出ます。単語帳はすべて内蔵でオフライン動作。",
+    "ko-KR": "바탕화면에서 배우는 프랑스어 단어 교실. 먼저 하루 목표(5개, 10개, 직접 입력)를 정하고 난이도(A1 입문, A2 초급, B1 중급, B2 상급)와 분야(일상, 음식, 색과 모양, 여행과 교통, 학습과 업무, 시험 핵심)를 고르면 고양이가 그 조건으로 단어를 뽑습니다. 카드에는 프랑스어 철자, IPA 발음 기호, 중국어 뜻이 나오고, 고양이를 쓰다듬으면 현재 단어를 읽어 줍니다. 입력창에 철자를 쓰면 되는데, 맞히면 고양이가 애교를 부리며 눈을 가늘게 뜨고 앞발을 뻗어 하트를 띄우고, 3연속 정답이면 별도 떨어집니다. 틀려도 고개만 갸웃하며 힌트를 줄 뿐 감점은 없습니다. 다음 날 돌아오면 어제 단어 복습을 제안하고, 결과 화면에 30일 달력·연속 일수·누적 어휘 수·분야별 습득 수가 나옵니다. 단어장은 전부 내장되어 오프라인에서 동작합니다.",
+    "es-ES": "Una clase de vocabulario francés en tu escritorio. Elige una meta diaria (5, 10 o tu propio número), un nivel (A1 inicial, A2 elemental, B1 intermedio, B2 avanzado) y un tema (vida diaria, comida y bebida, colores y formas, viajes y transporte, estudio y trabajo, núcleo de examen), y el gato saca palabras con esos criterios. Cada tarjeta muestra la palabra francesa, su IPA y el significado en chino; toca al gato para oír la palabra y escríbela en el cuadro de texto. Si aciertas, el gato se pone cariñoso: entrecierra los ojos, estira las patas y suelta corazones; tres aciertos seguidos traen estrellas. Si fallas, solo ladea la cabeza y da una pista, sin penalización. Al volver al día siguiente te propone repasar lo de ayer, y la pantalla de resultados muestra un calendario de 30 días, tu racha, el vocabulario total y las palabras dominadas por tema. Todo el vocabulario va incluido y funciona sin conexión.",
+    "pt-BR": "Uma aula de vocabulário francês na sua área de trabalho. Escolha uma meta diária (5, 10 ou seu próprio número), um nível (A1 inicial, A2 elementar, B1 intermediário, B2 avançado) e um tema (cotidiano, comida e bebida, cores e formas, viagem e transporte, estudo e trabalho, núcleo de provas), e o gato sorteia palavras com esses critérios. Cada cartão mostra a palavra em francês, o IPA e o significado em chinês; toque no gato para ouvir a palavra e escreva-a na caixa de texto. Se acertar, o gato fica dengoso: fecha os olhos, estica as patas e solta corações; três acertos seguidos trazem estrelas. Se errar, ele apenas inclina a cabeça e dá uma dica, sem penalidade. Ao voltar no dia seguinte, ele propõe revisar as palavras de ontem, e a tela de resultado mostra um calendário de 30 dias, sua sequência, o vocabulário total e as palavras dominadas por tema. Todo o vocabulário vem embutido e funciona offline.",
+    "ru-RU": "Урок французской лексики прямо на рабочем столе. Задайте дневную цель (5, 10 или своё число), уровень (A1 начальный, A2 базовый, B1 средний, B2 продвинутый) и тему (быт, еда и напитки, цвета и формы, путешествия и транспорт, учёба и работа, экзаменационное ядро) — кот подберёт слова по этим условиям. На карточке показаны французское слово, транскрипция IPA и значение на китайском; погладьте кота, чтобы услышать слово, и наберите его в поле ввода. Верно — кот ластится: жмурится, тянет лапы и выпускает сердечки, а за три верных подряд сыплются звёзды. Ошибся — он лишь наклонит голову и даст подсказку, без штрафа. На следующий день кот предложит повторить вчерашние слова, а на экране итогов видны календарь за 30 дней, серия дней, общее число слов и освоенное по темам. Весь словарь встроен и работает без сети.",
+    "de-DE": "Französisch-Vokabelunterricht direkt auf dem Desktop. Lege ein Tagesziel fest (5, 10 oder eigene Zahl), wähle Niveau (A1 Einstieg, A2 Grundlagen, B1 Mittelstufe, B2 Fortgeschritten) und Thema (Alltag, Essen und Trinken, Farben und Formen, Reise und Verkehr, Lernen und Arbeit, Prüfungskern) — die Katze zieht passende Wörter. Jede Karte zeigt das französische Wort, die IPA-Lautschrift und die chinesische Bedeutung; tippe die Katze an, um das Wort zu hören, und tippe es dann in das Eingabefeld. Richtig — die Katze wird anhänglich: sie kneift die Augen zusammen, streckt die Pfoten und versprüht Herzen, drei Treffer in Folge bringen Sterne. Falsch — sie legt nur den Kopf schief und gibt einen Tipp, ohne Abzug. Am nächsten Tag schlägt sie vor, die Wörter von gestern zu wiederholen, und die Ergebnissseite zeigt einen 30-Tage-Kalender, deine Serie, den gesamten Wortschatz und gemeisterte Wörter pro Thema. Der komplette Wortschatz ist eingebaut und läuft offline."
+  },
+  "privacyNote": {
+    "zh-CN": "100% 本地离线，零网络请求。只在技能自己的输入框里接收你打的法语词，不读取任何系统按键内容；敲键脉冲只用来决定猫爪动哪一只，不记录字符。语音朗读只用系统本地法语语音，没有就不读。屏幕坐标只用来把词卡摆到猫旁边，不保存。本机只存每日目标、难度、领域、每天的练习记录和每个词的正确错误次数。",
+    "zh-TW": "100% 本機離線，零網路請求。只在技能自己的輸入框裡接收你打的法語詞，不讀取任何系統按鍵內容；敲鍵脈衝只用來決定貓爪動哪一隻，不記錄字元。語音朗讀只用系統本機法語語音，沒有就不讀。螢幕座標只用來把詞卡擺到貓旁邊，不保存。本機只存每日目標、難度、領域、每天的練習記錄和每個詞的正確錯誤次數。",
+    "en-US": "Fully local and offline, zero network requests. Input is read only inside the skill's own text box and no system keystrokes are read; the typing pulse is used solely to choose which paw moves and stores no characters. Speech uses only a local French system voice and stays silent when none exists. Screen coordinates are used only to place the card beside the cat and are never saved. Stored on this machine: your daily goal, level, topic, per-day practice records and per-word correct/wrong counts.",
+    "ja-JP": "完全ローカル・オフラインで、ネットワーク通信はゼロ。入力はスキル自身の入力欄だけで受け取り、システムのキー入力は一切読みません。キー入力パルスはどの前足を動かすかを決めるためだけに使われ、文字は保存しません。読み上げはローカルのフランス語音声のみを使い、無ければ無音です。画面座標はカードを猫の横に置くためだけに使い、保存しません。保存するのは日ごとの目標・難易度・分野・練習記録・単語ごとの正誤回数だけです。",
+    "ko-KR": "100% 로컬 오프라인이며 네트워크 요청이 없습니다. 입력은 스킬 자체 입력창에서만 받으며 시스템 키 입력은 읽지 않습니다. 키 입력 펄스는 어느 앞발을 움직일지만 정하는 데 쓰고 문자는 저장하지 않습니다. 음성 읽기는 로컬 프랑스어 음성만 사용하며 없으면 무음입니다. 화면 좌표는 카드를 고양이 옆에 놓는 데만 쓰고 저장하지 않습니다. 이 PC에는 일일 목표, 난이도, 분야, 일자별 연습 기록, 단어별 정오 횟수만 저장합니다.",
+    "es-ES": "100 % local y sin conexión, cero peticiones de red. La entrada solo se lee en el cuadro de texto del propio skill y no se lee ninguna pulsación del sistema; el pulso de tecleo solo decide qué pata se mueve y no guarda caracteres. La voz usa únicamente una voz francesa local del sistema y, si no existe, no habla. Las coordenadas de pantalla solo sirven para colocar la tarjeta junto al gato y no se guardan. En este equipo solo se guardan la meta diaria, el nivel, el tema, los registros de práctica por día y los aciertos y fallos por palabra.",
+    "pt-BR": "100% local e offline, zero requisições de rede. A entrada é lida apenas na caixa de texto do próprio skill e nenhuma tecla do sistema é lida; o pulso de digitação só decide qual pata se move e não guarda caracteres. A voz usa somente uma voz francesa local do sistema e, se não houver, fica em silêncio. As coordenadas de tela servem apenas para posicionar o cartão ao lado do gato e não são salvas. Neste computador são guardados apenas a meta diária, o nível, o tema, os registros de prática por dia e os acertos e erros por palavra.",
+    "ru-RU": "Полностью локально и без сети, никаких сетевых запросов. Ввод читается только в собственном поле навыка, системные нажатия клавиш не считываются; импульс набора используется лишь для выбора лапы и не сохраняет символы. Озвучка использует только локальный французский голос системы, а при его отсутствии молчит. Координаты экрана нужны только для размещения карточки рядом с котом и не сохраняются. На компьютере хранятся лишь дневная цель, уровень, тема, записи практики по дням и число верных и неверных ответов по каждому слову.",
+    "de-DE": "Vollständig lokal und offline, keine Netzwerkanfragen. Eingaben werden nur im eigenen Textfeld des Skills gelesen, Systemtasten werden nicht ausgewertet; der Tippimpuls entscheidet nur, welche Pfote sich bewegt, und speichert keine Zeichen. Die Sprachausgabe nutzt ausschließlich eine lokale französische Systemstimme und bleibt still, wenn es keine gibt. Bildschirmkoordinaten dienen nur dazu, die Karte neben die Katze zu legen, und werden nicht gespeichert. Auf diesem Rechner landen nur Tagesziel, Niveau, Thema, Übungsdaten pro Tag sowie Treffer und Fehler pro Wort."
+  }
+}

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>喵语法语</title>
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+<div id="app" class="app">
+  <section class="card" id="card-setup">
+    <div class="head">
+      <h1 id="setup-title"></h1>
+      <span class="sub">Miaou · Français</span>
+    </div>
+    <div class="group">
+      <div class="label" id="label-goal"></div>
+      <div class="row" id="goal-row">
+        <button type="button" class="chip" data-goal="5"></button>
+        <button type="button" class="chip" data-goal="10"></button>
+        <button type="button" class="chip" data-goal="custom"></button>
+        <input id="goal-input" type="number" min="1" max="50" hidden />
+      </div>
+    </div>
+    <div class="group">
+      <div class="label" id="label-level"></div>
+      <div class="row" id="level-row"></div>
+    </div>
+    <div class="group">
+      <div class="label" id="label-cat"></div>
+      <div class="row" id="cat-row"></div>
+    </div>
+    <div class="opts">
+      <label class="opt"><input type="checkbox" id="opt-voice" /> <span id="opt-voice-text"></span></label>
+      <label class="opt"><input type="checkbox" id="opt-strict" /> <span id="opt-strict-text"></span></label>
+    </div>
+    <div class="setup-btns" id="setup-btns">
+      <button type="button" class="btn solid cta" id="btn-start"></button>
+    </div>
+    <footer class="summary" id="setup-summary"></footer>
+  </section>
+
+  <section class="card" id="card-learn" hidden>
+    <header class="bar">
+      <b id="learn-progress"></b>
+      <span class="tag" id="learn-mode"></span>
+    </header>
+    <div class="pbar"><i id="learn-pbar"></i></div>
+    <div class="prompt">
+      <div class="label" id="learn-zh-label"></div>
+      <div class="zh" id="learn-zh"></div>
+    </div>
+    <div class="answer-box" id="learn-answer">
+      <div class="cue" id="learn-cue"></div>
+      <div class="word" id="learn-word" hidden></div>
+      <div class="ipa" id="learn-ipa" hidden></div>
+    </div>
+    <div class="hint" id="learn-hint"></div>
+    <input id="learn-input" type="text" autocomplete="off" spellcheck="false" />
+    <div class="accents" id="accents"></div>
+    <footer class="foot">
+      <button type="button" class="btn" id="btn-hint"></button>
+      <button type="button" class="btn" id="btn-speak"></button>
+      <button type="button" class="btn quiet" id="btn-busy"></button>
+    </footer>
+    <p class="note" id="learn-note"></p>
+  </section>
+
+  <section class="card" id="card-result" hidden>
+    <h2 id="res-title"></h2>
+    <div class="stats">
+      <div class="stat"><b id="res-today"></b><span id="res-today-label"></span></div>
+      <div class="stat"><b id="res-acc"></b><span id="res-acc-label"></span></div>
+      <div class="stat"><b id="res-streak"></b><span id="res-streak-label"></span></div>
+      <div class="stat"><b id="res-total"></b><span id="res-total-label"></span></div>
+    </div>
+    <div class="label" id="cal-label"></div>
+    <div class="cal" id="res-cal"></div>
+    <ul class="cats" id="res-cats"></ul>
+    <footer class="foot res-foot">
+      <button type="button" class="btn" id="btn-review"></button>
+      <button type="button" class="btn" id="btn-extra"></button>
+      <button type="button" class="btn solid" id="btn-new-goal"></button>
+    </footer>
+  </section>
+
+  <section class="card center-card" id="card-paused" hidden>
+    <div class="paused-mark">🥐</div>
+    <p id="paused-text"></p>
+    <button type="button" class="btn solid cta" id="btn-resume"></button>
+  </section>
+
+  <div class="return-hint" id="return-hint" hidden>
+    <span id="return-text"></span><i class="return-bar" id="return-bar"></i>
+  </div>
+  <div class="toast" id="toast" aria-hidden="true" hidden></div>
+  <div class="sr" id="live" aria-live="polite"></div>
+</div>
+<script src="./core.js"></script>
+<script src="./words-a1.js"></script>
+<script src="./words-a2.js"></script>
+<script src="./words-b1.js"></script>
+<script src="./words-b2.js"></script>
+<script src="./skill.js"></script>
+</body>
+</html>
