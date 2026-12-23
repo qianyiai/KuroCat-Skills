@@ -4303,6 +4303,85 @@
     },
     {
       "schemaVersion": 1,
+      "id": "what-to-eat",
+      "code": "KCS-WHAT-TO-EAT",
+      "version": "1.0.0",
+      "apiVersion": 2,
+      "minClientVersion": "5.2.5",
+      "author": "栗子",
+      "license": "MIT",
+      "official": false,
+      "featured": false,
+      "category": "lifestyle",
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "offlineOnly": true,
+      "permissions": [
+        "storage.local"
+      ],
+      "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/what-to-eat",
+      "window": {
+        "width": 420,
+        "height": 640,
+        "resizable": true,
+        "minWidth": 360,
+        "minHeight": 560
+      },
+      "name": {
+        "zh-CN": "今天吃什么",
+        "zh-TW": "今天吃什麼",
+        "en-US": "What to Eat?",
+        "ja-JP": "今日なに食べる？",
+        "ko-KR": "오늘 뭐 먹지?",
+        "es-ES": "¿Qué comemos hoy?",
+        "pt-BR": "O que comer hoje?",
+        "ru-RU": "Что поесть сегодня?",
+        "de-DE": "Was essen wir heute?"
+      },
+      "tagline": {
+        "zh-CN": "转盘一响，选择不慌：菜单随意改，转到哪格吃哪格，猫旁铭牌只显示选中的菜名",
+        "zh-TW": "轉盤一響，選擇不慌：菜單隨意改，轉到哪格吃哪格，貓旁銘牌只顯示選中的菜名",
+        "en-US": "Spin the wheel, kill the indecision — edit every slot and the pet-side Dock shows today's pick",
+        "ja-JP": "ルーレットを回せば「今日何食べる？」も即決。項目は自由に編集、結果はドックにも表示",
+        "ko-KR": "돌리기만 하면 고민 끝 — 메뉴를 자유롭게 바꾸고 결과는 펫 옆 도크에 바로 표시",
+        "es-ES": "Gira la ruleta y adiós a la indecisión: edita cada opción y el Dock muestra qué comer hoy",
+        "pt-BR": "Gire a roleta e acabe com a indecisão: edite cada opção e o Dock mostra o que comer hoje",
+        "ru-RU": "Крутите колесо — и вопрос «что поесть» решён: меняйте варианты, а док покажет выбор на сегодня",
+        "de-DE": "Rad drehen, Entscheidung finden: Fächer frei anpassen, das Dock zeigt den heutigen Treffer"
+      },
+      "description": {
+        "zh-CN": "今天吃什么：一个专治选择困难的桌面转盘。内置 9 个常见选项（麦当劳、肯德基、台湾卤肉饭、兰州拉面、扬州炒饭、水果沙拉、寿司日料、拼好饭、泡面），点右上角即可自由增删改，每个选项占一个格子（2–24 个）。点「开始转」或直接点转盘，转盘带着缓动减速停在随机一格，结果卡片高亮显示，同时把选中的菜名同步到猫旁铭牌（不加「今天吃」前缀）；内页还没转时铭牌显示「今日吃什么」，点开即可开转。转完可随时「再转一次」，今日结果会记在本机、第二天自动回到待转状态。支持简体中文 / English 界面，全程本地离线、无任何网络请求，只申请 storage.local 保存菜单与今日结果。",
+        "zh-TW": "今天吃什麼：一個專治選擇困難的桌面轉盤。內建 9 個常見選項（麥當勞、肯德基、台灣滷肉飯、蘭州拉麵、揚州炒飯、水果沙拉、壽司日料、拼好飯、泡麵），點右上角即可自由增刪改，每個選項佔一個格子（2–24 個）。點「開始轉」或直接點轉盤，轉盤帶著緩動減速停在隨機一格，結果卡片高亮顯示，同時把選中的菜名同步到貓旁銘牌（不加「今天吃」前綴）；內頁還沒轉時銘牌顯示「今日吃什麼」，點開即可開轉。轉完可隨時「再轉一次」，今日結果會記在本機、第二天自動回到待轉狀態。支援簡體中文 / English 介面，全程本機離線、無任何網路請求，只申請 storage.local 儲存選單與今日結果。",
+        "en-US": "What to Eat? — a desktop wheel for people who can't decide. Ships with 9 default slots (McDonald's, KFC, Taiwanese braised pork rice, Lanzhou noodles, Yangzhou fried rice, fruit salad, sushi, budget takeout, instant noodles) and lets you freely add, edit or remove any slot (2–24 total). Hit Spin or tap the wheel: it eases to a stop on a random sector, highlights the result card, and syncs the picked dish name to the pet-side Dock; before spinning, the Dock shows \"What to eat?\" and opens the wheel on click. Spin again anytime; today's result is remembered locally and resets to the idle prompt the next day. UI supports Simplified Chinese / English. 100% local and offline, with only storage.local for saving your menu and today's pick.",
+        "ja-JP": "今日なに食べる？：優柔不断のためのデスクトップ・ルーレット。9 つの定番（マクドナルド、ケンタッキー、台湾ルーローハン、蘭州ラーメン、揚州チャーハン、フルーツサラダ、寿司・和食、格安テイクアウト、カップ麺）を初期値として搭載し、右上から自由に追加・編集・削除可能（2–24 項目）。「回す」ボタンかルーレット直接タップで、減速しながらランダムな区画に停止し、結果カードをハイライト表示、同時にペット横のドックへ選んだ料理名「◯◯」だけを反映します。未回転時はドックに「今日なに食べる？」と表示され、クリックで開きます。いつでも再回転でき、当日の結果はローカルに保存され、翌日は自動で待機状態に戻ります。UI は簡体字中国語 / English 対応、完全ローカル・オフラインで、storage.local のみ使用します。",
+        "ko-KR": "오늘 뭐 먹지? — 선택 장애를 위한 데스크톱 룰렛. 기본 9개 항목(맥도날드, KFC, 대만 루러우판, 란저우 라멘, 양저우 볶음밥, 과일 샐러드, 초밥·일식, 알뜰 도시락, 컵라면)을 제공하고, 오른쪽 위에서 2–24개까지 자유롭게 추가·수정·삭제할 수 있습니다. '돌리기'를 누르거나 룰렛을 클릭하면 감속하며 무작위 칸에 멈추고 결과 카드를 강조 표시하며, 펫 옆 도크에 선택한 메뉴 이름 '◯◯'만 동기화합니다. 아직 돌리지 않았을 때는 도크에 '오늘 뭐 먹지?'가 표시되고 클릭하면 열립니다. 언제든 다시 돌릴 수 있으며, 오늘의 결과는 로컬에 저장되고 다음 날 자동으로 대기 상태로 돌아갑니다. UI는 중국어 간체 / English 지원, 100% 로컬 오프라인이며 storage.local만 사용합니다.",
+        "es-ES": "¿Qué comemos hoy? — una ruleta de escritorio para los que no saben qué pedir. Trae 9 opciones por defecto (McDonald's, KFC, arroz con cerdo braseado, fideos de Lanzhou, arroz frito de Yangzhou, ensalada de frutas, sushi, menú económico, fideos instantáneos) y permite añadir, editar o borrar cada casilla (2–24 en total). Pulsa Girar o toca la ruleta: se detiene suavemente en un sector aleatorio, resalta la tarjeta de resultado y sincroniza en el Dock solo el nombre de la opción elegida junto a la mascota; antes de girar, el Dock muestra «¿Qué comemos hoy?» y abre la ruleta al hacer clic. Puedes girar de nuevo cuando quieras; el resultado del día se guarda en local y se reinicia al día siguiente. Interfaz en chino simplificado / English. 100% local y sin conexión, solo usa storage.local.",
+        "pt-BR": "O que comer hoje? — uma roleta de desktop para quem não consegue decidir. Vem com 9 opções padrão (McDonald's, KFC, arroz com porco braseado, macarrão de Lanzhou, arroz frito de Yangzhou, salada de frutas, sushi, marmita econômica, miojo) e permite adicionar, editar ou remover qualquer casinha (2–24 no total). Clique em Girar ou toque na roleta: ela desacelera até parar num setor aleatório, destaca o cartão de resultado e sincroniza no Dock apenas o nome da opção escolhida ao lado do pet; antes de girar, o Dock mostra «O que comer hoje?» e abre a roleta ao clicar. Gire de novo quando quiser; o resultado do dia fica salvo localmente e volta ao estado inicial no dia seguinte. Interface em chinês simplificado / English. 100% local e offline, usando apenas storage.local.",
+        "ru-RU": "Что поесть сегодня? — настольное колесо для тех, кто не может выбрать. В комплекте 9 вариантов по умолчанию (McDonald's, KFC, тайваньская свинина с рисом, лапша Ланьчжоу, жареный рис по-янчжоуски, фруктовый салат, суши, бюджетный обед, лапша быстрого приготовления); любой сектор можно добавить, изменить или удалить (всего 2–24). Нажмите «Крутить» или кликните по колесу: оно плавно замедлится и остановится на случайном секторе, подсветит карточку результата и отправит в док название выбранного блюда рядом с питомцем; до вращения док показывает «Что поесть сегодня?» и открывает колесо по клику. Крутить можно снова в любой момент; результат дня хранится локально и на следующий день сбрасывается. Интерфейс: упрощённый китайский / English. 100% локально и офлайн, используется только storage.local.",
+        "de-DE": "Was essen wir heute? — ein Desktop-Rad für alle, die sich nicht entscheiden können. Mit 9 Standardfeldern (McDonald's, KFC, taiwanesisches Schweinefleisch mit Reis, Lanzhou-Nudeln, Yangzhou-Bratreis, Obstsalat, Sushi, günstiges Mittagsmenü, Instantnudeln) und frei anpassbaren Einträgen (2–24 Felder). Auf „Drehen“ klicken oder das Rad antippen: Es schwingt sanft aus, bleibt auf einem zufälligen Feld stehen, hebt die Ergebniskarte hervor und synchronisiert den Namen der gewählten Speise ins Dock neben dem Haustier; vor dem Drehen zeigt das Dock „Was essen wir heute?“ und öffnet das Rad per Klick. Jederzeit erneut drehen; das Tagesergebnis wird lokal gespeichert und am nächsten Tag automatisch zurückgesetzt. Oberfläche auf vereinfachtem Chinesisch / English. 100 % lokal und offline, nutzt nur storage.local."
+      },
+      "privacyNote": {
+        "zh-CN": "100% 本地离线：只使用 storage.local 保存菜单选项和今日结果（{options, last}），不申请任何其他权限；不抓拍猫咪、不读按键、不读窗口标题或剪贴板、不联网，也没有任何外链资源。",
+        "zh-TW": "100% 本機離線：只使用 storage.local 儲存選單選項與今日結果（{options, last}），不申請任何其他權限；不抓拍貓咪、不讀按鍵、不讀視窗標題或剪貼簿、不連網，也沒有任何外鏈資源。",
+        "en-US": "100% local and offline: only storage.local is used to store the menu options and today's pick ({options, last}). No other permission is requested; no pet snapshot, keystrokes, window titles or clipboard are read, and there are no network calls or external assets.",
+        "ja-JP": "100% ローカル・オフライン：storage.local のみを使用してメニュー項目と今日の結果（{options, last}）を保存します。その他の権限は申請せず、猫の撮影・キー入力・ウィンドウタイトル・クリップボードの読み取りも行わず、ネットワーク通信や外部リソースもありません。",
+        "ko-KR": "100% 로컬 오프라인: 메뉴 항목과 오늘의 결과({options, last})를 저장하기 위해 storage.local만 사용합니다. 다른 권한은 요청하지 않으며, 펫 캡처·키 입력·창 제목·클립보드를 읽지 않고 네트워크 통신이나 외부 리소스도 없습니다.",
+        "es-ES": "100% local y sin conexión: solo se usa storage.local para guardar las opciones del menú y el resultado de hoy ({options, last}). No se solicita ningún otro permiso; no se captura la mascota ni se leen pulsaciones, títulos de ventana o portapapeles, y no hay conexiones de red ni recursos externos.",
+        "pt-BR": "100% local e offline: usa apenas storage.local para guardar as opções do menu e o resultado de hoje ({options, last}). Nenhuma outra permissão é solicitada; não captura o pet, não lê teclas, títulos de janela ou área de transferência, e não há conexões de rede nem recursos externos.",
+        "ru-RU": "100% локально и офлайн: только storage.local для хранения пунктов меню и сегодняшнего выбора ({options, last}). Другие разрешения не запрашиваются; снимок питомца, нажатия клавиш, заголовки окон и буфер обмена не читаются, сетевых запросов и внешних ресурсов нет.",
+        "de-DE": "100 % lokal und offline: Nur storage.local speichert Menüeinträge und das heutige Ergebnis ({options, last}). Weitere Berechtigungen werden nicht angefragt; weder Haustier-Schnappschuss noch Tastendrücke, Fenstertitel oder Zwischenablage werden gelesen, und es gibt keine Netzwerkaufrufe oder externen Ressourcen."
+      },
+      "sourcePath": "skills/what-to-eat",
+      "packFile": "packs/what-to-eat@1.0.0.kcskill.json",
+      "packSha256": "a71b7f8ac118e90a740c2cbc2f97745745cec3118f6ef113f0532008c40e5abe",
+      "packBytes": 91845,
+      "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"64\" height=\"64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" role=\"img\" aria-label=\"What to Eat\">\n  <path d=\"M4 11.4 H20 C20 16.4 16.4 19.8 12 19.8 C7.6 19.8 4 16.4 4 11.4 Z\"/>\n  <path d=\"M3 11.4 H21\"/>\n  <path d=\"M8.6 8.3 C7.9 7.2 9.3 6.3 8.6 5.1\"/>\n  <path d=\"M12 8.3 C11.3 7.2 12.7 6.3 12 5.1\"/>\n  <path d=\"M15.4 8.3 C14.7 7.2 16.1 6.3 15.4 5.1\"/>\n</svg>"
+    },
+    {
+      "schemaVersion": 1,
       "id": "wooden-fish",
       "code": "KCS-WOODEN-FISH",
       "version": "1.1.0",
