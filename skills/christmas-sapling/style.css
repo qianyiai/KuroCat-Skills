@@ -58,8 +58,8 @@ canvas, .branches { position: absolute; inset: 0; width: 100%; height: 100%; }
   transform: translate(-50%, -50%);
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 6.25%;
+  aspect-ratio: 1;
   padding: 0;
   border-radius: 50%;
   border: 1.5px dashed var(--ink);
@@ -71,11 +71,7 @@ canvas, .branches { position: absolute; inset: 0; width: 100%; height: 100%; }
 .branch.occupied { border-color: transparent; background: transparent; }
 .branch:not(.occupied):hover { border: 2px solid var(--olive); background: #fcf7d8; }
 .branch.occupied:hover, .branch[aria-pressed="true"], .branch:focus-visible, button:focus-visible { outline: 2px solid #39667c; outline-offset: 2px; }
-.branch.light-string { width: 64px; height: 20px; border-radius: 10px; }
-
-@media (max-width: 360px) {
-  .branch { width: 24px; height: 24px; }
-}
+.branch.light-string { width: 13.3%; aspect-ratio: 3.2; border-radius: 10px; }
 
 #close-garden {
   position: absolute;
@@ -186,6 +182,8 @@ canvas, .branches { position: absolute; inset: 0; width: 100%; height: 100%; }
   border-radius: 12px;
   overflow: hidden;
   isolation: isolate;
+  --house-left: 61%;
+  --house-top: -0.75%;
 }
 #yard-tree {
   position: absolute;
@@ -196,12 +194,12 @@ canvas, .branches { position: absolute; inset: 0; width: 100%; height: 100%; }
   pointer-events: none;
 }
 .yard-fixture { position: absolute; height: auto; pointer-events: none; }
-.yard-fixture.house { top: 2%; left: 60%; width: 29%; }
+.yard-fixture.house { top: var(--house-top); left: var(--house-left); width: 29%; }
 .yard-fixture.pond { top: 53%; left: 70%; width: 26%; }
 .house-door {
   position: absolute;
-  top: 23%;
-  left: 66%;
+  top: calc(var(--house-top) + 21%);
+  left: calc(var(--house-left) + 6%);
   width: 8%;
   height: 17%;
   border: 0;
@@ -211,32 +209,52 @@ canvas, .branches { position: absolute; inset: 0; width: 100%; height: 100%; }
 }
 .house-door:hover, .house-door:focus-visible { outline: 2px dashed #fff6d6; }
 .yard-prop, .yard-spot {
+  --prop-width: 10%;
+  --foot-x: 50%;
+  --base-offset: 4%;
   position: absolute;
-  transform: translate(-50%, -100%);
-  width: 10%;
+  width: var(--prop-width);
   padding: 0;
   border: 0;
   border-radius: 8px;
   background: transparent;
   cursor: pointer;
 }
-.yard-prop.bench { width: 17%; }
-.yard-prop.lamp { width: 9%; }
+.yard-prop {
+  transform: translate(calc(-1 * var(--foot-x)), calc(var(--base-offset) - 100%));
+}
+.yard-prop.flower, .yard-spot.flower { --prop-width: 7%; }
+.yard-prop.bench, .yard-spot.bench { --prop-width: 17%; }
+.yard-prop.lamp-left, .yard-spot.lamp-left,
+.yard-prop.lamp-right, .yard-spot.lamp-right {
+  --prop-width: 9%;
+  --foot-x: 27%;
+  --base-offset: 2%;
+}
+.yard-prop.lamp-left, .yard-spot.lamp-left { --foot-x: 73%; }
+.lamp-flipped { --facing: -1; transform: scaleX(-1); }
 .yard-prop img, .yard-spot img { display: block; width: 100%; height: auto; }
 .yard-prop[aria-pressed="true"] { outline: 2px dashed #655a2b; }
-.yard-spot { width: 8%; min-height: 22px; transform: translate(-50%, -75%); }
+.yard-spot { height: 16px; transform: translate(-50%, -50%); }
 .yard-spot::after {
   content: '';
   position: absolute;
-  width: 75%;
-  height: 25%;
-  left: 12%;
+  width: 60%;
+  height: 100%;
+  left: 20%;
   bottom: 0;
   border: 1.5px dashed #fff5d1;
   background: #746b423c;
   border-radius: 50%;
 }
-.yard-spot img { opacity: 0; }
+.yard-spot img {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  transform: translate(calc(-1 * var(--foot-x)), var(--base-offset)) scaleX(var(--facing, 1));
+  opacity: 0;
+  pointer-events: none;
+}
 .yard-spot:hover img, .yard-spot:focus-visible img { opacity: .54; }
 #yard-controls { margin-top: 7px; justify-content: space-between; }
 .yard-actions { display: flex; gap: 5px; }

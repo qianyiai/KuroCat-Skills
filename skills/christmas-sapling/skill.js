@@ -12,24 +12,45 @@
   const maxWatered = stages[stages.length - 1].at;
   const homePrice = 5;
   const furnishings = {
-    flower: { name: '花盆', price: 2, limit: 2, unit: '盆' },
-    bench: { name: '长椅', price: 5, limit: 1, unit: '张' },
-    lamp: { name: '路灯', price: 3, limit: 2, unit: '盏' },
+    flower: { name: '花盆', price: 2, limit: 2, unit: '盆', footprint: [3.5, 3.5, 13] },
+    bench: { name: '长椅', price: 5, limit: 1, unit: '张', footprint: [8, 8, 18] },
+    'lamp-left': { name: '左向路灯', price: 3, limit: 1, unit: '盏', footprint: [6, 2, 21] },
+    'lamp-right': { name: '右向路灯', price: 3, limit: 1, unit: '盏', footprint: [2, 6, 21] },
     pond: { name: '池塘', price: 15, limit: 1, unit: '个', fixture: true },
     house: { name: '房子', price: 20, limit: 1, unit: '间', fixture: true },
   };
-  const lawnSpots = [
+  const legacyLawnSpots = [
     [19, 60], [29, 65], [36, 73], [35, 56], [45, 47], [54, 55],
     [64, 64], [68, 82], [54, 84], [81, 54], [44, 67],
   ];
+  const previousLawnSpots = [
+    [14, 59], [25, 63], [33, 52], [34, 56], [38, 46],
+    [43, 38], [56, 37], [55, 75], [62, 77],
+  ];
+  // Ground anchors on the grass, with clearance for the largest movable sprite.
+  // The house and pond have reserved areas on the right side of the yard.
+  const lawnSpots = [
+    [14, 59], [25, 63], [33, 52], [34, 56], [38, 46],
+    [43, 38], [51, 37], [55, 75], [61, 77],
+  ];
+  const yardLayoutVersion = 3;
   const ornaments = {
-    bell: { name: '小铃铛' },
-    red: { name: '红彩球' },
-    blue: { name: '蓝彩球' },
-    bow: { name: '蝴蝶结' },
-    star: { name: '树顶星星', fixed: 'star' },
-    lights: { name: '灯串', fixed: 'lights' },
+    bell: { name: '小铃铛', unlockAt: 1 },
+    red: { name: '红彩球', unlockAt: 5 },
+    blue: { name: '蓝彩球', unlockAt: 5 },
+    star: { name: '树顶星星', unlockAt: 15, fixed: 'star' },
+    lights: { name: '灯串', unlockAt: 15, fixed: 'lights' },
+    bow: { name: '蝴蝶结', unlockAt: 25 },
   };
+  const ornamentSpots = [
+    { id: 'front', x: 309, y: 183, stage: 1 },
+    { id: 'left', x: 275, y: 183, stage: 2 },
+    { id: 'right', x: 352, y: 183, stage: 2 },
+    { id: 'middle-left', x: 282, y: 127, stage: 3 },
+    { id: 'middle-right', x: 340, y: 127, stage: 3 },
+    { id: 'star', x: 308, y: 25, stage: 3 },
+    { id: 'lights', x: 308, y: 153.5, stage: 3 },
+  ];
   const spriteSources = window.saplingSpriteSources;
   const sprites = {};
   const canvas = document.querySelector('#tree');
@@ -58,6 +79,7 @@
   const yardControls = document.querySelector('#yard-controls');
   const yardInventory = document.querySelector('#yard-inventory');
   const arrangeYard = document.querySelector('#arrange-yard');
+  const storeFurnishing = document.querySelector('#store-furnishing');
   const exchangeList = document.querySelector('#exchange-list');
   const unlockHome = document.querySelector('#unlock-home');
   const homeMessage = document.querySelector('#home-message');
@@ -77,13 +99,9 @@
 
   const stageIndex = () => stages.reduce((index, stage, current) => state.watered >= stage.at ? current : index, 0);
   const isMature = () => state.watered >= maxWatered;
-  const extraBranches = () => isMature() ? 1 : 0;
-  const earnedBranches = watered => Math.max(0, Math.floor((watered - 15) / 10));
   const bestWatered = () => Math.max(state.bestWatered ?? 0, state.watered);
   const spentWater = () => state.waterSpent ?? state.watered;
-  const giftCredits = () => state.giftCredits ?? Math.max(earnedBranches(state.watered), state.gifts.length);
   const waterCount = () => Math.max(0, Math.floor(state.presses / pressesPerWater) + (state.waterGranted ?? 0) - spentWater());
-  const availableGifts = () => giftCredits() - state.gifts.length;
   const coinCount = () => state.coins ?? 0;
   const say = text => { message.textContent = text; };
 
@@ -95,32 +113,69 @@
   }
 
   function inventory() {
-    return [
-      ...(bestWatered() >= 1 ? [['first-bell', 'bell']] : []),
-      ...(bestWatered() >= 5 ? [['first-red', 'red'], ['first-blue', 'blue']] : []),
-      ...(bestWatered() >= 15 ? [['first-star', 'star'], ['first-lights', 'lights']] : []),
-      ...state.gifts.map((kind, index) => [`gift-${index}`, kind]),
-    ].map(([id, kind]) => ({ id, kind, ...ornaments[kind] }));
+    return Object.entries(ornaments)
+      .filter(([, item]) => bestWatered() >= item.unlockAt)
+      .map(([kind, item]) => ({ id: `first-${kind}`, kind, ...item }));
   }
 
-  function layout() {
+  function migrateSave(saved) {
+    if (!saved) return saved;
+    const { gifts, giftCredits, ...progress } = saved;
+    if (gifts || giftCredits !== undefined) {
+      const oldPlacements = saved.placed ?? {};
+      const placed = {};
+      for (const [kind, item] of Object.entries(ornaments)) {
+        const id = `first-${kind}`;
+        const giftedIndex = (gifts ?? []).findIndex((gift, index) => gift === kind && oldPlacements[`gift-${index}`]);
+        const spot = oldPlacements[id] ?? oldPlacements[`gift-${giftedIndex}`];
+        if (ornamentSpots.some(place => place.id === spot) && !Object.values(placed).includes(spot)) {
+          placed[id] = spot;
+        } else if (spot?.startsWith('branch-') && !item.fixed) {
+          const occupied = [...Object.values(oldPlacements), ...Object.values(placed)];
+          const replacement = ornamentSpots.find(place =>
+            place.id !== 'star' && place.id !== 'lights' && !occupied.includes(place.id));
+          if (replacement) placed[id] = replacement.id;
+        }
+      }
+      progress.placed = placed;
+      if (giftCredits > 0 || gifts?.length) {
+        progress.bestWatered = Math.max(progress.bestWatered ?? progress.watered, 25);
+      }
+    }
+
+    if (progress.home?.items.some(item => item.kind === 'lamp')) {
+      const usedKinds = new Set(progress.home.items.map(item => item.kind));
+      const items = progress.home.items.map(item => {
+        if (item.kind !== 'lamp') return item;
+        const kind = usedKinds.has('lamp-right') ? 'lamp-left' : 'lamp-right';
+        usedKinds.add(kind);
+        return { ...item, kind };
+      });
+      progress.home = { ...progress.home, items };
+    }
+    if (progress.home && progress.home.layoutVersion !== yardLayoutVersion) {
+      const savedSpots = progress.home.layoutVersion === 2 ? previousLawnSpots : legacyLawnSpots;
+      const items = [];
+      for (const item of progress.home.items) {
+        const { spot, ...furnishing } = item;
+        const previous = savedSpots[spot];
+        if (previous && !furnishings[item.kind].fixture) {
+          const distance = ([x, y]) => (x - previous[0]) ** 2 + (y - previous[1]) ** 2;
+          const candidates = lawnSpots.map((point, index) => ({ index, distance: distance(point) }));
+          candidates.sort((a, b) => a.distance - b.distance);
+          const nearest = candidates.find(candidate => isLawnSpotAvailable(items, candidate.index, furnishing));
+          if (nearest) furnishing.spot = nearest.index;
+        }
+        items.push(furnishing);
+      }
+      progress.home = { ...progress.home, layoutVersion: yardLayoutVersion, items };
+    }
+    return progress;
+  }
+
+  function visibleOrnamentSpots() {
     const stage = stageIndex();
-    const places = stage === 0 ? [] : [{ id: 'front', x: 309, y: 184 }];
-    if (stage >= 2) places.push({ id: 'left', x: 263, y: 190 }, { id: 'right', x: 353, y: 184 });
-    if (stage >= 3) places.push(
-      { id: 'middle-left', x: 280, y: 140 }, { id: 'middle-right', x: 337, y: 142 },
-      { id: 'star', x: 308, y: 25 }, { id: 'lights', x: 309, y: 157 },
-    );
-    // Keep previously attached ornaments visible when an older save has several extra branches.
-    const branchCount = Math.max(extraBranches(), earnedBranches(state.watered));
-    const branches = Array.from({ length: branchCount }, (_, index) => {
-      const side = index % 2 === 0 ? -1 : 1;
-      const row = Math.floor(index / 2);
-      const spacing = Math.min(26, 117 / Math.ceil(branchCount / 2));
-      const y = 215 - spacing * row;
-      return { id: `branch-${index}`, x: 308 + side * (103 - (215 - y) * 0.32), y, side };
-    });
-    return { stage: stages[stage], branches, places: [...places, ...branches] };
+    return ornamentSpots.filter(spot => stage >= spot.stage);
   }
 
   async function loadSprites() {
@@ -141,22 +196,13 @@
     ctx.drawImage(image, center - width / 2, bottom - height, width, height);
   }
 
-  function paint({ stage, branches, places }, items = inventory()) {
+  function paint(stage, places, items) {
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     ctx.save();
     ctx.scale(canvas.width / 480, canvas.height / 304);
     drawSprite('pot', 308, 276, 61);
-    const bough = sprites.seedling;
-    const foliageHeight = bough.naturalHeight * 0.76;
-    for (const { x, y, side } of branches) {
-      ctx.save();
-      ctx.translate(x - side * 2, y);
-      ctx.rotate(side * Math.PI / 3.5);
-      ctx.drawImage(bough, 0, 0, bough.naturalWidth, foliageHeight, -18, -20, 36, 38);
-      ctx.restore();
-    }
     drawSprite(stage.sprite, 308, 235, stage.height);
-    if (state.placed['first-lights']) drawSprite('lights', 308, 176, 45);
+    if (places.some(spot => spot.id === state.placed['first-lights'])) drawSprite('lights', 308, 176, 45);
     for (const spot of places) {
       const item = items.find(each => state.placed[each.id] === spot.id);
       if (!item || item.kind === 'lights') continue;
@@ -209,16 +255,15 @@
     redeemTree.hidden = !isMature();
     openHome.textContent = state.home ? '家园' : '家园 · 5 币开通';
     openHome.disabled = false;
-    boxButton.textContent = availableGifts() ? `装饰盒 · ${availableGifts()} 件待选` : '装饰盒';
     boxButton.setAttribute('aria-expanded', String(!tray.hidden));
 
-    const garden = layout();
+    const places = visibleOrnamentSpots();
     const items = inventory();
     const active = items.find(item => item.id === selected);
-    paint(garden, items);
+    paint(stage, places, items);
     if (view !== 'tree') renderHome();
     branchLayer.replaceChildren();
-    for (const spot of garden.places) {
+    for (const spot of places) {
       const hung = items.find(item => state.placed[item.id] === spot.id);
       if (!hung && (!active || active.fixed || spot.id === 'star' || spot.id === 'lights')) continue;
       const el = button('', hung ? `调整${hung.name}` : '挂在这根枝上', () => {
@@ -248,7 +293,7 @@
       }));
       controls.push(button('取下', `取下${held.name}`, () => place(held.id)));
     }
-    for (const item of items.filter(item => !state.placed[item.id])) {
+    for (const item of items.filter(item => !places.some(spot => spot.id === state.placed[item.id]))) {
       const el = button('', item.name, () => {
         if (item.fixed) return place(item.id, item.fixed);
         editing = undefined;
@@ -260,30 +305,17 @@
       addOrnamentImage(el, item.kind);
       el.title = item.name;
       el.disabled = item.fixed
-        ? !garden.places.some(spot => spot.id === item.fixed)
-        : !garden.places.some(spot => spot.id !== 'star' && spot.id !== 'lights');
+        ? !places.some(spot => spot.id === item.fixed)
+        : !places.some(spot => spot.id !== 'star' && spot.id !== 'lights');
       el.setAttribute('aria-pressed', String(selected === item.id));
       controls.push(el);
-    }
-    if (availableGifts() > 0) {
-      for (const kind of ['bell', 'red', 'bow']) {
-        const item = ornaments[kind];
-        const el = button('领取', `领取${item.name}`, () => queue(async () => {
-          if (!availableGifts()) return;
-          await save({ ...state, gifts: [...state.gifts, kind] });
-          say(`${item.name}放进装饰盒了。`);
-        }));
-        el.className = 'ornament';
-        addOrnamentImage(el, kind);
-        controls.push(el);
-      }
     }
     const lastPage = Math.max(0, Math.ceil(controls.length / ornamentsPerPage) - 1);
     trayPage = Math.max(0, Math.min(trayPage, lastPage));
     const start = trayPage * ornamentsPerPage;
     trayItems.replaceChildren(...(controls.length
       ? controls.slice(start, start + ornamentsPerPage)
-      : [document.createTextNode('浇水长出新枝，就会收到装饰。')]));
+      : [document.createTextNode('给小树浇水升级，就能解锁装饰。')]));
     trayPages.hidden = lastPage === 0;
     trayPrev.disabled = trayPage === 0;
     trayNext.disabled = trayPage === lastPage;
@@ -293,7 +325,7 @@
   function place(id, spot) {
     queue(async () => {
       const placed = { ...state.placed };
-      if (spot && !layout().places.some(place => place.id === spot)) return;
+      if (spot && !visibleOrnamentSpots().some(place => place.id === spot)) return;
       if (spot && Object.values(placed).includes(spot)) return;
       if (spot) placed[id] = spot;
       else delete placed[id];
@@ -316,7 +348,9 @@
 
   function furnishingImage(kind) {
     const image = document.createElement('img');
-    image.src = homeArt[kind];
+    const isLeftLamp = kind === 'lamp-left';
+    image.src = homeArt[isLeftLamp || kind === 'lamp-right' ? 'lamp' : kind];
+    image.classList.toggle('lamp-flipped', isLeftLamp);
     image.alt = '';
     return image;
   }
@@ -328,25 +362,37 @@
       const owned = state.home.items.filter(entry => entry.kind === kind).length;
       if (owned >= item.limit || coinCount() < item.price) return;
       const items = [...state.home.items, { id: `${kind}-${owned + 1}`, kind }];
-      await save({ ...state, coins: coinCount() - item.price, home: { items } });
+      await save({ ...state, coins: coinCount() - item.price, home: { ...state.home, items } });
       homeMessage.textContent = item.fixture ? `${item.name}已经放进庭院。` : `已兑换${item.name}，可以回庭院布置。`;
     });
   }
 
   function selectFurnishing(item) {
     furnishingId = furnishingId === item.id ? undefined : item.id;
-    homeMessage.textContent = furnishingId ? `选一个空位摆放${furnishings[item.kind].name}。` : '';
+    const name = furnishings[item.kind].name;
+    homeMessage.textContent = '';
+    if (furnishingId) {
+      homeMessage.textContent = lawnSpots[item.spot]
+        ? `选一个空位移动${name}，也可以收回物件栏。`
+        : `选一个空位摆放${name}。`;
+    }
     renderHome();
   }
 
-  function placeFurnishing(id, spot) {
+  function setFurnishingSpot(id, spot) {
     queue(async () => {
-      if (view !== 'yard' || furnishingId !== id || !state.home || !lawnSpots[spot]) return;
-      if (state.home.items.some(item => item.spot === spot)) return;
-      const items = state.home.items.map(item => item.id === id ? { ...item, spot } : item);
+      if (view !== 'yard' || furnishingId !== id || !state.home) return;
+      const selectedItem = state.home.items.find(item => item.id === id);
+      if (!selectedItem || furnishings[selectedItem.kind].fixture) return;
+      const storing = spot === undefined;
+      if (storing ? !lawnSpots[selectedItem.spot] : !isLawnSpotAvailable(state.home.items, spot, selectedItem)) return;
+      const moved = { ...selectedItem };
+      if (storing) delete moved.spot;
+      else moved.spot = spot;
+      const items = state.home.items.map(item => item.id === id ? moved : item);
       furnishingId = undefined;
-      await save({ ...state, home: { items } });
-      homeMessage.textContent = '摆好啦。';
+      await save({ ...state, home: { ...state.home, items } });
+      homeMessage.textContent = storing ? `已收回${furnishings[moved.kind].name}。` : '摆好啦。';
     });
   }
 
@@ -371,12 +417,15 @@
     const selectedItem = movable.find(item => item.id === furnishingId);
     arrangeYard.textContent = selectedItem ? '取消' : '布置';
     arrangeYard.disabled = !movable.length;
-    const availableSpots = selectedItem ? lawnSpots.map((_, index) => index) : [];
+    storeFurnishing.hidden = !lawnSpots[selectedItem?.spot];
+    if (!storeFurnishing.hidden) storeFurnishing.setAttribute('aria-label', `收回${furnishings[selectedItem.kind].name}`);
+    const availableSpots = selectedItem
+      ? lawnSpots.map((_, index) => index).filter(spot => isLawnSpotAvailable(items, spot, selectedItem))
+      : [];
     yardItems.replaceChildren();
     for (const spot of availableSpots) {
-      if (movable.some(item => item.spot === spot)) continue;
-      const target = button('', `摆在空位 ${spot + 1}`, () => placeFurnishing(selectedItem.id, spot));
-      target.className = 'yard-spot';
+      const target = button('', `摆在空位 ${spot + 1}`, () => setFurnishingSpot(selectedItem.id, spot));
+      target.className = `yard-spot ${selectedItem.kind}`;
       target.append(furnishingImage(selectedItem.kind));
       setLawnPosition(target, spot);
       yardItems.append(target);
@@ -401,11 +450,28 @@
     }
   }
 
+  function furnishingBounds(kind, spot) {
+    const [x, y] = lawnSpots[spot];
+    const [left, right, height] = furnishings[kind].footprint;
+    return { left: x - left, right: x + right, top: y - height, bottom: y };
+  }
+
+  function isLawnSpotAvailable(items, spot, selectedItem) {
+    if (!lawnSpots[spot] || selectedItem.spot === spot) return false;
+    const candidate = furnishingBounds(selectedItem.kind, spot);
+    return !items.some(item => {
+      if (item.id === selectedItem.id || !lawnSpots[item.spot]) return false;
+      const occupied = furnishingBounds(item.kind, item.spot);
+      return candidate.left < occupied.right && candidate.right > occupied.left
+        && candidate.top < occupied.bottom && candidate.bottom > occupied.top;
+    });
+  }
+
   function setLawnPosition(element, spot) {
     const [x, y] = lawnSpots[spot];
     element.style.left = `${x}%`;
     element.style.top = `${y}%`;
-    element.style.zIndex = String(y);
+    element.style.zIndex = String(y + (element.classList.contains('yard-spot') ? 100 : 0));
   }
 
   function renderHome() {
@@ -460,7 +526,7 @@
   }
 
   async function withCurrentPresses(saved, today) {
-    if (!saved) return { day: today.date, lastTotal: today.totalKeys, presses: 0, watered: 0, gifts: [], placed: {} };
+    if (!saved) return { day: today.date, lastTotal: today.totalKeys, presses: 0, watered: 0, placed: {} };
     if (today.date < saved.day || (today.date === saved.day && today.totalKeys === saved.lastTotal)) return saved;
     let gained = Math.max(0, today.totalKeys - saved.lastTotal);
     if (today.date > saved.day) {
@@ -495,7 +561,6 @@
       ...completed,
       coins: coinCount() + 1,
       watered: 0,
-      placed: {},
     });
     say('已兑换 1 枚喵喵币，新树苗种好啦。');
   }
@@ -505,17 +570,22 @@
       stopWatering();
       return;
     }
-    const previousStage = stageIndex();
+    const previousBest = bestWatered();
     const watered = state.watered + 1;
     const next = {
       ...state,
       watered,
       waterSpent: spentWater() + 1,
       bestWatered: Math.max(bestWatered(), watered),
-      giftCredits: giftCredits() + earnedBranches(watered) - earnedBranches(state.watered),
     };
     if (watered === maxWatered) {
-      await redeemCompletedTree(next);
+      stopWatering();
+      clearTimeout(pourTimer);
+      pouring = false;
+      await save(next);
+      say(previousBest < ornaments.bow.unlockAt
+        ? '小树长成啦，蝴蝶结已放进装饰盒。可以点击「兑换 1 喵喵币」。'
+        : '小树长成啦，可以点击「兑换 1 喵喵币」。');
       return;
     }
 
@@ -527,8 +597,8 @@
       pourTimer = setTimeout(() => { pouring = false; render(); }, 400);
     }
     if (!waterCount()) stopWatering();
-    if (stageIndex() !== previousStage) {
-      say('长出新枝了！打开装饰盒看看。');
+    if (Object.values(ornaments).some(item => item.unlockAt > previousBest && item.unlockAt <= watered)) {
+      say('解锁了新装饰！打开装饰盒看看。');
       boxButton.animate?.([{ background: '#f9e9a7' }, { background: '#fffdf6' }], 900);
     } else {
       say('浇好啦。');
@@ -595,13 +665,13 @@
       ...state,
       waterSpent: spentWater(),
       bestWatered: bestWatered(),
-      giftCredits: giftCredits(),
     });
   }));
 
   openHome.addEventListener('click', () => showView('yard'));
   document.querySelector('#back-home').addEventListener('click', () => showView(view === 'exchange' ? 'yard' : 'tree'));
   document.querySelector('#open-exchange').addEventListener('click', () => showView('exchange'));
+  storeFurnishing.addEventListener('click', () => setFurnishingSpot(furnishingId));
   arrangeYard.addEventListener('click', () => {
     const movable = state.home.items.filter(item => !furnishings[item.kind].fixture);
     const item = movable.find(item => item.id === furnishingId) ?? movable.find(item => item.spot === undefined) ?? movable[0];
@@ -609,7 +679,7 @@
   });
   unlockHome.addEventListener('click', () => queue(async () => {
     if (state.home || coinCount() < homePrice) return;
-    await save({ ...state, coins: coinCount() - homePrice, home: { items: [] } });
+    await save({ ...state, coins: coinCount() - homePrice, home: { layoutVersion: yardLayoutVersion, items: [] } });
     homeMessage.textContent = '家园开通了。';
   }));
 
@@ -628,7 +698,7 @@
       closeButton.addEventListener('click', () => queue(() => api.window.close()));
     }
     const [saved] = await Promise.all([api.storage.get(key), loadSprites()]);
-    state = saved;
+    state = migrateSave(saved);
     panel.hidden = false;
     if (state) render();
     await syncPresses();
