@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>奶油云岛飞行棋 · 书香</title>
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+<main id="card" aria-label="奶油云岛飞行棋">
+ <header>
+  <svg viewBox="0 0 72 64" width="45" height="40" aria-hidden="true">
+   <path d="M4 52Q19 46 18 58T40 53" fill="none" stroke="#ab7859" stroke-width="2.5" stroke-dasharray="4 3"/>
+   <g fill="#ff846d" stroke="#644130" stroke-width="3" stroke-linejoin="round">
+    <path d="M4 23L66 6 46 57 29 36 19 45 20 32Z"/>
+    <path fill="#fffef0" d="M4 23L66 6 20 32Z"/>
+    <path fill="#ffc266" d="M19 45L29 36 66 6 20 32Z"/>
+   </g>
+  </svg>
+  <h1>奶油云岛飞行棋</h1>
+  <span id="mode">电脑陪练</span>
+  <button id="rules">玩法说明</button>
+ </header>
+ <div id="map">
+  <svg id="board" viewBox="0 0 480 480" role="img" aria-label="飞行棋航线"></svg>
+  <div id="fleet"></div>
+ </div>
+ <aside>
+  <div class="squad" id="team0"><b></b><span></span></div>
+  <div class="squad" id="team1"><b></b><span></span></div>
+  <div class="ticket">
+   <div class="fare"><span id="round"></span><button id="prop" aria-pressed="false" title="切换纸飞机光标挂件">纸飞机</button></div>
+   <div id="die" aria-hidden="true"></div>
+   <strong id="turn"></strong>
+   <div id="notice" role="status"></div>
+   <button id="item">道具</button>
+   <button id="act">掷骰子</button>
+  </div>
+  <button id="connect">邀请串门好友</button>
+  <div id="stats"></div>
+ </aside>
+ <section id="sheet" hidden>
+   <article role="dialog" aria-modal="true" aria-labelledby="title">
+    <h2 id="title"></h2>
+    <div id="info"></div>
+    <div id="options"></div>
+   </article>
+ </section>
+</main>
+<script src="./skill.js"></script>
+</body>
+</html>

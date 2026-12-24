@@ -229,7 +229,7 @@
 
     if (aRank === RAT && dRank === ELEPHANT) return true; // 鼠食象
     if (aRank === ELEPHANT && dRank === RAT) return false; // 象不食鼠
-    if (aRank === dRank) return aRank === RAT; // 只有鼠鼠同归于尽式互吃
+    if (aRank === dRank) return true; // 同级可互吃：进攻方前进并吃掉对方，双方不会同时消失
     return aRank > dRank;
   }
 

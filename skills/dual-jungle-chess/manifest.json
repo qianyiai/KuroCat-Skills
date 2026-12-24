@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "dual-jungle-chess",
   "code": "KCS-DUAL-JUNGLE",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "apiVersion": 3,
   "minClientVersion": "5.2.7",
   "author": "百里",
@@ -10,18 +10,9 @@
   "official": false,
   "featured": false,
   "category": "coop",
-  "platforms": [
-    "windows",
-    "macos",
-    "linux"
-  ],
+  "platforms": ["windows", "macos", "linux"],
   "offlineOnly": false,
-  "permissions": [
-    "visit.coop",
-    "pet.meta",
-    "pet.react",
-    "storage.local"
-  ],
+  "permissions": ["visit.coop", "pet.meta", "pet.react", "storage.local"],
   "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/dual-jungle-chess",
   "window": {
     "mode": "panel",

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "cream-flight",
+  "code": "KCS-CREAM-FLIGHT",
+  "version": "1.0.0",
+  "apiVersion": 3,
+  "minClientVersion": "5.2.7",
+  "author": "书香",
+  "license": "MIT",
+  "category": "coop",
+  "official": false,
+  "featured": false,
+  "platforms": [
+    "windows",
+    "macos",
+    "linux"
+  ],
+  "offlineOnly": false,
+  "permissions": [
+    "pet.stage",
+    "pet.pose",
+    "pet.overlay",
+    "pet.events",
+    "storage.local",
+    "visit.coop"
+  ],
+  "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/cream-flight",
+  "window": {
+    "mode": "stage-overlay",
+    "width": 688,
+    "height": 536,
+    "resizable": false
+  },
+  "name": {
+    "zh-CN": "奶油云岛飞行棋",
+    "en-US": "Cream Cloud Air Race"
+  },
+  "tagline": {
+    "zh-CN": "双人串门对弈，带四架小飞机穿过奶油云岛。",
+    "en-US": "Fly four planes home with your visiting friend."
+  },
+  "description": {
+    "zh-CN": "书香手绘双人飞行棋。串门邀请好友，或独自挑战电脑。抢占顺风格、飞跃彩虹航线、送对手机队返航，四架飞机先抵达星星岛的一方获胜。",
+    "en-US": "A two-player flight race with shortcuts, captures, a solo opponent and desktop pet reactions."
+  },
+  "privacyNote": {
+    "zh-CN": "舞台用于定位透明棋盘，姿态及特效用于桌宠互动，仅响应摸宠及隐私事件。只在本地保存胜负计数与光标偏好。串门仅由宿主转发数字棋局和固定动作，无自由文本。",
+    "en-US": "Local scores and cursor preference only. The host relays board data and fixed actions. No chat or keyboard data."
+  }
+}
