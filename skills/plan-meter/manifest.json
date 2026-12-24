@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "plan-meter",
+  "code": "KCS-PLAN-METER",
+  "version": "1.0.0",
+  "apiVersion": 3,
+  "minClientVersion": "5.2.7",
+  "author": "hannibal-dragon",
+  "license": "MIT",
+  "official": false,
+  "featured": false,
+  "category": "productivity",
+  "platforms": [
+    "windows",
+    "macos",
+    "linux"
+  ],
+  "offlineOnly": true,
+  "permissions": [
+    "file.local",
+    "storage.local"
+  ],
+  "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/plan-meter",
+  "window": {
+    "mode": "panel",
+    "width": 420,
+    "height": 730,
+    "minWidth": 320,
+    "minHeight": 420,
+    "resizable": true
+  },
+  "name": {
+    "zh-CN": "猫咪额度表",
+    "en-US": "Plan Meter"
+  },
+  "tagline": {
+    "zh-CN": "同屏查看 GLM 与 ChatGPT 的剩余额度",
+    "en-US": "Compare GLM and ChatGPT quota snapshots"
+  },
+  "description": {
+    "zh-CN": "分别记录 Claude CLI、ZCode 与 Codex 的 5 小时和每周剩余比例。手填或导入快照，过期提示更新。",
+    "en-US": "Track five-hour and weekly balances for Claude CLI, ZCode and Codex. Manual entry and offline JSON import. Chinese UI."
+  },
+  "privacyNote": {
+    "zh-CN": "手选本地 JSON，仅保存额度、时间、应用状态及配置标记。可清空。不联网，不读取密钥。",
+    "en-US": "Imports a user-selected JSON file and stores only quotas, times and app/configuration flags locally. Clear at any time."
+  }
+}

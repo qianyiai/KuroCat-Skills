@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="./style.css" />
+  <title>猫咪额度表</title>
+</head>
+<body>
+  <main>
+    <header>
+      <svg viewBox="0 0 48 42" width="43" aria-hidden="true">
+        <path fill="#80ecd0" d="M2 21V4q0-4 4-2l11 7q7-2 14 0l11-7q4-2 4 2v17a22 18 0 0 1-44 0"/>
+        <path stroke="#162135" stroke-width="3" stroke-linecap="round" fill="none" d="M14 18v5m20-5v5m-13 4 3 2 3-2"/>
+      </svg>
+      <div><small>PLAN METER</small><h1>猫咪额度表</h1></div>
+      <button id="import">导入快照</button>
+    </header>
+    <p id="notice" role="status"></p>
+    <div id="cards"></div>
+    <footer><span>本地快照 · 非实时</span><button id="reset">清空记录</button></footer>
+    <dialog>
+      <form>
+        <h2></h2>
+        <p>填写剩余百分比，未知请留空。重置时间按本地时区填写。</p>
+        <div id="fields"></div>
+        <footer><button type="button" id="cancel">取消</button><button class="primary">保存</button></footer>
+      </form>
+    </dialog>
+  </main>
+  <script src="./skill.js"></script>
+</body>
+</html>

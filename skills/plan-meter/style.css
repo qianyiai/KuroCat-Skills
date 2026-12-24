@@ -1,0 +1,37 @@
+* { box-sizing: border-box }
+:root { color-scheme: dark; font: 14px "Segoe UI","Microsoft YaHei",sans-serif; color: #f3f6ff; background: #101622 }
+body,h1,h2,p { margin: 0 }
+main { max-width: 600px; margin: auto; padding: 18px }
+header,footer,.row { display: flex; align-items: center; gap: 10px }
+header { margin-bottom: 14px }
+small { color: #81ecd1; font: bold 10px Consolas,monospace; letter-spacing: 2px }
+h1 { font-size: 19px }
+h2 { font-size: 16px }
+button,input { font: inherit; color: inherit; border: 1px solid #39455c; border-radius: 9px; padding: 7px 11px; background: #233047 }
+button { cursor: pointer; font-size: 13px }
+button:hover { border-color: #91b9e6 }
+button:disabled { opacity: .6 }
+#display,header button,.row button,b { margin-left: auto }
+.primary,header button { background: #80ecd0; color: #11242c; font-weight: bold }
+section,dialog { --tone: #80ecd0; background: #192233; border: 1px solid #2b384e; padding: 15px; border-radius: 17px; margin-bottom: 12px }
+section:nth-child(2) { --tone: #bdaaff }
+section:nth-child(3) { --tone: #8ccaff }
+.row button,footer #reset { padding: 4px 7px; color: #c6d2e7; background: transparent }
+i { width: 9px; height: 9px; border-radius: 3px; background: var(--tone) }
+p,footer,time { color: #a8b6cf; font-size: 12px; line-height: 1.6 }
+p { margin-top: 5px }
+#notice:not(:empty) { margin-bottom: 12px; color: #ffd08c }
+.meter { margin-top: 12px }
+b { font: bold 20px Consolas,monospace; color: var(--tone) }
+.low { --tone: #ffb47f }
+.track { height: 8px; background: #334058; margin-top: 5px; border-radius: 4px; overflow: hidden; mask-image: repeating-linear-gradient(90deg,black 0 calc(5% - 2px),transparent calc(5% - 2px) 5%) }
+.track div { height: 100%; background: var(--tone) }
+time { display: block; margin-top: 4px }
+footer { justify-content: space-between }
+dialog { width: min(95%,400px); margin: auto; color: inherit }
+dialog::backdrop { background: #040911bb }
+label { display: block; margin: 15px 0 6px }
+input { min-width: 0; width: 100% }
+input[type=number] { max-width: 87px }
+form footer { margin-top: 18px }
+@media(max-width:370px) { main { padding: 10px } section { padding: 12px } header svg { width: 32px } }
