@@ -62,7 +62,7 @@
 | 🎄 猫咪圣诞树 (`cat-christmas-tree`) | `KCS-CAT-XMAS-TREE` | v1.2.0 · API v1 | 3D 雪压圣诞树挂件，点树开关 46 颗彩灯，关灯还能攒礼物 | 小白 | [skills/cat-christmas-tree](skills/cat-christmas-tree) |
 | 🍲 猫猫小厨神 (`cat-cook-pot`) | `KCS-CAT-COOK` | v1.1.0 · API v1 | 钓鱼抓鸡腿龙虾，2-3 样下锅选对火候，喂猫成功它会开心，糊锅了它会生气 | 鸽鸽 | [skills/cat-cook-pot](skills/cat-cook-pot) |
 | 🔮 猫咪占卜 (`cat-divination`) | `KCS-CAT-DIVINATION` | v1.0.0 · API v1 | 掷一对筊杯，或从签筒抽一支签 | Codex | [skills/cat-divination](skills/cat-divination) |
-| 🌾 猫咪种田 (`cat-farm`) | `KCS-CAT-FARM` | v1.0.2 · API v1 | 6 块田、18 种作物，按键即生长；小猫在田埂巡逻，成熟一键卖出换金币 | IOoOI | [skills/cat-farm](skills/cat-farm) |
+| 🌾 猫咪种田 (`cat-farm`) | `KCS-CAT-FARM` | v1.0.6 · API v3 | 12 块田、26 种作物，按键即生长；支持行情/杂交/四季限定、储键罐、道具自动使用与串门偷菜浇水 | IOoOI | [skills/cat-farm](skills/cat-farm) |
 | ⚫ 猫咪五子棋 (`cat-gomoku`) | `KCS-CAT-GOMOKU` | v1.0.0 · API v1 | 你养的这只猫，执白跟你下五子棋 | 野渡 | [skills/cat-gomoku](skills/cat-gomoku) |
 | 🏋️ 猫猫健身房 (`cat-gym`) | `KCS-CAT-GYM` | v1.0.0 · API v1 | 六项猫系运动随便点，猫咪练完自己加练，练完出一张汗津津的战报图 | MM | [skills/cat-gym](skills/cat-gym) |
 | 🏎️ 猫眯赛车 (`cat-racing`) | `KCS-CAT-RACING` | v2.2.0 · API v2 | 四赛道大奖赛、甩尾双喷/氮气漂移、三车道道具赛与回放抓拍，支持 2D/3D 桌宠实时联动 | Thehsy | [skills/cat-racing](skills/cat-racing) |
@@ -168,7 +168,7 @@
 - **不喝百事** — **🧻 摸鱼bot · 带薪马桶 (`KCS-TOILET-SLACK`)**（[CNB PR #41](https://cnb.cool/kurocat/KuroCat-Skills/-/pulls/41)）
 - **鸽鸽（淡淡思念）** — **🍲 猫猫小厨神 (`KCS-CAT-COOK`)**（[CNB Issue #2](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/2)）
 - **长弓玄（zhy）** — **🌷 咪咪菜园 (`KCS-MIMI-GARDEN`)**（[CNB Issue #4](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/4)）
-- **IOoOI（杨鑫滨）** — **🌾 猫咪种田 (`KCS-CAT-FARM`)**（[CNB Issue #5](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/5)）
+- **IOoOI（杨鑫滨）** — **🌾 猫咪种田 (`KCS-CAT-FARM`)**（[CNB Issue #5](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/5) / [#114](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/114)）
 - **你好** — **🎋 上上签 (`KCS-LUCK-DRAW`)**（[CNB Issue #11](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/11)）
 - **Loran** — **⚔️ 猫猫同频远征 (`KCS-IDLE-CAT-QUEST`)**（[CNB Issue #15](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/15)）
 - **桃桃（黑白之花）** — **🐟 猫鱼池塘 (`KCS-FISH-POND`)**（[CNB Issue #16](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/16)）

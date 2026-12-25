@@ -32,13 +32,14 @@
           <span class="coin" aria-hidden="true">🪙</span>
           <b id="gold-val">20</b><span class="unit">G</span>
         </div>
+        <button type="button" class="icon-btn icon-visit" id="btn-visit" aria-label="串门农场" title="串门农场">👥</button>
         <button type="button" class="icon-btn" id="btn-settings" aria-label="设置">⚙</button>
       </div>
     </header>
 
     <section class="hud" aria-label="农场数据">
       <div class="hud-item">
-        <span class="hud-label" id="lbl-today">今日键入</span>
+        <span class="hud-label" id="lbl-today">今日全田键入</span>
         <b class="hud-value" id="today-keys">0</b>
       </div>
       <div class="hud-sep" aria-hidden="true"></div>
@@ -60,6 +61,7 @@
 
     <main class="main" id="main">
       <div class="farm-stage" id="farm-stage">
+        <button id="weather" type="button"></button><span id="trim" aria-hidden="true"></span>
         <div class="stage-sky" aria-hidden="true">
           <span class="sun"></span>
           <span class="cloud cloud-a"></span>
@@ -70,6 +72,7 @@
         </div>
         <div class="page-tabs" id="page-tabs" role="group" aria-label="土地分页"></div>
         <div class="field-grid" id="field-grid"></div>
+        <button id="put-away" hidden></button>
         <div class="yard" aria-hidden="true">
           <span class="hay hay-a"></span>
           <span class="hay hay-b"></span>
@@ -81,12 +84,10 @@
           <span class="flower f2"></span>
           <span class="flower f3"></span>
         </div>
-        <div class="cat-actor" id="cat-actor" aria-hidden="true">
-          <div class="cat-shadow"></div>
-          <img id="cat-walk-img" class="cat-walk-img" alt="" draggable="false" hidden />
-          <div id="cat-walk-svg" class="cat-walk-svg" aria-hidden="true"></div>
+        <button type="button" class="cat-actor" id="cat-actor">
+          <canvas id="yard-canvas" aria-hidden="true"></canvas>
           <span class="cat-bubble" id="cat-bubble" hidden></span>
-        </div>
+        </button>
       </div>
 
       <div class="pace-row">
@@ -95,6 +96,7 @@
           <span data-i18n="paceTitle">生长节奏</span>
           <b id="pace-value">1.00×</b>
         </button>
+        <span class="farm-remaining" id="farm-remaining" hidden></span>
         <button type="button" class="harvest-all" id="btn-harvest-all" hidden>一键收获</button>
       </div>
     </main>
@@ -112,6 +114,11 @@
       <button type="button" class="dock-btn" id="btn-card">
         <span class="dock-icon" aria-hidden="true">🖼️</span>
         <span data-i18n="card">收成卡</span>
+      </button>
+      <button type="button" class="dock-btn" id="btn-checkin" title="每日签到：随机领取 2–5 金币">
+        <span class="dock-icon" aria-hidden="true">🎁</span>
+        <span data-i18n="checkin">签到</span>
+        <b class="dock-badge checkin-badge" id="checkin-badge">可领</b>
       </button>
     </footer>
 
@@ -132,6 +139,7 @@
     </div>
 
     <div class="fly-layer" id="fly-layer" aria-hidden="true"></div>
+    <button id="save-status" hidden></button>
     <div class="toast" id="toast" hidden></div>
   </div>
 
