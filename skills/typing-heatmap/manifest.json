@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "typing-heatmap",
+  "code": "KCS-TYPING-HEATMAP",
+  "version": "1.0.0",
+  "apiVersion": 3,
+  "minClientVersion": "5.2.7",
+  "author": "Joker",
+  "license": "MIT",
+  "official": false,
+  "featured": false,
+  "category": "productivity",
+  "platforms": [
+    "windows",
+    "macos",
+    "linux"
+  ],
+  "offlineOnly": true,
+  "permissions": [
+    "pet.events",
+    "storage.local",
+    "activity.daily_stats",
+    "pet.snapshot",
+    "pet.meta",
+    "image.export"
+  ],
+  "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/typing-heatmap",
+  "window": {
+    "mode": "panel",
+    "width": 860,
+    "height": 520,
+    "resizable": true,
+    "minWidth": 520,
+    "minHeight": 380
+  },
+  "name": {
+    "zh-CN": "打字热力战绩",
+    "zh-TW": "打字熱力戰績",
+    "en-US": "Typing Heatmap Report"
+  },
+  "tagline": {
+    "zh-CN": "104 键打字热力图（日/周/月）+ 高频键位与历史排行榜 + 24h 效率曲线与猫咪战绩海报",
+    "zh-TW": "104 鍵打字熱力圖（日/週/月）+ 高頻鍵位與歷史排行榜 + 24h 效率曲線與貓咪戰績海報",
+    "en-US": "104-key typing heatmap (Day/Week/Month), top keys & history rankings, 24h curve & cat poster"
+  },
+  "description": {
+    "zh-CN": "纯本地零外网沙箱运行的打字热力统计插件。融合宿主每小时键鼠聚合统计与脱敏左右手 8 分区敲键脉冲，提供全尺寸 104 键热力图与鼠标点击胶囊（支持日/周/月切换、显示数字开关、单键悬停气泡）、高频键位 Top 12 与近 90 天巅峰日双排行榜、专属猫咪实拍舞台、24 小时效率曲线、下班打卡及 1440×1080 高清战绩海报导出。",
+    "zh-TW": "純本地零外網沙盒運行的打字熱力統計外掛。融合宿主每小時鍵鼠聚合統計與脫敏左右手 8 分區敲鍵脈衝，提供全尺寸 104 鍵熱力圖與滑鼠點擊膠囊（支援日/週/月切換、顯示數字開關、單鍵懸停氣泡）、高頻鍵位 Top 12 與近 90 天巔峰日雙排行榜、專屬貓咪實拍舞台、24 小時效率曲線、下班打卡及 1440×1080 高清戰績海報匯出。",
+    "en-US": "Pure-sandbox typing heatmap & report plugin. Combines host hourly key/click stats with sanitized 8-zone keyPulse weights into a full 104-key heatmap with mouse click pill (Day/Week/Month, count toggle, key tooltips), dual leaderboards, live cat stage, 24h efficiency curve, clock-out & 1440x1080 HD poster export."
+  },
+  "privacyNote": {
+    "zh-CN": "100% 纯本地零外网运行：仅订阅宿主脱敏后的左右手 8 分区敲键脉冲（keyPulse）与每小时聚合数字，绝不接触或记录任何按键字符、键码顺序或窗口标题；聚焦密码框时自动暂停统计；本地存储仅保存近 90 天分区计数与界面偏好。",
+    "zh-TW": "100% 純本地零外網運行：僅訂閱宿主脫敏後的左右手 8 分區敲鍵脈衝（keyPulse）與每小時聚合數字，絕不接觸或記錄任何按鍵字元、鍵碼順序或視窗標題；聚焦密碼框時自動暫停統計。",
+    "en-US": "100% local & offline: uses sanitized 8-zone keyPulse events and hourly totals only—never accesses or logs key characters, sequences, or window titles. Auto-pauses on password fields."
+  }
+}
