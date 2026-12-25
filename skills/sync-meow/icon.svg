@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="同频喵语图标">
+  <rect x="5" y="5" width="118" height="118" rx="28" fill="#fff7ea"/>
+  <rect x="5" y="5" width="118" height="118" rx="28" fill="none" stroke="#3f3a4f" stroke-width="6"/>
+  <path d="M23 52 18 27l21 12a34 34 0 0 1 50 0l21-12-5 25a33 33 0 1 1-82 0Z" fill="#ff8a73" stroke="#3f3a4f" stroke-width="5" stroke-linejoin="round"/>
+  <path d="m27 36 8 5-7 8Z" fill="#ffd36d"/>
+  <path d="m101 36-8 5 7 8Z" fill="#ffd36d"/>
+  <ellipse cx="48" cy="59" rx="5" ry="7" fill="#3f3a4f"/>
+  <ellipse cx="80" cy="59" rx="5" ry="7" fill="#3f3a4f"/>
+  <path d="M53 73c4 5 18 5 22 0" fill="none" stroke="#3f3a4f" stroke-width="5" stroke-linecap="round"/>
+  <path d="M64 67v6" stroke="#3f3a4f" stroke-width="4" stroke-linecap="round"/>
+  <path d="M15 94c11-8 24-7 32 1M113 94c-11-8-24-7-32 1" fill="none" stroke="#61d5b4" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="64" cy="101" r="5" fill="#ffd36d" stroke="#3f3a4f" stroke-width="3"/>
+</svg>
