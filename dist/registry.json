@@ -3584,6 +3584,93 @@
     },
     {
       "schemaVersion": 1,
+      "id": "pc-checkup",
+      "code": "KCS-PC-CHECKUP",
+      "version": "1.0.1",
+      "apiVersion": 2,
+      "minClientVersion": "5.2.5",
+      "author": "温小水",
+      "authorUrl": "https://github.com/mawenshui",
+      "license": "MIT",
+      "official": false,
+      "featured": false,
+      "category": "productivity",
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "offlineOnly": true,
+      "permissions": [
+        "activity.daily_stats",
+        "system.status",
+        "pet.snapshot",
+        "pet.meta",
+        "pet.react",
+        "storage.local",
+        "image.export",
+        "pet.reminder"
+      ],
+      "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/pc-checkup",
+      "window": {
+        "width": 620,
+        "height": 780,
+        "resizable": true,
+        "minWidth": 520,
+        "minHeight": 600
+      },
+      "name": {
+        "zh-CN": "猫医生 PC 体检",
+        "zh-TW": "貓醫生 PC 體檢",
+        "en-US": "Dr. Cat PC Checkup",
+        "ja-JP": "猫ドクターPC健診",
+        "ko-KR": "닥터 캣 PC 검진",
+        "es-ES": "Chequeo PC del Dr. Gato",
+        "pt-BR": "Checkup do PC com o Dr. Gato",
+        "ru-RU": "Доктор Кот: ПК-чекап",
+        "de-DE": "Dr. Katze PC-Check"
+      },
+      "tagline": {
+        "zh-CN": "把你的猫变成家庭医生：真实电量养护 + 键鼠/专注/久坐体检分，Dock 自选轮播与 1080×1440 体检报告卡",
+        "zh-TW": "把你的貓變成家庭醫生：真實電量養護 + 鍵鼠/專注/久坐體檢分，Dock 自選輪播與 1080×1440 體檢報告卡",
+        "en-US": "Your cat becomes the family doctor: real battery care + keyboard/focus/sedentary checkup score, custom dock carousel & 1080×1440 report card",
+        "ja-JP": "あなたの猫が家庭医に：バッテリーケアとキーボード・集中・座りっぱなしの健診スコア、Dockローテーションと1080×1440レポートカード",
+        "ko-KR": "고양이가 주치의로: 실제 배터리 케어 + 키보드/집중/오래 앉기 검진 점수, Dock 순환 표시와 1080×1440 리포트 카드",
+        "es-ES": "Tu gato se convierte en médico de cabecera: cuidado real de batería y chequeo de teclado/enfoque/sedentarismo, carrusel en el Dock y tarjeta 1080×1440",
+        "pt-BR": "Seu gato vira médico de família: cuidado real de bateria e checkup de teclado/foco/sedentarismo, carrossel no Dock e cartão 1080×1440",
+        "ru-RU": "Ваш кот становится семейным врачом: реальный уход за батареей, чекап клавиатуры/фокуса/сидячего образа жизни, карусель в Dock и карточка 1080×1440",
+        "de-DE": "Deine Katze wird Hausarzt: echte Batteriepflege + Tastatur/Fokus/Sitz-Check, Dock-Karussell & 1080×1440-Reportkarte"
+      },
+      "description": {
+        "zh-CN": "猫医生为你正在使用的电脑开一张「体检单」：真实读取笔记本电量与充电状态并提供充放电养护提醒（充满到目标电量提醒拔电、低电量提醒插电，窗口开启时生效）；结合本地键鼠实时手速、连续专注时长、发呆/久坐时长与游戏模式识别，实时计算 0–100 综合体检分。贴猫 Dock 挂件支持自选多项指标（健康分/电量/手速/专注）自动轮播展示，电量指标带发光进度条；支持每日定时体检冒泡与久坐托管提醒（关窗照常运行），并用你此刻正在养的猫咪生成 1080×1440 高清体检报告分享卡。",
+        "zh-TW": "貓醫生為你正在使用的電腦開一張「體檢單」：真實讀取筆電電量與充電狀態並提供充放電養護提醒（充到目標電量提醒拔電、低電量提醒插電，視窗開啟時生效）；結合本地鍵鼠即時手速、連續專注時長、發呆/久坐時長與遊戲模式識別，即時計算 0–100 綜合體檢分。貼貓 Dock 掛件支援自選多項指標（健康分/電量/手速/專注）自動輪播展示，電量指標帶發光進度條；支援每日定時體檢冒泡與久坐託管提醒（關窗照常運行），並用你此刻正在養的貓咪產生 1080×1440 高清體檢報告分享卡。",
+        "en-US": "Dr. Cat writes a checkup slip for your PC: reads real laptop battery level & charging state with care reminders (unplug at target charge, plug in when low, active while the window is open); combines local live typing speed, focus session length, idle/sedentary time and game-mode detection into a live 0–100 checkup score. The cat-side Skill Dock widget shows your chosen metrics (score/battery/typing/focus) in an auto-rotating carousel with a glowing battery progress bar; supports a daily scheduled checkup bubble and host-managed sedentary reminders (they keep running with the window closed), and exports a crisp 1080×1440 checkup report featuring your exact cat.",
+        "ja-JP": "猫ドクターがPCの健診票を作成：ノートPCのバッテリー残量と充電状態を実際に読み取り、充電ケア通知（目標充電で抜栓、低電量で差し込み、ウィンドウ起動中に有効）。ローカルのリアルタイム入力速度・連続集中時間・アイドル時間・ゲームモード判定から0〜100の健診スコアを算出。猫横のDockウィジェットは健診スコア/バッテリー/入力/集中など好きな指標を自動ローテーション表示でき、毎日定時の健診バブルや座りっぱなしリマインダー（閉じても稼働）に対応し、今の愛猫入り1080×1440レポートカードを書き出せます。",
+        "ko-KR": "닥터 캣이 PC 검진표를 발행합니다: 노트북 배터리 잔량과 충전 상태를 실제로 읽어 충전 케어 알림(목표 충전 시 분리, 저전량 시 연결, 창이 열려 있을 때 작동)을 제공하고, 로컬 실시간 타이핑 속도·연속 집중 시간·자리 비움 시간·게임 모드 감지를 바탕으로 0–100 검진 점수를 실시간 계산합니다. 고양이 옆 Dock 위젯에서 점수/배터리/타이핑/집중 등 원하는 지표를 자동 순환 표시하며, 매일 정시 검진 버블과 장시간 착석 알림(창을 닫아도 유지)을 지원하고 지금 키우는 고양이가 들어간 1080×1440 리포트 카드를 내보낼 수 있습니다.",
+        "es-ES": "El Dr. Gato emite una ficha de chequeo para tu PC: lee el nivel real de batería y la carga del portátil con avisos de cuidado (desenchufar al llegar a la carga objetivo, enchufar cuando esté baja, activo con la ventana abierta); combina velocidad de tecleo, foco continuo, tiempo de inactividad y detección de modo juego en una puntuación 0–100 en vivo. El widget del Dock rota automáticamente las métricas que elijas (puntuación/batería/tecleo/foco) con barra de progreso luminosa; incluye burbuja diaria de chequeo y recordatorios de sedentarismo gestionados por el anfitrión (siguen con la ventana cerrada) y exporta una tarjeta 1080×1440 con tu gato actual.",
+        "pt-BR": "O Dr. Gato emite uma ficha de checkup para o seu PC: lê o nível real de bateria e o carregamento do notebook com avisos de cuidado (desplugar na carga-alvo, plugar quando baixa, ativo com a janela aberta); combina velocidade de digitação, foco contínuo, tempo ocioso e detecção de modo jogo em uma pontuação 0–100 ao vivo. O widget do Dock gira automaticamente as métricas escolhidas (pontuação/bateria/digitação/foco) com barra de progresso brilhante; inclui bolha diária de checkup e lembretes de sedentarismo gerenciados pelo hospedeiro (continuam com a janela fechada) e exporta um cartão 1080×1440 com o seu gato atual.",
+        "ru-RU": "Доктор Кот выписывает чекап-лист для вашего ПК: читает реальный уровень заряда ноутбука и статус зарядки с напоминаниями (отключить при целевом заряде, подключить при низком, действует при открытом окне); объединяет живую скорость печати, фокус, время бездействия и определение игрового режима в оценку 0–100. Виджет в Dock показывает выбранные метрики (оценка/батарея/печать/фокус) в автокарусели со светящейся шкалой; есть ежедневная пузырь-проверка и напоминания о сидячем режиме (работают при закрытом окне), а также экспорт карточки 1080×1440 с вашим котом.",
+        "de-DE": "Dr. Katze schreibt einen Checkup-Zettel für deinen PC: liest echten Akkustand und Ladezustand des Laptops mit Pflegetipps (bei Zielladung abstecken, bei niedrigem Stand anstecken, aktiv bei geöffnetem Fenster); kombiniert Live-Tippgeschwindigkeit, Fokusdauer, Idle-Zeit und Spielemodus-Erkennung zu einem 0–100-Checkup-Score. Das Dock-Widget rotiert automatisch durch deine gewählten Kennzahlen (Score/Akku/Tippen/Fokus) mit leuchtender Fortschrittsleiste; dazu tägliche Checkup-Bubble und sitzungs-Erinnerungen vom Host (laufen bei geschlossenem Fenster weiter) und ein 1080×1440-Report mit deiner aktuellen Katze."
+      },
+      "privacyNote": {
+        "zh-CN": "100% 纯本地离线运行：仅读取脱敏后的电量百分比、充电状态、键鼠数字聚合（手速/专注/发呆秒数）与游戏模式布尔标记，绝不读取按键内容、窗口标题或任何文件，零网络请求，数据只存本机技能隔离存储。",
+        "zh-TW": "100% 純本地離線運行：僅讀取脫敏後的電量百分比、充電狀態、鍵鼠數字聚合（手速/專注/發呆秒數）與遊戲模式布爾標記，絕不讀取按鍵內容、視窗標題或任何檔案，零網路請求，資料只存本機技能隔離儲存。",
+        "en-US": "100% local & offline: reads only desensitized battery percentage, charging state, numeric keyboard/mouse aggregates (typing speed / focus / idle seconds) and game-mode boolean flags. Never touches key contents, window titles or files; zero network access; data stays in the skill's isolated local storage.",
+        "ja-JP": "完全ローカル・オフライン動作：脱敏済みのバッテリー残量・充電状態・キーボード/マウスの数値集計（入力速度/集中/アイドル秒）とゲームモードの真偽値のみを読み取ります。入力内容・ウィンドウタイトル・ファイルには一切触れず、通信もゼロ、データは技能の隔離ストレージにのみ保存されます。",
+        "ko-KR": "100% 로컬 오프라인 실행: 비식별화된 배터리 잔량·충전 상태·키보드/마우스 숫자 집계(타이핑 속도/집중/자리 비움 초)와 게임 모드 불리언 값만 읽습니다. 키 입력 내용·창 제목·파일은 건드리지 않고 외부 통신이 전혀 없으며 데이터는 기술 격리 저장소에만 저장됩니다.",
+        "es-ES": "100% local y sin conexión: solo lee porcentaje de batería, estado de carga, agregados numéricos de teclado/ratón (velocidad/foco/inactividad) e indicadores booleanos de modo juego. Nunca accede al contenido tecleado, títulos de ventana ni archivos; cero red; los datos quedan en el almacenamiento aislado de la habilidad.",
+        "pt-BR": "100% local e offline: lê apenas percentual de bateria, estado de carga, agregados numéricos de teclado/mouse (velocidade/foco/ociosidade) e sinalizadores booleanos de modo jogo. Nunca acessa conteúdo digitado, títulos de janela ou arquivos; zero rede; os dados ficam no armazenamento isolado da habilidade.",
+        "ru-RU": "100% локально и офлайн: читает только обезличенные процент батареи, статус зарядки, числовые агрегаты клавиатуры/мыши (скорость/фокус/простой) и логические флаги игрового режима. Никогда не касается содержимого нажатий, заголовков окон или файлов; ноль сети; данные хранятся в изолированном хранилище навыка.",
+        "de-DE": "100% lokal & offline: liest nur anonymisierte Akkuprozent, Ladezustand, numerische Tastatur-/Maus-Aggregate (Tempo/Fokus/Idle-Sekunden) und Spielemodus-Flags. Berührt nie Tasteninhalte, Fenstertitel oder Dateien; null Netzwerk; Daten bleiben im isolierten Speicher des Skills."
+      },
+      "sourcePath": "skills/pc-checkup",
+      "packFile": "packs/pc-checkup@1.0.1.kcskill.json",
+      "packSha256": "f7c13d70d322c96cb12699532a97fc2f6f70927525b19cb94f89937fae4fb0ac",
+      "packBytes": 77664,
+      "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\">\n  <defs>\n    <linearGradient id=\"bg\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#eaf6ff\"/>\n      <stop offset=\"1\" stop-color=\"#dff3ea\"/>\n    </linearGradient>\n    <linearGradient id=\"pulse\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\">\n      <stop offset=\"0\" stop-color=\"#5aa9e6\"/>\n      <stop offset=\"1\" stop-color=\"#43c59e\"/>\n    </linearGradient>\n  </defs>\n  <rect x=\"4\" y=\"4\" width=\"120\" height=\"120\" rx=\"28\" fill=\"url(#bg)\" stroke=\"#bcd9ea\" stroke-width=\"3\"/>\n  <path d=\"M34 34 L34 52 Q34 60 42 60 L50 60\" fill=\"none\" stroke=\"#5aa9e6\" stroke-width=\"7\" stroke-linecap=\"round\"/>\n  <path d=\"M94 34 L94 52 Q94 60 86 60 L78 60\" fill=\"none\" stroke=\"#5aa9e6\" stroke-width=\"7\" stroke-linecap=\"round\"/>\n  <circle cx=\"34\" cy=\"30\" r=\"9\" fill=\"none\" stroke=\"#5aa9e6\" stroke-width=\"7\"/>\n  <circle cx=\"63\" cy=\"76\" r=\"13\" fill=\"none\" stroke=\"#43c59e\" stroke-width=\"8\"/>\n  <path d=\"M63 63 L63 56\" stroke=\"#43c59e\" stroke-width=\"8\" stroke-linecap=\"round\"/>\n  <path d=\"M18 92 L46 92 L54 78 L64 106 L72 92 L110 92\" fill=\"none\" stroke=\"url(#pulse)\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n  <path d=\"M88 30 L88 40 M83 35 L93 35\" stroke=\"#f2a35e\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n</svg>"
+    },
+    {
+      "schemaVersion": 1,
       "id": "pixel-ball-breaker",
       "code": "KCS-PIXEL-BREAKER",
       "version": "1.4.0",
