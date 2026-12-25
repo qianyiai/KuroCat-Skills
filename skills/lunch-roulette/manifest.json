@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "lunch-roulette",
+  "code": "KCS-LUNCH-ROULETTE",
+  "version": "1.0.0",
+  "apiVersion": 3,
+  "minClientVersion": "5.2.7",
+  "author": "шань",
+  "license": "MIT",
+  "official": false,
+  "featured": false,
+  "category": "game",
+  "platforms": [
+    "windows",
+    "macos",
+    "linux"
+  ],
+  "offlineOnly": true,
+  "permissions": [
+    "pet.stage",
+    "pet.pose",
+    "pet.overlay",
+    "pet.events",
+    "storage.local"
+  ],
+  "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/lunch-roulette",
+  "window": {
+    "mode": "stage-overlay",
+    "width": 520,
+    "height": 520,
+    "resizable": false
+  },
+  "name": {
+    "zh-CN": "中午吃啥",
+    "zh-TW": "中午吃啥",
+    "en-US": "What's for Lunch?"
+  },
+  "tagline": {
+    "zh-CN": "猫咪伸爪转轮盘，8 个自定义选项等概率抽取",
+    "zh-TW": "貓咪伸爪轉輪盤，8 個自訂選項等機率抽取",
+    "en-US": "Your cat spins a customizable eight-slot wheel with equal odds"
+  },
+  "description": {
+    "zh-CN": "贴在桌宠旁边的可爱透明午餐轮盘。默认有鸡公煲、麻辣烫、鸡腿饭、咖喱饭、黄焖鸡、拉面、减肥饿着、出去吃大餐；8 格都能直接修改并自动保存。每格概率固定为 1/8，点击开转后猫咪伸爪拨盘、注视并在结果出来后庆祝。摸猫有互动反馈，敲键只有脱敏节奏响应；点「先忙」可变淡并穿透鼠标。",
+    "zh-TW": "貼在桌寵旁邊的可愛透明午餐輪盤。8 格都能直接修改並自動儲存，每格機率固定為 1/8。點擊開轉後貓咪伸爪撥盤、注視並在結果出來後慶祝；點「先忙」可變淡並穿透滑鼠。",
+    "en-US": "A cute transparent lunch wheel beside your desktop pet. Edit all eight labels, spin with equal 1/8 odds, and watch your cat paw the wheel, follow it and celebrate the result. A Busy mode fades the overlay and passes clicks through."
+  },
+  "privacyNote": {
+    "zh-CN": "100% 本地离线，零网络请求。只保存 8 个菜单文字、累计转动次数、上次结果和声音开关，不保存屏幕坐标。敲键事件仅接收宿主脱敏后的节奏脉冲，不读取、不记录任何字符或键码。密码框聚焦、Esc 或舞台被收回时立即停止动画与声音、清除姿态和光标挂件并归位。",
+    "zh-TW": "100% 本機離線，零網路請求。只儲存 8 個選單文字、累計轉動次數、上次結果和聲音開關。敲鍵事件僅接收脫敏節奏脈衝，不讀取或記錄任何字元或鍵碼。密碼框聚焦或舞台被收回時立即清理並歸位。",
+    "en-US": "Fully local and offline. Only the eight labels, spin count, last result and sound preference are stored. Typing events contain only host-redacted rhythm pulses, never characters or key codes. Privacy mode or stage release immediately stops animation and audio, clears poses and cursor props, and restores the pet."
+  }
+}
