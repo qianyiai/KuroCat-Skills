@@ -4280,6 +4280,89 @@
     },
     {
       "schemaVersion": 1,
+      "id": "sync-meow",
+      "code": "KCS-SYNC-MEOW",
+      "version": "1.0.0",
+      "apiVersion": 3,
+      "minClientVersion": "5.2.7",
+      "author": "迷航",
+      "license": "MIT",
+      "official": false,
+      "featured": false,
+      "category": "coop",
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "offlineOnly": false,
+      "permissions": [
+        "visit.coop",
+        "pet.meta",
+        "pet.react",
+        "storage.local"
+      ],
+      "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/sync-meow",
+      "window": {
+        "mode": "panel",
+        "width": 600,
+        "height": 760,
+        "resizable": true,
+        "minWidth": 440,
+        "minHeight": 620
+      },
+      "name": {
+        "zh-CN": "同频喵语",
+        "zh-TW": "同頻喵語",
+        "en-US": "Sync Meow",
+        "ja-JP": "シンク・ニャオ",
+        "ko-KR": "싱크 냥어",
+        "es-ES": "Miau Sincronizado",
+        "pt-BR": "Miau Sincronizado",
+        "ru-RU": "Синхро-Мяу",
+        "de-DE": "Sync-Miau"
+      },
+      "tagline": {
+        "zh-CN": "双猫默契猜猜猜：限时各藏一个词，同频即通关，失败十次下起小雨",
+        "zh-TW": "雙貓默契猜猜猜：限時各藏一個詞，同頻即通關，失敗十次下起小雨",
+        "en-US": "A two-cat word-sync game: hide a word each round, match to win, or let ten misses bring gentle rain",
+        "ja-JP": "ふたりで同じ言葉をこっそり選ぶ同調ゲーム。一致すればクリア、10回外れると小雨",
+        "ko-KR": "둘이 몰래 같은 단어를 고르는 싱크 게임. 맞히면 클리어, 10번 실패하면 가랑비",
+        "es-ES": "Dos gatos eligen una palabra a escondidas: si coinciden ganan; tras diez fallos llega una lluvia suave",
+        "pt-BR": "Dois gatos escolhem uma palavra em segredo: se combinarem, vencem; após dez erros, cai uma chuva suave",
+        "ru-RU": "Два кота тайно выбирают слово: совпали — победа, десять промахов — мягкий дождик",
+        "de-DE": "Zwei Katzen wählen heimlich ein Wort: Treffer bedeutet Sieg, nach zehn Fehlern regnet es sanft"
+      },
+      "description": {
+        "zh-CN": "《同频喵语》是一款双人实时默契猜词技能。双方每轮在倒计时内各自秘密提交一个指定字数的中文词（默认 2 字、60 秒），都提交或时间到后同时亮词：完全一致即双猫击掌通关，不一致消耗 1 次默契并自动进入下一轮；累计失败达到设定上限（默认 10 次）时出现雨云与垂耳提示。支持双猫串门联机、本地轮流双人、真实 2D/3D 猫咪头像与猫爪贴图、可调字数/时长/失败上限、本地汇总战绩与柔和音效。陌生人房间只发送本地预设词库的数字 ID；互加好友后才开放自定义词传输。",
+        "zh-TW": "《同頻喵語》是一款雙人即時默契猜詞技能。雙方每輪在倒數內各自秘密提交指定字數的中文詞（預設 2 字、60 秒），都提交或時間到後同時亮詞：完全一致即雙貓擊掌通關，不一致消耗 1 次默契並自動進入下一輪；累計失敗達到設定上限（預設 10 次）時出現雨雲與垂耳提示。支援雙貓串門聯機、本地輪流雙人、真實 2D/3D 貓咪頭像與貓爪貼圖、可調字數/時長/失敗上限、本機彙總戰績與柔和音效。陌生人房間只傳送本機預設詞庫的數字 ID；互加好友後才開放自訂詞傳輸。",
+        "en-US": "Sync Meow is a real-time two-player word-synergy game. Each round both players secretly submit a Chinese word of the configured length (2 characters and 60 seconds by default). When both lock in or time runs out, the words are revealed: an exact match ends the game with a celebratory high-paw, while a mismatch adds one miss and starts the next round. Reaching the configured miss limit (10 by default) ends the game with a gentle rain-cloud reaction. It supports live two-cat visits, local pass-and-play, real 2D/3D cat avatars and paw sprites, adjustable word length/timer/miss limit, local aggregate records, and soft sound effects. Stranger rooms transmit only numeric preset-word IDs; custom words unlock after becoming friends.",
+        "ja-JP": "『シンク・ニャオ』は2人で同じ言葉をこっそり選ぶリアルタイム同調ゲームです。毎ラウンド、設定した文字数（初期値2文字）の中国語を60秒以内に秘密入力し、両者の入力完了または時間切れで同時公開。完全一致ならハイタッチでクリア、不一致ならミスを1つ数えて次ラウンドへ進みます。設定上限（初期値10回）に達すると雨雲と垂れ耳のやさしい演出で終了します。2匹の猫の串門オンライン、ローカル交代プレイ、実際の2D/3D猫アバターと肉球画像、文字数・制限時間・失敗上限の調整、端末内の集計、やわらかな効果音に対応。知らない相手の部屋では数値のプリセットIDだけを送り、友だち追加後に自由入力した言葉を送れます。",
+        "ko-KR": "싱크 냥어는 두 사람이 같은 단어를 몰래 고르는 실시간 협동 단어 게임입니다. 매 라운드 설정한 글자 수(기본 2자)의 중국어 단어를 60초 안에 각자 비밀리에 입력하고, 둘 다 제출하거나 시간이 끝나면 동시에 공개합니다. 완전히 같으면 하이파이브로 클리어, 다르면 실패가 1회 늘고 다음 라운드로 넘어갑니다. 설정한 실패 한도(기본 10회)에 도달하면 비구름과 처진 귀의 부드러운 연출로 끝납니다. 두 고양이 방문 협동, 한 기기 번갈아 하기, 실제 2D/3D 고양이 아바타와 발바닥 이미지, 글자 수·제한 시간·실패 한도 조정, 로컬 누적 기록, 부드러운 효과음을 지원합니다. 낯선 방에서는 숫자 프리셋 ID만 전송하며, 친구가 된 뒤에만 직접 입력한 단어를 주고받습니다.",
+        "es-ES": "Miau Sincronizado es un juego cooperativo de palabras en tiempo real para dos jugadores. Cada ronda ambos escriben en secreto una palabra china con la longitud configurada (2 caracteres y 60 segundos por defecto). Al bloquear ambos o agotarse el tiempo se revelan: una coincidencia exacta termina con un choque de patitas, mientras que un fallo suma un error y comienza la ronda siguiente. Al llegar al límite configurado (10 por defecto), la partida termina con una nube de lluvia y orejas caídas. Incluye visitas en línea entre dos gatos, turnos locales, avatares reales 2D/3D y patitas, ajustes de longitud/tiempo/errores, récords locales y sonidos suaves. En salas con desconocidos solo se envían ID numéricos del banco local; las palabras personalizadas se habilitan al ser amigos.",
+        "pt-BR": "Miau Sincronizado é um jogo cooperativo de palavras em tempo real para duas pessoas. A cada rodada, ambas escrevem em segredo uma palavra chinesa com o tamanho configurado (2 caracteres e 60 segundos por padrão). Quando as duas confirmam ou o tempo acaba, as palavras são reveladas: uma correspondência exata encerra com um toque de patinhas; uma diferença soma um erro e inicia a próxima rodada. Ao atingir o limite configurado (10 por padrão), o jogo termina com uma nuvem de chuva e orelhas caídas. Inclui visitas entre dois gatos, vez local, avatares reais 2D/3D e patinhas, ajustes de tamanho/tempo/erros, registros locais e sons suaves. Em salas com estranhos, apenas IDs numéricos do banco local são enviados; palavras personalizadas são liberadas após virarem amigos.",
+        "ru-RU": "Синхро-Мяу — кооперативная игра в слова для двух игроков. В каждом раунде оба тайно вводят китайское слово заданной длины (по умолчанию 2 иероглифа и 60 секунд). Когда оба готовы или время вышло, слова открываются: полное совпадение завершает игру дружным «лап-баем», а несовпадение добавляет один промах и запускает следующий раунд. При достижении лимита промахов (по умолчанию 10) игра мягко завершается дождливым облаком и опущенными ушками. Поддерживаются гостевые комнаты двух котов, локальная игра по очереди, настоящие 2D/3D-аватары и лапки, настройка длины/таймера/лимита, локальная статистика и мягкие звуки. В комнатах с незнакомцами передаются только числовые ID слов из локального набора; свои слова доступны после добавления в друзья.",
+        "de-DE": "Sync-Miau ist ein kooperatives Echtzeit-Wortspiel für zwei Personen. In jeder Runde tippen beide heimlich ein chinesisches Wort der eingestellten Länge ein (standardmäßig 2 Zeichen und 60 Sekunden). Sobald beide bestätigen oder die Zeit abläuft, werden die Wörter enthüllt: Ein exakter Treffer beendet die Runde mit einem Pfoten-High-Five, ein Fehlschlag zählt einen Fehler und startet die nächste Runde. Beim eingestellten Fehlerlimit (standardmäßig 10) endet das Spiel sanft mit Regenwolke und gesenkten Ohren. Enthalten sind Zwei-Katzen-Besuche, lokales Abwechselspiel, echte 2D/3D-Avatare und Pfotenbilder, einstellbare Länge/Zeit/Fehlergrenze, lokale Gesamtstatistik und weiche Sounds. In Fremdenzimmern werden nur numerische IDs aus dem lokalen Wortvorrat gesendet; eigene Wörter werden erst nach dem Hinzufügen als Freunde übertragen."
+      },
+      "privacyNote": {
+        "zh-CN": "技能沙箱零外网直连。联机消息仅经 KuroSkill.visit 宿主安全中继：陌生人房间只传短 ASCII 枚举、轮次与本地词库数字 ID，绝不发送自由文本；自定义词语仅在本地模式或 freeChatUnlocked=true 的好友房间中比较，不写入本地存储。技能不记录按键内容、窗口标题或真实磁盘路径；仅有偏好设置和匿名汇总战绩保存在本机隔离存储中。",
+        "zh-TW": "技能沙箱零外網直連。聯機訊息僅經 KuroSkill.visit 宿主安全中繼：陌生人房間只傳短 ASCII 列舉、輪次與本機詞庫數字 ID，絕不傳送自由文字；自訂詞語僅在本機模式或 freeChatUnlocked=true 的好友房間中比較，不寫入本機儲存。技能不記錄按鍵內容、視窗標題或真實磁碟路徑；僅有偏好設定和匿名彙總戰績儲存在本機隔離儲存中。",
+        "en-US": "The skill has no direct network access. Relay traffic goes only through KuroSkill.visit: stranger rooms carry short ASCII enums, round numbers, and numeric IDs from the local word bank, never free text. Custom words are compared only in local mode or a friends room with freeChatUnlocked=true and are never written to local storage. The skill does not record keystrokes, window titles, or real disk paths; only preferences and anonymous aggregate records stay in local isolated storage.",
+        "ja-JP": "スキルのサンドボックスは外部へ直接接続しません。オンライン通信は KuroSkill.visit のホスト中継のみを使用し、知らない相手の部屋では短いASCII列挙・ラウンド番号・ローカル語彙の数値IDだけを送り、自由文は送りません。自由入力した言葉はローカルモードか freeChatUnlocked=true の友だち部屋でのみ比較し、ローカル保存しません。キー内容・ウィンドウタイトル・実際のディスクパスは記録せず、設定と匿名の集計記録だけを端末内の隔離ストレージに保存します。",
+        "ko-KR": "스킬 샌드박스는 외부로 직접 연결하지 않습니다. 온라인 메시지는 KuroSkill.visit 호스트 안전 중계만 사용하며, 낯선 방에서는 짧은 ASCII 열거값·라운드 번호·로컬 단어장의 숫자 ID만 전송하고 자유 텍스트는 절대 보내지 않습니다. 직접 입력한 단어는 로컬 모드나 freeChatUnlocked=true인 친구 방에서만 비교하며 로컬 저장하지 않습니다. 키 입력 내용·창 제목·실제 디스크 경로는 기록하지 않고, 설정과 익명 집계 기록만 기기 내 격리 저장소에 보관합니다.",
+        "es-ES": "La habilidad no tiene acceso directo a la red. Los mensajes pasan solo por el relé seguro KuroSkill.visit: en salas con desconocidos únicamente se envían enumeraciones ASCII cortas, números de ronda e ID numéricos del banco local, nunca texto libre. Las palabras personalizadas solo se comparan en modo local o en una sala de amigos con freeChatUnlocked=true y nunca se guardan. No se registran pulsaciones, títulos de ventana ni rutas reales del disco; solo se conservan preferencias y estadísticas agregadas anónimas en el almacenamiento aislado local.",
+        "pt-BR": "A habilidade não acessa a rede diretamente. As mensagens passam apenas pelo relé seguro KuroSkill.visit: em salas com estranhos são enviados somente enums ASCII curtos, números de rodada e IDs numéricos do banco local, nunca texto livre. Palavras personalizadas são comparadas apenas no modo local ou em sala de amigos com freeChatUnlocked=true e nunca são salvas. A habilidade não registra teclas, títulos de janela ou caminhos reais de disco; apenas preferências e estatísticas agregadas anônimas ficam no armazenamento isolado local.",
+        "ru-RU": "Песочница навыка не имеет прямого выхода в сеть. Сообщения проходят только через безопасный ретранслятор KuroSkill.visit: в комнатах с незнакомцами отправляются лишь короткие ASCII-перечисления, номера раундов и числовые ID локального набора слов, без свободного текста. Свои слова сравниваются только в локальном режиме или в комнате друзей с freeChatUnlocked=true и не сохраняются. Навык не записывает нажатия клавиш, заголовки окон или реальные пути к диску; в локальном изолированном хранилище остаются только настройки и анонимная сводная статистика.",
+        "de-DE": "Die Skill-Sandbox hat keinen direkten Netzwerkzugriff. Nachrichten laufen ausschließlich über den sicheren KuroSkill.visit-Host-Relay: In Fremdenzimmern werden nur kurze ASCII-Enums, Rundennummern und numerische IDs des lokalen Wortvorrats gesendet, niemals Freitext. Eigene Wörter werden nur im lokalen Modus oder in einem Freundeszimmer mit freeChatUnlocked=true verglichen und nie gespeichert. Tastendrücke, Fenstertitel und echte Datenträgerpfade werden nicht erfasst; lokal isoliert gespeichert werden nur Einstellungen und anonyme Sammelstatistiken."
+      },
+      "sourcePath": "skills/sync-meow",
+      "packFile": "packs/sync-meow@1.0.0.kcskill.json",
+      "packSha256": "9d328250698b8dc25de87bfc623d407c0cc67dd4d19b02399a7e765684997a4d",
+      "packBytes": 118192,
+      "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\" role=\"img\" aria-label=\"同频喵语图标\">\n  <rect x=\"5\" y=\"5\" width=\"118\" height=\"118\" rx=\"28\" fill=\"#fff7ea\"/>\n  <rect x=\"5\" y=\"5\" width=\"118\" height=\"118\" rx=\"28\" fill=\"none\" stroke=\"#3f3a4f\" stroke-width=\"6\"/>\n  <path d=\"M23 52 18 27l21 12a34 34 0 0 1 50 0l21-12-5 25a33 33 0 1 1-82 0Z\" fill=\"#ff8a73\" stroke=\"#3f3a4f\" stroke-width=\"5\" stroke-linejoin=\"round\"/>\n  <path d=\"m27 36 8 5-7 8Z\" fill=\"#ffd36d\"/>\n  <path d=\"m101 36-8 5 7 8Z\" fill=\"#ffd36d\"/>\n  <ellipse cx=\"48\" cy=\"59\" rx=\"5\" ry=\"7\" fill=\"#3f3a4f\"/>\n  <ellipse cx=\"80\" cy=\"59\" rx=\"5\" ry=\"7\" fill=\"#3f3a4f\"/>\n  <path d=\"M53 73c4 5 18 5 22 0\" fill=\"none\" stroke=\"#3f3a4f\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n  <path d=\"M64 67v6\" stroke=\"#3f3a4f\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n  <path d=\"M15 94c11-8 24-7 32 1M113 94c-11-8-24-7-32 1\" fill=\"none\" stroke=\"#61d5b4\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n  <circle cx=\"64\" cy=\"101\" r=\"5\" fill=\"#ffd36d\" stroke=\"#3f3a4f\" stroke-width=\"3\"/>\n</svg>"
+    },
+    {
+      "schemaVersion": 1,
       "id": "toilet-slack-bot",
       "code": "KCS-TOILET-SLACK",
       "version": "1.2.0",
