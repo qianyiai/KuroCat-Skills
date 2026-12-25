@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "meow-translate",
+  "code": "KCS-MEOW-TRANSLATE",
+  "version": "1.0.0",
+  "apiVersion": 3,
+  "minClientVersion": "5.2.7",
+  "author": "奶油小鱼干",
+  "license": "MIT",
+  "official": false,
+  "featured": false,
+  "category": "productivity",
+  "platforms": ["windows", "macos", "linux"],
+  "offlineOnly": true,
+  "permissions": ["pet.stage", "pet.pose", "pet.overlay", "pet.events", "storage.local"],
+  "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/meow-translate",
+  "window": { "mode": "stage-overlay", "width": 400, "height": 470, "resizable": false },
+  "name": {
+    "zh-CN": "喵译气泡",
+    "zh-TW": "喵譯氣泡",
+    "en-US": "Meow Translate",
+    "ja-JP": "にゃんこ翻訳バブル"
+  },
+  "tagline": {
+    "zh-CN": "选中英文复制一下，小猫头顶冒气泡报中文释义",
+    "zh-TW": "選中英文複製一下，小貓頭頂冒氣泡報中文釋義",
+    "en-US": "Copy selected English and a bubble above your cat pops out the Chinese meaning",
+    "ja-JP": "英語を選んでコピーするだけ。ねこの頭上に中国語訳のバブルが出ます"
+  },
+  "description": {
+    "zh-CN": "桌面上的离线划词翻译小气泡。在任意软件里选中英文按 Ctrl+C，回到小猫旁的猫耳卡片按 Ctrl+V（也可以直接把选中的英文拖进卡片，或在输入框里键入英文回车），小猫头顶立刻弹出气泡给出中文翻译，卡片同步显示音标、多行释义与逐词直译。单词与短语优先整条查询，句子按常用短语优先匹配后逐词直译；内置约 3.1 万英文词条、6500 条常用短语和 3 万条词形还原，全部压缩内联在技能包里，纯本地零网络，打开即用。点🔊用系统本地英语语音朗读，点☆收藏，最近查询与收藏存在本机隔离存储并可在卡片里清空。卡片约 18 秒无操作会自动变淡并让出鼠标，把鼠标停在提示条上或摸摸小猫即可唤醒；按宿主 Esc 或切入密码框会立刻收起并恢复小猫原位。",
+    "zh-TW": "桌面上的離線劃詞翻譯小氣泡。在任何軟體裡選中英文按 Ctrl+C，回到小貓旁的貓耳卡片按 Ctrl+V（也可以直接把選中的英文拖進卡片，或在輸入框輸入英文後按 Enter），小貓頭頂立刻彈出氣泡給出中文翻譯，卡片同步顯示音標、多行釋義與逐詞直譯。單字與片語優先整條查詢，句子按常用片語優先匹配後逐詞直譯；內含約 3.1 萬英文詞條、6500 條常用片語與 2.7 萬條詞形還原，全部壓縮內嵌在技能包裡，純本機零網路，開啟即用。點🔊用系統本機英語語音朗讀，點☆收藏，最近查詢與收藏存在本機隔離儲存並可在卡片裡清空。卡片約 18 秒無操作會自動變淡並讓出滑鼠，把滑鼠停在提示條上或摸摸小貓即可喚醒；按宿主 Esc 或切入密碼框會立刻收起並恢復小貓原位。",
+    "en-US": "An offline select-and-translate bubble that lives beside your cat. Select English in any app, press Ctrl+C, then Ctrl+V into the cat-ear card next to your desktop pet (or drag the selected text onto the card, or type a word and press Enter): a bubble pops above the cat with the Chinese meaning, and the card shows phonetics, multi-line senses and a word-by-word literal gloss. Words and phrases are looked up whole; sentences get phrase-first matching plus per-word glosses. About 31k entries, 6.5k common phrases and 27k inflected forms are bundled and decompressed locally with zero network, so it works on first launch. Tap the speaker to hear the word with the local English system voice; tap the star to save a favourite. Recent lookups and favourites stay in isolated local storage and can be cleared in the card. After about 18 seconds idle the card fades and lets the mouse pass through; hover the hint strip or pet the cat to wake it. Esc or password fields tuck it away and restore the cat's position.",
+    "ja-JP": "デスクトップのねこのそばで動くオフライン翻訳バブル。どのアプリでも英語を選んで Ctrl+C、ねこの横の猫耳カードで Ctrl+V（選んだ英文をカードにドラッグ＆ドロップ、または入力欄に英単語を書いて Enter でも可）すると、ねこの頭上に中国語訳のバブルが表示され、カードには発音記号・複数の語義・語ごとの直訳が出ます。単語と熟語はまとめて検索し、文はよく使う熟語を優先してマッチしたうえで語ごとに直訳します。約3.1万語・6500熟語・2.7万の語形変化を内蔵し、すべて圧縮してパッケージ内に保持。完全ローカル・通信ゼロですぐ使えます。スピーカーを押すとローカルの英語音声で読み上げ、☆でお気に入り登録。最近の検索とお気に入りは端末内の隔離ストレージに保存され、カードから消去できます。約18秒操作がないとカードが薄くなりマウスが下を操作できるようになり、ヒント帯にカーソルを置くかねこをなでると起きます。Esc やパスワード欄では即座にたたまれ、ねこは元の位置に戻ります。"
+  },
+  "privacyNote": {
+    "zh-CN": "100% 纯本地离线，零网络请求。只处理你亲手粘贴、拖入或在技能自己的输入框里键入的英文，不自动轮询剪贴板，不读取任何按键内容或窗口标题；敲键脉冲只用来决定猫爪/耳朵动一下，不记录字符；屏幕坐标只用于把卡片贴在小猫旁边与判断唤醒条停留，不保存；朗读只在你点🔊时使用系统本地英语语音，没有就静默。最近查询（最多 40 条）与收藏（最多 120 条）只存在宿主隔离存储 meow-translate-v1 里，可在卡片内一键清空。",
+    "zh-TW": "100% 純本機離線，零網路請求。只處理你親手貼上、拖入或在技能自己的輸入框裡輸入的英文，不自動輪詢剪貼簿，不讀取任何按鍵內容或視窗標題；敲鍵脈衝只用來決定貓爪/耳朵動一下，不記錄字元；螢幕座標只用於把卡片貼在小貓旁邊與判斷喚醒條停留，不儲存；朗讀只在你點🔊時使用系統本機英語語音，沒有就靜默。最近查詢（最多 40 筆）與收藏（最多 120 筆）只存在宿主隔離儲存 meow-translate-v1 裡，可在卡片內一鍵清空。",
+    "en-US": "100% local and offline, zero network requests. It only processes English you explicitly paste, drop, or type into its own input box; it never polls the clipboard on its own and never reads system keystrokes or window titles. Typing pulses are used solely for a tiny ear/paw animation and store no characters. Screen coordinates are used only to place the card beside the cat and to detect hovering over the wake strip, and are never saved. Speech uses only a local English system voice when you tap the speaker, and stays silent when none exists. Recent lookups (max 40) and favourites (max 120) live only in the host's isolated storage key meow-translate-v1 and can be cleared in one tap inside the card.",
+    "ja-JP": "100% ローカル・オフラインで通信ゼロ。自分で貼り付け・ドラッグ・入力欄に打ち込んだ英語だけを扱い、クリップボードを自動でポーリングせず、キー入力内容やウィンドウタイトルも読みません。キー入力パルスは耳と前足を少し動かすためだけに使い、文字は保存しません。画面座標はカードをねこの横に置くこととヒント帯のホバー判定にのみ使い、保存しません。読み上げはスピーカーを押したときだけ端末ローカルの英語音声を使い、無ければ無音です。最近の検索（最大40件）とお気に入り（最大120件）はホストの隔離ストレージ meow-translate-v1 にのみ保存され、カード内から一括消去できます。"
+  }
+}
