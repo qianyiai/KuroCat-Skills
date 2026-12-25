@@ -13,10 +13,11 @@
 3. **零按键内容记录**：统计类技能只能读取 Rust 内核脱敏后的每小时数字聚合，**绝不接触任何按键字符、密码框或窗口标题**。
 4. **SHA-256 强校验 + 多源加速**：客户端安装技能码（如 `KCS-DAILY-STATS`）时自动按 `kurocat.org → 腾讯云 CNB 国内镜像 → GitHub Raw` 容灾拉取，并校验 `registry.json` 中的 SHA-256 哈希。
 
-## 已收录技能（共 65 款）
+## 已收录技能（共 66 款）
 
 | 技能 | 技能码 | 版本 / API | 说明 | 作者 | 源码 |
 | --- | --- | --- | --- | --- | --- |
+| 📖 喵译气泡 (`meow-translate`) | `KCS-MEOW-TRANSLATE` | v1.0.0 · API v3 | 贴在桌宠旁的离线划词翻译气泡：选中英文 `Ctrl+C` 贴进猫耳卡片（或直接拖入），猫头顶冒泡报中文释义，内置 3.1 万词 + 6500 熟语 + 3 万词形还原、逐词直译、先忙穿透 | 奶油小鱼干 | [skills/meow-translate](skills/meow-translate) |
 | ✈️ 奶油云岛飞行棋 (`cream-flight`) | `KCS-CREAM-FLIGHT` | v1.0.0 · API v3 | 社区 书香共创：手绘风 `stage-overlay` 透明双人飞行棋（52 格航线、同色跳格、+12 跨海飞跃、叠机拦截与泡泡盾/起飞券/如意骰/顺风翼四大道具），含纸飞机光标挂件与桌宠视线联动，支持串门联机与单人 AI | 书香 | [skills/cream-flight](skills/cream-flight) |
 | ❄️ 雪境双猫·雪人保卫战 (`snowman-guard`) | `KCS-SNOWMAN-GUARD` | v1.0.0 · API v3 | 社区 小曲共创：雪原双猫雪仗三局两胜，双方阵地各站三只雪人，真实猫爪蓄力抛雪球砸耐久、裂痕塌陷、支持盲盒直匹与雪境 AI 陪练 | 小曲 | [skills/snowman-guard](skills/snowman-guard) |
 | 🦁 双猫斗兽棋 (`dual-jungle-chess`) | `KCS-DUAL-JUNGLE` | v1.0.1 · API v3 | 社区 百里共创：经典 7×9 河流斗兽棋（鼠克象、同级可互吃、鼠游泳、狮虎跳河、陷阱与兽穴），双方真实猫爪落子、支持悔棋换先、盲盒直匹与单人 AI | 百里 | [skills/dual-jungle-chess](skills/dual-jungle-chess) |
