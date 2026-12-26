@@ -17,6 +17,9 @@
     preLead: 10,
     overtime: true,
     payday: 15,
+    weekendMode: 'double',
+    altWeekType: 'big',
+    altWeekAnchor: '',
     sedRemind: true,
     sedEvery: 45,
     waterRemind: true,
@@ -54,6 +57,60 @@
     var n = parseInt(raw, 10);
     return WATER_OPTIONS.indexOf(n) >= 0 ? n : 60;
   }
+
+  function normalizeWeekendMode(raw) {
+    return raw === 'single' || raw === 'alt' ? raw : 'double';
+  }
+
+  function normalizeAltWeekType(raw) {
+    return raw === 'small' ? 'small' : 'big';
+  }
+
+  function pad2(n) {
+    return n < 10 ? '0' + n : '' + n;
+  }
+
+  function mondayDate(input) {
+    var d = input instanceof Date ? input : new Date(input);
+    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0);
+    var sinceMon = (x.getDay() + 6) % 7;
+    x.setDate(x.getDate() - sinceMon);
+    return x;
+  }
+
+  function mondayIso(input) {
+    var x = mondayDate(input);
+    return x.getFullYear() + '-' + pad2(x.getMonth() + 1) + '-' + pad2(x.getDate());
+  }
+
+  function parseIsoDate(iso) {
+    if (typeof iso !== 'string') return null;
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+    if (!m) return null;
+    var y = parseInt(m[1], 10);
+    var mo = parseInt(m[2], 10);
+    var da = parseInt(m[3], 10);
+    var d = new Date(y, mo - 1, da, 0, 0, 0, 0);
+    if (d.getFullYear() !== y || d.getMonth() !== mo - 1 || d.getDate() !== da) return null;
+    return d;
+  }
+
+  /* 当前这一周实际按双休还是单休（大小周按设置周锚点每周一自动交替） */
+  function effectiveWeekendType(cfg, now) {
+    var mode = normalizeWeekendMode(cfg && cfg.weekendMode);
+    if (mode === 'double') return 'double';
+    if (mode === 'single') return 'single';
+    var baseType = normalizeAltWeekType(cfg && cfg.altWeekType);
+    var anchor = parseIsoDate(cfg && cfg.altWeekAnchor);
+    if (!anchor) return baseType === 'small' ? 'single' : 'double';
+    var diffWeeks = Math.round(
+      (mondayDate(now || Date.now()).getTime() - mondayDate(anchor).getTime()) / (7 * 86400000)
+    );
+    var odd = ((diffWeeks % 2) + 2) % 2 === 1;
+    var type = odd ? (baseType === 'big' ? 'small' : 'big') : baseType;
+    return type === 'small' ? 'single' : 'double';
+  }
+
   var TICK_MS = 1000;
   var PICKER_ROW = 34;
 
@@ -707,7 +764,7 @@
       kind: 'daily',
       enabled: on,
       time: preMin > 0 ? toHHMM(preMin) : '00:00',
-      weekdays: [1, 2, 3, 4, 5],
+      weekdays: effectiveWeekendType(state.cfg, Date.now()) === 'single' ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5],
       title: '快下班啦',
       sub: '还有 ' + lead + ' 分钟收工，收拾一下准备走～',
       icon: '⏳',
@@ -1000,14 +1057,42 @@
 
     var ev = $('rhythm-weekend');
     var esub = $('rhythm-weekend-sub');
+    var elabel = $('rhythm-weekend-label');
+    var wkMode = normalizeWeekendMode(state.cfg.weekendMode);
+    var wkType = effectiveWeekendType(state.cfg, now);
+    var isDouble = wkType === 'double';
+    if (elabel) elabel.textContent = isDouble ? '距周末' : day === 0 ? '休息日' : '距休息';
     if (ev) {
-      if (day === 0 || day === 6) {
+      var y0 = d.getFullYear();
+      var mo0 = d.getMonth();
+      var da0 = d.getDate();
+      if (isDouble) {
+        if (day === 0 || day === 6) {
+          ev.textContent = '周末愉快';
+          if (esub) {
+            esub.textContent =
+              day === 6
+                ? wkMode === 'alt'
+                  ? '大周 · 好好休息'
+                  : '周六 · 好好休息'
+                : '周日 · 明天要上班';
+          }
+        } else {
+          var sat = new Date(y0, mo0, da0 + (6 - day), 0, 0, 0, 0).getTime();
+          ev.textContent = fmtSpanShort(sat - now);
+          if (esub) esub.textContent = wkMode === 'alt' ? '大周 · 周六起休息' : '周六起休息';
+        }
+      } else if (day === 0) {
         ev.textContent = '周末愉快';
-        if (esub) esub.textContent = day === 6 ? '周六 · 好好休息' : '周日 · 明天要上班';
+        if (esub) esub.textContent = '周日 · 明天要上班';
       } else {
-        var sat = new Date(d.getFullYear(), d.getMonth(), d.getDate() + (6 - day), 0, 0, 0, 0).getTime();
-        ev.textContent = fmtSpanShort(sat - now);
-        if (esub) esub.textContent = '周六起休息';
+        var restDays = day === 6 ? 1 : 7 - day;
+        var sun = new Date(y0, mo0, da0 + restDays, 0, 0, 0, 0).getTime();
+        ev.textContent = fmtSpanShort(sun - now);
+        if (esub) {
+          if (wkMode === 'alt') esub.textContent = day === 6 ? '小周 · 明天休息' : '小周 · 周日休息';
+          else esub.textContent = day === 6 ? '单休 · 明天休息' : '周日休息';
+        }
       }
     }
 
@@ -1034,6 +1119,7 @@
     var psub = $('rhythm-payday-sub');
     if (pv) pv.textContent = daysLeft <= 0 ? '今天发薪' : daysLeft + ' 天';
     if (psub) psub.textContent = target.getMonth() + 1 + '月' + target.getDate() + '日';
+    renderWeekendPicker();
   }
 
   function renderHours() {
@@ -1105,6 +1191,25 @@
     }
   }
 
+  function renderWeekendPicker() {
+    var mode = normalizeWeekendMode(state.cfg.weekendMode);
+    var modeBtns = document.querySelectorAll('[data-weekend-mode]');
+    for (var i = 0; i < modeBtns.length; i++) {
+      modeBtns[i].setAttribute(
+        'aria-checked',
+        modeBtns[i].getAttribute('data-weekend-mode') === mode ? 'true' : 'false'
+      );
+    }
+    var altRow = $('alt-week-row');
+    if (altRow) altRow.hidden = mode !== 'alt';
+    var eff = effectiveWeekendType(state.cfg, Date.now());
+    var altBtns = document.querySelectorAll('[data-alt-week]');
+    for (var j = 0; j < altBtns.length; j++) {
+      var want = altBtns[j].getAttribute('data-alt-week') === 'big' ? 'double' : 'single';
+      altBtns[j].setAttribute('aria-checked', want === eff ? 'true' : 'false');
+    }
+  }
+
   function renderInputs() {
     var s = $('in-start');
     var e = $('in-end');
@@ -1154,6 +1259,7 @@
       if (state.cfg.waterRemind === false) waterRow.classList.add('is-off');
       else waterRow.classList.remove('is-off');
     }
+    renderWeekendPicker();
     syncTimeButtons();
   }
 
@@ -1476,8 +1582,10 @@
       chips[i].addEventListener('click', function (ev) {
         var mode = ev.currentTarget.getAttribute('data-shift');
         if (mode === 'early') {
-          var startMin = toMin(state.cfg.start) || toMin(DEFAULT_CFG.start);
-          var endMin = (toMin(state.cfg.end) || toMin(DEFAULT_CFG.end)) - 30;
+          var rawStart = toMin(state.cfg.start);
+          var rawEnd = toMin(state.cfg.end);
+          var startMin = rawStart === null ? toMin(DEFAULT_CFG.start) : rawStart;
+          var endMin = (rawEnd === null ? toMin(DEFAULT_CFG.end) : rawEnd) - 30;
           if (endMin <= startMin) {
             showToast('再提前就比上班还早了');
             return;
@@ -1487,8 +1595,10 @@
             state.cfg.lunch = false;
           }
         } else if (mode === 'lunch') {
-          var st = toMin(state.cfg.start) || toMin(DEFAULT_CFG.start);
-          var en = toMin(state.cfg.end) || toMin(DEFAULT_CFG.end);
+          var rawSt = toMin(state.cfg.start);
+          var rawEn = toMin(state.cfg.end);
+          var st = rawSt === null ? toMin(DEFAULT_CFG.start) : rawSt;
+          var en = rawEn === null ? toMin(DEFAULT_CFG.end) : rawEn;
           var dls = toMin(DEFAULT_CFG.lunchStart);
           var dle = toMin(DEFAULT_CFG.lunchEnd);
           if (!(dls > st && dle < en)) {
@@ -1519,6 +1629,40 @@
         saveCfg();
         renderSkin();
         showToast('已切换皮肤：' + SKIN_NAMES[next]);
+      });
+    }
+
+    var weekendBtns = document.querySelectorAll('[data-weekend-mode]');
+    for (var w = 0; w < weekendBtns.length; w++) {
+      weekendBtns[w].addEventListener('click', function (ev) {
+        var nextMode = normalizeWeekendMode(ev.currentTarget.getAttribute('data-weekend-mode'));
+        if (nextMode === state.cfg.weekendMode) return;
+        state.cfg.weekendMode = nextMode;
+        if (nextMode === 'alt') {
+          state.cfg.altWeekType = normalizeAltWeekType(state.cfg.altWeekType);
+          state.cfg.altWeekAnchor = mondayIso(new Date());
+        }
+        saveCfg();
+        syncPreRemind();
+        renderInputs();
+        renderRhythm();
+        if (nextMode === 'double') showToast('已设为双休：周六周日休息');
+        else if (nextMode === 'single') showToast('已设为单休：周日休息');
+        else showToast('已设为大小周：点“本周”校准本周休息');
+      });
+    }
+
+    var altWeekBtns = document.querySelectorAll('[data-alt-week]');
+    for (var a = 0; a < altWeekBtns.length; a++) {
+      altWeekBtns[a].addEventListener('click', function (ev) {
+        var nextType = normalizeAltWeekType(ev.currentTarget.getAttribute('data-alt-week'));
+        state.cfg.altWeekType = nextType;
+        state.cfg.altWeekAnchor = mondayIso(new Date());
+        saveCfg();
+        syncPreRemind();
+        renderInputs();
+        renderRhythm();
+        showToast('本周按' + (nextType === 'big' ? '双休' : '单休') + '计算，下周自动切换');
       });
     }
 
@@ -1601,6 +1745,9 @@
         if (saved && typeof saved === 'object') {
           var lsMin = toMin(saved.lunchStart);
           var leMin = toMin(saved.lunchEnd);
+          var wkMode = normalizeWeekendMode(saved.weekendMode);
+          var wkAnchor = parseIsoDate(saved.altWeekAnchor) ? saved.altWeekAnchor : '';
+          if (wkMode === 'alt' && !wkAnchor) wkAnchor = mondayIso(new Date());
           state.cfg = {
             start: typeof saved.start === 'string' ? saved.start : DEFAULT_CFG.start,
             end: typeof saved.end === 'string' ? saved.end : DEFAULT_CFG.end,
@@ -1615,6 +1762,9 @@
             preLead: normalizeLead(saved.preLead),
             overtime: saved.overtime !== false,
             payday: normalizePayday(saved.payday),
+            weekendMode: wkMode,
+            altWeekType: normalizeAltWeekType(saved.altWeekType),
+            altWeekAnchor: wkAnchor,
             sedRemind: saved.sedRemind !== false,
             sedEvery: normalizeSed(saved.sedEvery),
             waterRemind: saved.waterRemind !== false,
