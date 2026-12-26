@@ -19,8 +19,8 @@
 | --- | --- | --- | --- | --- | --- |
 | ✈️ 奶油云岛飞行棋 (`cream-flight`) | `KCS-CREAM-FLIGHT` | v1.0.0 · API v3 | 社区 书香共创：手绘风 `stage-overlay` 透明双人飞行棋（52 格航线、同色跳格、+12 跨海飞跃、叠机拦截与泡泡盾/起飞券/如意骰/顺风翼四大道具），含纸飞机光标挂件与桌宠视线联动，支持串门联机与单人 AI | 书香 | [skills/cream-flight](skills/cream-flight) |
 | ❄️ 雪境双猫·雪人保卫战 (`snowman-guard`) | `KCS-SNOWMAN-GUARD` | v1.0.0 · API v3 | 社区 小曲共创：雪原双猫雪仗三局两胜，双方阵地各站三只雪人，真实猫爪蓄力抛雪球砸耐久、裂痕塌陷、支持盲盒直匹与雪境 AI 陪练 | 小曲 | [skills/snowman-guard](skills/snowman-guard) |
-| 🦁 双猫斗兽棋 (`dual-jungle-chess`) | `KCS-DUAL-JUNGLE` | v1.0.1 · API v3 | 社区 百里共创：经典 7×9 河流斗兽棋（鼠克象、同级可互吃、鼠游泳、狮虎跳河、陷阱与兽穴），双方真实猫爪落子、支持悔棋换先、盲盒直匹与单人 AI | 百里 | [skills/dual-jungle-chess](skills/dual-jungle-chess) |
-| ⚫ 双猫五子棋 (`dual-gomoku`) | `KCS-DUAL-GOMOKU` | v1.0.5 · API v3 | 社区 @YuanXia119 共创：15 路木纹棋盘、双方真实 2D/3D 头像与手臂 1:1 落子、支持盲盒直匹与对方一键代装 | YuanXia119 | [skills/dual-gomoku](skills/dual-gomoku) |
+| 🦁 双猫斗兽棋 (`dual-jungle-chess`) | `KCS-DUAL-JUNGLE` | v1.0.2 · API v3 | 社区 百里共创：经典 7×9 河流斗兽棋（鼠克象、同级可互吃、鼠游泳、狮虎跳河、陷阱与兽穴），双方真实猫爪落子、支持悔棋换先、盲盒直匹与三档单人 AI（简单/中等/地狱） | 百里 | [skills/dual-jungle-chess](skills/dual-jungle-chess) |
+| ⚫ 双猫五子棋 (`dual-gomoku`) | `KCS-DUAL-GOMOKU` | v1.0.6 · API v3 | 社区 @YuanXia119 共创：540×540 经典双栏 + 220×248 纯棋盘小窗、快捷隐藏与老板键伪装、全键位自定义与窗口/偏好记忆、双方真实 2D/3D 手臂 1:1 落子与盲盒直匹 | YuanXia119 | [skills/dual-gomoku](skills/dual-gomoku) |
 | 🎨 双猫你画我猜 (`dual-sketch`) | `KCS-DUAL-SKETCH` | v2.0.2 · API v3 | 社区 @lvboy1 & 阿洋共创：3 回合双猫画册，词库 180 词 12 选 1 + 好友自由画双模式一键切换，真猫爪握笔同步、支持盲盒直匹与单人 24 幅简笔画 | lvboy & 阿洋 | [skills/dual-sketch](skills/dual-sketch) |
 | 🎱 双猫黑八 (`dual-billiards`) | `KCS-DUAL-BILLIARDS` | v1.0.2 · API v3 | 社区 又一冬共创：3D 可爱动漫风球房、鼠标悬停瞄准 + 拉杆蓄力、真猫爪握杆、实录台球音效、完整黑八规则、盲盒直匹与单人 AI | 又一冬 | [skills/dual-billiards](skills/dual-billiards) |
 | ♟️ 双猫象棋 (`dual-xiangqi`) | `KCS-DUAL-XIANGQI` | v1.0.5 · API v3 | 社区 鹿台阁共创：标准 9×10 中国象棋，双方真实猫爪镜像落子、完整将帅对脸/长将规则、悔棋求和与换先重开、支持盲盒直匹与单人 AI | 鹿台阁 | [skills/dual-xiangqi](skills/dual-xiangqi) |
@@ -33,7 +33,7 @@
 | 🧶 猫咪叠叠毯 (`cat-loaf-puzzle`) | `KCS-CAT-LOAF` | v1.0.1 · API v2 | 22 只官方与皮肤广场精选猫咪软体多联拼图、4 大主题 24 关异形猫毯、章节独立递进解锁、真实 CC0 猫叫与呼噜合唱、桌宠联动欢呼 | 谦一 | [skills/cat-loaf-puzzle](skills/cat-loaf-puzzle) |
 | 💰 今日工资 (`salary-report`) | `KCS-SALARY` | v2.6.1 · API v2 | 金额按秒滚动，顺手看看今天赚到了什么 | mizyukuatu | [skills/salary-report](skills/salary-report) |
 | 💧 猫猫催水 (`water-reminder`) | `KCS-WATER-REMIND` | v1.2.0 · API v2 | 猫咪守着你今天的水杯：记进度、算杯数，喝不够就隔一会儿来催一口 | 玉帅 | [skills/water-reminder](skills/water-reminder) |
-| ⏰ 下班倒计时 (`work-countdown`) | `KCS-WORK-COUNTDOWN` | v1.2.1 · API v1 | 距离下班还有多久，一眼看清，支持多皮肤、节奏指标、滚轮选时与久坐喝水提醒 | 老吴 (Hxc0815) | [skills/work-countdown](skills/work-countdown) |
+| ⏰ 下班倒计时 (`work-countdown`) | `KCS-WORK-COUNTDOWN` | v1.3.1 · API v1 | 距离下班还有多久，一眼看清，支持界面重构、多皮肤、双休/单休/大小周、快捷方案与久坐喝水提醒 | 老吴 (Hxc0815) | [skills/work-countdown](skills/work-countdown) |
 | 🏅 敲键成就徽章墙 (`key-badges`) | `KCS-KEY-BADGES` | v2.2.0 · API v2 | 铁铜银金传说，三十二枚徽章等你挂满整面墙 | 半夏 | [skills/key-badges](skills/key-badges) |
 | 🍅 猫咪番茄钟 (`tomato-clock`) | `KCS-TOMATO-CLOCK` | v1.2.0 · API v2 | 专注 25 分钟，关窗照常贴猫倒数；一轮结束猫猫欢呼冒泡，自动衔接 5 分钟休息 | 半夏 | [skills/tomato-clock](skills/tomato-clock) |
 | 🐟 摸鱼倒计时 (`slack-countdown`) | `KCS-SLACK-COUNTDOWN` | v1.2.0 · API v1 | 距离下班还有多久？顺手算出今天已挣多少钱，精确到分 | 半夏 | [skills/slack-countdown](skills/slack-countdown) |
@@ -45,7 +45,7 @@
 | 🔔 猫咪编钟 · 听岚 (`cat-bianzhong`) | `KCS-CAT-BIANZHONG` | v2.2.0 · API v2 | 跟着小乐官听岚敲响十二口钟，打字成曲或双手联弹。 | 窗边栗子 | [skills/cat-bianzhong](skills/cat-bianzhong) |
 | 📋 猫猫备忘清单 (`cat-memo`) | `KCS-CAT-MEMO` | v1.0.0 · API v2 | 浅色备忘卡 + 你在养的猫：到点头顶冒泡、猫旁 Dock 倒数，关窗照常提醒 | 珊迪 | [skills/cat-memo](skills/cat-memo) |
 | 🪪 喵格鉴定 (`cat-profile-card`) | `KCS-CAT-PROFILE` | v1.1.0 · API v2 | 4 题测出你家猫的专属喵格 · 16 款图鉴 · 陪伴档案卡导出 | 温小水 | [skills/cat-profile-card](skills/cat-profile-card) |
-| ⚡ 实时手速仪表盘 (`live-typing-speed`) | `KCS-LIVE-SPEED` | v1.0.0 · API v2 | 猫旁实时手速表盘：指针随你的敲键飞转，破纪录时猫头顶冒泡祝贺 | 温小水 | [skills/live-typing-speed](skills/live-typing-speed) |
+| ⚡ 实时手速仪表盘 (`live-typing-speed`) | `KCS-LIVE-SPEED` | v1.4.0 · API v2 | 实时 / 统计双页手速表盘：浅/深/跟随系统主题、今日/本周/本月/今年图表、自定义工作与午休空闲规则，破纪录时猫头顶冒泡祝贺 | 温小水 | [skills/live-typing-speed](skills/live-typing-speed) |
 | 🐾 猫猫签筒 (`lucky-paw`) | `KCS-LUCKY-PAW` | v1.1.0 · API v2 | 摇一摇猫爪，抽今天这一签，把每天的运气收进小相册 | 半夏 | [skills/lucky-paw](skills/lucky-paw) |
 | 💵 猫猫工资条 (`pay-ticker`) | `KCS-PAY-TICKER` | v1.0.0 · API v2 | 上班到下班，金额逐位滚动；2 位小数实时跳动，猫旁铭牌常驻同步 | 栗子 | [skills/pay-ticker](skills/pay-ticker) |
 | 🚽 猫猫蹲坑搭子 (`potty-buddy`) | `KCS-POTTY-BUDDY` | v1.1.0 · API v2 | 猫陪你蹲，每趟打印一张小票：时长、产量、带薪和腿麻指数全记着 | 玉帅 | [skills/potty-buddy](skills/potty-buddy) |
@@ -57,12 +57,12 @@
 | 🗓️ 大小周计算器 (`biweekly-calendar`) | `KCS-BI-WEEK-CALC` | v1.0.0 · API v1 | 设定一周，轻松查出任意日期是大周还是小周 | 颖少 | [skills/biweekly-calendar](skills/biweekly-calendar) |
 | 🐠 猫咪养鱼 (`cat-aquarium`) | `KCS-CAT-AQUARIUM` | v1.0.0 · API v1 | 15 种 1–5 星小鱼、2D/3D 鱼缸，控量投喂、换水、卖鱼与猫咪陪伴 | CJP | [skills/cat-aquarium](skills/cat-aquarium) |
 | 🎱 猫咪台球厅 (`cat-billiards`) | `KCS-CAT-BILLIARDS` | v1.0.0 · API v1 | 九球一桌，猫在旁边看你怎么打 | 野渡 | [skills/cat-billiards](skills/cat-billiards) |
-| 🃏 猫猫抽卡 (`cat-card-gacha`) | `KCS-CAT-GACHA` | v1.2.0 · API v1 | 桌面小挂件：打字赚猫爪币，抽卡收集 24 张猫咪卡牌，让加成反哺产出 | Big Cat Meow | [skills/cat-card-gacha](skills/cat-card-gacha) |
+| 🃏 猫猫抽卡 (`cat-card-gacha`) | `KCS-CAT-GACHA` | v1.3.1 · API v1 | 桌面小挂件：打字赚猫爪币，抽卡收集 500 张真实物件卡牌、10 大系列加成、实时抽到 NEW 概率、史诗保底、碎片兑换、成就徽章墙与节日彩蛋 | Big Cat Meow | [skills/cat-card-gacha](skills/cat-card-gacha) |
 | 🐤 猫咪抓鸭子 (`cat-catch-duck`) | `KCS-CATCH-DUCK` | v1.0.0 · API v1 | 30 秒点中池塘里的鸭子，用你此刻正在养的猫生成分享图 | 缥缈 | [skills/cat-catch-duck](skills/cat-catch-duck) |
 | 🎄 猫咪圣诞树 (`cat-christmas-tree`) | `KCS-CAT-XMAS-TREE` | v1.2.0 · API v1 | 3D 雪压圣诞树挂件，点树开关 46 颗彩灯，关灯还能攒礼物 | 小白 | [skills/cat-christmas-tree](skills/cat-christmas-tree) |
 | 🍲 猫猫小厨神 (`cat-cook-pot`) | `KCS-CAT-COOK` | v1.1.0 · API v1 | 钓鱼抓鸡腿龙虾，2-3 样下锅选对火候，喂猫成功它会开心，糊锅了它会生气 | 鸽鸽 | [skills/cat-cook-pot](skills/cat-cook-pot) |
 | 🔮 猫咪占卜 (`cat-divination`) | `KCS-CAT-DIVINATION` | v1.0.0 · API v1 | 掷一对筊杯，或从签筒抽一支签 | Codex | [skills/cat-divination](skills/cat-divination) |
-| 🌾 猫咪种田 (`cat-farm`) | `KCS-CAT-FARM` | v1.0.6 · API v3 | 12 块田、26 种作物，按键即生长；支持行情/杂交/四季限定、储键罐、道具自动使用与串门偷菜浇水 | IOoOI | [skills/cat-farm](skills/cat-farm) |
+| 🌾 猫咪种田 (`cat-farm`) | `KCS-CAT-FARM` | v1.0.7 · API v3 | 12 块田、26 种作物，按键即生长；支持行情/杂交/四季限定、储键罐、铭牌多模式与后台轮询、道具自动使用、功能说明检索与串门偷菜浇水 | IOoOI | [skills/cat-farm](skills/cat-farm) |
 | ⚫ 猫咪五子棋 (`cat-gomoku`) | `KCS-CAT-GOMOKU` | v1.0.0 · API v1 | 你养的这只猫，执白跟你下五子棋 | 野渡 | [skills/cat-gomoku](skills/cat-gomoku) |
 | 🏋️ 猫猫健身房 (`cat-gym`) | `KCS-CAT-GYM` | v1.0.0 · API v1 | 六项猫系运动随便点，猫咪练完自己加练，练完出一张汗津津的战报图 | MM | [skills/cat-gym](skills/cat-gym) |
 | 🏎️ 猫眯赛车 (`cat-racing`) | `KCS-CAT-RACING` | v2.2.0 · API v2 | 四赛道大奖赛、甩尾双喷/氮气漂移、三车道道具赛与回放抓拍，支持 2D/3D 桌宠实时联动 | Thehsy | [skills/cat-racing](skills/cat-racing) |
@@ -147,17 +147,17 @@
 
 - **[@mizyukuatu](https://github.com/mizyukuatu)** — **💰 今日工资 (`KCS-SALARY`)**（[#1](https://github.com/qianyiai/KuroCat-Skills/issues/1) · [#11](https://github.com/qianyiai/KuroCat-Skills/pull/11) · [#30](https://github.com/qianyiai/KuroCat-Skills/pull/30) · [mizyukuatu/kurocat-salary](https://github.com/mizyukuatu/kurocat-salary)）
 - **[@yushuaige](https://github.com/yushuaige)（玉帅）** — **💧 猫猫催水 (`KCS-WATER-REMIND`)**、**🚽 猫猫蹲坑搭子 (`KCS-POTTY-BUDDY`)**（[#2](https://github.com/qianyiai/KuroCat-Skills/pull/2) · [#10](https://github.com/qianyiai/KuroCat-Skills/pull/10) · [#13](https://github.com/qianyiai/KuroCat-Skills/pull/13) · [#14](https://github.com/qianyiai/KuroCat-Skills/pull/14)）
-- **[@Hxc0815](https://github.com/Hxc0815)（老吴）** — **⏰ 下班倒计时 (`KCS-WORK-COUNTDOWN`)**、**📅 每日工作便签 (`KCS-DAILY-NOTE`)**、**🧮 猫猫计算器 (`KCS-KURO-CALC`)**（[#3](https://github.com/qianyiai/KuroCat-Skills/pull/3) · [#29](https://github.com/qianyiai/KuroCat-Skills/pull/29) · [#31](https://github.com/qianyiai/KuroCat-Skills/pull/31) · [#32](https://github.com/qianyiai/KuroCat-Skills/pull/32)）
+- **[@Hxc0815](https://github.com/Hxc0815)（老吴）** — **⏰ 下班倒计时 (`KCS-WORK-COUNTDOWN`)**、**📅 每日工作便签 (`KCS-DAILY-NOTE`)**、**🧮 猫猫计算器 (`KCS-KURO-CALC`)**（[#3](https://github.com/qianyiai/KuroCat-Skills/pull/3) · [#29](https://github.com/qianyiai/KuroCat-Skills/pull/29) · [#31](https://github.com/qianyiai/KuroCat-Skills/pull/31) · [#32](https://github.com/qianyiai/KuroCat-Skills/pull/32) · [#56](https://github.com/qianyiai/KuroCat-Skills/pull/56)）
 - **[半夏](https://cnb.cool/banxia.abc)（白先生）** — **🏅 敲键成就徽章墙 (`KCS-KEY-BADGES`)**、**🍅 猫咪番茄钟 (`KCS-TOMATO-CLOCK`)**、**🐟 摸鱼倒计时 (`KCS-SLACK-COUNTDOWN`)**、**🧳 猫猫旅行记 (`KCS-TRAVEL-CAT`)**、**🫀 猫猫数值面板 (`KCS-CAT-VITALS`)**、**🏰 猫猫守家·单词炮塔 (`KCS-WORD-TOWER`)**、**🐾 撸猫抽签 (`KCS-LUCKY-PAW`)**（[CNB PR #1](https://cnb.cool/kurocat/KuroCat-Skills/-/pulls/1) · [CNB PR #38](https://cnb.cool/kurocat/KuroCat-Skills/-/pulls/38)）
 - **YuS.** — **🥤 喝水久坐提醒 (`KCS-HYDRATE`)**（[CNB Issue #7](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/7)）
 - **[@nix18](https://github.com/nix18)（NanamiAshimato / 康宇佳）** — **🎯 星轨弹珠台 2.0 (`KCS-STARLIGHT-PINBALL`)**、**🏝️ 浮空筑梦岛 (`KCS-SKYWEAVE-ISLES`)**（[#6](https://github.com/qianyiai/KuroCat-Skills/pull/6) · [#9](https://github.com/qianyiai/KuroCat-Skills/pull/9) · [#17](https://github.com/qianyiai/KuroCat-Skills/pull/17)）
 - **[@creamJelly](https://github.com/creamJelly)** — **🔮 猫咪占卜 (`KCS-CAT-DIVINATION`)**、**✊ 猫猫猜拳 (`KCS-CAT-RPS`)**（[#4](https://github.com/qianyiai/KuroCat-Skills/pull/4) · [#5](https://github.com/qianyiai/KuroCat-Skills/pull/5)）
-- **[@IIIDreamer](https://github.com/IIIDreamer)（Big Cat Meow）** — **🃏 猫猫抽卡 (`KCS-CAT-GACHA`)**（[#7](https://github.com/qianyiai/KuroCat-Skills/pull/7)）
+- **[@IIIDreamer](https://github.com/IIIDreamer)（Big Cat Meow）** — **🃏 猫猫抽卡 (`KCS-CAT-GACHA`)**（[#7](https://github.com/qianyiai/KuroCat-Skills/pull/7) · [#49](https://github.com/qianyiai/KuroCat-Skills/pull/49)）
 - **[@6htymnkz78-del](https://github.com/6htymnkz78-del)（lex）** — **🪵 小猫敲木鱼 (`KCS-WOODEN-FISH`)**（[#8](https://github.com/qianyiai/KuroCat-Skills/pull/8) · [#21](https://github.com/qianyiai/KuroCat-Skills/pull/21)）
 - **[@THEHSY1](https://github.com/THEHSY1)（Thehsy）** — **🏎️ 猫眯赛车 (`KCS-CAT-RACING`)**（[#12](https://github.com/qianyiai/KuroCat-Skills/pull/12) · [#20](https://github.com/qianyiai/KuroCat-Skills/pull/20)）
 - **[@zhuaibai](https://github.com/zhuaibai)（小白）** — **🎄 猫咪圣诞树 (`KCS-CAT-XMAS-TREE`)**（[#15](https://github.com/qianyiai/KuroCat-Skills/pull/15) · [#25](https://github.com/qianyiai/KuroCat-Skills/pull/25)）
 - **[@weisss](https://github.com/weisss)（栗子）** — **💵 猫猫工资条 (`KCS-PAY-TICKER`)**（[#16](https://github.com/qianyiai/KuroCat-Skills/pull/16)）
-- **[@mawenshui](https://github.com/mawenshui)（温小水）** — **⚡ 实时手速仪表盘 (`KCS-LIVE-SPEED`)**、**🪪 喵格鉴定 (`KCS-CAT-PROFILE`)**（[#18](https://github.com/qianyiai/KuroCat-Skills/pull/18) · [#19](https://github.com/qianyiai/KuroCat-Skills/pull/19)）
+- **[@mawenshui](https://github.com/mawenshui)（温小水）** — **⚡ 实时手速仪表盘 (`KCS-LIVE-SPEED`)**、**🪪 喵格鉴定 (`KCS-CAT-PROFILE`)**（[#18](https://github.com/qianyiai/KuroCat-Skills/pull/18) · [#19](https://github.com/qianyiai/KuroCat-Skills/pull/19) · [#23](https://github.com/qianyiai/KuroCat-Skills/pull/23)）
 - **缥缈** — **🐤 猫咪抓鸭子 (`KCS-CATCH-DUCK`)**、**🦆 抓鸭子抓几只 (`KCS-DUCK-ASK`)**（[CNB PR #8](https://cnb.cool/kurocat/KuroCat-Skills/-/pulls/8) · [CNB PR #10](https://cnb.cool/kurocat/KuroCat-Skills/-/pulls/10)）
 - **MM** — **🏋️ 猫猫健身房 (`KCS-CAT-GYM`)**（[CNB PR #23](https://cnb.cool/kurocat/KuroCat-Skills/-/pulls/23)）
 - **佳佳** — **🐭 码字抓鼠 (`KCS-TYPING-MOUSE`)**（[CNB PR #24](https://cnb.cool/kurocat/KuroCat-Skills/-/pulls/24)）
@@ -168,7 +168,7 @@
 - **不喝百事** — **🧻 摸鱼bot · 带薪马桶 (`KCS-TOILET-SLACK`)**（[CNB PR #41](https://cnb.cool/kurocat/KuroCat-Skills/-/pulls/41)）
 - **鸽鸽（淡淡思念）** — **🍲 猫猫小厨神 (`KCS-CAT-COOK`)**（[CNB Issue #2](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/2)）
 - **长弓玄（zhy）** — **🌷 咪咪菜园 (`KCS-MIMI-GARDEN`)**（[CNB Issue #4](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/4)）
-- **IOoOI（杨鑫滨）** — **🌾 猫咪种田 (`KCS-CAT-FARM`)**（[CNB Issue #5](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/5) / [#114](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/114)）
+- **IOoOI（杨鑫滨）** — **🌾 猫咪种田 (`KCS-CAT-FARM`)**（[CNB Issue #5](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/5) · [#114](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/114) · [#118](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/118)）
 - **你好** — **🎋 上上签 (`KCS-LUCK-DRAW`)**（[CNB Issue #11](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/11)）
 - **Loran** — **⚔️ 猫猫同频远征 (`KCS-IDLE-CAT-QUEST`)**（[CNB Issue #15](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/15)）
 - **桃桃（黑白之花）** — **🐟 猫鱼池塘 (`KCS-FISH-POND`)**（[CNB Issue #16](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/16)）
@@ -188,5 +188,6 @@
 - **鹿台阁（Tohru）** — **♟️ 双猫象棋 (`KCS-DUAL-XIANGQI`)**（[CNB Issue #75](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/75)）
 - **派小星** — **♔ 双猫国际象棋 (`KCS-DUAL-CHESS`)**（[CNB PR #84](https://cnb.cool/kurocat/KuroCat-Skills/-/pulls/84) · [CNB Issue #83](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/83)）
 - **电子芝士（ZekeLin）** — **🥐 喵语法语 (`KCS-MEOW-FRENCH`)**（[CNB Issue #99](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/99)）
-- **百里** — **🦁 双猫斗兽棋 (`KCS-DUAL-JUNGLE`)**（[CNB Issue #93](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/93) · [CNB Issue #108](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/108)）
+- **百里** — **🦁 双猫斗兽棋 (`KCS-DUAL-JUNGLE`)**（[CNB Issue #93](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/93) · [CNB Issue #108](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/108) · [CNB Issue #120](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/120)）
 - **书香** — **✈️ 奶油云岛飞行棋 (`KCS-CREAM-FLIGHT`)**（[CNB Issue #109](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/109)）
+- **[@YuanXia119](https://github.com/YuanXia119)（YuanXia）** — **⚫ 双猫五子棋 (`KCS-DUAL-GOMOKU`)**（[#35](https://github.com/qianyiai/KuroCat-Skills/pull/35)）
