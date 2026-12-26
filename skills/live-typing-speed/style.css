@@ -1,6 +1,7 @@
 /* 实时手速仪表盘 KCS-LIVE-SPEED · 浅色奶油卡片风 */
 
 :root {
+  color-scheme: light;
   --bg: #f6f1e7;
   --card: #fffdf8;
   --card-border: #efe6d6;
@@ -15,6 +16,22 @@
   --tier-4: #8b5cf6;
   --shadow: 0 10px 30px rgba(120, 100, 70, 0.12);
   --radius: 18px;
+  --panel: #faf5ea;
+  --pill: #f3ede2;
+}
+
+/* 深色主题：暖夜配色，与奶油色系同源 */
+body[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #171512;
+  --card: #211e1a;
+  --card-border: #38322a;
+  --ink: #ece7de;
+  --ink-soft: #b8af9f;
+  --ink-faint: #837a6a;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --panel: #2a2620;
+  --pill: #2e2a23;
 }
 
 * {
@@ -102,7 +119,7 @@ body {
 }
 
 .status-pill.connecting {
-  background: #f3ede2;
+  background: var(--pill);
   color: var(--ink-faint);
 }
 
@@ -148,7 +165,7 @@ body {
   justify-content: center;
   font-size: 52px;
   border-radius: 50%;
-  background: linear-gradient(160deg, #fdf3e0, #f6e8cf);
+  background: linear-gradient(160deg, var(--panel), var(--card));
 }
 
 .cat-refresh {
@@ -244,7 +261,7 @@ body {
 }
 
 .chip {
-  background: #faf5ea;
+  background: var(--panel);
   border: 1px solid var(--card-border);
   border-radius: 12px;
   padding: 8px 10px;
@@ -252,6 +269,8 @@ body {
   flex-direction: column;
   gap: 2px;
   align-items: center;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .chip-label {
@@ -268,7 +287,7 @@ body {
 /* ---------- 火花线 ---------- */
 
 .spark-card {
-  background: #faf5ea;
+  background: var(--panel);
   border: 1px solid var(--card-border);
   border-radius: 12px;
   padding: 10px 12px 6px;
@@ -299,12 +318,12 @@ body {
 
 .stat-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
 }
 
 .stat {
-  background: #faf5ea;
+  background: var(--panel);
   border: 1px solid var(--card-border);
   border-radius: 12px;
   padding: 8px 6px;
@@ -312,18 +331,24 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 2px;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .stat-label {
   font-size: 11px;
   color: var(--ink-faint);
   white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .stat-value {
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .stat-value.accent {
@@ -403,12 +428,14 @@ body {
 .footer-row {
   display: flex;
   justify-content: center;
+  align-items: center;
+  gap: 12px;
 }
 
 .privacy-pill {
   font-size: 11px;
   color: var(--ink-faint);
-  background: #f3ede2;
+  background: var(--pill);
   border-radius: 999px;
   padding: 4px 12px;
 }
@@ -431,4 +458,198 @@ body {
 
 .hidden {
   display: none !important;
+}
+
+
+/* ---------- 主题切换点 ---------- */
+
+.theme-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+}
+
+.theme-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--card-border);
+  cursor: pointer;
+  padding: 0;
+}
+
+.theme-dot[data-theme-pick="light"] {
+  background: linear-gradient(135deg, #fffdf8 50%, #f2a541 50%);
+}
+
+.theme-dot[data-theme-pick="dark"] {
+  background: linear-gradient(135deg, #fffdf8 50%, #211e1a 50%);
+}
+
+.theme-dot[data-theme-pick="system"] {
+  background: linear-gradient(90deg, #fffdf8 50%, #211e1a 50%);
+}
+
+.theme-dot.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(242, 165, 65, 0.25);
+}
+
+/* 深色下的控件适配 */
+body[data-theme="dark"] .secondary-btn {
+  background: var(--panel);
+}
+
+body[data-theme="dark"] .cat-refresh {
+  background: var(--panel);
+}
+
+/* ---------- 多周期统计 ---------- */
+
+.stats-card {
+  background: var(--panel);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 10px 12px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stats-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.stats-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.seg-tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  padding: 3px;
+}
+
+.seg {
+  border: none;
+  background: transparent;
+  color: var(--ink-faint);
+  font-size: 12px;
+  font-weight: 700;
+  font-family: inherit;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.seg.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.stats-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.stats-metrics .chip {
+  background: var(--card);
+  padding: 6px 4px;
+}
+
+.stats-metrics .chip-value {
+  font-size: 14px;
+}
+
+#stats-canvas {
+  width: 100%;
+  height: 88px;
+  display: block;
+}
+
+/* ---------- 主导航：实时 / 统计 ---------- */
+
+.main-tabs {
+  align-self: center;
+}
+
+.main-tabs .seg {
+  padding: 5px 18px;
+  font-size: 13px;
+}
+
+/* 分页显隐：data-tab 由 skill.js 维护 */
+body[data-tab="live"] .tab-stats { display: none !important; }
+body[data-tab="stats"] .tab-live { display: none !important; }
+
+/* ---------- 工作时间设置 ---------- */
+
+.settings-card {
+  background: var(--panel);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.settings-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.work-switch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.work-switch input {
+  accent-color: var(--accent);
+}
+
+.time-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.time-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+
+.time-grid input {
+  border: 1px solid var(--card-border);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 4px 6px;
+  font-size: 13px;
+  font-family: inherit;
+  width: 100%;
+}
+
+.settings-note {
+  font-size: 11px;
+  color: var(--ink-faint);
 }

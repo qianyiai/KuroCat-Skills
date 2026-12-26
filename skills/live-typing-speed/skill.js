@@ -52,7 +52,17 @@
       k10: '近 10 秒',
       k60: '近 60 秒',
       active: '连续活跃',
+      idle: '今日空闲',
       mins: '分钟',
+      minsShort: '分',
+      stats: '统计',
+      tabDay: '今日', tabWeek: '本周', tabMonth: '本月', tabYear: '今年',
+      sActive: '活跃天数', sPeak: '峰值', sAvg: '平均峰值', sIdle: '累计空闲',
+      days: '天', avgOf: '均值',
+      tabMainLive: '实时', tabMainStats: '统计',
+      cfgTitle: '空闲计时规则', workOn: '仅工作时间计空闲',
+      lblWs: '工作开始', lblWe: '工作结束', lblBs: '午休开始', lblBe: '午休结束',
+      cfgNote: '关闭后全天计入空闲；工作 / 午休时间只影响空闲统计，不影响手速。',
       peak: '今日峰值',
       best: '历史峰值',
       keys: '今日按键',
@@ -64,6 +74,7 @@
       copied: '已复制战绩卡到剪贴板',
       saved: '已保存 PNG 战绩卡',
       fail: '导出失败，请重试',
+      needHost: '未连接宿主：请在 KuroCat 桌宠中打开本技能',
       offline: '未连接宿主',
       live: '手速监测中',
       dozing: '打盹中 😴',
@@ -87,7 +98,17 @@
       k10: 'Last 10s',
       k60: 'Last 60s',
       active: 'Active for',
+      idle: 'Idle Today',
       mins: 'min',
+      minsShort: 'm',
+      stats: 'Stats',
+      tabDay: 'Today', tabWeek: 'Week', tabMonth: 'Month', tabYear: 'Year',
+      sActive: 'Active Days', sPeak: 'Peak', sAvg: 'Avg Peak', sIdle: 'Idle Total',
+      days: 'd', avgOf: 'avg',
+      tabMainLive: 'Live', tabMainStats: 'Stats',
+      cfgTitle: 'Idle Counting Rule', workOn: 'Count idle in work hours only',
+      lblWs: 'Work start', lblWe: 'Work end', lblBs: 'Break start', lblBe: 'Break end',
+      cfgNote: 'When off, idle counts all day. Work / break times only affect idle stats, not speed.',
       peak: "Today's Peak",
       best: 'All-time Peak',
       keys: 'Keys Today',
@@ -99,6 +120,7 @@
       copied: 'Speed card copied to clipboard',
       saved: 'Speed card saved as PNG',
       fail: 'Export failed, please retry',
+      needHost: 'Host not connected: open this skill inside KuroCat',
       offline: 'Host not connected',
       live: 'Monitoring',
       dozing: 'Dozing 😴',
@@ -134,7 +156,7 @@
     peakToday: 0,
     peakDate: '',
     best: { cpm: 0, date: '' },
-    today: { totalKeys: 0, totalClicks: 0 },
+    today: { totalKeys: 0, totalClicks: 0, idleSecs: 0 },
     samples: [],
     needle: 0,            // 表盘指针当前角度对应的平滑值
     dockOn: true,
@@ -145,10 +167,75 @@
     lastWakeReactAt: 0,
     tickCount: 0,
     bookDirty: false,
-    quoteIdx: 0
+    quoteIdx: 0,
+    theme: 'system',
+    statsTab: 'day',
+    mainTab: 'live',
+    cfg: { workOn: true, ws: '09:00', we: '17:30', bs: '11:30', be: '13:30' }
   };
 
-  var book = { v: 1, days: {}, best: { cpm: 0, date: '' }, dockOn: true };
+  // 账本 v2：days 每天存 { p: 峰值CPM, i: 空闲秒数 }；v1 的纯数字按 { p: 值, i: 0 } 兼容迁移
+  var book = { v: 2, days: {}, best: { cpm: 0, date: '' }, dockOn: true, theme: 'system',
+    cfg: { workOn: true, ws: '09:00', we: '17:30', bs: '11:30', be: '13:30' } };
+
+  // Canvas 配色（表盘轨道 / 刻度 / 指针 / 火花线基线）；导出卡恒用浅色
+  var INK = {
+    light: { track: '#efe6d6', tick: '#cfc4b0', needle: '#3b3b46', sparkBase: '#e8dfcf', label: '#3b3b46', muted: '#a49b8d', barEmpty: 'rgba(207, 196, 176, 0.35)' },
+    dark: { track: '#3a352e', tick: '#57503f', needle: '#ece7de', sparkBase: '#3a352e', label: '#ece7de', muted: '#837a6a', barEmpty: 'rgba(87, 80, 63, 0.5)' }
+  };
+
+  /* ================= 主题 ================= */
+
+  function effectiveTheme() {
+    var th = state.theme;
+    if (th !== 'light' && th !== 'dark') {
+      th = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    }
+    return th;
+  }
+
+  function applyTheme() {
+    document.body.setAttribute('data-theme', effectiveTheme());
+    var dots = document.querySelectorAll('.theme-dot');
+    for (var i = 0; i < dots.length; i++) {
+      dots[i].classList.toggle('active', dots[i].getAttribute('data-theme-pick') === state.theme);
+    }
+  }
+
+  /* ================= 工作时间判定 ================= */
+
+  // 'HH:MM' -> 当日分钟数；非法输入返回 -1
+  function hmToMin(s) {
+    var m = /^(\d{1,2}):(\d{2})$/.exec(String(s || ''));
+    if (!m) return -1;
+    var v = Number(m[1]) * 60 + Number(m[2]);
+    return v >= 0 && v <= 1440 ? v : -1;
+  }
+
+  // 当前时刻是否属于「工作时间内且不在午休」；关闭开关则视为全天（不影响手速，仅约束空闲计时）
+  function inWorkTime(now) {
+    if (!state.cfg.workOn) return true;
+    var d = now || new Date();
+    var cur = d.getHours() * 60 + d.getMinutes();
+    var ws = hmToMin(state.cfg.ws);
+    var we = hmToMin(state.cfg.we);
+    var bs = hmToMin(state.cfg.bs);
+    var be = hmToMin(state.cfg.be);
+    if (ws < 0 || we < 0 || ws >= we) return true; // 工作时段无效则不限制
+    if (cur < ws || cur >= we) return false;
+    if (bs >= 0 && be >= 0 && bs < be && cur >= bs && cur < be) return false; // 午休扣除
+    return true;
+  }
+
+  function syncCfgInputs() {
+    var chk = $('chk-work-on');
+    if (chk) chk.checked = !!state.cfg.workOn;
+    var map = { ws: 'inp-ws', we: 'inp-we', bs: 'inp-bs', be: 'inp-be' };
+    for (var k in map) {
+      var el = $(map[k]);
+      if (el) el.value = state.cfg[k];
+    }
+  }
 
   /* ================= 工具函数 ================= */
 
@@ -172,6 +259,14 @@
     var m = Math.floor(secs / 60);
     if (m < 60) return m + ' ' + t('mins');
     return Math.floor(m / 60) + ' h ' + (m % 60) + ' ' + t('mins');
+  }
+
+  // 紧凑格式：五列统计格内使用（不足 1 分钟按秒显示，如 45 s / 2h35）
+  function fmtShort(secs) {
+    if (secs < 60) return Math.floor(secs) + ' s';
+    var m = Math.floor(secs / 60);
+    if (m < 60) return m + ' ' + t('minsShort');
+    return Math.floor(m / 60) + 'h' + (m % 60);
   }
 
   function tierOf(cpm) {
@@ -211,24 +306,64 @@
     if (!k || !k.storage) return Promise.resolve();
     return k.storage.get(BOOK_KEY).then(function (data) {
       if (data && typeof data === 'object') {
+        var days = {};
+        if (data.days && typeof data.days === 'object') {
+          for (var key in data.days) {
+            var v = data.days[key];
+            if (typeof v === 'number') {
+              days[key] = { p: v, i: 0 }; // v1 纯数字旧格式
+            } else if (v && typeof v === 'object') {
+              days[key] = { p: Number(v.p) || 0, i: Number(v.i) || 0 };
+            }
+          }
+        }
         book = {
-          v: 1,
-          days: (data.days && typeof data.days === 'object') ? data.days : {},
+          v: 2,
+          days: days,
           best: (data.best && typeof data.best.cpm === 'number') ? data.best : { cpm: 0, date: '' },
-          dockOn: data.dockOn !== false
+          dockOn: data.dockOn !== false,
+          theme: (data.theme === 'light' || data.theme === 'dark' || data.theme === 'system') ? data.theme : 'system',
+          cfg: normalizeCfg(data.cfg)
         };
       }
       state.dockOn = book.dockOn;
+      state.theme = book.theme || 'system';
+      state.cfg = book.cfg || normalizeCfg(null);
       state.best = book.best;
       state.peakDate = todayStr();
-      state.peakToday = Number(book.days[state.peakDate]) || 0;
+      var entry = ensureDay(state.peakDate);
+      state.peakToday = entry.p;
+      state.today.idleSecs = entry.i;
       syncDockBtn();
     }).catch(function () {});
+  }
+
+  // 取当日账本条目，不存在则初始化
+  function ensureDay(date) {
+    if (!book.days[date] || typeof book.days[date] !== 'object') {
+      book.days[date] = { p: 0, i: 0 };
+    }
+    return book.days[date];
+  }
+
+  // 工时配置规范化：非法值回落默认
+  function normalizeCfg(raw) {
+    var def = { workOn: true, ws: '09:00', we: '17:30', bs: '11:30', be: '13:30' };
+    if (!raw || typeof raw !== 'object') return def;
+    var isTime = function (s) { return /^([01]?\d|2[0-3]):[0-5]\d$/.test(String(s || '')); };
+    return {
+      workOn: raw.workOn !== false,
+      ws: isTime(raw.ws) ? raw.ws : def.ws,
+      we: isTime(raw.we) ? raw.we : def.we,
+      bs: isTime(raw.bs) ? raw.bs : def.bs,
+      be: isTime(raw.be) ? raw.be : def.be
+    };
   }
 
   function saveBook() {
     var k = api();
     if (!k || !k.storage) return;
+    state.bookDirty = false;
     book.dockOn = state.dockOn;
     book.best = state.best;
     k.storage.set(BOOK_KEY, book).then(function () {}).catch(function () {});
@@ -273,7 +408,8 @@
   // 在指定上下文绘制弧形表盘（窗口与导出卡共用）
   // 角度约定：160°（左下）经 270°（正上方）扫到 380°≡20°（右下），
   // 开口留在底部，数字读数放在开口区内，指针全程不经过文字。
-  function drawGauge(ctx, cx, cy, r, value, color, lineWidth) {
+  function drawGauge(ctx, cx, cy, r, value, color, lineWidth, ink) {
+    ink = ink || INK.light;
     var start = Math.PI * (160 / 180);
     var sweep = Math.PI * (220 / 180);
     var frac = Math.max(0, Math.min(1, value / GAUGE_MAX));
@@ -281,7 +417,7 @@
     // 底轨
     ctx.beginPath();
     ctx.arc(cx, cy, r, start, start + sweep, false);
-    ctx.strokeStyle = '#efe6d6';
+    ctx.strokeStyle = ink.track;
     ctx.lineWidth = lineWidth;
     ctx.lineCap = 'round';
     ctx.stroke();
@@ -297,7 +433,7 @@
 
     // 刻度
     ctx.lineWidth = Math.max(1.5, lineWidth * 0.12);
-    ctx.strokeStyle = '#cfc4b0';
+    ctx.strokeStyle = ink.tick;
     for (var i = 0; i <= 12; i++) {
       var ang = start + sweep * (i / 12);
       var inner = r - lineWidth * 0.85;
@@ -314,7 +450,7 @@
     ctx.beginPath();
     ctx.moveTo(cx, cy);
     ctx.lineTo(cx + Math.cos(needleAng) * (r - lineWidth * 1.6), cy + Math.sin(needleAng) * (r - lineWidth * 1.6));
-    ctx.strokeStyle = '#3b3b46';
+    ctx.strokeStyle = ink.needle;
     ctx.lineWidth = Math.max(2.5, lineWidth * 0.2);
     ctx.lineCap = 'round';
     ctx.stroke();
@@ -327,8 +463,16 @@
     ctx.stroke();
   }
 
+  var gaugeRafId = 0;
+
+  function scheduleGaugeFrame() {
+    if (gaugeRafId || !gaugeCtx || state.mainTab !== 'live' || document.hidden) return;
+    gaugeRafId = requestAnimationFrame(renderGaugeFrame);
+  }
+
   function renderGaugeFrame() {
-    if (!gaugeCtx) return;
+    gaugeRafId = 0;
+    if (!gaugeCtx || state.mainTab !== 'live' || document.hidden) return;
     // 指针缓动逼近目标读数
     var diff = state.cpm - state.needle;
     if (Math.abs(diff) < 0.3) state.needle = state.cpm;
@@ -337,8 +481,8 @@
     var tier = tierOf(Math.round(state.needle));
     gaugeCtx.clearRect(0, 0, GAUGE_W, GAUGE_H);
     // 轴心压低：指针活动区在轴心上方，数字读数位于轴心下方，互不重叠
-    drawGauge(gaugeCtx, GAUGE_W / 2, GAUGE_H * 0.76, GAUGE_W * 0.36, state.needle, tier.color, 16);
-    requestAnimationFrame(renderGaugeFrame);
+    drawGauge(gaugeCtx, GAUGE_W / 2, GAUGE_H * 0.76, GAUGE_W * 0.36, state.needle, tier.color, 16, INK[effectiveTheme()]);
+    scheduleGaugeFrame();
   }
 
   /* ================= 火花线 ================= */
@@ -362,7 +506,7 @@
     ctx.clearRect(0, 0, cssW, cssH);
 
     // 分隔基线
-    ctx.strokeStyle = '#e8dfcf';
+    ctx.strokeStyle = INK[effectiveTheme()].sparkBase;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(pad, cssH - pad);
@@ -406,33 +550,161 @@
     ctx.fill();
   }
 
+  /* ================= 多周期统计 ================= */
+
+  function dateKey(d) {
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+
+  // 各周期起点：今日 / 本周（周一起）/ 本月 / 今年
+  function periodStart(tab) {
+    var now = new Date();
+    now.setHours(0, 0, 0, 0);
+    if (tab === 'week') {
+      var wd = (now.getDay() + 6) % 7; // 周一为 0
+      now.setDate(now.getDate() - wd);
+    } else if (tab === 'month') {
+      now.setDate(1);
+    } else if (tab === 'year') {
+      now.setMonth(0, 1);
+    }
+    return now;
+  }
+
+
+  function renderStats() {
+    var tab = state.statsTab;
+    var start = periodStart(tab);
+    var today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    var activeDays = 0, peak = 0, peakDate = '', peakSum = 0, peakDays = 0, idleSum = 0;
+    var bars = [];
+    for (var d = new Date(start); d <= today; d.setDate(d.getDate() + 1)) {
+      var key = dateKey(d);
+      var e = book.days[key];
+      var p = e ? e.p : 0;
+      if (p > 0) {
+        activeDays++;
+        peakSum += p;
+        peakDays++;
+        if (p > peak) { peak = p; peakDate = key; }
+      }
+      idleSum += e ? e.i : 0;
+      bars.push({ key: key, peak: p, isToday: key === state.peakDate });
+    }
+
+    setText('val-s-active', activeDays + ' ' + t('days'));
+    setText('val-s-peak', peak > 0 ? String(peak) : '-');
+    setText('val-s-avg', peakDays > 0 ? String(Math.round(peakSum / peakDays)) : '-');
+    setText('val-s-idle', fmtShort(idleSum));
+
+    drawStatsChart(bars);
+  }
+
+  function drawStatsChart(bars) {
+    var cv = $('stats-canvas');
+    if (!cv || !bars.length) return;
+    var cssW = cv.clientWidth || 440;
+    var cssH = 88;
+    var ctx = setupCanvas(cv, cssW, cssH);
+    var ink = INK[effectiveTheme()];
+    ctx.clearRect(0, 0, cssW, cssH);
+
+    var scale = Math.max(60, state.best.cpm);
+    var maxPeak = 0;
+    for (var b = 0; b < bars.length; b++) maxPeak = Math.max(maxPeak, bars[b].peak);
+    scale = Math.max(scale, maxPeak);
+
+    var padB = 14;
+    var plotH = cssH - padB - 2;
+    var n = bars.length;
+    var slot = cssW / n;
+    var barW = Math.max(1, Math.min(18, slot * 0.62));
+
+    for (var i = 0; i < n; i++) {
+      var bar = bars[i];
+      var x = slot * i + (slot - barW) / 2;
+      var h = bar.peak > 0 ? Math.max(2, (plotH * bar.peak) / scale) : 0;
+      if (h > 0) {
+        ctx.fillStyle = tierOf(bar.peak).color;
+        if (bar.isToday && n > 1) {
+          ctx.globalAlpha = 1;
+        } else if (bar.isToday) {
+          ctx.globalAlpha = 1;
+        }
+        ctx.beginPath();
+        if (ctx.roundRect) { ctx.roundRect(x, cssH - padB - h, barW, h, Math.min(3, barW / 2)); }
+        else { ctx.rect(x, cssH - padB - h, barW, h); }
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      } else {
+        ctx.fillStyle = ink.barEmpty;
+        ctx.fillRect(x, cssH - padB - 2, barW, 2);
+      }
+    }
+
+    // 基线与首尾日期标签
+    ctx.strokeStyle = ink.sparkBase;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, cssH - padB + 0.5);
+    ctx.lineTo(cssW, cssH - padB + 0.5);
+    ctx.stroke();
+
+    ctx.fillStyle = ink.muted;
+    ctx.font = '10px "Segoe UI", "Microsoft YaHei", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(bars[0].key.slice(5), 0, cssH - 2);
+    if (n > 1) {
+      ctx.textAlign = 'right';
+      ctx.fillText(bars[n - 1].key.slice(5), cssW, cssH - 2);
+    }
+  }
+
   /* ================= 实时数据循环 ================= */
 
   function applyLive(ls) {
-    // 跨天自动重置今日峰值
+    // 跨天自动重置今日峰值与空闲累计
     var today = todayStr();
     if (today !== state.peakDate) {
       state.peakDate = today;
-      state.peakToday = Number(book.days[today]) || 0;
-      state.today = { totalKeys: 0, totalClicks: 0 };
+      var fresh = ensureDay(today);
+      state.peakToday = fresh.p;
+      state.today = { totalKeys: 0, totalClicks: 0, idleSecs: fresh.i };
       refreshToday();
       pruneBook();
       markBookDirty();
     }
 
-    state.cpm = Math.max(0, Math.round(Number(ls && ls.cpm) || 0));
-    state.keys10 = Math.max(0, Math.round(Number(ls && ls.keysLast10s) || 0));
+    var keys10 = Math.max(0, Math.round(Number(ls && ls.keysLast10s) || 0));
+    state.keys10 = keys10;
     state.keys60 = Math.max(0, Math.round(Number(ls && ls.keysLast60s) || 0));
     state.activeSecs = Math.max(0, Number(ls && ls.activeSessionSecs) || 0);
     state.idleSecs = Math.max(0, Number(ls && ls.idleSecs) || 0);
 
+    // 有效手速：用近 10 秒键数折算每分钟（× 6），窗口短、无长尾；
+    // 近 10 秒没有任何键入则立即归零，过滤掉宿主长窗口均值带来的「虚假缓慢下降」
+    var cpm10 = keys10 * 6;
+    state.cpm = keys10 > 0 ? cpm10 : 0;
+
+    // 今日空闲时长累计：近 10 秒无键入即记 1 秒空闲；
+    // 若启用工作时间规则，则仅在工作时段内（扣除午休）计时
+    var entry = ensureDay(today);
+    if (keys10 <= 0 && inWorkTime() && entry.i < 86400) {
+      entry.i += 1;
+      state.today.idleSecs = entry.i;
+      markBookDirty();
+    }
+
     pushSample(state.cpm);
-    updatePeaks(state.cpm);
+    updatePeaks(cpm10);
     updateMood();
     renderLive();
     renderSpark();
 
     if (state.tickCount % 2 === 0) syncDock();
+    if (state.tickCount % 30 === 5) renderStats();
   }
 
   function tick() {
@@ -450,7 +722,7 @@
     if (cpm <= state.peakToday) return;
     var prevBest = state.best.cpm;
     state.peakToday = cpm;
-    book.days[state.peakDate] = cpm;
+    ensureDay(state.peakDate).p = cpm;
     markBookDirty();
     var isAllTime = cpm > prevBest;
     if (isAllTime) {
@@ -629,6 +901,7 @@
     setText('val-k10', String(state.keys10));
     setText('val-k60', String(state.keys60));
     setText('val-active', fmtDuration(state.activeSecs));
+    setText('val-idle', fmtShort(state.today.idleSecs));
     setText('spark-now', state.cpm > 0 ? state.cpm + ' ' + t('unitShort') : '');
 
     var tier = tierOf(state.cpm);
@@ -702,29 +975,31 @@
         ctx.fillText('🐱', W / 2, catBoxY + catBoxH * 0.72);
       }
 
-      // 表盘
-      drawGauge(ctx, W / 2, 990, 220, state.peakToday, tier.color, 30);
+      // 表盘：导出卡恒用浅色配色，保证分享图观感一致
+      drawGauge(ctx, W / 2, 950, 200, state.peakToday, tier.color, 30, INK.light);
 
-      // 峰值大数字
+      // 峰值大数字：位于轴心下方开口区，与轴心底保持足够间距
       ctx.textAlign = 'center';
       ctx.fillStyle = tier.color;
-      ctx.font = '800 150px "Segoe UI", "Microsoft YaHei", sans-serif';
-      ctx.fillText(String(state.peakToday), W / 2, 1065);
+      ctx.font = '800 140px "Segoe UI", "Microsoft YaHei", sans-serif';
+      ctx.fillText(String(state.peakToday), W / 2, 1160);
       ctx.fillStyle = '#a49b8d';
       ctx.font = '34px "Segoe UI", "Microsoft YaHei", sans-serif';
-      ctx.fillText(t('cardPeak') + ' · ' + t('unit'), W / 2, 1120);
+      ctx.fillText(t('cardPeak') + ' · ' + t('unit'), W / 2, 1215);
 
-      // 三格统计
+      // 四格统计
       var stats = [
         { label: t('keys'), val: fmt(state.today.totalKeys) },
         { label: t('clicks'), val: fmt(state.today.totalClicks) },
-        { label: t('cardActive'), val: fmtDuration(state.activeSecs) }
+        { label: t('cardActive'), val: fmtDuration(state.activeSecs) },
+        { label: t('idle'), val: fmtDuration(state.today.idleSecs) }
       ];
-      var boxW = 300;
-      var gap = 30;
-      var totalW = boxW * 3 + gap * 2;
+      var boxW = 240;
+      var gap = 20;
+      var totalW = boxW * stats.length + gap * (stats.length - 1);
       var startX = (W - totalW) / 2;
-      var boxY = 1180;
+      var boxY = 1255;
+      var boxH = 130;
       for (var i = 0; i < stats.length; i++) {
         var x = startX + i * (boxW + gap);
         ctx.fillStyle = '#ffffff';
@@ -732,25 +1007,25 @@
         ctx.lineWidth = 2;
         if (ctx.roundRect) {
           ctx.beginPath();
-          ctx.roundRect(x, boxY, boxW, 150, 24);
+          ctx.roundRect(x, boxY, boxW, boxH, 24);
           ctx.fill();
           ctx.stroke();
         } else {
-          ctx.fillRect(x, boxY, boxW, 150);
-          ctx.strokeRect(x, boxY, boxW, 150);
+          ctx.fillRect(x, boxY, boxW, boxH);
+          ctx.strokeRect(x, boxY, boxW, boxH);
         }
         ctx.fillStyle = '#a49b8d';
         ctx.font = '26px "Segoe UI", "Microsoft YaHei", sans-serif';
-        ctx.fillText(stats[i].label, x + boxW / 2, boxY + 52);
+        ctx.fillText(stats[i].label, x + boxW / 2, boxY + 48);
         ctx.fillStyle = '#3b3b46';
-        ctx.font = 'bold 42px "Segoe UI", "Microsoft YaHei", sans-serif';
-        ctx.fillText(stats[i].val, x + boxW / 2, boxY + 110);
+        ctx.font = 'bold 40px "Segoe UI", "Microsoft YaHei", sans-serif';
+        ctx.fillText(stats[i].val, x + boxW / 2, boxY + 102);
       }
 
       // 页脚署名
       ctx.fillStyle = '#a49b8d';
       ctx.font = '26px "Segoe UI", "Microsoft YaHei", sans-serif';
-      ctx.fillText(t('cardFooter'), W / 2, H - 46);
+      ctx.fillText(t('cardFooter'), W / 2, H - 40);
 
       return cv.toDataURL('image/png');
     });
@@ -764,7 +1039,7 @@
 
   function doExport(mode) {
     var k = api();
-    if (!k || !k.image) { showToast(t('fail'), true); return; }
+    if (!k || !k.image) { showToast(t('needHost'), true); return; }
     buildCard().then(function (dataUrl) {
       var p = mode === 'copy'
         ? (typeof k.image.copyPng === 'function' ? k.image.copyPng(dataUrl) : null)
@@ -784,6 +1059,31 @@
     setText('lbl-k10', t('k10'));
     setText('lbl-k60', t('k60'));
     setText('lbl-active', t('active'));
+    setText('lbl-idle', t('idle'));
+    setText('stats-title', t('stats'));
+    setText('lbl-s-active', t('sActive'));
+    setText('lbl-s-peak', t('sPeak'));
+    setText('lbl-s-avg', t('sAvg'));
+    setText('lbl-s-idle', t('sIdle'));
+    var tabKeys = { day: 'tabDay', week: 'tabWeek', month: 'tabMonth', year: 'tabYear' };
+    var segs = document.querySelectorAll('.stats-card .seg');
+    for (var si = 0; si < segs.length; si++) {
+      var rk = segs[si].getAttribute('data-range');
+      if (tabKeys[rk]) segs[si].textContent = t(tabKeys[rk]);
+    }
+    var mainMap = { live: 'tabMainLive', stats: 'tabMainStats' };
+    var mains = document.querySelectorAll('.main-tabs .seg');
+    for (var mi = 0; mi < mains.length; mi++) {
+      var mk = mains[mi].getAttribute('data-maintab');
+      if (mainMap[mk]) mains[mi].textContent = t(mainMap[mk]);
+    }
+    setText('cfg-title', t('cfgTitle'));
+    setText('lbl-work-on', t('workOn'));
+    setText('lbl-ws', t('lblWs'));
+    setText('lbl-we', t('lblWe'));
+    setText('lbl-bs', t('lblBs'));
+    setText('lbl-be', t('lblBe'));
+    setText('cfg-note', t('cfgNote'));
     setText('lbl-peak', t('peak'));
     setText('lbl-best', t('best'));
     setText('lbl-keys', t('keys'));
@@ -828,6 +1128,90 @@
       state.quoteIdx = (state.quoteIdx + 1) % pool.length;
       quote.textContent = pool[state.quoteIdx];
     }, 120000);
+    // 统计周期切换（限定统计卡内，避免选到顶部主导航）
+    var segs = document.querySelectorAll('.stats-card .seg');
+    for (var j = 0; j < segs.length; j++) {
+      segs[j].addEventListener('click', function () {
+        var range = this.getAttribute('data-range');
+        if (range === state.statsTab) return;
+        state.statsTab = range;
+        for (var k = 0; k < segs.length; k++) {
+          segs[k].classList.toggle('active', segs[k] === this);
+        }
+        renderStats();
+      });
+    }
+    // 主导航：实时 / 统计
+    var mainTabs = document.querySelectorAll('.main-tabs .seg');
+    for (var m = 0; m < mainTabs.length; m++) {
+      mainTabs[m].addEventListener('click', function () {
+        var tab = this.getAttribute('data-maintab');
+        if (tab !== 'live' && tab !== 'stats') return;
+        state.mainTab = tab;
+        document.body.setAttribute('data-tab', tab);
+        for (var k = 0; k < mainTabs.length; k++) {
+          mainTabs[k].classList.toggle('active', mainTabs[k] === this);
+        }
+        if (tab === 'stats') {
+          if (gaugeRafId) { cancelAnimationFrame(gaugeRafId); gaugeRafId = 0; }
+          renderStats();
+        } else {
+          scheduleGaugeFrame();
+        }
+      });
+    }
+    // 工时设置：开关与四个时间输入
+    var chk = $('chk-work-on');
+    if (chk) {
+      chk.addEventListener('change', function () {
+        state.cfg.workOn = chk.checked;
+        book.cfg = state.cfg;
+        saveBook();
+      });
+    }
+    var timeMap = { 'inp-ws': 'ws', 'inp-we': 'we', 'inp-bs': 'bs', 'inp-be': 'be' };
+    for (var id in timeMap) {
+      (function (elId, key) {
+        var el = $(elId);
+        if (el) {
+          el.addEventListener('change', function () {
+            if (/^([01]?\d|2[0-3]):[0-5]\d$/.test(el.value)) {
+              state.cfg[key] = el.value;
+              book.cfg = state.cfg;
+              saveBook();
+            } else {
+              el.value = state.cfg[key]; // 非法输入回退
+            }
+          });
+        }
+      })(id, timeMap[id]);
+    }
+    // 主题切换点
+    var dots = document.querySelectorAll('.theme-dot');
+    for (var i = 0; i < dots.length; i++) {
+      dots[i].addEventListener('click', function () {
+        var pick = this.getAttribute('data-theme-pick');
+        if (pick !== 'light' && pick !== 'dark' && pick !== 'system') return;
+        state.theme = pick;
+        book.theme = pick;
+        saveBook();
+        applyTheme();
+        renderSpark();
+        renderStats();
+      });
+    }
+    // 关闭/隐藏前立即落盘，避免 10 秒周期内丢数据；恢复可见时重启表盘动画
+    window.addEventListener('pagehide', function () {
+      if (state.bookDirty) saveBook();
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        if (gaugeRafId) { cancelAnimationFrame(gaugeRafId); gaugeRafId = 0; }
+        if (state.bookDirty) saveBook();
+      } else {
+        scheduleGaugeFrame();
+      }
+    });
   }
 
   function bindHostEvents() {
@@ -853,9 +1237,20 @@
     for (var i = 0; i < SAMPLE_COUNT; i++) state.samples.push(0);
     state.peakDate = todayStr();
     bindUi();
+    applyTheme();
+    syncCfgInputs();
+    document.body.setAttribute('data-tab', state.mainTab);
+    // 跟随系统：系统深浅切换时实时响应
+    if (window.matchMedia) {
+      try {
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
+          if (state.theme === 'system') { applyTheme(); renderSpark(); renderStats(); }
+        });
+      } catch (e) { /* 旧内核不支持监听则忽略 */ }
+    }
     renderPeaks();
     renderSpark();
-    requestAnimationFrame(renderGaugeFrame);
+    scheduleGaugeFrame();
 
     var k = api();
     if (!k) {
@@ -877,9 +1272,12 @@
       })
       .then(function () {
         state.ready = true;
+        syncCfgInputs();
+        applyTheme(); // 持久化主题加载完成后再回显
         renderPeaks();
         refreshToday();
         refreshSnapshot();
+        renderStats();
         bindHostEvents();
         setInterval(tick, 1000);
         setInterval(saveBookTick, 10000);

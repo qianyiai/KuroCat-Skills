@@ -24,20 +24,26 @@
         </div>
       </header>
 
-      <!-- 表盘舞台 -->
-      <section class="gauge-stage">
+      <!-- 主导航：实时 / 统计 -->
+      <nav class="main-tabs seg-tabs" role="tablist">
+        <button type="button" class="seg active" data-maintab="live">实时</button>
+        <button type="button" class="seg" data-maintab="stats">统计</button>
+      </nav>
+
+      <!-- 表盘舞台（实时页） -->
+      <section class="gauge-stage tab-live">
         <canvas id="gauge-canvas"></canvas>
         <div class="gauge-readout">
           <span class="gauge-value" id="val-cpm">0</span>
           <span class="gauge-unit" id="val-unit">键 / 分</span>
         </div>
       </section>
-      <div class="tier-row">
+      <div class="tier-row tab-live">
         <div class="tier-chip tier-0" id="tier-chip">静卧中</div>
       </div>
 
-      <!-- 实时读数小卡 -->
-      <section class="chips-row">
+      <!-- 实时读数小卡（实时页） -->
+      <section class="chips-row tab-live">
         <div class="chip">
           <span class="chip-label" id="lbl-k10">近 10 秒</span>
           <span class="chip-value" id="val-k10">0</span>
@@ -52,8 +58,8 @@
         </div>
       </section>
 
-      <!-- 60 秒实时火花线 -->
-      <section class="spark-card">
+      <!-- 60 秒实时火花线（实时页） -->
+      <section class="spark-card tab-live">
         <div class="spark-head">
           <span id="spark-title">实时曲线 · 最近 60 秒</span>
           <span class="spark-now" id="spark-now"></span>
@@ -61,8 +67,46 @@
         <canvas id="spark-canvas"></canvas>
       </section>
 
-      <!-- 今日与历史战绩 -->
-      <section class="stat-grid">
+      <!-- 多周期统计（统计页） -->
+      <section class="stats-card tab-stats">
+        <div class="stats-head">
+          <span class="stats-title" id="stats-title">统计</span>
+          <div class="seg-tabs" role="tablist">
+            <button type="button" class="seg active" data-range="day">今日</button>
+            <button type="button" class="seg" data-range="week">本周</button>
+            <button type="button" class="seg" data-range="month">本月</button>
+            <button type="button" class="seg" data-range="year">今年</button>
+          </div>
+        </div>
+        <div class="stats-metrics">
+          <div class="chip"><span class="chip-label" id="lbl-s-active">活跃天数</span><span class="chip-value" id="val-s-active">-</span></div>
+          <div class="chip"><span class="chip-label" id="lbl-s-peak">峰值</span><span class="chip-value" id="val-s-peak">-</span></div>
+          <div class="chip"><span class="chip-label" id="lbl-s-avg">平均峰值</span><span class="chip-value" id="val-s-avg">-</span></div>
+          <div class="chip"><span class="chip-label" id="lbl-s-idle">累计空闲</span><span class="chip-value" id="val-s-idle">-</span></div>
+        </div>
+        <canvas id="stats-canvas"></canvas>
+      </section>
+
+      <!-- 工作时间设置（统计页） -->
+      <section class="settings-card tab-stats">
+        <div class="settings-head">
+          <span class="stats-title" id="cfg-title">空闲计时规则</span>
+          <label class="work-switch">
+            <input type="checkbox" id="chk-work-on" />
+            <span id="lbl-work-on">仅工作时间计空闲</span>
+          </label>
+        </div>
+        <div class="time-grid">
+          <label><span id="lbl-ws">工作开始</span><input type="time" id="inp-ws" value="09:00" /></label>
+          <label><span id="lbl-we">工作结束</span><input type="time" id="inp-we" value="17:30" /></label>
+          <label><span id="lbl-bs">午休开始</span><input type="time" id="inp-bs" value="11:30" /></label>
+          <label><span id="lbl-be">午休结束</span><input type="time" id="inp-be" value="13:30" /></label>
+        </div>
+        <div class="settings-note" id="cfg-note">关闭后全天计入空闲；工作 / 午休时间只影响空闲统计，不影响手速。</div>
+      </section>
+
+      <!-- 今日与历史战绩（统计页） -->
+      <section class="stat-grid tab-stats">
         <div class="stat">
           <span class="stat-label" id="lbl-peak">今日峰值</span>
           <span class="stat-value accent" id="val-peak">0</span>
@@ -79,9 +123,13 @@
           <span class="stat-label" id="lbl-clicks">今日点击</span>
           <span class="stat-value" id="val-clicks">0</span>
         </div>
+        <div class="stat">
+          <span class="stat-label" id="lbl-idle">今日空闲</span>
+          <span class="stat-value" id="val-idle">0 分</span>
+        </div>
       </section>
 
-      <footer class="quote-bar">
+      <footer class="quote-bar tab-live">
         <span id="quote-text">键盘越敲越热，猫咪越看越困。</span>
       </footer>
     </main>
@@ -101,6 +149,11 @@
       </div>
       <div class="footer-row">
         <span class="privacy-pill" id="privacy-pill">🔒 纯本地脱敏读数 · 零按键内容 · 零联网</span>
+        <div class="theme-dots" role="group" aria-label="主题">
+          <button type="button" class="theme-dot active" data-theme-pick="light" title="浅色主题"></button>
+          <button type="button" class="theme-dot" data-theme-pick="dark" title="深色主题"></button>
+          <button type="button" class="theme-dot" data-theme-pick="system" title="跟随系统"></button>
+        </div>
       </div>
       <div class="toast hidden" id="toast" role="status"></div>
     </section>
