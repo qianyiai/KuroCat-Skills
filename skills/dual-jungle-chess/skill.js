@@ -50,6 +50,7 @@
     sprites: {},
     stats: { w: 0, l: 0, d: 0 },
     sound: true,
+    level: 'normal',
     thinking: false,
     resultCounted: false,
     seq: 0,
@@ -263,9 +264,14 @@
       updateRecord();
     }).catch(noop);
     call('storage', 'get', STORE_PREFS).then(function (v) {
-      if (v && typeof v === 'object' && typeof v.sound === 'boolean') {
+      if (!v || typeof v !== 'object') return;
+      if (typeof v.sound === 'boolean') {
         S.sound = v.sound;
         updateSoundBtn();
+      }
+      if (v.level === 'easy' || v.level === 'normal' || v.level === 'hard') {
+        S.level = v.level;
+        updateLevelBtn();
       }
     }).catch(noop);
   }
@@ -275,7 +281,7 @@
   }
 
   function savePrefs() {
-    call('storage', 'set', STORE_PREFS, { sound: S.sound }).catch(noop);
+    call('storage', 'set', STORE_PREFS, { sound: S.sound, level: S.level }).catch(noop);
   }
 
   /* ------------------------------------------------------------- geometry */
@@ -524,7 +530,7 @@
         updateWait();
         return;
       }
-      var mv = R.think(S.game, S.game.side, { maxDepth: 4, timeMs: 240, jitter: 26 });
+      var mv = R.think(S.game, S.game.side, { level: S.level });
       S.thinking = false;
       updateWait();
       if (!mv) return;
@@ -980,6 +986,35 @@
     S.dom.sound.setAttribute('aria-pressed', S.sound ? 'true' : 'false');
   }
 
+  // 三档难度：只看单人模式；联机时谁都不该替对手决定难度
+  var LEVEL_META = {
+    easy: { icon: '🐣', label: '简单', note: '会走神，偶尔送子' },
+    normal: { icon: '🐯', label: '中等', note: '正常对弈，偶尔露破绽' },
+    hard: { icon: '🔥', label: '地狱', note: '全力搜算，会堵路、会关门' },
+  };
+  var LEVEL_ORDER = ['easy', 'normal', 'hard'];
+
+  function updateLevelBtn() {
+    var btn = S.dom.level;
+    if (!btn) return;
+    var meta = LEVEL_META[S.level] || LEVEL_META.normal;
+    btn.textContent = meta.icon + ' ' + meta.label;
+    btn.setAttribute('data-level', S.level);
+    btn.setAttribute('title', 'AI 难度 · ' + meta.note + '（单人练爪时生效，点一下换一档）');
+  }
+
+  function cycleLevel() {
+    var at = LEVEL_ORDER.indexOf(S.level);
+    S.level = LEVEL_ORDER[(at + 1) % LEVEL_ORDER.length];
+    updateLevelBtn();
+    updateSeats();
+    savePrefs();
+    var meta = LEVEL_META[S.level];
+    if (S.mode !== 'solo') toast('难度已切到「' + meta.label + '」，联机时不生效', 1600);
+    else toast('AI 难度：' + meta.label + ' · ' + meta.note, 1800);
+    if (S.sound) sfx('pick');
+  }
+
   function setAvatar(img, fb, url) {
     if (url && url.indexOf('data:image/') === 0) {
       img.src = url;
@@ -1050,7 +1085,8 @@
       dom.peerNote.textContent = fsText;
       dom.selfNote.textContent = '我 · ' + myTurnText + ' · 联机对局';
     } else {
-      dom.peerNote.textContent = '中盘会算四步，输给它就练练手';
+      var lvNow = LEVEL_META[S.level] || LEVEL_META.normal;
+      dom.peerNote.textContent = lvNow.icon + ' ' + lvNow.label + '档 · ' + lvNow.note;
       dom.selfNote.textContent = '我 · ' + myTurnText + ' · 单人练爪';
     }
 
@@ -2178,6 +2214,7 @@
     d.record = $('dj-record');
     d.clear = $('dj-clear');
     d.sound = $('dj-sound');
+    d.level = $('dj-level');
     d.help = $('dj-help');
     d.seatPeer = $('dj-seat-peer');
     d.seatSelf = $('dj-seat-self');
@@ -2301,6 +2338,10 @@
       savePrefs();
       if (S.sound) sfx('pick');
     });
+
+    if (d.level) {
+      d.level.addEventListener('click', cycleLevel);
+    }
 
     d.help.addEventListener('click', function () {
       showNode(d.sheet);
@@ -2446,6 +2487,7 @@
     resize();
     updateAll();
     updateSoundBtn();
+    updateLevelBtn();
     loadPrefs();
     // 先同步落第一帧，再接入动画循环（iframe 被节流时首帧也不会空白）
     paint(performance.now());

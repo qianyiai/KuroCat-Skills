@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "dual-jungle-chess",
   "code": "KCS-DUAL-JUNGLE",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "apiVersion": 3,
   "minClientVersion": "5.2.7",
   "author": "百里",
@@ -10,9 +10,18 @@
   "official": false,
   "featured": false,
   "category": "coop",
-  "platforms": ["windows", "macos", "linux"],
+  "platforms": [
+    "windows",
+    "macos",
+    "linux"
+  ],
   "offlineOnly": false,
-  "permissions": ["visit.coop", "pet.meta", "pet.react", "storage.local"],
+  "permissions": [
+    "visit.coop",
+    "pet.meta",
+    "pet.react",
+    "storage.local"
+  ],
   "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/dual-jungle-chess",
   "window": {
     "mode": "panel",
@@ -45,25 +54,25 @@
     "de-DE": "Pfoten aufs Brett, Partie über die Distanz"
   },
   "description": {
-    "zh-CN": "经典斗兽棋的双猫联机版：鼠猫狗狼豹虎狮象八兽登场，河流、陷阱、兽穴俱全，狮虎可跳河，鼠能入水。用你和好友真实猫爪贴图落子，同步对局、悔棋协商、换先再战；对方没装技能也能一键邀请安装，没人在线时和 AI 练爪。",
-    "zh-TW": "經典鬥獸棋的雙貓連線版：鼠貓狗狼豹虎獅象八獸登場，河流、陷阱、獸穴俱全，獅虎可跳河，鼠能入水。用你和好友真實貓爪貼圖落子，同步對局、悔棋協商、換先再戰；對方沒裝技能也能一鍵邀請安裝，沒人在線時和 AI 練爪。",
-    "en-US": "A two-cat online take on classic Jungle Chess: rat, cat, dog, wolf, leopard, tiger, lion and elephant, with rivers, traps and dens — tigers and lions leap the river, the rat swims. Real paw sprites stamp every move, with live sync, undo requests and side-swap rematches; invite a friend who has not installed it yet and the skill installs in one tap, or practise against the AI.",
-    "ja-JP": "古典闘獣棋のねこ二匹オンライン版。鼠・猫・犬・狼・豹・虎・獅・象の八獣、川・罠・巣穴、虎と獅の川跳び、鼠の泳ぎまで再現。二人の本物の肉球画像で着手し、対局同期・待ったの相談・先後入れ替えの再戦に対応。未導入の相手もワンタップで招待でき、留守のときは AI と練習。",
-    "ko-KR": "고전 정글 체스를 두 고양이와 온라인으로: 쥐·고양이·개·늑대·표범·호랑이·사자·코끼리 여덟 짐승, 강과 함정과 굴, 호랑이와 사자의 강 도약, 쥐의 수영까지 구현했습니다. 두 사람의 실제 발바닥 이미지로 수를 두고, 대국 동기화·무르기 협의·진영 교대 재대국을 지원합니다. 미설치 친구도 한 번에 초대하고, 혼자일 땐 AI와 연습하세요.",
-    "es-ES": "El clásico Jungle Chess en versión online para dos gatos: rata, gato, perro, lobo, leopardo, tigre, león y elefante, con ríos, trampas y guaridas; tigre y león saltan el río y la rata nada. Cada jugada se marca con la garra real de cada jugador, con sincronización, solicitud de deshacer y revancha con cambio de lado; invita a quien no lo tenga instalado o practica contra la IA.",
-    "pt-BR": "O clássico Xadrez da Selva em versão online para dois gatos: rato, gato, cão, lobo, leopardo, tigre, leão e elefante, com rios, armadilhas e covis; tigre e leão saltam o rio e o rato nada. Cada lance é carimbado com a pata real de cada jogador, com sincronia, pedido de desfazer e revanche com troca de lado; convide quem ainda não instalou ou treine contra a IA.",
-    "ru-RU": "Классические джунглевые шахматы для двоих котов онлайн: крыса, кот, пёс, волк, леопард, тигр, лев и слон, с реками, ловушками и логовами; тигр и лев прыгают через реку, крыса плавает. Каждый ход отмечается настоящей лапой игрока, есть синхронизация, запрос отмены хода и реванш со сменой стороны; пригласите друга без установки или тренируйтесь с ИИ.",
-    "de-DE": "Der Klassiker Dschungelschach als Online-Partie für zwei Katzen: Ratte, Katze, Hund, Wolf, Leopard, Tiger, Löwe und Elefant, mit Flüssen, Fallen und Höhlen; Tiger und Löwe springen über den Fluss, die Ratte schwimmt. Jeder Zug wird mit der echten Pfote des Spielers gestempelt, inklusive Synchronisierung, Zug-Rücknahme per Anfrage und Revanche mit Seitenwechsel; lade Freunde ohne Installation ein oder übe gegen die KI."
+    "zh-CN": "经典斗兽棋的双猫联机版：鼠猫狗狼豹虎狮象八兽登场，河流、陷阱、兽穴俱全，狮虎可跳河，鼠能入水。用你和好友真实猫爪贴图落子，同步对局、悔棋协商、换先再战；对方没装技能也能一键邀请安装。没人在线时可以挑战三档 AI：简单会走神、中等会算计、地狱档会守门会抢攻。",
+    "zh-TW": "經典鬥獸棋的雙貓連線版：鼠貓狗狼豹虎獅象八獸登場，河流、陷阱、獸穴俱全，獅虎可跳河，鼠能入水。用你和好友真實貓爪貼圖落子，同步對局、悔棋協商、換先再戰；對方沒裝技能也能一鍵邀請安裝。沒人在線時可以挑戰三檔 AI：簡單會走神、中等會算計、地獄檔會守門會搶攻。",
+    "en-US": "A two-cat online take on classic Jungle Chess: rat, cat, dog, wolf, leopard, tiger, lion and elephant, with rivers, traps and dens — tigers and lions leap the river, the rat swims. Real paw sprites stamp every move, with live sync, undo requests and side-swap rematches; invite a friend who has not installed it yet and the skill installs in one tap. Play solo against three AI tiers: easy drifts off, normal calculates, hell guards its den and hunts yours.",
+    "ja-JP": "古典闘獣棋のねこ二匹オンライン版。鼠・猫・犬・狼・豹・虎・獅・象の八獣、川・罠・巣穴、虎と獅の川跳び、鼠の泳ぎまで再現。二人の本物の肉球画像で着手し、対局同期・待ったの相談・先後入れ替えの再戦に対応。未導入の相手もワンタップで招待でき、ソロでは簡単・普通・地獄の3段階AIに挑戦できます。",
+    "ko-KR": "고전 정글 체스를 두 고양이와 온라인으로: 쥐·고양이·개·늑대·표범·호랑이·사자·코끼리 여덟 짐승, 강과 함정과 굴, 호랑이와 사자의 강 도약, 쥐의 수영까지 구현했습니다. 두 사람의 실제 발바닥 이미지로 수를 두고, 대국 동기화·무르기 협의·진영 교대 재대국을 지원합니다. 미설치 친구도 한 번에 초대하고, 혼자일 땐 쉬움·보통·지옥 3단계 AI에 도전하세요.",
+    "es-ES": "El clásico Jungle Chess en versión online para dos gatos: rata, gato, perro, lobo, leopardo, tigre, león y elefante, con ríos, trampas y guaridas; tigre y león saltan el río y la rata nada. Cada jugada se marca con la garra real de cada jugador, con sincronización, solicitud de deshacer y revancha con cambio de lado; invita a quien no lo tenga instalado o desafía a la IA en 3 niveles: fácil, normal e infierno.",
+    "pt-BR": "O clássico Xadrez da Selva em versão online para dois gatos: rato, gato, cão, lobo, leopardo, tigre, leão e elefante, com rios, armadilhas e covis; tigre e leão saltam o rio e o rato nada. Cada lance é carimbado com a pata real de cada jogador, com sincronia, pedido de desfazer e revanche com troca de lado; convide quem ainda não instalou ou enfrente 3 níveis de IA: fácil, normal e inferno.",
+    "ru-RU": "Классические джунглевые шахматы для двоих котов онлайн: крыса, кот, пёс, волк, леопард, тигр, лев и слон, с реками, ловушками и логовами; тигр и лев прыгают через реку, крыса плавает. Каждый ход отмечается настоящей лапой игрока, есть синхронизация, запрос отмены хода и реванш со сменой стороны; пригласите друга без установки или сразитесь с ИИ на 3 уровнях сложности: лёгком, среднем и адском.",
+    "de-DE": "Der Klassiker Dschungelschach als Online-Partie für zwei Katzen: Ratte, Katze, Hund, Wolf, Leopard, Tiger, Löwe und Elefant, mit Flüssen, Fallen und Höhlen; Tiger und Löwe springen über den Fluss, die Ratte schwimmt. Jeder Zug wird mit der echten Pfote des Spielers gestempelt, inklusive Synchronisierung, Zug-Rücknahme per Anfrage und Revanche mit Seitenwechsel; lade Freunde ohne Installation ein oder tritt solo gegen 3 KI-Stufen an: Leicht, Normal und Hölle."
   },
   "privacyNote": {
-    "zh-CN": "零外网：不发起任何网络请求，不使用外链脚本与样式。零自由文本：联机只传棋盘坐标与预设表情，不传聊天内容，也绝不记录按键。只读取本机保存的战绩与音效偏好，可随时清空。",
-    "zh-TW": "零外網：不發起任何網路請求，不使用外鏈腳本與樣式。零自由文本：連線只傳棋盤座標與預設表情，不傳聊天內容，也絕不記錄按鍵。只讀取本機儲存的戰績與音效偏好，可隨時清空。",
-    "en-US": "No internet at all: no network requests, no external scripts or styles. No free text either: online play only sends board coordinates and preset emotes, never chat, and keystrokes are never recorded. Only your local win record and sound preference are read, and you can clear them anytime.",
-    "ja-JP": "外部通信ゼロ：ネットワーク要求も外部スクリプト・スタイルも使いません。自由文ゼロ：対局で送るのは盤面座標と定型スタンプだけで、チャットもキー入力も記録しません。読み取るのは端末内の戦績と効果音設定のみで、いつでも消去できます。",
-    "ko-KR": "외부 통신 없음: 네트워크 요청도, 외부 스크립트·스타일도 사용하지 않습니다. 자유 텍스트 없음: 대국 중에는 좌표와 정해진 스탬프만 주고받고 채팅 내용과 키 입력은 절대 기록하지 않습니다. 기기에 저장된 전적과 효과음 설정만 읽으며 언제든 지울 수 있습니다.",
-    "es-ES": "Sin red: no se hace ninguna petición ni se usan scripts o estilos externos. Sin texto libre: la partida solo envía coordenadas y emotes predefinidos, nunca chat, y jamás se registran pulsaciones. Solo se leen el historial y la preferencia de sonido guardados en tu equipo, y puedes borrarlos cuando quieras.",
-    "pt-BR": "Sem rede: nenhuma requisição é feita e nenhum script ou estilo externo é usado. Sem texto livre: a partida envia apenas coordenadas e emotes predefinidos, nunca conversa, e teclas jamais são registradas. Só o histórico e a preferência de som salvos no seu computador são lidos, e você pode apagá-los quando quiser.",
-    "ru-RU": "Без сети: никаких запросов, внешних скриптов и стилей. Без свободного текста: в партии передаются только координаты и готовые эмоции, никогда не чат, и нажатия клавиш не записываются. Читаются лишь сохранённые на устройстве счёт и настройка звука — их можно очистить в любой момент.",
-    "de-DE": "Ganz ohne Netz: keine Anfragen, keine externen Skripte oder Styles. Auch ohne Freitext: online gehen nur Brettkoordinaten und feste Emotes über die Leitung, nie Chat, und Tastendrücke werden niemals aufgezeichnet. Gelesen werden nur dein lokaler Spielstand und die Ton-Einstellung – jederzeit löschbar."
+    "zh-CN": "零外网：不发起任何网络请求，不使用外链脚本与样式。零自由文本：联机只传棋盘坐标与预设表情，不传聊天内容，也绝不记录按键。只读取本机保存的战绩、音效与 AI 难度偏好，可随时清空。",
+    "zh-TW": "零外網：不發起任何網路請求，不使用外鏈腳本與樣式。零自由文本：連線只傳棋盤座標與預設表情，不傳聊天內容，也絕不記錄按鍵。只讀取本機儲存的戰績、音效與 AI 難度偏好，可隨時清空。",
+    "en-US": "No internet at all: no network requests, no external scripts or styles. No free text either: online play only sends board coordinates and preset emotes, never chat, and keystrokes are never recorded. Only your local win record, sound and AI difficulty preferences are read, and you can clear them anytime.",
+    "ja-JP": "外部通信ゼロ：ネットワーク要求も外部スクリプト・スタイルも使いません。自由文ゼロ：対局で送るのは盤面座標と定型スタンプだけで、チャットもキー入力も記録しません。読み取るのは端末内の戦績・効果音・AI難易度設定のみで、いつでも消去できます。",
+    "ko-KR": "외부 통신 없음: 네트워크 요청도, 외부 스크립트·스타일도 사용하지 않습니다. 자유 텍스트 없음: 대국 중에는 좌표와 정해진 스탬프만 주고받고 채팅 내용과 키 입력은 절대 기록하지 않습니다. 기기에 저장된 전적·효과음·AI 난이도 설정만 읽으며 언제든 지울 수 있습니다.",
+    "es-ES": "Sin red: no se hace ninguna petición ni se usan scripts o estilos externos. Sin texto libre: la partida solo envía coordenadas y emotes predefinidos, nunca chat, y jamás se registran pulsaciones. Solo se leen el historial, el sonido y la dificultad de la IA guardados en tu equipo, y puedes borrarlos cuando quieras.",
+    "pt-BR": "Sem rede: nenhuma requisição é feita e nenhum script ou estilo externo é usado. Sem texto livre: a partida envia apenas coordenadas e emotes predefinidos, nunca conversa, e teclas jamais são registradas. Só o histórico, o som e a dificuldade da IA salvos no seu computador são lidos, e você pode apagá-los quando quiser.",
+    "ru-RU": "Без сети: никаких запросов, внешних скриптов и стилей. Без свободного текста: в партии передаются только координаты и готовые эмоции, никогда не чат, и нажатия клавиш не записываются. Читаются лишь сохранённые на устройстве счёт, настройки звука и сложности ИИ — их можно очистить в любой момент.",
+    "de-DE": "Ganz ohne Netz: keine Anfragen, keine externen Skripte oder Styles. Auch ohne Freitext: online gehen nur Brettkoordinaten und feste Emotes über die Leitung, nie Chat, und Tastendrücke werden niemals aufgezeichnet. Gelesen werden nur dein lokaler Spielstand sowie Ton- und KI-Schwierigkeitseinstellungen – jederzeit löschbar."
   }
 }

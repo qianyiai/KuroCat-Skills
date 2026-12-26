@@ -465,28 +465,122 @@
    * ------------------------------------------------------------------ */
 
   var VALUE = [0, 340, 300, 400, 470, 600, 790, 900, 1000];
+  var DEN_CELL = [idx(3, 8), idx(3, 0)]; // [side 0 的穴(下方), side 1 的穴(上方)]
+
+  /**
+   * 距离图：DIST[rank][denSide][cell] = 该兽种从「denSide 的兽穴」走到该格的最少步数。
+   * 地形是静态的，开局算一次就够。兽的移动规则对称，所以「兽走向穴的距离」
+   * 等价于「从穴走回兽的距离」，直接拿来当防守 / 进攻的度量。
+   */
+  var DIST = (function () {
+    function walkable(rank, x, y) {
+      var c = CELL[idx(x, y)];
+      if (c === WATER && rank !== RAT) return false;
+      return true;
+    }
+
+    function build(rank, denSide) {
+      var dist = new Int16Array(N);
+      for (var i = 0; i < N; i++) dist[i] = -1;
+      var start = DEN_CELL[denSide];
+      dist[start] = 0;
+      var queue = [start];
+      var head = 0;
+      while (head < queue.length) {
+        var cur = queue[head++];
+        var cx = cur % COLS;
+        var cy = (cur - cx) / COLS;
+        var next = dist[cur] + 1;
+        var k, nx, ny, ni;
+        for (k = 0; k < 4; k++) {
+          nx = cx + DIRS[k][0];
+          ny = cy + DIRS[k][1];
+          if (!inBoard(nx, ny) || !walkable(rank, nx, ny)) continue;
+          ni = idx(nx, ny);
+          if (dist[ni] !== -1) continue;
+          dist[ni] = next;
+          queue.push(ni);
+        }
+        // 狮虎可以整片跳过水域
+        if (rank === LION || rank === TIGER) {
+          for (k = 0; k < 4; k++) {
+            var ax = cx + DIRS[k][0];
+            var ay = cy + DIRS[k][1];
+            if (!inBoard(ax, ay) || CELL[idx(ax, ay)] !== WATER) continue;
+            var px = ax;
+            var py = ay;
+            while (inBoard(px, py) && CELL[idx(px, py)] === WATER) {
+              px += DIRS[k][0];
+              py += DIRS[k][1];
+            }
+            if (!inBoard(px, py) || !walkable(rank, px, py)) continue;
+            ni = idx(px, py);
+            if (dist[ni] !== -1) continue;
+            dist[ni] = next;
+            queue.push(ni);
+          }
+        }
+      }
+      return dist;
+    }
+
+    var table = [];
+    for (var r = 0; r <= ELEPHANT; r++) {
+      table[r] = r === 0 ? [null, null] : [build(r, 0), build(r, 1)];
+    }
+    return table;
+  })();
+
+  // 敌兽逼近自家兽穴的威胁权重（下标 = 剩余步数）。1 步意味着下一手就进穴。
+  var THREAT = [0, 3000, 900, 260, 80];
 
   function evalFor(board, side) {
+    var opp = 1 - side;
     var score = 0;
-    for (var y = 0; y < ROWS; y++) {
-      for (var x = 0; x < COLS; x++) {
-        var i = idx(x, y);
-        var p = board[i];
-        if (!p) continue;
-        var s = sideOf(p);
-        var r = rankOf(p);
-        var v = VALUE[r];
-        var cell = CELL[i];
+    var i, p, s, other, r;
+    var count = [0, 0];
+    var ratAlive = [false, false];
 
-        // 向前推进的收益（占据对方半场更具威胁）
-        var advance = s === 0 ? 5 - y : y - 3;
-        if (advance > 0) v += Math.min(48, advance * 8);
-        if (r === RAT && cell === WATER) v += 45; // 水中侦察
-        if (cell === TRAP && OWNER[i] !== s) v -= 150; // 踩中敌方陷阱有被白吃风险
-        if (cell === DEN && OWNER[i] === s) v -= 60; // 堵自家门不算好事
-        score += s === side ? v : -v;
-      }
+    for (i = 0; i < N; i++) {
+      p = board[i];
+      if (!p) continue;
+      s = sideOf(p);
+      count[s] += 1;
+      if (rankOf(p) === RAT) ratAlive[s] = true;
     }
+    if (!count[opp]) return 900000;
+    if (!count[side]) return -900000;
+
+    for (i = 0; i < N; i++) {
+      p = board[i];
+      if (!p) continue;
+      s = sideOf(p);
+      other = 1 - s;
+      r = rankOf(p);
+      var v = VALUE[r];
+      var cell = CELL[i];
+
+      if (cell === TRAP) {
+        if (OWNER[i] !== s) v -= 560; // 踩在敌方陷阱里战力归零，随时被白吃
+        else v += 70; // 守在自家陷阱里，敌人踩进来反而送
+      }
+      if (r === ELEPHANT && ratAlive[other]) v -= 100; // 象怕敌鼠（双方对称）
+      if (r === RAT && cell === WATER) v += 55; // 水里的鼠是活侦察
+
+      // 进攻距离与穴口威胁（双方对称，确保严格零和）
+      var toOpp = DIST[r][other][i];
+      if (toOpp > 0) {
+        v += Math.max(0, 7 - toOpp) * 26;
+        if (toOpp < THREAT.length) v += THREAT[toOpp];
+      }
+      // 回防：守在自家穴口附近是有价值的
+      var toHome = DIST[r][s][i];
+      if (toHome > 0 && toHome <= 2) v += 45;
+
+      if (s === side) score += v;
+      else score -= v;
+    }
+
     return score;
   }
 
@@ -500,13 +594,27 @@
     return { board: nb, cap: cap, win: den };
   }
 
-  function orderMoves(moves, board) {
+  function moveKey(m) {
+    return ((m.fx * 9 + m.fy) * 9 + m.tx) * 9 + m.ty;
+  }
+
+  function orderMoves(moves, board, ctx, ply) {
+    var killer = ctx ? ctx.killers[ply] : null;
     for (var i = 0; i < moves.length; i++) {
       var m = moves[i];
       var sc = 0;
-      if (m.capt) sc += 200 + VALUE[rankOf(m.capt)] - Math.floor(VALUE[rankOf(board[idx(m.fx, m.fy)])] / 8);
-      if (isDen(m.tx, m.ty)) sc += 5000;
+      // 自家的穴进不去（genMoves 已排除），所以目标格是穴就等于「一步定胜负」
+      if (isDen(m.tx, m.ty)) sc += 90000;
+      if (m.capt) {
+        sc += 1000 + VALUE[rankOf(m.capt)] * 4 - VALUE[rankOf(board[idx(m.fx, m.fy)])];
+      }
       if (m.jump) sc += 30;
+      if (killer) {
+        var k = moveKey(m);
+        if (killer[0] === k) sc += 4000;
+        else if (killer[1] === k) sc += 2500;
+      }
+      if (ctx) sc += ctx.hist[moveKey(m)] || 0;
       m._s = sc;
     }
     moves.sort(function (a, b) {
@@ -515,71 +623,202 @@
     return moves;
   }
 
-  function negamax(board, side, depth, alpha, beta, ctx, ply) {
+  /**
+   * 静态搜索：只把「吃子」继续搜完，避免在吃子中途被截断导致算漏一手反吃。
+   */
+  function quiesce(board, side, alpha, beta, ctx, ply, qd) {
     ctx.nodes += 1;
-    if ((ctx.nodes & 511) === 0 && Date.now() > ctx.deadline) {
+    if ((ctx.nodes & 1023) === 0 && Date.now() > ctx.deadline) {
       ctx.timeout = true;
       return 0;
     }
+    var stand = evalFor(board, side);
+    var bestVal = stand;
+    if (stand >= beta) return stand;
+    if (stand > alpha) alpha = stand;
+    if (qd <= 0) return bestVal;
+
+    var all = genMoves(board, side);
+    var caps = [];
+    for (var i = 0; i < all.length; i++) {
+      var m = all[i];
+      if (isDen(m.tx, m.ty) && OWNER[idx(m.tx, m.ty)] !== side) return 900000 - ply;
+      if (m.capt) caps.push(m);
+    }
+    if (!caps.length) return bestVal;
+    caps.sort(function (a, b) {
+      return VALUE[rankOf(b.capt)] - VALUE[rankOf(a.capt)];
+    });
+
+    for (var j = 0; j < caps.length; j++) {
+      var sim = simApply(board, side, caps[j]);
+      var val = -quiesce(sim.board, 1 - side, -beta, -alpha, ctx, ply + 1, qd - 1);
+      if (ctx.timeout) return bestVal;
+      if (val > bestVal) bestVal = val;
+      if (val >= beta) return bestVal;
+      if (val > alpha) alpha = val;
+    }
+    return bestVal;
+  }
+
+  function negamax(board, side, depth, alpha, beta, ctx, ply) {
+    ctx.nodes += 1;
+    if ((ctx.nodes & 1023) === 0 && Date.now() > ctx.deadline) {
+      ctx.timeout = true;
+      return 0;
+    }
+
+    var alphaOrig = alpha;
+    var key = encodeBoard(board) + (side === 0 ? 'w' : 'b');
+    var hit = ctx.tt.get(key);
+    var ttMove = -1;
+    if (hit) {
+      ttMove = hit.move;
+      if (hit.depth >= depth) {
+        var hitScore = hit.score;
+        if (hitScore > 800000) hitScore -= ply;
+        else if (hitScore < -800000) hitScore += ply;
+        if (hit.flag === 0) return hitScore;
+        if (hit.flag === 1) {
+          if (hitScore > alpha) alpha = hitScore;
+        } else if (hit.flag === 2) {
+          if (hitScore < beta) beta = hitScore;
+        }
+        if (alpha >= beta) return hitScore;
+      }
+    }
+
     var moves = genMoves(board, side);
     if (!moves.length) return -900000 + ply;
-    if (depth <= 0) return evalFor(board, side);
 
-    orderMoves(moves, board);
-    var best = -Infinity;
-    for (var i = 0; i < moves.length; i++) {
-      var sim = simApply(board, side, moves[i]);
-      var val;
-      if (sim.win) {
-        val = 900000 - ply;
-      } else {
-        val = -negamax(sim.board, 1 - side, depth - 1, -beta, -alpha, ctx, ply + 1);
-        if (ctx.timeout) return best === -Infinity ? 0 : best;
+    // 能一步进穴就直接赢，不必再展开
+    for (var q = 0; q < moves.length; q++) {
+      var mq = moves[q];
+      if (isDen(mq.tx, mq.ty) && OWNER[idx(mq.tx, mq.ty)] !== side) return 900000 - ply;
+    }
+
+    if (depth <= 0) return quiesce(board, side, alpha, beta, ctx, ply, 4);
+
+    orderMoves(moves, board, ctx, ply);
+    if (ttMove >= 0) {
+      for (var t = 1; t < moves.length; t++) {
+        if (moveKey(moves[t]) === ttMove) {
+          var hitMove = moves[t];
+          moves.splice(t, 1);
+          moves.unshift(hitMove);
+          break;
+        }
       }
-      if (val > best) best = val;
+    }
+
+    var best = -Infinity;
+    var bestMove = null;
+    for (var i = 0; i < moves.length; i++) {
+      var m = moves[i];
+      var sim = simApply(board, side, m);
+      var val = -negamax(sim.board, 1 - side, depth - 1, -beta, -alpha, ctx, ply + 1);
+      if (ctx.timeout) return best === -Infinity ? 0 : best;
+      if (val > best) {
+        best = val;
+        bestMove = m;
+      }
       if (best > alpha) alpha = best;
-      if (alpha >= beta) break;
+      if (alpha >= beta) {
+        var mk = moveKey(m);
+        var ks = ctx.killers[ply] || (ctx.killers[ply] = [-1, -1]);
+        if (ks[0] !== mk) {
+          ks[1] = ks[0];
+          ks[0] = mk;
+        }
+        ctx.hist[mk] = (ctx.hist[mk] || 0) + depth * depth;
+        break;
+      }
+    }
+
+    if (!ctx.timeout) {
+      var flag = best <= alphaOrig ? 2 : (best >= beta ? 1 : 0);
+      var storeScore = best;
+      if (storeScore > 800000) storeScore += ply;
+      else if (storeScore < -800000) storeScore -= ply;
+      ctx.tt.set(key, {
+        depth: depth,
+        score: storeScore,
+        flag: flag,
+        move: bestMove ? moveKey(bestMove) : -1,
+      });
     }
     return best;
   }
 
+  // 三档难度：easy 会犯小错、normal 有点人味、hard 全力算
+  var LEVELS = {
+    easy: { maxDepth: 2, timeMs: 140, noise: 130, blunder: 0.16 },
+    normal: { maxDepth: 5, timeMs: 480, noise: 18, blunder: 0.02 },
+    hard: { maxDepth: 8, timeMs: 750, noise: 0, blunder: 0 },
+  };
+
   /**
    * 计算 AI 的一步棋。
-   * opts: { maxDepth=4, timeMs=260, jitter=18, skill=1 }
+   * opts: { level: 'easy'|'normal'|'hard', maxDepth, timeMs, jitter, blunder }
+   * 显式给的 maxDepth / timeMs 优先于难度预设，方便单测与调试。
    */
   function think(g, side, opts) {
     opts = opts || {};
-    var maxDepth = opts.maxDepth || 4;
-    var deadline = Date.now() + (opts.timeMs || 260);
-    var jitter = opts.jitter === undefined ? 18 : opts.jitter;
-    var root = genMoves(g.board, side);
-    if (!root.length) return null;
-    orderMoves(root, g.board);
+    var preset = LEVELS[opts.level] || LEVELS.hard;
+    var maxDepth = opts.maxDepth || preset.maxDepth;
+    var timeMs = opts.timeMs || preset.timeMs;
+    var noise = opts.jitter !== undefined ? opts.jitter : preset.noise;
+    var blunder = opts.blunder !== undefined ? opts.blunder : preset.blunder;
 
-    var ctx = { nodes: 0, timeout: false, deadline: deadline };
+    var board = g.board;
+    var root = genMoves(board, side);
+    if (!root.length) return null;
+
+    // 一步入穴直接走
+    for (var i0 = 0; i0 < root.length; i0++) {
+      var m0 = root[i0];
+      if (isDen(m0.tx, m0.ty) && OWNER[idx(m0.tx, m0.ty)] !== side) {
+        return { fx: m0.fx, fy: m0.fy, tx: m0.tx, ty: m0.ty, jump: !!m0.jump };
+      }
+    }
+
+    orderMoves(root, board, null, 0);
+
+    var ctx = {
+      nodes: 0,
+      timeout: false,
+      deadline: Date.now() + timeMs,
+      tt: new Map(),
+      killers: [],
+      hist: {},
+    };
+
     var best = root[0];
+    var line = [{ m: root[0], val: 0 }];
 
     for (var d = 1; d <= maxDepth; d++) {
-      var localBest = null;
-      var localScore = -Infinity;
       var alpha = -Infinity;
       var beta = Infinity;
+      var localBest = null;
+      var localScore = -Infinity;
+      var round = [];
       var aborted = false;
 
       for (var i = 0; i < root.length; i++) {
         var m = root[i];
-        var sim = simApply(g.board, side, m);
+        var sim = simApply(board, side, m);
         var val;
         if (sim.win) {
-          val = 899999; // 一步入穴
+          val = 899999;
         } else {
-          val = -negamax(sim.board, 1 - side, d - 1, -beta, -alpha, ctx, 1);
+          var cut = (noise > 0 || blunder > 0) && alpha > -800000 ? alpha - noise - 1 : alpha;
+          val = -negamax(sim.board, 1 - side, d - 1, -beta, -cut, ctx, 1);
           if (ctx.timeout) {
             aborted = true;
             break;
           }
         }
-        if (jitter > 0) val += Math.random() * jitter - jitter / 2;
+        round.push({ m: m, val: val });
         if (val > localScore) {
           localScore = val;
           localBest = m;
@@ -587,16 +826,42 @@
         if (val > alpha) alpha = val;
       }
 
-      if (localBest && !aborted) {
+      if (!aborted && localBest) {
         best = localBest;
-        // 下一层先试当前最优，提高剪枝效率
-        root.splice(root.indexOf(localBest), 1);
-        root.unshift(localBest);
+        line = round;
+        var at = root.indexOf(localBest);
+        if (at > 0) {
+          root.splice(at, 1);
+          root.unshift(localBest);
+        }
       }
-      if (aborted || localScore >= 899999) break;
+      if (aborted || localScore >= 899990) break;
+      if (Date.now() > ctx.deadline) break;
     }
 
-    return { fx: best.fx, fy: best.fy, tx: best.tx, ty: best.ty, jump: !!best.jump };
+    var chosen = best;
+    if (line.length > 1 && (noise > 0 || blunder > 0)) {
+      var top = -Infinity;
+      for (var a = 0; a < line.length; a++) {
+        if (line[a].val > top) top = line[a].val;
+      }
+      var pool = line.filter(function (x) {
+        return x.val >= top - noise;
+      });
+      if (pool.length > 1) {
+        var roll = Math.random();
+        if (blunder > 0 && roll < blunder) {
+          var worse = pool.filter(function (x) {
+            return x.val < top;
+          });
+          if (worse.length) chosen = worse[Math.floor(Math.random() * worse.length)].m;
+        } else if (noise > 0) {
+          chosen = pool[Math.floor(Math.random() * pool.length)].m;
+        }
+      }
+    }
+
+    return { fx: chosen.fx, fy: chosen.fy, tx: chosen.tx, ty: chosen.ty, jump: !!chosen.jump };
   }
 
   root.JungleRules = {
@@ -644,5 +909,9 @@
     initialBoard: initialBoard,
     think: think,
     evaluate: evalFor,
+    LEVELS: LEVELS,
+    distanceToDen: function (rank, denSide) {
+      return DIST[rank] ? DIST[rank][denSide] : null;
+    },
   };
 })(typeof window !== 'undefined' ? window : globalThis);
