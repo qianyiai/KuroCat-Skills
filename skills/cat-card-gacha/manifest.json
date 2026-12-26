@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "cat-card-gacha",
   "code": "KCS-CAT-GACHA",
-  "version": "1.2.0",
+  "version": "1.3.1",
   "apiVersion": 1,
   "minClientVersion": "5.2.3",
   "author": "Big Cat Meow",
@@ -41,26 +41,26 @@
     "de-DE": "Katzen-Karten-Gacha"
   },
   "tagline": {
-    "zh-CN": "桌面小挂件：打字赚猫爪币，抽卡收集 24 张猫咪卡牌，让加成反哺产出",
-    "zh-TW": "打字賺貓爪幣，抽卡收集，讓卡牌回饋你的產出效率",
-    "en-US": "Desktop widget: type for paw coins, collect 24 cat cards, boost your output",
-    "ja-JP": "タイピングで肉球コインを稼ぎ、カードを引いて生産効率を強化",
-    "ko-KR": "타이핑으로 발바닥 코인을 벌고 카드를 뽑아 생산 효율을 높이세요",
-    "es-ES": "Escribe para ganar monedas y saca cartas que potencian tu rendimiento",
-    "pt-BR": "Digite para ganhar moedas e tire cartas que impulsionam seu rendimento",
-    "ru-RU": "Печатайте, копите монеты и вытягивайте карты, усиливающие вашу продуктивность",
-    "de-DE": "Tippe für Pfotenmünzen, ziehe Karten und steigere deine Produktivität"
+    "zh-CN": "桌面小挂件：打字赚猫爪币，抽卡收集 500 张真实物件卡牌，让加成反哺产出",
+    "zh-TW": "桌面小掛件：打字賺貓爪幣，抽卡收集 500 張真實物件卡牌，讓加成回饋你的產出效率",
+    "en-US": "Desktop widget: type for paw coins, collect 500 real-item cards, boost your output",
+    "ja-JP": "タイピングで肉球コインを稼ぎ、500 枚の実在アイテムカードを集めて生産効率を強化",
+    "ko-KR": "타이핑으로 발바닥 코인을 벌고, 500장의 실제 사물 카드를 모아 생산 효율을 높이세요",
+    "es-ES": "Escribe para ganar monedas y colecciona 500 cartas de objetos reales que potencian tu rendimiento",
+    "pt-BR": "Digite para ganhar moedas e colecione 500 cartas de objetos reais que impulsionam seu rendimento",
+    "ru-RU": "Печатайте, копите монеты и собирайте 500 карточек реальных предметов, усиливающих вашу продуктивность",
+    "de-DE": "Tippe für Pfotenmünzen, sammle 500 Karten realer Objekte und steigere deine Produktivität"
   },
   "description": {
-    "zh-CN": "轻量桌面挂件：把今天的真实打字量变成游戏资源——每按一次键或点击一次都攒猫爪币，用猫爪币抽卡。共 500 张卡牌、10 大系列，每个系列对应一种独立加成：键盘加输入倍率、鼠标加点击倍率、咖啡触发爆发双倍、零食加总倍率、饮品提升抽卡幸运、猫咪提供挂机收益、桌面降低抽卡成本、工具加快免费抽卡、玩具提供连击加成、天气按当前时段加成。所有卡牌名都是现实中真实存在的物品型号，无虚构后缀。含概率公示与 20 抽保底。全程纯本地计算，只读脱敏后的每小时按键与点击次数，绝不记录任何按键内容，零网络请求。",
-    "zh-TW": "把你今天的真實打字量變成遊戲資源：每按一次鍵攢 1 枚貓爪幣，用貓爪幣抽卡。抽到的卡牌會永久提升你後續的產幣效率，重複卡還能升級疊加強化。包含 8 張卡牌、3 檔稀有度、機率公示與保底機制。全程純本地計算，只讀取脫敏後的每小時按鍵次數，絕不記錄任何按鍵內容，零網路請求。",
-    "en-US": "A lightweight desktop widget: turn today's real typing into game resources — 1 paw coin per keystroke, coins draw cards. 24 cards across 4 rarities (incl. legendary); drawn cards permanently boost yield and duplicates level up. Includes published odds, a 20-draw pity system and a free draw per 1000 keys. The collection lives in a slide-out panel so the widget body stays minimal: coins / draw / result. Theme color follows your active cat skin. Fully local: reads anonymized hourly key counts only, never logs key contents, zero network.",
-    "ja-JP": "今日の実際のタイピング量がゲームのリソースに：キーを1回押すごとに肉球コイン1枚、コインでカードを引けます。引いたカードは以後のコイン生産効率を永久に強化し、重複カードはレベルアップでさらに強化。8枚のカード、3段階レアリティ、排出率公開と天井あり。完全ローカル計算で、匿名化された毎時のキー回数のみを読み取り、入力内容は一切記録せず通信もゼロ。",
-    "ko-KR": "오늘의 실제 타이핑량이 게임 자원이 됩니다: 키를 한 번 누를 때마다 발바닥 코인 1개, 코인으로 카드를 뽑습니다. 뽑은 카드는 이후 코인 생산 효율을 영구히 높이고, 중복 카드는 레벨업으로 더 강화됩니다. 8장의 카드, 3단계 희귀도, 확률 공개와 천장 시스템 포함. 전부 로컬 계산으로 익명화된 시간별 키 횟수만 읽고 입력 내용은 기록하지 않으며 네트워크 요청이 없습니다.",
-    "es-ES": "Convierte tu escritura real de hoy en recursos del juego: cada tecla suma 1 moneda de pata y las monedas sirven para sacar cartas. Las cartas obtenidas aumentan permanentemente tu producción de monedas, y las repetidas suben de nivel. Incluye 8 cartas, 3 rarezas, tasas publicadas y sistema de garantía. Todo local: solo lee recuentos horarios anonimizados, nunca registra el contenido tecleado ni hace peticiones de red.",
-    "pt-BR": "Transforme sua digitação real de hoje em recursos do jogo: cada tecla rende 1 moeda de patinha, e as moedas servem para tirar cartas. As cartas obtidas aumentam permanentemente sua produção de moedas, e as repetidas sobem de nível. Inclui 8 cartas, 3 raridades, taxas publicadas e sistema de garantia. Tudo local: lê apenas contagens horárias anonimizadas, nunca registra o conteúdo digitado nem faz requisições de rede.",
-    "ru-RU": "Превратите реальный набор текста за сегодня в игровой ресурс: каждое нажатие клавиши даёт 1 монету-лапку, а монеты открывают карты. Полученные карты навсегда повышают доход монет, а дубликаты повышают уровень. Включено 8 карт, 3 редкости, открытые шансы и гарантия. Всё локально: читаются только обезличенные почасовые счётчики, содержимое клавиш не записывается, сетевых запросов нет.",
-    "de-DE": "Verwandle dein heutiges echtes Tippen in Spielressourcen: jeder Tastendruck bringt 1 Pfotenmünze, mit Münzen ziehst du Karten. Gezogene Karten steigern dauerhaft deine Münzproduktion, Duplikate steigen im Level. Enthält 8 Karten, 3 Seltenheiten, offene Chancen und Garantiesystem. Alles lokal: liest nur anonymisierte stündliche Tastenzahlen, protokolliert keine Inhalte und sendet keine Netzwerkanfragen."
+    "zh-CN": "轻量桌面挂件：把今天的真实打字量变成游戏资源——每按一次键或点击一次都攒猫爪币，用猫爪币抽卡。共 500 张卡牌、10 大系列，每个系列对应一种独立加成：键盘加输入倍率、鼠标加点击倍率、咖啡提升暴击概率、零食加总倍率、饮品提升抽卡幸运、猫咪提供挂机收益、桌面降低抽卡成本、工具提升重复返还、玩具提升暴击倍率、天气提供抽卡返利。含动态权重、史诗保底（连续 20 抽必出史诗及以上）、碎片兑换、成就徽章墙、节日彩蛋与连抽。所有卡牌名都是现实中真实存在的物品型号，无虚构后缀。全程纯本地计算，只读脱敏后的每小时按键与点击次数，绝不记录任何按键内容，零网络请求。",
+    "zh-TW": "輕量桌面掛件：把你今天的真實打字量變成遊戲資源——每按一次鍵或點擊一次都攢貓爪幣，用貓爪幣抽卡。共 500 張真實物件卡牌、10 大系列，每個系列對應一種獨立加成。含動態權重、史詩保底（連續 20 抽必出史詩及以上）、碎片兌換、成就徽章牆、節日彩蛋與連抽。全程純本地計算，只讀取脫敏後的每小時按鍵與點擊次數，絕不記錄任何按鍵內容，零網路請求。",
+    "en-US": "A lightweight desktop widget: turn today's real typing into game resources — every keystroke or click earns paw coins, and coins draw cards. 500 real-item cards across 10 series and 4 rarities; each series grants a distinct permanent bonus (input rate, click rate, crit chance, total multiplier, luck, idle income, draw discount, duplicate refund, crit multiplier, draw rebate). Includes dynamic weights, an epic pity (20 draws without an epic guarantees one on the next), shard exchange, an achievement wall, festival easter eggs and multi-draw. Fully local: reads anonymized hourly key counts only, never logs key contents, zero network.",
+    "ja-JP": "軽量デスクトップウィジェット：今日の実際のタイピング量をゲームのリソースに。キーを1回押すかクリックするたびに肉球コインが貯まり、コインでカードを引けます。500 枚の実在アイテムカード、10 シリーズ・4 レアリティ。各シリーズは固有の永続ボーナスを持ちます。動的ウェイト、エピック天井（20 回連続でエピック以上が出なければ次回確定）、欠片交換、実績ウォール、祝日イースターエッグ、連続抽選を搭載。完全ローカル計算で、匿名化された毎時のキー回数のみを読み取り、入力内容は一切記録せず通信もゼロ。",
+    "ko-KR": "가벼운 데스크톱 위젯: 오늘의 실제 타이핑량을 게임 자원으로 바꿉니다. 키를 누르거나 클릭할 때마다 발바닥 코인이 쌓이고, 코인으로 카드를 뽑습니다. 500장의 실제 사물 카드, 10개 시리즈, 4등급 희귀도. 각 시리즈는 고유한 영구 보너스를 제공합니다. 동적 가중치, 에픽 천장(20회 연속 에픽 미출현 시 다음 확정), 조각 교환, 업적 벽, 명절 이스터에그, 연속 뽑기 포함. 전부 로컬 계산으로 익명화된 시간별 키 횟수만 읽고 입력 내용은 기록하지 않으며 네트워크 요청이 없습니다.",
+    "es-ES": "Widget de escritorio ligero: convierte tu escritura real de hoy en recursos del juego. Cada tecla o clic suma monedas de pata y las monedas sirven para sacar cartas. 500 cartas de objetos reales en 10 series y 4 rarezas; cada serie otorga un bono permanente distinto. Incluye pesos dinámicos, garantía épica (20 tiradas sin épica garantiza una en la siguiente), intercambio de fragmentos, muro de logros, huevos de pascua festivos y tiradas múltiples. Todo local: solo lee recuentos horarios anonimizados, nunca registra el contenido tecleado ni hace peticiones de red.",
+    "pt-BR": "Widget de desktop leve: transforma sua digitação real de hoje em recursos do jogo. Cada tecla ou clique rende moedas de patinha e as moedas servem para tirar cartas. 500 cartas de objetos reais em 10 séries e 4 raridades; cada série concede um bônus permanente distinto. Inclui pesos dinâmicos, garantia épica (20 tiradas sem épica garante uma na próxima), troca de fragmentos, mural de conquistas, ovos de páscoa festivos e tiradas múltiplas. Tudo local: lê apenas contagens horárias anonimizadas, nunca registra o conteúdo digitado nem faz requisições de rede.",
+    "ru-RU": "Лёгкий десктопный виджет: превратите реальный набор текста за сегодня в игровые ресурсы. Каждое нажатие клавиши или клик приносит монеты-лапки, а монеты открывают карты. 500 карточек реальных предметов, 10 серий и 4 редкости; каждая серия даёт постоянный бонус. Включены динамические веса, эпическая гарантия (20 розыгрышей без эпической — следующая гарантированно эпическая), обмен осколками, стена достижений, праздничные пасхалки и мультивытягивание. Всё локально: читаются только обезличенные почасовые счётчики, содержимое клавиш не записывается, сетевых запросов нет.",
+    "de-DE": "Leichtes Desktop-Widget: Verwandeln Sie Ihr heutiges echtes Tippen in Spielressourcen. Jeder Tastendruck oder Klick sammelt Pfotenmünzen, mit Münzen ziehen Sie Karten. 500 Karten realer Objekte in 10 Serien und 4 Seltenheiten; jede Serie gibt einen dauerhaften Bonus. Enthält dynamische Gewichte, epische Garantie (20 Züge ohne Epische garantiert eine bei der nächsten), Scherben-Tausch, Erfolgswand, Festtags-Easter-Eggs und Mehrfachziehungen. Alles lokal: liest nur anonymisierte stündliche Tastenzahlen, protokolliert keine Inhalte und sendet keine Netzwerkanfragen."
   },
   "privacyNote": {
     "zh-CN": "100% 纯本地离线：只读取内核脱敏后的每小时按键总次数用于计算猫爪币，绝不接触按键字符、密码框或窗口标题；进度仅存在本机隔离存储（小于 64 KB），零网络请求。",

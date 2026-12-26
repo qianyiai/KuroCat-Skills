@@ -141,30 +141,125 @@ html, body {
 .sep { opacity: 0.4; margin: 0 2px; }
 
 
-/* ---------- 暴击提示 ---------- */
-.crit-toast {
+/* ---------- 常驻状态槽（暴击 / 返利）----------
+ * 位置固定：两个 chip 始终占位，未触发时灰色显示「未触发」，
+ * 触发时原地变为彩色。不新增行、不左右位移。
+ */
+.stat-row {
+  display: flex;
+  gap: 5px;
   margin-top: 5px;
-  font-size: 11px;
-  font-weight: 700;
-  color: #fff;
-  /* 默认金色：抽卡返利 */
-  background: linear-gradient(90deg, #e8a33d, #f7d04a);
-  color: #4a3200;
-  border-radius: 6px;
-  padding: 2px 8px;
-  display: inline-block;
-  animation: critPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-/* 暴击：橙红 */
-.crit-toast.is-crit {
+.stat-chip {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 9.5px;
+  line-height: 1.5;
+  padding: 1px 4px;
+  border-radius: 5px;
+  border: 1px solid var(--c-line);
+  background: transparent;
+  color: var(--c-text-dim);
+  white-space: nowrap;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.stat-chip .stat-name { opacity: 0.75; }
+.stat-chip .stat-val {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+/* 触发态：原地高亮，不做位移动画 */
+.stat-chip.hit {
+  border-color: transparent;
+  animation: statHit 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.stat-chip.hit#stat-crit {
   background: linear-gradient(90deg, #ff8a3d, #ff4d6d);
   color: #fff;
 }
-.crit-toast[hidden] { display: none !important; }
-@keyframes critPop {
-  0% { transform: scale(0.6); opacity: 0; }
-  60% { transform: scale(1.12); }
-  100% { transform: scale(1); opacity: 1; }
+.stat-chip.hit#stat-refund {
+  background: linear-gradient(90deg, #e8a33d, #f7d04a);
+  color: #4a3200;
+}
+@keyframes statHit {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+/* ---------- 史诗保底进度 ----------
+ * 常驻一行：进度条 + 「还差 N 抽」。
+ * 满 20 抽触发时（还差 0 抽），整行变成金色并微亮，提示「下一抽必出史诗」。
+ */
+.pity-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 5px;
+  font-size: 9.5px;
+  color: var(--c-text-dim);
+  white-space: nowrap;
+}
+.pity-label { flex-shrink: 0; }
+.pity-bar {
+  flex: 1 1 auto;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--c-line);
+  overflow: hidden;
+}
+.pity-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #b06ad6, #d49be8);
+  transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.pity-val {
+  flex-shrink: 0;
+  font-weight: 700;
+  color: var(--c-text);
+  font-variant-numeric: tabular-nums;
+}
+/* 保底就绪（下一抽必出史诗及以上） */
+.pity-row.ready .pity-label,
+.pity-row.ready .pity-val { color: #b8780c; }
+.pity-row.ready .pity-fill { background: linear-gradient(90deg, #f0a018, #f7d04a); }
+.pity-row.ready .pity-val { animation: pityPulse 1.3s ease-in-out infinite; }
+@keyframes pityPulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.45; }
+}
+
+/* ---------- 成就横幅（集齐系列时滑入）----------
+ * 默认 hidden，不占布局高度；出现时向下展开，数秒后收起。
+ */
+.achv-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 5px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #f5a623, #f7d04a);
+  color: #5a3c00;
+  font-size: 10.5px;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(245, 166, 35, 0.42);
+  animation: achvIn 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+  overflow: hidden;
+}
+.achv-banner[hidden] { display: none !important; }
+.achv-banner .achv-icon { font-size: 13px; line-height: 1; }
+.achv-banner .achv-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@keyframes achvIn {
+  0%   { opacity: 0; transform: translateY(-8px) scale(0.92); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 /* ---------- 抽卡按钮 ---------- */
@@ -222,7 +317,327 @@ html, body {
 .idle-icon { font-size: 30px; opacity: 0.5; }
 .idle-text { font-size: 10.5px; color: var(--c-text-dim); text-align: center; padding: 0 12px; line-height: 1.4; }
 
+/* ---------- 抽卡按钮行（单抽 + 10 连）---------- */
+.draw-row {
+  display: flex;
+  gap: 7px;
+  flex-shrink: 0;
+}
+.draw-row .draw-btn { flex: 1 1 0; min-width: 0; }
+.draw-btn-x10 {
+  flex: 0 0 40% !important;
+  background: linear-gradient(135deg, #8a6be8, #6a4fd8);
+}
+.draw-btn-x10:hover:not(:disabled) { filter: brightness(1.06); }
+.draw-btn-x10:disabled { background: #b3a6d8; }
+/* 连抽不足 2 发：整块灰掉，并弱化次要文案 */
+.draw-btn-x10.is-locked { filter: grayscale(1); }
+.draw-btn-x10.is-locked .draw-sub { font-size: 9.5px; opacity: 0.85; }
+
+/* ---------- 10 连结果网格 ---------- */
+.multi {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  border: 2px solid var(--c-primary);
+  border-radius: var(--r-md);
+  padding: 8px;
+  background: var(--c-surface);
+  box-shadow: 0 6px 18px var(--c-shadow);
+  overflow: hidden;
+}
+.multi[hidden] { display: none !important; }
+.multi-grid {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 5px;
+  overflow-y: auto;
+  align-content: start;
+}
+.multi-cell {
+  position: relative;
+  min-height: 50px;
+  border: 1.5px solid var(--c-line);
+  border-radius: 6px;
+  background: var(--c-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 3px 2px;
+  overflow: hidden;
+  animation: cellIn 0.3s cubic-bezier(0.34,1.56,0.64,1) backwards;
+}
+@keyframes cellIn {
+  0% { transform: scale(0.6); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+/* 5 列网格每格仅 ~55px，NEW 角标必须比单抽卡小，否则压住图标 */
+.multi-cell .new-tag { width: 27px; height: 27px; }
+.multi-cell .new-tag::before {
+  content: 'NEW';
+  top: 4px;
+  right: -10px;
+  width: 38px;
+  font-size: 5.5px;
+  line-height: 9px;
+  letter-spacing: 0.3px;
+  box-shadow: 0 1px 3px rgba(255,45,85,0.5);
+}
+/* 稀有度边框：与图鉴一致的加粗档位，小格子里也能分辨 */
+.multi-cell.r-common    { border-width: 2px; border-color: #98a2ac; }
+.multi-cell.r-rare      { border-width: 2.5px; border-color: #3d8ad0; }
+.multi-cell.r-epic      { border-width: 3px; border-color: #a349d1;
+                          box-shadow: 0 0 0 1px rgba(163,73,209,0.22); }
+.multi-cell.r-legendary { border-width: 3px; border-color: #f0a018;
+                          box-shadow: 0 0 0 1px rgba(240,160,24,0.42) inset,
+                                     0 0 7px rgba(245,166,35,0.45); }
+.multi-icon { font-size: 17px; line-height: 1.1; }
+.multi-name {
+  font-size: 8px;
+  text-align: center;
+  line-height: 1.15;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--c-text);
+}
+/* 重复角标 */
+/* 重复卡角标：显示「第N次」，位置在左下角，不与卡名重叠 */
+.multi-dup {
+  position: absolute;
+  top: 1px;
+  left: 2px;
+  font-size: 7px;
+  line-height: 1.3;
+  font-weight: 700;
+  color: var(--c-text-dim);
+  background: var(--c-surface);
+  border-radius: 3px;
+  padding: 0 2px;
+  opacity: 0.92;
+}
+
+.multi-close {
+  flex-shrink: 0;
+  border: 1px solid var(--c-line);
+  background: var(--c-surface);
+  color: var(--c-text);
+  border-radius: var(--r-sm);
+  padding: 6px;
+  font-size: 11.5px;
+  font-family: inherit;
+  cursor: pointer;
+}
+.multi-close:hover { border-color: var(--c-primary); color: var(--c-primary); }
+
+/* ---------- NEW 45 度斜标签 ---------- */
+.new-tag {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 3;
+}
+.new-tag::before {
+  content: 'NEW';
+  position: absolute;
+  top: 7px;
+  right: -16px;
+  width: 62px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #ff5f6d, #ff2d55);
+  color: #fff;
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-align: center;
+  line-height: 13px;
+  box-shadow: 0 1px 5px rgba(255,45,85,0.55);
+}
+/* 单抽卡片上的 NEW */
+.pick { position: relative; }
+.pick .new-tag { width: 52px; height: 52px; }
+.pick .new-tag::before {
+  top: 9px;
+  right: -18px;
+  width: 74px;
+  font-size: 9px;
+  line-height: 15px;
+}
+
 /* ---------- 抽卡结果 ---------- */
+/* ============ 抽卡开箱动画 ============ */
+.pack {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 132px;
+  height: 132px;
+  perspective: 900px;
+  perspective-origin: 50% 50%;
+}
+.pack[hidden] { display: none !important; }
+
+.pack-inner {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.72s cubic-bezier(0.4, 0.0, 0.2, 1);
+  will-change: transform;
+}
+/* 翻转状态 */
+.pack-inner.flipped { transform: rotateY(180deg); }
+
+.pack-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: var(--r-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---------- 卡背 ---------- */
+.pack-back {
+  background: linear-gradient(145deg, #2a2342, #1a1530);
+  border: 2px solid rgba(255,255,255,0.14);
+  overflow: hidden;
+}
+.pack-back-glow {
+  position: absolute;
+  inset: -40%;
+  background: radial-gradient(circle at 50% 50%, var(--glow, rgba(160,160,200,0.5)) 0%, transparent 62%);
+  opacity: 0.9;
+  animation: backPulse 1.4s ease-in-out infinite;
+}
+@keyframes backPulse {
+  0%, 100% { transform: scale(0.82); opacity: 0.45; }
+  50%      { transform: scale(1.12); opacity: 0.95; }
+}
+.pack-back-mark {
+  position: relative;
+  font-size: 42px;
+  font-weight: 800;
+  color: rgba(255,255,255,0.88);
+  text-shadow: 0 0 18px var(--glow, rgba(200,200,255,0.9)), 0 0 40px var(--glow, rgba(200,200,255,0.5));
+  animation: markFloat 1.1s ease-in-out infinite;
+}
+@keyframes markFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50%      { transform: translateY(-4px) scale(1.06); }
+}
+
+/* 卡背入场 */
+.pack-inner:not(.flipped) .pack-back {
+  animation: packIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes packIn {
+  0%   { transform: scale(0.45) rotate(-12deg); opacity: 0; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+/* ---------- 正面 ---------- */
+.pack-front {
+  transform: rotateY(180deg);
+  position: relative;
+}
+
+/* 光晕扩散 */
+.pack-burst {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 50%, var(--burst, rgba(255,255,255,0.9)) 0%, transparent 68%);
+}
+.pack-burst.fire {
+  animation: burstOut 0.62s ease-out;
+}
+@keyframes burstOut {
+  0%   { opacity: 0.95; transform: scale(0.25); }
+  60%  { opacity: 0.55; transform: scale(1.35); }
+  100% { opacity: 0;    transform: scale(1.9); }
+}
+
+/* 粒子层 */
+.pack-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.pt {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* ---------- 传说：屏幕闪光 ---------- */
+.screen-flash {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at 50% 45%, rgba(255,240,180,0.85) 0%, rgba(255,200,80,0.35) 40%, transparent 72%);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 90;
+}
+.screen-flash.fire { animation: flashIn 0.8s ease-out; }
+@keyframes flashIn {
+  0%   { opacity: 0; }
+  12%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ---------- 卡片震动（史诗/传说）---------- */
+.shake { animation: shakeIt 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+@keyframes shakeIt {
+  10%, 90% { transform: translateX(-1.5px); }
+  20%, 80% { transform: translateX(2.5px); }
+  30%, 50%, 70% { transform: translateX(-4px); }
+  40%, 60% { transform: translateX(4px); }
+}
+
+/* ---------- 稀有度边框发光（揭晓后常驻）---------- */
+.pack-front.glow-rare {
+  box-shadow: 0 0 0 2px rgba(91,155,213,0.55), 0 0 22px rgba(91,155,213,0.55);
+}
+.pack-front.glow-epic {
+  box-shadow: 0 0 0 2px rgba(176,106,214,0.62), 0 0 30px rgba(176,106,214,0.68);
+  animation: epicPulse 1.6s ease-in-out infinite;
+}
+@keyframes epicPulse {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(176,106,214,0.62), 0 0 24px rgba(176,106,214,0.5); }
+  50%      { box-shadow: 0 0 0 2.5px rgba(176,106,214,0.9), 0 0 46px rgba(176,106,214,0.9); }
+}
+.pack-front.glow-legendary {
+  box-shadow: 0 0 0 2.5px rgba(245,166,35,0.9), 0 0 40px rgba(247,208,74,0.95);
+  animation: legPulse 1.25s ease-in-out infinite;
+}
+@keyframes legPulse {
+  0%, 100% { box-shadow: 0 0 0 2.5px rgba(245,166,35,0.9), 0 0 30px rgba(247,208,74,0.7); }
+  50%      { box-shadow: 0 0 0 3px rgba(255,225,120,1), 0 0 62px rgba(255,215,90,1); }
+}
+
 .pick {
   background: var(--c-surface);
   border: 2px solid var(--c-primary);
@@ -230,13 +645,16 @@ html, body {
   padding: 9px 8px;
   text-align: center;
   box-shadow: 0 6px 18px var(--c-shadow);
-  animation: pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
 }
+/* 结果卡稀有度边框：与图鉴统一档位（光晕由 .glow-* 负责，这里只给实边框） */
+.pick.r-common    { border-width: 2px;   border-color: #98a2ac; }
+.pick.r-rare      { border-width: 2.5px; border-color: #3d8ad0; }
+.pick.r-epic      { border-width: 3px;   border-color: #a349d1; }
+.pick.r-legendary { border-width: 3px;   border-color: #f0a018; }
 @keyframes pop {
   0% { transform: scale(0.9); opacity: 0; }
   100% { transform: scale(1); opacity: 1; }
@@ -257,7 +675,20 @@ html, body {
 .pick-rarity.r-legendary { background: linear-gradient(90deg, #f5a623, #f7d04a); color: #5a3c00; }
 .pick-icon { font-size: 30px; line-height: 1.15; }
 .pick-name { font-size: 13.5px; font-weight: 650; margin-top: 2px; }
-.pick-eff { font-size: 10.5px; color: var(--c-text-dim); margin-top: 1px; }
+/* 卡牌文案：一句性格描述，弱化配色不抢名字 */
+.pick-flavor {
+  font-size: 9.5px;
+  line-height: 1.35;
+  color: var(--c-text-dim);
+  opacity: 0.9;
+  margin-top: 2px;
+  max-width: 100%;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.pick-eff { font-size: 10.5px; color: var(--c-text-dim); margin-top: 3px; }
 .pick-dup {
   font-size: 10.5px;
   color: var(--c-primary);
@@ -347,6 +778,54 @@ html, body {
 }
 .sheet-close:hover { color: var(--c-primary); }
 
+/* 成就入口按钮（图鉴标题栏） */
+.sheet-achv {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1;
+  padding: 0 2px;
+  font-family: inherit;
+  opacity: 0.85;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+.sheet-achv:hover { opacity: 1; transform: scale(1.12); }
+
+/* ---------- 成就徽章墙 ---------- */
+.achv-head {
+  text-align: center;
+  font-size: 11px;
+  color: var(--c-text-dim);
+  margin-bottom: 8px;
+}
+.achv-head b { color: var(--c-primary); font-size: 13px; }
+.achv-list { display: flex; flex-direction: column; gap: 5px; }
+.achv-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--c-line);
+  border-radius: 7px;
+  padding: 5px 8px;
+  background: var(--c-surface);
+}
+.achv-row.unlocked {
+  border-color: #e8b04a;
+  background: linear-gradient(135deg, rgba(245,166,35,0.10), rgba(255,255,255,0));
+}
+.achv-row-icon { font-size: 18px; line-height: 1; flex-shrink: 0; }
+.achv-row.locked .achv-row-icon { opacity: 0.45; }
+.achv-row-body { display: flex; flex-direction: column; min-width: 0; }
+.achv-row-body b { font-size: 11px; }
+.achv-row-body i {
+  font-style: normal;
+  font-size: 9.5px;
+  color: var(--c-text-dim);
+  line-height: 1.35;
+}
+.achv-row.locked .achv-row-body b { color: var(--c-text-dim); }
+
 .sheet-legend {
   display: flex;
   flex-wrap: wrap;
@@ -369,6 +848,46 @@ html, body {
 .legend-dot.r-rare      { background: #5b9bd5; }
 .legend-dot.r-epic      { background: #b06ad6; }
 .legend-dot.r-legendary { background: #f5a623; }
+.legend-fresh { color: var(--c-primary); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ---------- 碎片兑换栏 ---------- */
+.shard-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 12px;
+  border-bottom: 1px solid var(--c-line);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+.shard-count { font-size: 10px; color: var(--c-text-dim); white-space: nowrap; }
+.shard-count b { font-size: 12px; color: var(--c-primary); font-variant-numeric: tabular-nums; }
+.shard-btns { display: flex; gap: 4px; flex-wrap: wrap; }
+.shard-btn {
+  border: 1px solid var(--c-line);
+  background: var(--c-surface);
+  color: var(--c-text);
+  border-radius: 999px;
+  padding: 1px 6px;
+  font-size: 9px;
+  line-height: 1.6;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transition: all 0.15s ease;
+}
+.shard-btn:hover:not(:disabled) { border-color: var(--c-primary); color: var(--c-primary); }
+.shard-btn.r-common    { border-color: #98a2ac; }
+.shard-btn.r-rare      { border-color: #3d8ad0; color: #2f72b0; }
+.shard-btn.r-epic      { border-color: #a349d1; color: #8f3bbd; }
+.shard-btn.r-legendary { border-color: #f0a018; color: #b8780c; }
+.shard-btn.is-disabled, .shard-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  filter: grayscale(0.6);
+}
 
 
 
@@ -425,6 +944,30 @@ html, body {
   color: #fff;
   font-weight: 600;
 }
+/* 分类标签上的收集进度徽章 */
+.tab-chip { display: inline-flex; align-items: center; gap: 3px; }
+.tab-badge {
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1.35;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.07);
+  color: var(--c-text-dim);
+  font-variant-numeric: tabular-nums;
+}
+.tab-chip.active .tab-badge { background: rgba(255, 255, 255, 0.26); color: #fff; }
+/* 集齐：金色徽章 + 金色描边 */
+.tab-badge.done {
+  background: linear-gradient(135deg, #f5a623, #f7d04a);
+  color: #5a3c00;
+  padding: 0 4px;
+}
+.tab-chip.series-done {
+  border-color: #e8b04a;
+  box-shadow: 0 0 0 1px rgba(245, 166, 35, 0.28);
+}
+.tab-chip.series-done:not(.active) { color: #a8781c; }
 
 /* ---------- 分页 ---------- */
 .sheet-pager {
@@ -459,9 +1002,12 @@ html, body {
 }
 .pager-info b { color: var(--c-primary); font-size: 12.5px; }
 
-.sheet-grid {
+.sheet-body {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
+}
+.sheet-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 7px;
@@ -470,6 +1016,7 @@ html, body {
 }
 .card-cell {
   position: relative;
+  min-width: 0;
   min-height: 74px;
   background: var(--c-surface);
   border: 1.5px solid var(--c-line);
@@ -481,11 +1028,77 @@ html, body {
   gap: 2px;
   padding: 6px 3px;
 }
-.card-cell.owned.r-common    { border-color: #a8b0b8; }
-.card-cell.owned.r-rare      { border-color: #5b9bd5; }
-.card-cell.owned.r-epic      { border-color: #b06ad6; }
-.card-cell.owned.r-legendary { border-color: #f5a623; box-shadow: 0 0 0 1px rgba(245,166,35,0.3) inset; }
+/* 稀有度边框：3px 才能在小格子里一眼分辨（1.5px 太细，看不出差别）
+ * 传说额外加内发光，与其余三档拉开层次 */
+.card-cell.owned.r-common    { border-width: 2px; border-color: #98a2ac; }
+.card-cell.owned.r-rare      { border-width: 2.5px; border-color: #3d8ad0; }
+.card-cell.owned.r-epic      { border-width: 3px; border-color: #a349d1;
+                               box-shadow: 0 0 0 1px rgba(163,73,209,0.22); }
+.card-cell.owned.r-legendary { border-width: 3px; border-color: #f0a018;
+                               box-shadow: 0 0 0 1px rgba(240,160,24,0.42) inset,
+                                          0 0 8px rgba(245,166,35,0.42); }
 .card-cell.locked { opacity: 0.36; filter: grayscale(1); }
+/* 已收集的卡可点击查看详情 */
+.card-cell.tappable { cursor: pointer; transition: transform 0.12s ease, box-shadow 0.15s ease; }
+.card-cell.tappable:hover { transform: translateY(-1px); box-shadow: 0 3px 10px var(--c-shadow); }
+.card-cell.tappable:active { transform: scale(0.97); }
+
+/* ---------- 卡牌详情弹窗 ---------- */
+.detail-source {
+  display: inline-block;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #8a6be8, #6a4fd8);
+  border-radius: 999px;
+  padding: 1px 8px;
+  margin-bottom: 6px;
+}
+.detail-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.detail-icon {
+  font-size: 30px;
+  line-height: 1;
+  padding: 4px 7px;
+  border-radius: 9px;
+  border: 2px solid var(--c-line);
+  background: var(--c-bg);
+}
+.detail-icon.r-common    { border-color: #98a2ac; }
+.detail-icon.r-rare      { border-color: #3d8ad0; border-width: 2.5px; }
+.detail-icon.r-epic      { border-color: #a349d1; border-width: 3px; }
+.detail-icon.r-legendary { border-color: #f0a018; border-width: 3px;
+                           box-shadow: 0 0 7px rgba(245,166,35,0.5); }
+.detail-name {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+.detail-flavor {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--c-text-dim);
+  background: var(--c-bg);
+  border-left: 2px solid var(--c-primary);
+  border-radius: 4px;
+  padding: 5px 8px;
+  margin-bottom: 8px;
+}
+.detail-rows { display: flex; flex-direction: column; gap: 1px; }
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  border-bottom: 1px dashed var(--c-line);
+  font-size: 11px;
+}
+.detail-row:last-child { border-bottom: none; }
+.detail-row span { color: var(--c-text-dim); }
+.detail-row b { font-variant-numeric: tabular-nums; }
 .card-icon { font-size: 21px; line-height: 1.1; }
 .card-name {
   font-size: 9.5px;
@@ -508,6 +1121,26 @@ html, body {
   padding: 0 3px;
   font-variant-numeric: tabular-nums;
 }
+/* 图鉴格子里的单张加成（效果名 + 数值） */
+.card-eff {
+  font-size: 7.5px;
+  line-height: 1.25;
+  color: var(--c-text-dim);
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+/* 稀有度筛选标签色调 */
+.tab-chip.tab-rarity.r-common    { border-color: #a8b0b8; }
+.tab-chip.tab-rarity.r-rare      { border-color: #5b9bd5; }
+.tab-chip.tab-rarity.r-epic      { border-color: #b06ad6; }
+.tab-chip.tab-rarity.r-legendary { border-color: #f0a018; }
+.tab-chip.tab-rarity.r-common.active    { background: #98a2ac; border-color: #98a2ac; }
+.tab-chip.tab-rarity.r-rare.active      { background: #3d8ad0; border-color: #3d8ad0; }
+.tab-chip.tab-rarity.r-epic.active      { background: #a349d1; border-color: #a349d1; }
+.tab-chip.tab-rarity.r-legendary.active { background: #e0930e; border-color: #e0930e; }
 
 /* ============ 通用弹窗 ============ */
 .modal {
@@ -566,6 +1199,8 @@ html, body {
 .rate-row:last-of-type { border-bottom: none; }
 .rate-key { color: var(--c-text-dim); }
 .rate-val { font-weight: 600; font-variant-numeric: tabular-nums; }
+.rate-row-new { border-bottom: 1px dashed var(--c-line); }
+.rate-row-new .rate-val { color: var(--c-primary); }
 .note-text {
   font-size: 10.5px;
   color: var(--c-text-dim);
@@ -592,3 +1227,170 @@ html, body {
   color: #fff;
   font-weight: 600;
 }
+
+/* ==================== 节日彩蛋层 ====================
+ * 置顶于所有界面之上（z-index 120 > 弹窗 60 / 全屏闪光 90）。
+ * 特效粒子一次性生成、动画结束后移除；贺卡为可翻开的双面卡片。
+ */
+.fest-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(18, 14, 30, 0.55);
+  isolation: isolate;
+}
+.fest-layer[hidden] { display: none !important; }
+
+/* 特效粒子层：全屏覆盖，不拦点击 */
+.fest-fx {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+.fest-pt {
+  position: absolute;
+  top: -24px;
+  line-height: 1;
+  animation-name: festFall;
+  animation-timing-function: linear;
+  animation-iteration-count: 1;
+  animation-fill-mode: both;
+  will-change: transform, opacity;
+}
+@keyframes festFall {
+  0%   { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+  10%  { opacity: 1; }
+  100% { transform: translateY(480px) translateX(22px) rotate(210deg); opacity: 0; }
+}
+
+/* 贺卡主体 */
+.fest-card-wrap {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+}
+.fest-card {
+  position: relative;
+  width: 208px;
+  height: 250px;
+  perspective: 900px;
+  cursor: pointer;
+}
+.fest-card-cover,
+.fest-card-inside {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+.fest-card-cover {
+  background: linear-gradient(150deg, #7b4bc9, #c2589c 55%, #e8865c);
+  color: #fff;
+  transform: rotateY(0deg);
+  transition: transform 0.7s cubic-bezier(0.3, 0.8, 0.3, 1);
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  animation: festCardIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+@keyframes festCardIn {
+  0%   { transform: scale(0.6) rotateY(180deg); opacity: 0; }
+  100% { transform: scale(1) rotateY(0deg); opacity: 1; }
+}
+.fest-card-icon { font-size: 52px; line-height: 1; }
+.fest-card-title { font-size: 15px; font-weight: 800; letter-spacing: 2px; }
+.fest-card-hint {
+  font-size: 9.5px;
+  opacity: 0.75;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 999px;
+  padding: 2px 9px;
+  animation: festHintBlink 1.4s ease-in-out infinite;
+}
+@keyframes festHintBlink {
+  0%, 100% { opacity: 0.45; }
+  50%      { opacity: 0.95; }
+}
+.fest-card-inside {
+  background: var(--c-surface, #fff);
+  color: var(--c-text, #333);
+  border: 2px solid var(--c-line, #eee);
+  transform: rotateY(180deg);
+  transition: transform 0.7s cubic-bezier(0.3, 0.8, 0.3, 1);
+  padding: 14px 12px;
+  text-align: center;
+}
+.fest-card.opened .fest-card-cover { transform: rotateY(-180deg); }
+.fest-card.opened .fest-card-inside { transform: rotateY(0deg); }
+.fest-card-inside-icon { font-size: 40px; line-height: 1; }
+.fest-card-inside-title { font-size: 14px; font-weight: 800; }
+.fest-card-wish {
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--c-text-dim, #666);
+}
+/* 节日奖励明细（每项单独一行；情人节 1314/520 分开显示） */
+.fest-card-reward {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin-top: 4px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: rgba(245, 166, 35, 0.12);
+  border: 1px solid rgba(245, 166, 35, 0.35);
+  max-width: 100%;
+}
+.fest-card-reward[hidden] { display: none !important; }
+.fest-reward-line {
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: #a8781c;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.fest-reward-none {
+  font-weight: 600;
+  color: #8a6a3a;
+  white-space: normal;
+  font-size: 9.5px;
+  line-height: 1.4;
+}
+.fest-card-note {
+  font-size: 9px;
+  color: var(--c-text-dim, #888);
+  border-top: 1px dashed var(--c-line, #eee);
+  padding-top: 5px;
+  margin-top: 3px;
+}
+.fest-close {
+  border: none;
+  border-radius: 999px;
+  padding: 7px 22px;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: inherit;
+  color: #5a3c00;
+  background: linear-gradient(135deg, #f5a623, #f7d04a);
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(245, 166, 35, 0.45);
+  transition: transform 0.12s ease;
+}
+.fest-close:hover { transform: translateY(-1px); }
+.fest-close:active { transform: translateY(1px) scale(0.98); }

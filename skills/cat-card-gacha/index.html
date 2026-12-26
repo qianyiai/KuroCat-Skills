@@ -33,14 +33,39 @@
         <span class="sep">·</span>
         <span id="label-idle">挂机</span> <b id="val-idle">0/s</b>
       </div>
-      <div class="crit-toast" id="crit-toast" hidden></div>
+      <!-- 常驻状态槽：位置固定，未触发时显示灰色占位，触发时原地变色，不新增行 -->
+      <div class="stat-row">
+        <span class="stat-chip" id="stat-crit">
+          <span class="stat-name">暴击</span><b class="stat-val" id="stat-crit-val">未触发</b>
+        </span>
+        <span class="stat-chip" id="stat-refund">
+          <span class="stat-name">返利</span><b class="stat-val" id="stat-refund-val">未触发</b>
+        </span>
+      </div>
+      <!-- 成就横幅：集齐某系列时滑入，数秒后收起（不占常驻高度） -->
+      <div class="achv-banner" id="achv-banner" hidden>
+        <span class="achv-icon" id="achv-icon">🏆</span>
+        <span class="achv-text" id="achv-text"></span>
+      </div>
+      <!-- 史诗保底进度：连续 20 抽未出史诗及以上，下一抽必出 -->
+      <div class="pity-row" id="pity-row">
+        <span class="pity-label">史诗保底</span>
+        <div class="pity-bar"><div class="pity-fill" id="pity-fill"></div></div>
+        <span class="pity-val" id="pity-val">还差 20 抽</span>
+      </div>
     </section>
 
     <!-- 抽卡按钮 -->
-    <button type="button" class="draw-btn" id="btn-draw">
-      <span class="draw-main" id="draw-main">抽 卡</span>
-      <span class="draw-sub"><span id="val-cost">100</span> 币</span>
-    </button>
+    <div class="draw-row">
+      <button type="button" class="draw-btn" id="btn-draw">
+        <span class="draw-main" id="draw-main">抽 卡</span>
+        <span class="draw-sub"><span id="val-cost">100</span> 币</span>
+      </button>
+      <button type="button" class="draw-btn draw-btn-x10" id="btn-draw10" title="按金币自动决定连抽发数（全 NEW 报价，结算后返还差价）">
+        <span class="draw-main" id="draw10-main">连抽</span>
+        <span class="draw-sub" id="draw10-sub"><span id="val-cost10">—</span> 币</span>
+      </button>
+    </div>
     <p class="hint" id="draw-hint"></p>
 
     <!-- 待抽占位（未抽卡时显示） -->
@@ -50,12 +75,56 @@
     </div>
 
     <!-- 结果 -->
-    <div class="pick" id="result" hidden>
-      <div class="pick-rarity" id="result-rarity">普通</div>
-      <div class="pick-icon" id="result-icon">🎴</div>
-      <div class="pick-name" id="result-name">—</div>
-      <div class="pick-eff" id="result-effect">—</div>
-      <div class="pick-dup" id="result-dup" hidden></div>
+    <!-- 抽卡结果（带开箱动画） -->
+    <div class="pack" id="pack" hidden>
+      <!-- 卡背：翻转前显示 -->
+      <div class="pack-inner" id="pack-inner">
+        <div class="pack-face pack-back" id="pack-back">
+          <div class="pack-back-glow"></div>
+          <div class="pack-back-mark">?</div>
+        </div>
+        <!-- 正面：抽到的卡 -->
+        <div class="pack-face pack-front pick" id="result">
+          <div class="pick-rarity" id="result-rarity">普通</div>
+          <div class="pick-icon" id="result-icon">&#127924;</div>
+          <div class="pick-name" id="result-name">—</div>
+          <div class="pick-flavor" id="result-flavor"></div>
+          <div class="pick-eff" id="result-effect">—</div>
+          <div class="pick-dup" id="result-dup" hidden></div>
+        </div>
+      </div>
+      <!-- 稀有度光环（翻转后扩散） -->
+      <div class="pack-burst" id="pack-burst"></div>
+      <!-- 粒子层 -->
+      <div class="pack-particles" id="pack-particles"></div>
+    </div>
+
+    <!-- 10 连结果（网格） -->
+    <div class="multi" id="multi" hidden>
+      <div class="multi-grid" id="multi-grid"></div>
+      <button type="button" class="multi-close" id="btn-multi-close">收 起</button>
+    </div>
+
+    <!-- 节日彩蛋：特效层 + 贺卡 -->
+    <div class="fest-layer" id="fest-layer" hidden>
+      <div class="fest-fx" id="fest-fx" aria-hidden="true"></div>
+      <div class="fest-card-wrap">
+        <div class="fest-card" id="fest-card">
+          <div class="fest-card-cover" id="fest-card-cover">
+            <div class="fest-card-icon" id="fest-card-icon">🎄</div>
+            <div class="fest-card-title" id="fest-card-title">节日贺卡</div>
+            <div class="fest-card-hint">点击打开</div>
+          </div>
+          <div class="fest-card-inside" id="fest-card-inside">
+            <div class="fest-card-inside-icon" id="fest-card-inside-icon">🎄</div>
+            <div class="fest-card-inside-title" id="fest-card-inside-title"></div>
+            <div class="fest-card-wish" id="fest-card-wish"></div>
+            <div class="fest-card-reward" id="fest-card-reward"></div>
+            <div class="fest-card-note" id="fest-card-note"></div>
+          </div>
+        </div>
+        <button type="button" class="fest-close" id="btn-fest-close">收下贺卡</button>
+      </div>
     </div>
 
     <!-- 底部 -->
@@ -73,13 +142,18 @@
   <aside class="sheet" id="sheet" hidden>
     <div class="sheet-head">
       <b id="sheet-title">卡牌图鉴</b>
-      <span class="sheet-count"><b id="sheet-owned">0</b>/<span id="sheet-total">24</span></span>
+      <span class="sheet-count"><b id="sheet-owned">0</b>/<span id="sheet-total">500</span></span>
+      <button type="button" class="sheet-achv" id="btn-achievements" title="成就徽章墙" aria-label="成就徽章墙">🏆</button>
       <button type="button" class="sheet-close" id="btn-close-cards" aria-label="关闭">×</button>
     </div>
-    <div class="sheet-legend" id="sheet-legend"></div>
-    <div class="bonus-panel" id="bonus-panel"></div>
-    <div class="sheet-tabs" id="sheet-tabs"></div>
-    <div class="sheet-grid" id="card-grid"></div>
+    <div class="sheet-body">
+      <div class="sheet-legend" id="sheet-legend"></div>
+      <!-- 碎片兑换栏 -->
+      <div class="shard-bar" id="shard-bar"></div>
+      <div class="bonus-panel" id="bonus-panel"></div>
+      <div class="sheet-tabs" id="sheet-tabs"></div>
+      <div class="sheet-grid" id="card-grid"></div>
+    </div>
     <div class="sheet-pager" id="sheet-pager">
       <button type="button" class="pager-btn" id="btn-prev-page">‹ 上一页</button>
       <span class="pager-info"><b id="page-cur">1</b> / <span id="page-total">1</span></span>
