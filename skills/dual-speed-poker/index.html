@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>双猫跑得快 · KCS-DUAL-SPEED-POKER</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main id="poker-app" aria-label="双猫跑得快 对局">
+      <header class="topbar">
+        <div class="title-group">
+          <h1>双猫跑得快</h1>
+          <span id="status-pill" class="pill demo">🐾 本地陪练</span>
+        </div>
+        <div class="top-actions">
+          <button id="btn-emote" class="btn ghost" type="button" hidden>表情</button>
+          <button id="btn-invite" class="btn primary" type="button">🎮 邀请好友</button>
+          <button id="btn-again" class="btn secondary" type="button">再来一局</button>
+        </div>
+      </header>
+
+      <section class="peer-row" aria-label="对手信息">
+        <div class="avatar" id="peer-avatar" aria-hidden="true">🐱</div>
+        <div class="peer-meta">
+          <span id="peer-name" class="peer-name">等待匹配</span>
+          <span id="peer-count" class="peer-count">手牌 0</span>
+        </div>
+      </section>
+
+      <section class="table" aria-label="桌面">
+        <div id="table-play" class="table-play">
+          <span class="table-hint">等待开局 · 明牌将展示在这里</span>
+        </div>
+        <p id="table-tip" class="table-tip">进入串门房间后可邀请好友联机；未进房时为本地陪练。</p>
+      </section>
+
+      <section class="emote-row" aria-label="快捷表情">
+        <button class="emote" type="button" data-preset="hi" title="打招呼">👋</button>
+        <button class="emote" type="button" data-preset="focus" title="专注">🎯</button>
+        <button class="emote" type="button" data-preset="cute" title="可爱">🥰</button>
+        <button class="emote" type="button" data-preset="coffee" title="咖啡">☕</button>
+        <button class="emote" type="button" data-preset="piano" title="加油">🎹</button>
+        <button class="emote" type="button" data-preset="bye" title="再见">👋</button>
+      </section>
+
+      <section class="hand" aria-label="我的手牌">
+        <div id="self-hand" class="hand-cards"></div>
+      </section>
+
+      <footer class="actions">
+        <button id="btn-play" class="btn primary" type="button" disabled>出牌</button>
+        <button id="btn-pass" class="btn secondary" type="button" disabled>不出</button>
+        <span id="score-line" class="score-line">胜 0 · 负 0</span>
+      </footer>
+    </main>
+    <script src="./skill.js"></script>
+  </body>
+</html>

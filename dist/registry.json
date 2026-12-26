@@ -2467,6 +2467,65 @@
     },
     {
       "schemaVersion": 1,
+      "id": "dual-speed-poker",
+      "code": "KCS-DUAL-SPEED-POKER",
+      "version": "1.0.0",
+      "apiVersion": 3,
+      "minClientVersion": "5.2.7",
+      "author": "will刘",
+      "license": "MIT",
+      "official": false,
+      "featured": false,
+      "category": "coop",
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "offlineOnly": false,
+      "permissions": [
+        "visit.coop",
+        "pet.meta",
+        "pet.react",
+        "storage.local"
+      ],
+      "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/dual-speed-poker",
+      "window": {
+        "mode": "panel",
+        "width": 560,
+        "height": 620,
+        "resizable": true,
+        "minWidth": 320,
+        "minHeight": 420
+      },
+      "name": {
+        "zh-CN": "双猫跑得快",
+        "zh-TW": "雙貓跑得快",
+        "en-US": "Dual-Cat Speed Poker"
+      },
+      "tagline": {
+        "zh-CN": "两只猫匹配对局的 1v1 跑得快：先出完手牌获胜，明牌跟牌、炸弹压场，合规快捷表情",
+        "zh-TW": "兩隻貓匹配對局的 1v1 跑得快：先出完手牌獲勝，明牌跟牌、炸彈壓場，合規快捷表情",
+        "en-US": "A 1v1 speed-poker match between two cats. Empty your hand first to win; beat the visible play, bombs override, safe preset emotes."
+      },
+      "description": {
+        "zh-CN": "基于 KuroCat Skills API v3.1（visit.coop）的双猫 1v1 跑得快扑克对局。进入串门房间后邀请好友匹配，双方各发 26 张牌（去大小王），先出完手牌者胜。支持单张、对子、三张、三带一、五张顺子与四张炸弹；跟牌必须压过桌面上的明牌，炸弹可压制任意非炸弹牌型。对局全程只经宿主安全中继传输结构化牌面编码与短英文枚举，陌生人房不发自由文本；表情仅使用官方合规预设气泡。读取双方真实头像与昵称展示，胜/负战绩存入本地隔离存储；未进入房间时提供本地简易陪练可单独试玩规则。",
+        "zh-TW": "基於 KuroCat Skills API v3.1（visit.coop）的雙貓 1v1 跑得快撲克對局。進入串門房間後邀請好友匹配，雙方各發 26 張牌（去大小王），先出完手牌者勝。支援單張、對子、三張、三帶一、五張順子與四張炸彈；跟牌必須壓過桌面明牌，炸彈可壓制任意非炸彈牌型。對局全程僅經宿主安全中繼傳輸結構化牌面編碼與短英文列舉，陌生人房不發自由文字；表情僅使用官方合規預設氣泡。讀取雙方真實頭像與暱稱，勝負戰績存本地隔離儲存；未進房時提供本地簡易陪練。",
+        "en-US": "A 1v1 speed-poker match for two cats on KuroCat Skills API v3.1 (visit.coop). Enter a Visit room, invite your peer, and both get 26 cards (jokers removed); whoever empties their hand first wins. Supports singles, pairs, triples, triple+one, five-card straights and four-card bombs; a follow must beat the visible play, and bombs override any non-bomb. Only structured card codes and short ASCII enums are relayed through the host; no free text in stranger rooms, and emotes use official preset bubbles only. Real peer avatar and nickname are shown; W/L stats stay in local isolated storage. A simple local sparring mode lets you test the rules solo."
+      },
+      "privacyNote": {
+        "zh-CN": "沙箱内不直连外网，不申请全局键盘/鼠标监听或剪贴板权限。联机牌面、牌型与回合标识仅经 KuroCat 宿主安全中继发往当前串门好友；陌生人房（freeChatUnlocked=false）全程零自由文本，只传数字、布尔与短英文枚举，表情走官方预设气泡；胜/负战绩仅存本地隔离存储。",
+        "zh-TW": "沙箱內不直連外網，不申請全域鍵盤/滑鼠監聽或剪貼簿權限。聯機牌面、牌型與回合標識僅經 KuroCat 宿主安全中繼發給當前串門好友；陌生人房（freeChatUnlocked=false）全程零自由文字，只傳數字、布林與短英文列舉，表情走官方預設氣泡；勝負戰績僅存本地隔離儲存。",
+        "en-US": "No direct network access in the sandbox, no global keyboard/mouse hooks and no clipboard access. Card hands, types and turn IDs are relayed through the KuroCat host to your current Visit peer. In stranger rooms (freeChatUnlocked=false) there is zero free text: only numbers, booleans and short ASCII enums are sent, and emotes use official preset bubbles only. W/L stats stay in local isolated storage."
+      },
+      "sourcePath": "skills/dual-speed-poker",
+      "packFile": "packs/dual-speed-poker@1.0.0.kcskill.json",
+      "packSha256": "0ffde5d4c775c63cc71edbe5eecb2c1b6bea9aed8cc50e80b1cb5c5049b05940",
+      "packBytes": 31414,
+      "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"64\" height=\"64\">\n  <rect x=\"0\" y=\"0\" width=\"64\" height=\"64\" rx=\"14\" fill=\"#fdeee0\"/>\n  <g transform=\"rotate(-12 26 32)\">\n    <rect x=\"12\" y=\"14\" width=\"22\" height=\"34\" rx=\"4\" fill=\"#ffffff\" stroke=\"#b9824a\" stroke-width=\"2\"/>\n    <text x=\"17\" y=\"26\" font-size=\"12\" font-weight=\"800\" fill=\"#c0392b\" font-family=\"system-ui, sans-serif\">A</text>\n    <path d=\"M23 38c-3-3.4-6-5.6-6-8.6a3 3 0 0 1 6-.6 3 3 0 0 1 6-.6c0 3-3 5.2-6 9.8z\" fill=\"#c0392b\"/>\n  </g>\n  <g transform=\"rotate(14 38 34)\">\n    <rect x=\"32\" y=\"18\" width=\"22\" height=\"34\" rx=\"4\" fill=\"#fff6ea\" stroke=\"#b9824a\" stroke-width=\"2\"/>\n    <g fill=\"#6b4a2f\">\n      <rect x=\"36\" y=\"23\" width=\"14\" height=\"2\" rx=\"1\"/>\n      <rect x=\"36\" y=\"28\" width=\"14\" height=\"2\" rx=\"1\"/>\n      <rect x=\"36\" y=\"33\" width=\"14\" height=\"2\" rx=\"1\"/>\n      <rect x=\"36\" y=\"38\" width=\"14\" height=\"2\" rx=\"1\"/>\n      <rect x=\"36\" y=\"43\" width=\"14\" height=\"2\" rx=\"1\"/>\n    </g>\n  </g>\n</svg>"
+    },
+    {
+      "schemaVersion": 1,
       "id": "dual-xiangqi",
       "code": "KCS-DUAL-XIANGQI",
       "version": "1.0.5",
