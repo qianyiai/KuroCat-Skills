@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "cat-farm",
   "code": "KCS-CAT-FARM",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "apiVersion": 3,
   "minClientVersion": "5.2.7",
   "author": "IOoOI",

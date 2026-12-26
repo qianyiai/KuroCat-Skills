@@ -2455,3 +2455,15 @@ img {
 .auto-tool[aria-checked="true"] { background:#ecf6e4; color:#336045 }
 .auto-tool[aria-checked="true"] strong { background:#377350; color:white }
 .auto-tool:hover strong { box-shadow:0 0 0 2px #9dbe88 }
+
+/* Unavailable controls remain focusable to explain the missing prerequisite. */
+button[data-hint] { opacity:.58; cursor:help; box-shadow:none }
+button[data-hint]:focus-visible { outline:2px solid #80623b; outline-offset:2px }
+#dock-settings .setting-actions { display:flex; flex-wrap:wrap; gap:6px }
+#dock-settings .tier-tab { padding:7px 9px; font-size:12px }
+.dock-sample { margin:10px 0 6px; border:1px solid #bcd8ac; border-radius:12px; background:#f0f8e9; color:#326044; padding:8px 12px; font-size:14px; font-weight:800; font-variant-numeric:tabular-nums }
+
+.farm-hidden *, .farm-hidden *::before, .farm-hidden *::after {
+  animation-play-state: paused !important;
+  transition-duration: 0s !important;
+}

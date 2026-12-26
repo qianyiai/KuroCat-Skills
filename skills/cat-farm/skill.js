@@ -14,13 +14,13 @@
    * 0. 常量与数值平衡
    * -------------------------------------------------------- */
 
-  var VERSION = '1.0.6';
+  var VERSION = '1.0.7';
   var SAVE_KEY = 'catFarmState';
   var SAVE_BUDGET = 60 * 1024;
   var FIELD_COUNT = 12;
   var PAGE_SIZE = 6;
   var FREE_PLOTS = 3;
-  var POLL_MS = 25000;
+  var POLL_MS = 2000;
   var WATER_LIMIT = 3;
   var WATER_RATIO = 0.09;
 
@@ -327,7 +327,7 @@
       growNote: '今日键数按每键平分给所有生长中的田，需要更多键数的作物会更晚熟；浇水每次 +9%，每个阶段 1 次，每块田最多 3 次。',
       reminderTitle: '下班提醒',
       reminderDesc: '在客户端「互动 → 技能」里开启下班时间提醒后，到点小猫会提醒你回农场收菜。',
-      cardHint: '收成卡会带上你的猫、金币与六块田的近况。',
+      cardHint: '分享桌宠、12 块田、收获图鉴、等级解锁进度和奇遇次数。',
       paused: '暂停生长',
       totalEarned: '总收入 {n} G',
       account: '{days} 天 · 收获 {n} 茬',
@@ -521,7 +521,7 @@
       growNote: '今日鍵數按每鍵平分給所有生長中的田，需要更多鍵數的作物會更晚熟；澆水每次 +9%，每個階段 1 次，每塊田最多 3 次。',
       reminderTitle: '下班提醒',
       reminderDesc: '在客戶端「互動 → 技能」開啟下班時間提醒後，到點小貓會提醒你回農場收菜。',
-      cardHint: '收成卡會帶上你的貓、金幣與六塊田的近況。',
+      cardHint: '分享桌寵、12 塊田、收穫圖鑑、等級解鎖進度和奇遇次數。',
       paused: '暫停生長',
       totalEarned: '總收入 {n} G',
       account: '{days} 天 · 收成 {n} 茬',
@@ -715,7 +715,7 @@
       growNote: 'Each key is split evenly across all growing plots, so crops that need more keys ripen later; watering adds +9%, once per stage, up to 3 times per plot.',
       reminderTitle: 'Clock-out reminder',
       reminderDesc: 'Enable a clock-out time in Interact → Skills and your cat will nudge you back to harvest.',
-      cardHint: 'Your card includes your cat, your gold and all six plots.',
+      cardHint: 'Share your pet, 12 plots, collection, level unlocks and event counts.',
       paused: 'Paused',
       totalEarned: 'Earned {n} G',
       account: '{days} days · {n} harvests',
@@ -1718,6 +1718,34 @@
     return html + '</section>';
   }
 
+  // Native disabled controls do not dispatch clicks. These remain focusable
+  // for an explanation. bindEvents intercepts activation before action handlers.
+  function blockedHint(reason) {
+    return reason ? ' aria-disabled="true" data-hint title="' + escapeHtml(reason) + '"' : '';
+  }
+
+  function itemHint(owned, qty, cost) {
+    if (owned + qty > ITEM_LIMIT) {
+      var left = ITEM_LIMIT - owned;
+      return left ? tr('库存即将满，最多还能买 ', 'Space left for ', '庫存即將滿，最多還能買 ') + left +
+        tr(' 份', ' units', ' 份') : tr('库存已满，用掉一些再买吧', 'Inventory full. Use some first.', '庫存已滿，用掉一些再買吧');
+    }
+    return cost > state.gold ? pack('notEnoughGold') : '';
+  }
+
+  function seedHint(c) {
+    if (c.level) {
+      if (!availableSeed(c)) return tr('达到 ', 'Unlocks at level ', '達到 ') + c.level + tr(' 级才能解锁哦', '', ' 級才能解鎖喔');
+      if (SEASONS.indexOf(c.id) < 0) return tr('这种种子需要杂交获得', 'Breed this seed from its parents.', '這種種子需要雜交獲得');
+      if (c.id !== seasonCrop()) return tr('请等到对应季节再来购买', 'Only sold in season.', '請等到對應季節再來購買');
+      if (gardenToday().bought >= 3) return tr('今天已买满 3 颗限定种子，明天再来吧', 'All 3 seasonal seeds bought today. Try tomorrow.', '今天已買滿 3 顆限定種子，明天再來吧');
+    } else if (!tierUnlocked(tierOf(c))) {
+      return pack('lockedHint', { n: tierOf(c).unlock, tier: tierName(tierOf(c)) });
+    }
+    if ((state.bag[c.id] || 0) >= 9998) return tr('这种种子已满，先播种吧', 'Seed storage full. Plant some first.', '這種種子已滿，先播種吧');
+    return state.gold < c.seed ? pack('notEnoughGold') : '';
+  }
+
   function toast(msg) {
     var el = $('toast');
     if (!el) return;
@@ -1820,7 +1848,7 @@
       tr('接取后开始计数，午夜刷新。每条路线累计完成 1、3、7 天升级徽章，点徽章可佩戴。','Progress starts on selection. Resets at midnight. Complete each route on 1, 3 and 7 days to upgrade its badge. Tap to wear.','接取後開始計數，午夜刷新。每條路線累計完成 1、3、7 天升級徽章，點徽章可佩戴。')+'</p>'+
       routes().map(function(row,i){
         var id=i+1, badge=crest(q,id);
-        return '<div><button data-journal="wear'+id+'" aria-pressed="'+(q.worn===id)+'" '+(!badge?'disabled':'')+'>'+(badge||row[0])+' ×'+q.wins[i]+'</button><b>'+row[3]+'</b>'+
+        return '<div><button data-journal="wear'+id+'" aria-pressed="'+(q.worn===id)+'" '+blockedHint(!badge && tr('先完成一次这条委托，再佩戴徽章吧', 'Complete this quest once to unlock the badge.', '先完成一次這條委託，再佩戴徽章吧'))+'>'+(badge||row[0])+' ×'+q.wins[i]+'</button><b>'+row[3]+'</b>'+
           (q.route ? (q.route===id ? '<strong>'+(q.progress>=row[4]?'✅ ': '')+q.progress+'/'+row[4]+'</strong>' : '—') :
           '<button data-journal="take'+id+'">'+tr('接取','Start')+'</button>')+'</div>';
       }).join('')+'</section>';
@@ -1933,7 +1961,7 @@
         return '<div class="garden-row'+(active?' in-season':'')+'">'+cropIconHtml(c,1,true)+'<div><b>'+
           cropName(c)+' · '+['12–02','03–05','06–08','09–11'][i]+tr(' 月',' mo.',' 月')+'</b><br>'+
           tr('种子 ','Seed ','種子 ')+c.seed+' G · '+tr('售价 ','Sale ','售價 ')+sellValue(c)+' G<br><small>'+pack('needKeys',{n:needOf(c)})+'</small></div><aside>'+
-          (active?'<button data-buy="'+id+'" '+(!unlocked||g.bought>=3||state.gold<c.seed?'disabled':'')+'>'+pack('buy')+' '+g.bought+'/3</button>':'')+
+          (active?'<button data-buy="'+id+'" '+blockedHint(seedHint(c))+'>'+pack('buy')+' '+g.bought+'/3</button>':'')+
           (unlocked && state.journal.book[id]?'<button data-border="'+id+'">'+(g.border===id?tr('收起','Hide'):tr('换花边','Equip','換花邊'))+'</button>':'')+
           '</aside></div>';
       }).join('')+'</section>';
@@ -2108,6 +2136,9 @@
       date: typeof g.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(g.date) ? g.date : '',
       ticks: clamp(Math.floor(Number(g.ticks) || 0), 0, 180),
       digs: clamp(Math.floor(Number(g.digs) || 0), 0, 6),
+      // An old save contains at most eight events. Carry them forward once.
+      total: Number.isSafeInteger(g.total) ? Math.max(log.length,g.total) : log.length,
+      legacy: g.legacy===true || (!Number.isSafeInteger(g.total) && log.length>0),
       found: !!g.found, received: !!g.received, log: log
     };
   }
@@ -2158,6 +2189,7 @@
     var now = new Date();
     var row = {at: todayIso().slice(5) + ' ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes()),
       story: (lucky ? 6 : dig ? 0 : 3) + Math.floor(Math.random() * 3), seed: seed};
+    g.total++;
     g.log.unshift(row);
     g.log.length = Math.min(g.log.length, 8);
     // 留出收获提示的时间，不在收获结算中途保存。
@@ -2292,13 +2324,15 @@
       tr('今日还可存入 ','Daily intake left ','今日還可存入 ')+(cap-v.intake)+tr(' 键 · 余额跨日保留',' keys · balance carries over',' 鍵 · 餘額跨日保留')+'</small>';
     if(shop) {
       html+='<p>'+tr('所有已种作物成熟后，自动存入多余键入。每天最多存一罐，空田、鼠标和双倍加成都不计。到道具仓库释放。','After all planted crops ripen, save surplus keystrokes up to one jar daily. No empty farms, clicks or boosts. Release in Items.','所有已種作物成熟後，自動存入多餘鍵入。每天最多存一罐，空田、滑鼠和雙倍加成都不計。到道具倉庫釋放。')+'</p>';
-      if(price) html+='<button data-vault="buy'+v.level+'" '+(state.gold<price?'disabled':'')+'>'+
+      if(price) html+='<button data-vault="buy'+v.level+'" '+blockedHint(state.gold < price && pack('notEnoughGold'))+'>'+
         (cap?tr('扩容至 ','Upgrade to ','擴容至 '):tr('购买 ','Buy ','購買 '))+VAULT_SIZE[v.level+1]+tr(' 键',' keys',' 鍵')+' · '+price+' G</button>';
     } else {
       var usable=Math.min(v.keys,remainingKeysAll());
+      var unavailable = !v.keys ? tr('储键罐还是空的，全部成熟后会自动存入', 'Jar empty. Extra keys are saved once all crops ripen.', '儲鍵罐還是空的，全部成熟後會自動存入') :
+        !usable ? (countGrowing() ? pack('pestFirst') : tr('先种下需要生长的作物吧', 'Plant a crop first.', '先種下需要生長的作物吧')) : '';
       html+='<p>'+tr('平分给生长中且无虫的作物。只扣需要的键数，不消耗双倍卡。','Shared across healthy growing crops. Unused keys stay. No double charges spent.','平分給生長中且無蟲的作物。只扣需要的鍵數，不消耗雙倍卡。')+'</p><div>'+
-        '<button data-vault="100" '+(usable<=100?'disabled':'')+'>'+tr('释放 100 键','Use 100','釋放 100 鍵')+'</button>'+
-        '<button data-vault="all" '+(!usable?'disabled':'')+'>'+tr('释放可用 ','Use available ','釋放可用 ')+usable+'</button></div>';
+        '<button data-vault="100" '+blockedHint(unavailable || (usable < 100 && tr('可用不足 100 键，请点「释放可用」', 'Fewer than 100 keys usable. Choose Use available.', '可用不足 100 鍵，請點「釋放可用」')))+'>'+tr('释放 100 键','Use 100','釋放 100 鍵')+'</button>'+
+        '<button data-vault="all" '+blockedHint(unavailable)+'>'+tr('释放可用 ','Use available ','釋放可用 ')+usable+'</button></div>';
     }
     return html+'</section>';
   }
@@ -2366,13 +2400,14 @@
         var amounts=id==='yield'?[1,10,50]:[1,5,10];
         amounts.forEach(function(q){
           var cost=q*row[2];
-          html+='<button class="buy-btn" data-item="kit-'+id+'-'+q+'"'+(state.gold<cost||n+q>ITEM_LIMIT?' disabled':'')+'>×'+q+' · '+cost+' G</button>';
+          html+='<button class="buy-btn" data-item="kit-'+id+'-'+q+'"'+blockedHint(itemHint(n,q,cost))+'>×'+q+' · '+cost+' G</button>';
         });
         html+='</div>';
       } else {
         var active=id==='double' && state.kit.boost;
         var label=active?'×2 · '+active:kitUsed(id)?tr('明日','Tomorrow'):!n?tr('补货','Shop','補貨'):id==='yield'?tr('拿起','Pick up'):tr('使用','Use');
-        html+='<button class="kit helper" data-kit="'+id+'"'+(active||kitUsed(id)?' disabled':'')+'><span class="helper-icon">'+row[0]+'</span><span><b>'+name+'</b><small>'+desc+'</small></span><strong>'+label+'</strong></button>';
+        html+='<button class="kit helper" data-kit="'+id+'"'+blockedHint(active ? tr('双倍加成还剩 ', 'Double keys remaining: ', '雙倍加成還剩 ') + active + tr(' 次，用完才能再开', '. Finish these first.', ' 次，用完才能再開') :
+          kitUsed(id) && tr('今天已使用过，明天再来吧', 'Used today. Try again tomorrow.', '今天已使用過，明天再來吧'))+'><span class="helper-icon">'+row[0]+'</span><span><b>'+name+'</b><small>'+desc+'</small></span><strong>'+label+'</strong></button>';
         if(id==='spray'||id==='double') html+=autoControl(id);
       }
     });
@@ -2456,7 +2491,11 @@
       if (kitUsed(id) || !state.kit.items.yield) return;
     } else if (id === 'fertilizer') {
       if (daily().feeds >= 3 || !state.fertilizer) return;
-    } else if (id && (!CROP_MAP[id] || !state.bag[id] || !availableSeed(CROP_MAP[id]))) return;
+    } else if (id) {
+      var crop = CROP_MAP[id];
+      if (!crop || !state.bag[id]) return toast(pack('noSeeds'));
+      if (!availableSeed(crop)) return toast(seedHint(crop));
+    }
     if (id) { closeSheet(); setHidden($('toast'), true); }
     held = id;
     renderFields();
@@ -2505,7 +2544,8 @@
 
   function suppliesHtml() {
     var limit = daily().feeds >= 3;
-    return '<button class="kit" data-hold="fertilizer" ' + (limit || !state.fertilizer ? 'disabled' : '') + '>' +
+    return '<button class="kit" data-hold="fertilizer" ' + blockedHint(limit ? tr('今日已施肥 3 次，明天再来', 'Daily limit reached. Try tomorrow.', '今日已施肥 3 次，明天再來') :
+      !state.fertilizer && tr('速效化肥用完了，去商店补货吧', 'Out of fertilizer. Restock in the shop.', '速效化肥用完了，去商店補貨吧')) + '>' +
       packet('fertilizer') + '<span><b>' + toolName() + ' ×' + state.fertilizer + '</b><small>' +
       tr('今日已用 ','Used today ') + daily().feeds + '/3 · ' +
       (limit ? tr('明天再来','Try tomorrow') : state.fertilizer ? tr('拿起后可连续施肥，点「放下」结束','Select plots until empty or put down') : tr('到商店购买','Buy in shop')) +
@@ -2517,7 +2557,7 @@
 
   function freshState() {
     return {
-      v: 1,
+      v: 1, dockMode: 'crop',
       vault:cleanVault(), garden: gardenState(), kit: cleanKit(), drawnCat: false, gold: 20, fertilizer: 0, skin: 0, gifts: cleanGifts(),
       journal: cleanJournal({}),
       owned: 0, theme: 0, soil: 0, dayLimits: null,
@@ -2632,6 +2672,7 @@
   function normalizeState(raw) {
     var s = freshState();
     if (!raw || typeof raw !== 'object') return s;
+    if(['all','first','crop'].indexOf(raw.dockMode)>=0) s.dockMode=raw.dockMode;
     if (typeof raw.gold === 'number') s.gold = clamp(Math.floor(raw.gold), 0, 99999999);
     if (typeof raw.paceMul === 'number') {
       s.paceMul = clamp(Math.round(raw.paceMul * 100) / 100, PACE_MIN, PACE_MAX);
@@ -2694,6 +2735,7 @@
 
   function serialize() {
     return {
+      dockMode: state.dockMode,
       v: 1,
       vault:state.vault, garden:state.garden, kit: state.kit, gifts: state.gifts, fertilizer: state.fertilizer, skin: state.skin,
       drawnCat: state.drawnCat, journal: state.journal, owned: state.owned, theme: state.theme, soil: state.soil,
@@ -2836,63 +2878,118 @@
     return Math.ceil(Math.max(0,total-1e-6));
   }
 
-  function nextCrop() {
-    var best = null;
-    for (var i = 0; i < state.fields.length; i++) {
-      var f = state.fields[i];
-      if (!f.cropId || f.pest) continue;
-      var crop = CROP_MAP[f.cropId];
-      var need = needOf(crop);
-      if (f.g >= need) continue;
-      var rem = need - f.g;
-      if (!best || rem < best.rem) best = { f: f, crop: crop, need: need, rem: rem };
-    }
-    return best;
+  function dockModes() {
+    return [
+      ['all',tr('全田成熟键数','Whole farm','全田成熟鍵數')],
+      ['first',tr('最低成熟键数','First harvest','最低成熟鍵數')],
+      ['crop',tr('最快成熟作物键数','First crop + keys','最快成熟作物鍵數')]
+    ];
   }
 
-  /* 铭牌常驻：有成熟作物显示成熟数量；否则显示最近一块还差多少键成熟。 */
-  function syncHostDock() {
-    if (!hostBridgeReady) return;
-    var ks = window.KuroSkill;
-    if (!ks || !ks.dock || typeof ks.dock.set !== 'function') return;
-    var mature = countMature();
-    var payload;
-    if (mature > 0) {
-      payload = {
-        value: String(mature),
-        unit: pack('dockMatureUnit'),
-        badge: pack('dockMatureBadge'),
-        accent: 'amber',
-        tooltip: pack('dockMatureTip', { n: mature })
-      };
-      if (ks.dock.supportsProgress) payload.progress = 1;
-    } else {
-      var next = nextCrop();
-      if (!next) {
-        var hasPest = false;
-        for (var pi = 0; pi < state.fields.length; pi++) {
-          if (state.fields[pi].cropId && state.fields[pi].pest) {
-            hasPest = true;
-            break;
-          }
-        }
-        payload = hasPest
-          ? { value: pack('dockPestValue'), accent: 'amber', tooltip: pack('dockPestTip') }
-          : { value: pack('dockEmptyValue'), accent: 'lime', tooltip: pack('dockEmptyTip') };
-      } else {
-        payload = {
-          value: pack('dockKeysPrefix') + formatNum(next.rem),
-          unit: pack(state.includeClicks ? 'dockInputUnit' : 'dockKeysUnit'),
-          accent: 'lime',
-          tooltip: pack(state.includeClicks ? 'dockInputTip' : 'dockKeysTip', {
-            name: cropName(next.crop),
-            n: formatNum(next.rem),
-            sum: formatNum(remainingKeysAll())
-          })
-        };
-        if (ks.dock.supportsProgress) payload.progress = clamp(next.f.g / next.need, 0, 1);
-      }
+  // feedFarm divides growth across every healthy crop until the first
+  // one fills up. Round only after summing the shares, including both pages.
+  function dockEstimate() {
+    var next=null, active=0, blocked=0, total=0, full=0;
+    state.fields.forEach(function(f){
+      if (!isGrowing(f)) return;
+      if (f.pest) {blocked++;return;}
+      var c=CROP_MAP[f.cropId], need=needOf(c), rem=need-f.g;
+      active++;
+      total+=rem;
+      full+=need;
+      if(!next || rem<next.rem) next={crop:c,f:f,need:need,rem:rem};
+    });
+    if (!next) return {blocked:blocked,active:0};
+    var boost=state.kit.boost;
+    if(!boost && state.kit.auto.double && state.kit.items.double && !kitUsed('double')) boost=200;
+    function keys(amount) {
+      var n=Math.max(1,Math.ceil(amount-1e-6));
+      return n-Math.min(boost,Math.floor(n/2));
     }
+    return {next:next,active:active,blocked:blocked,first:keys(next.rem*active),
+      all:keys(total),progress:1-total/full,boost:boost};
+  }
+
+  function dockPayload() {
+    var d=dockEstimate(), ripe=countMature(), next=d.next, mode=state.dockMode;
+    var ready=pack('dockMatureTip',{n:ripe});
+    if (!next) {
+      if (ripe) return {value:String(ripe), unit:pack('dockMatureUnit'), badge:pack('dockMatureBadge'),
+        accent:'amber',tooltip:ready+(d.blocked?' · '+pack('dockPestTip'):''),progress:1};
+      return d.blocked ? {value:pack('dockPestValue'),accent:'amber',tooltip:pack('dockPestTip')} :
+        {value:pack('dockEmptyValue'),accent:'lime',tooltip:pack('dockEmptyTip')};
+    }
+    var whole=mode==='all', name=cropName(next.crop), n=whole?d.all:d.first;
+    var text=pack(state.includeClicks && !d.boost?'dockInputTip':'dockKeysTip',
+      {name:name,n:formatNum(d.first),sum:formatNum(d.all)});
+    if(d.blocked) text+=tr(' · 虫害田暂停，未计入',' · Pests paused, excluded',' · 蟲害田暫停，未計入');
+    if(d.boost) text+=tr(' · 按键盘输入估算',' · Keyboard estimate',' · 按鍵盤輸入估算');
+    return {
+      value:(mode==='crop'?name+' ':pack('dockKeysPrefix'))+formatNum(n),
+      unit:pack(state.includeClicks && !d.boost?'dockInputUnit':'dockKeysUnit'),
+      badge:ripe?ripe+' '+pack('dockMatureBadge'):whole?tr('全田','All'):tr('最快','First'),
+      accent:ripe?'amber':'lime',
+      tooltip:(ripe?ready+' · ':'')+text,
+      progress:clamp(whole?d.progress:next.f.g/next.need,0,1)
+    };
+  }
+
+  function dockSettings() {
+    var payload=dockPayload();
+    var html='<div class="setting-block" id="dock-settings"><div class="setting-title">'+
+      tr('🌾 铭牌提醒格式','🌾 Dock display','🌾 銘牌提醒格式')+'</div><div class="setting-actions">';
+    dockModes().forEach(function(row){
+      var selected=state.dockMode===row[0];
+      html+='<button class="tier-tab'+(selected?' is-active':'')+'" data-dock-mode="'+row[0]+'" aria-pressed="'+selected+'">'+row[1]+'</button>';
+    });
+    html+='</div><div class="dock-sample">'+escapeHtml([payload.badge,payload.value,payload.unit].filter(Boolean).join(' · '))+'</div>'+
+      '<div class="setting-desc">'+tr('全田显示全部健康作物成熟所需输入。最低显示首次收获所需输入，最快还会标出作物名。均按两页平分计算，虫害田暂停，双倍卡按键盘估算。','All counts every growing crop. First shows inputs until the first harvest. First crop adds its name. Both pages share input. Pests pause growth. Boosts assume typing.','全田顯示全部健康作物成熟所需輸入。最低顯示首次收穫所需輸入，最快還會標出作物名。均按兩頁平分計算，蟲害田暫停，雙倍卡按鍵盤估算。')+'</div>';
+    html+='</div><div class="setting-block" id="background-guide"><div class="setting-title">💡 '+
+      backgroundTitle()+'</div><div class="setting-desc">'+backgroundHelp()+'</div>';
+    return html+'</div>';
+  }
+
+  function backgroundTitle(){
+    return tr('后台运行与成熟提醒','Background and harvest alerts','背景執行與成熟提醒');
+  }
+  function backgroundHelp(){
+    return tr('想让小猫及时提醒你收菜吗？点「－」最小化，动画暂停，作物继续生长，成熟时会提醒你。点「×」关闭后，铭牌保留最后进度，提醒暂停。重开会补算当日输入，已成熟的作物会一起提醒。鼠标点击按成长开关计入。',
+      'Use − to minimize. Animations pause while growth and alerts continue. Closing with × freezes the last count and stops alerts. Reopen to count today’s missed inputs and receive a combined harvest alert. Clicks count when enabled.',
+      '想讓小貓及時提醒你收菜嗎？點「－」最小化，動畫暫停，作物繼續生長，成熟時會提醒你。點「×」關閉後，銘牌保留最後進度，提醒暫停。重開會補算當日輸入，已成熟的作物會一起提醒。滑鼠點擊依成長開關計入。')+
+      (window.KuroSkill && window.KuroSkill.dock && window.KuroSkill.dock.supportsLiveRate ?
+        tr('停止同步约 20 秒后会标注暂停更新。',' After about 20 seconds without sync the dock shows Paused.','停止同步約 20 秒後會標示暫停更新。') :
+        tr('旧版客户端可能只保留数值。',' Older clients may only retain the count.','舊版用戶端可能只保留數值。'));
+  }
+
+  var leavingFarm=false, lastDockWrite=0;
+  function pausedDock(payload){
+    return Object.assign({},payload,{
+      badge:tr('暂停更新','Paused','暫停更新'),
+      tooltip:tr('暂停更新，打开农场补算当日输入','Paused. Open farm to sync today','暫停更新，開啟農場補算當日輸入')+' · '+payload.tooltip
+    });
+  }
+  // A zero rate freezes the count. Only the host changes the badge on expiry.
+  // This also works if destroying the webview drops our final pagehide message.
+  function armDockPause(payload,now){
+    var parts=/^(.*?)([0-9][0-9,]*)$/.exec(payload.value);
+    if(!parts) return;
+    var prefix=parts[1].trim(), count=Number(parts[2].replace(/,/g,''));
+    if(prefix.length>6){
+      if(!countMature()) payload.badge=prefix.slice(0,12);
+      prefix='';
+    }
+    payload.onFinishNext=pausedDock(payload);
+    payload.onFinish='keep';
+    payload.liveRate={baseValue:count,ratePerSec:0,decimals:0,prefix:prefix,
+      startedAt:now,endAt:now+20000,progressBase:payload.progress};
+  }
+
+  function syncHostDock() {
+    if (!hostBridgeReady || leavingFarm) return;
+    var ks=window.KuroSkill;
+    if(!ks || !ks.dock || typeof ks.dock.set!=='function') return;
+    var payload=dockPayload();
+    if(!ks.dock.supportsProgress) delete payload.progress;
     var sig = [
       payload.value,
       payload.unit || '',
@@ -2902,13 +2999,16 @@
       typeof payload.progress === 'number' ? payload.progress.toFixed(3) : '',
       LOCALE
     ].join('|');
-    if (sig === hostDockSig) return;
+    var now=Date.now(), lease=ks.dock.supportsLiveRate && /[0-9]$/.test(payload.value);
+    if (sig === hostDockSig && (!lease || now-lastDockWrite<7000)) return;
+    if(lease) armDockPause(payload,now);
+    lastDockWrite=now;
     hostDockSig = sig;
     try {
       var res = ks.dock.set(payload);
-      if (res && typeof res.catch === 'function') {
-        res.catch(function () { hostDockSig = ''; });
-      }
+      Promise.resolve(res).then(function(reply){
+        if ((reply===false || (reply && reply.ok===false)) && hostDockSig===sig) hostDockSig='';
+      },function(){if(hostDockSig===sig) hostDockSig='';});
     } catch (e) {
       hostDockSig = '';
     }
@@ -2975,7 +3075,8 @@
       pack('matureTip',{name:cropName(CROP_MAP[fields[0].cropId])}));
     catSay(pack('catTalk')[2] || '');
     fields.forEach(function(f){f.pendingRipe=true;});
-    queueMature(350);
+    if(document.hidden && hostBridgeReady && !matureTimer) flushMature();
+    else queueMature(350);
   }
 
   /* 每次键入平分给所有生长中的田：每块各得 1/块数；
@@ -3116,21 +3217,82 @@
     return grew || stored>0;
   }
 
-  function refreshDay() {
-    var ks = window.KuroSkill;
-    if (!ks || !ks.activity || typeof ks.activity.getDay !== 'function') return Promise.resolve(false);
-    state.busy = true;
-    return Promise.resolve(ks.activity.getDay(todayIso()))
-      .then(function (day) {
-        state.busy = false;
-        var grew = applyDay(day);
-        render();
-        return grew;
-      })
-      .catch(function () {
-        state.busy = false;
-        return false;
+  var lastTickAt=0, pollSequence=0;
+  function receiveActivity(day) {
+    if(!day || !Number.isFinite(Number(day.totalKeys))) return;
+    var oldDate=state.lastDate;
+    var changed=applyDay(day);
+    if(document.hidden) {
+      syncHostDock();
+      if(changed || oldDate!==state.lastDate) persist();
+    } else if(changed || oldDate!==state.lastDate) render();
+    else renderHud();
+  }
+
+  // Poll only when the host hasn't pushed a recent daily counter. Never
+  // block activity-tick on pet snapshots, social APIs or a stuck poll.
+  function refreshDay(force) {
+    var ks=window.KuroSkill;
+    if(!ks || !ks.activity || typeof ks.activity.getDay!=='function') {
+      syncHostDock();
+      return;
+    }
+    if(!force && Date.now()-lastTickAt<POLL_MS) return;
+    if(!force && state.busy) return;
+    var seq=++pollSequence, date=todayIso();
+    state.busy=true;
+    var timeout=setTimeout(function(){ if(seq===pollSequence) state.busy=false; },5000);
+    Promise.resolve().then(function(){return ks.activity.getDay(date);}).then(function(day){
+      if(seq!==pollSequence || !day || date!==todayIso()) return;
+      receiveActivity(day);
+    }).catch(function(){syncHostDock();}).finally(function(){
+      clearTimeout(timeout);
+      if(seq===pollSequence) state.busy=false;
+    });
+  }
+
+  function startActivitySync() {
+    var ks=window.KuroSkill;
+    if(ks && typeof ks.on==='function') {
+      ks.on('activity-tick',function(day){
+        if(!day || day.totalKeys==null) { refreshDay(); return; }
+        lastTickAt=Date.now();
+        receiveActivity(day);
       });
+    }
+    refreshDay(true);
+    setInterval(function(){
+      if(leavingFarm) return;
+      if(Date.now()-lastDockWrite>=7000) syncHostDock();
+      refreshDay();
+    },POLL_MS);
+    function pauseArt(){
+      document.documentElement.classList.toggle('farm-hidden',document.hidden);
+    }
+    pauseArt();
+    document.addEventListener('visibilitychange',pauseArt);
+    window.addEventListener('focus',function(){hostDockSig='';syncHostDock();refreshDay(true);});
+    document.addEventListener('visibilitychange',function(){
+      hostDockSig='';
+      if(!document.hidden){render();refreshDay(true);}
+      else {
+        if(matureTimer!==null){clearTimeout(matureTimer);flushMature();}
+        syncHostDock();
+        persist();
+      }
+    });
+    window.addEventListener('pagehide',function(){
+      leavingFarm=true;
+      persist();
+      if(!ks || !ks.dock || typeof ks.dock.set!=='function') return;
+      var snapshot=pausedDock(dockPayload());
+      if(!ks.dock.supportsProgress) delete snapshot.progress;
+      try {Promise.resolve(ks.dock.set(snapshot)).catch(function(){});} catch(_){}
+    });
+    window.addEventListener('pageshow',function(){
+      if(!leavingFarm) return;
+      leavingFarm=false;hostDockSig='';pauseArt();render();refreshDay(true);
+    });
   }
 
   /* ----------------------------------------------------------
@@ -3232,17 +3394,8 @@
   function buySeed(cropId) {
     var crop = CROP_MAP[cropId];
     if (!crop) return;
-    if ((state.bag[cropId]||0)>=9998) return;
-    if (crop.level) {
-      if (cropId!==seasonCrop() || !availableSeed(crop) || gardenToday().bought>=3) return;
-    } else if (!tierUnlocked(tierOf(crop))) {
-      toast(pack('lockedHint', { n: tierOf(crop).unlock, tier: tierName(tierOf(crop)) }));
-      return;
-    }
-    if (state.gold < crop.seed) {
-      toast(pack('notEnoughGold'));
-      return;
-    }
+    var reason = seedHint(crop);
+    if (reason) return toast(reason);
     if (crop.level) gardenToday().bought++;
     state.gold -= crop.seed;
     state.bag[cropId] = (state.bag[cropId] || 0) + 1;
@@ -3818,7 +3971,8 @@
     if (all) {
       var ripe = countMature();
       setHidden(all, false);
-      all.disabled = ripe === 0;
+      all.setAttribute('aria-disabled',String(ripe===0));
+      all.title = ripe ? '' : tr('还没有成熟作物，等成熟后再来收获吧', 'No ripe crops yet.', '還沒有成熟作物，等成熟後再來收穫吧');
       all.classList.toggle('is-disabled', ripe === 0);
     }
 
@@ -4506,11 +4660,11 @@
             } else if (visit.pendingSteal && visit.pendingSteal.i === i) {
               html += '<span class="visit-tag">' + pack('visitStealing') + '</span>';
             } else {
-              html += '<button type="button" class="visit-steal" data-visit-steal="' + i + '"' + (visit.pendingSteal ? ' disabled' : '') + '>' + pack('visitSteal') + '</button>';
+              html += '<button type="button" class="visit-steal" data-visit-steal="' + i + '"' + blockedHint(visit.pendingSteal && tr('正在等待好友农场回复，请稍候', 'Waiting for the other farm to reply.', '正在等待好友農場回覆，請稍候')) + '>' + pack('visitSteal') + '</button>';
             }
           } else if (isVisitFriend() && row[4] && row[5]) {
             html += '<button type="button" class="visit-steal" data-visit-water="' + i + '"' +
-              (visit.pendingSteal ? ' disabled' : '') + '>💧 ' +
+              blockedHint(visit.pendingSteal && tr('正在等待好友农场回复，请稍候', 'Waiting for the other farm to reply.', '正在等待好友農場回覆，請稍候')) + '>💧 ' +
               (visit.pendingSteal && visit.pendingSteal.i === i ? '…' : tr('帮浇水', 'Water', '幫澆水')) + '</button>';
           } else {
             html += '<span class="visit-tag">' + pack('visitGrowing') + '</span>';
@@ -4610,11 +4764,11 @@
     render();
   }
 
-  function marketRow(icon, name, hint, key, label, disabled) {
+  function marketRow(icon, name, hint, key, label, reason) {
     return '<div class="shop-row"><span class="shop-emoji">' + icon +
       '</span><div class="shop-info"><div class="shop-name">' + escapeHtml(name) +
       '</div><div class="shop-meta">' + hint + '</div></div><button class="buy-btn" data-item="' +
-      key + '"' + (disabled ? ' disabled' : '') + '>' + label + '</button></div>';
+      key + '"' + blockedHint(reason) + '>' + label + '</button></div>';
   }
 
   function marketHtml() {
@@ -4623,7 +4777,7 @@
     html += '<div class="kit">' + packet('fertilizer') + '<span><b>' + toolName() + ' · 1 G / '+tr('份','unit') + '</b><small>' +
       tr('库存 ','In bag ','庫存 ') + state.fertilizer + '/'+ITEM_LIMIT+'</small></span></div><div class="kit-buy">';
     [1,5,10].forEach(function (n) {
-      html += '<button class="buy-btn" data-item="supply-' + n + '"' + (state.gold < n || state.fertilizer + n > ITEM_LIMIT ? ' disabled' : '') +
+      html += '<button class="buy-btn" data-item="supply-' + n + '"' + blockedHint(itemHint(state.fertilizer, n, n)) +
         '>' + pack('buy') + ' ×' + n + ' · ' + n + ' G</button>';
     });
     html += '</div>';
@@ -4632,12 +4786,12 @@
     ornaments().forEach(function (item, idx) {
       var i = idx+1, owned = state.owned & (1 << i);
       html += marketRow(item[0], item[1], '', 'theme-' + i, owned ?
-        (state.theme === i ? tr('收起','Remove') : tr('布置','Equip')) : item[2] + ' G', !owned && state.gold < item[2]);
+        (state.theme === i ? tr('收起','Remove') : tr('布置','Equip')) : item[2] + ' G', !owned && state.gold < item[2] && pack('notEnoughGold'));
     });
     html += '<div class="market-note">' + tr('改良土壤 · 永久防虫，每块田一次','Soil upgrade · permanent pest protection per plot','改良土壤 · 永久防蟲，每塊田一次') + '</div>';
     for (var i=0; i<state.plotsUnlocked; i++) {
       var done = state.soil & (1 << i);
-      html += marketRow('🌱', pack('plotNo',{n:i+1}), '', 'soil-'+i, done ? '✓' : '60 G', done || state.gold < 60);
+      html += marketRow('🌱', pack('plotNo',{n:i+1}), '', 'soil-'+i, done ? '✓' : '60 G', done ? tr('这块田已经永久防虫啦', 'This plot is already pest-proof.', '這塊田已經永久防蟲啦') : state.gold < 60 && pack('notEnoughGold'));
     }
     return html;
   }
@@ -4673,7 +4827,7 @@
     for (var i = 0; i < CROPS.length; i++) {
       var c = CROPS[i];
       if (c.level || c.tier !== tier.id) continue;
-      var disabled = state.gold < c.seed;
+      var reason = seedHint(c);
       var net = salePrice(c) - c.seed;
       html += '<div class="shop-row">';
       html += '<span class="shop-emoji">' + c.emoji + '</span>';
@@ -4686,7 +4840,7 @@
         pack('needKeys', { n: needOf(c) }) +
         '</div>';
       html += '</div>';
-      html += '<button type="button" class="buy-btn' + (disabled ? ' is-disabled' : '') + '" data-buy="' + c.id + '">' + pack('buy') + '</button>';
+      html += '<button type="button" class="buy-btn" data-buy="' + c.id + '"' + blockedHint(reason) + '>' + pack('buy') + '</button>';
       html += '</div>';
     }
     body.innerHTML = html || '<div class="empty-hint">' + pack('empty') + '</div>';
@@ -4798,10 +4952,21 @@
   }
 
   // Review all three languages and add a release note before bumping this version.
-  var GUIDE_VERSION = '1.0.6';
+  var GUIDE_VERSION = '1.0.7';
 
   // Prepend new releases. Keep historical entries and revise unpublished ones in place.
   var RELEASE_HISTORY = [
+    {
+      version: '1.0.7',
+      title: ['实时铭牌、收成卡与田埂小猫','Live dock, cards and cats','即時銘牌、收成卡與田埂小貓'],
+      changes: [
+        ['默认显示最快成熟的作物和剩余输入。最小化暂停动画，关闭暂停提醒，重开补算当日输入。','The default dock names the first crop. Minimize to pause animation. Closing suspends alerts until today’s inputs sync on reopen.','預設顯示最快成熟的作物和剩餘輸入。最小化暫停動畫，關閉暫停提醒，重開補算當日輸入。'],
+        ['铭牌可显示全田、最低或最快作物所需键数，按两页田地实际分摊计算。窗口最小化时继续同步成熟提醒。','Three dock formats account for shared growth. Harvest alerts keep updating while minimized.','銘牌可顯示全田、最低或最快作物所需鍵數，按兩頁田地實際分攤計算。視窗最小化時繼續同步成熟提醒。'],
+        ['锁定田地和暂不可用的按钮会说明原因。功能说明新增等级与解锁表。','Locked plots and unavailable buttons explain why. Added a level guide.','鎖定田地和暫不可用的按鈕會說明原因。功能說明新增等級與解鎖表。'],
+        ['收成卡新增图鉴、等级、解锁进度和奇遇统计。','Cards now show collections, level, unlocks and encounters.','收成卡新增圖鑑、等級、解鎖進度和奇遇統計。'],
+        ['「我的桌宠」按品种和毛色绘制，新增逗猫棒和陪坐动作，移除田埂上的键盘。','My pet uses breed and coat colors with wand play and cozy sitting. No keyboard in the yard.','「我的桌寵」依品種和毛色繪製，新增逗貓棒和陪坐動作，移除田埂上的鍵盤。']
+      ]
+    },
     {
       version: '1.0.6',
       title: ['每日行情、作物杂交与四季限定','Markets, crosses and seasons','每日行情、作物雜交與四季限定'],
@@ -4867,6 +5032,13 @@
 
   function guideTopics() {
     return [
+      [tr('铭牌格式与后台提醒','Dock formats and alerts','銘牌格式與背景提醒'),
+       tr('设置 → 铭牌提醒格式。全田显示全部健康作物成熟所需输入，最低显示首次可收所需输入，最快再标出作物名。三块各差 100 键时须输入 300 键。虫害田暂停，双倍卡按键盘估算。最小化窗口可保持同步，完全关闭会停止提醒，重开只补算当日输入。','Settings → Dock display. All counts every healthy crop, First counts input until the first harvest, First crop also names it. Three plots needing 100 each take 300 inputs. Pest plots pause. Boost estimates assume typing. Minimize to keep running. Closing stops alerts. Reopen to sync today’s inputs.','設定 → 銘牌提醒格式。全田顯示全部健康作物成熟所需輸入，最低顯示首次可收所需輸入，最快再標出作物名。三塊各差 100 鍵時須輸入 300 鍵。蟲害田暫停，雙倍卡按鍵盤估算。最小化視窗可保持同步，完全關閉會停止提醒，重開只補算當日輸入。')],
+      [backgroundTitle(),backgroundHelp()],
+      [tr('等级说明与解锁条件','Levels and unlocks','等級說明與解鎖條件'),
+       tr('从 Lv.1 开始，每收获 5 茬升一级，490 茬满级 Lv.99。增产仍算一茬。Lv.3（10 茬）开行情，Lv.6（25 茬）开杂交，Lv.10（45 茬）开四季。商店时令、精细、珍稀分别需 15、50、125 茬。每级送种子，每 5 级送双倍卡，每 20 级及满级送 6 份增产肥。点天气看下级奖励。','Start at Lv.1. Every 5 harvests gain one level, capped at Lv.99 after 490 harvests. Double yield counts once. Market opens at 10, crosses at 25 and seasons at 45 harvests. Shop tiers unlock at 15, 50 and 125. Seeds each level, Double keys every 5 levels and 6 Yield fertilizer every 20 levels and at Lv.99. See the log for your next reward.','從 Lv.1 開始，每收穫 5 茬升一級，490 茬滿級 Lv.99。增產仍算一茬。Lv.3（10 茬）開行情，Lv.6（25 茬）開雜交，Lv.10（45 茬）開四季。商店時令、精細、珍稀分別需 15、50、125 茬。每級送種子，每 5 級送雙倍卡，每 20 級及滿級送 6 份增產肥。點天氣看下級獎勵。')],
+      [tr('新版收成卡与奇遇统计','Cards and encounter counts','新版收成卡與奇遇統計'),
+       tr('点底栏收成卡，查看 12 块田、26 种图鉴、星光收藏、等级解锁进度及今日和累计奇遇，可保存或复制。旧存档仅保留最近 8 条奇遇，累计从保留记录开始统计。','Open the card in the bottom bar to view 12 plots, 26 crops, stars, level unlocks and daily and total encounters. Save or copy it. Old saves contribute only the last 8 recorded events.','點底欄收成卡，查看 12 塊田、26 種圖鑑、星光收藏、等級解鎖進度及今日和累計奇遇，可儲存或複製。舊存檔僅保留最近 8 條奇遇，累計從保留記錄開始統計。')],
       [tr('道具累计与自动使用','Item stacks and automatic use','道具累計與自動使用'),
        tr('消耗品每种最多存 999 份，跨天保留。打开背包 → 道具仓库，在瓢虫小队、双倍键数卡下方分别开启自动使用。默认关闭，不自动花金币。开启瓢虫时若已有虫害会立即用 1 队，清除两页虫害，之后每次出现虫害再用 1 队。双倍卡在有作物可加速且有新键入时开启，每天最多 1 张，余额不叠加。缺货暂停，补货后恢复。',
        'Store up to 999 of each consumable across days. In Bag → Items enable each switch separately. Both start off and never buy items. Ladybugs use one squad to clear both pages on each infestation, including existing pests. Double keys starts on a growth-eligible keystroke, once daily without stacking. Empty items resume on restock.',
@@ -4880,9 +5052,9 @@
       [tr('Lv.10 · 四季限定','Lv.10 · Seasonal seeds','Lv.10 · 四季限定'),
        tr('手账或商店 → 四季。春季 3～5 月，夏季 6～8 月，秋季 9～11 月，冬季 12～2 月。每日限购当季种子 3 颗，换季后仍可播种。收获后回四季页启用花边。','Open Seasons in Log or Shop. Spring starts in March, summer in June, autumn in September and winter in December. Buy up to three in-season seeds daily. Plant anytime. Harvest to unlock matching borders.','手帳或商店 → 四季。春季 3～5 月，夏季 6～8 月，秋季 9～11 月，冬季 12～2 月。每日限購當季種子 3 顆，換季後仍可播種。收穫後回四季頁啟用花邊。')],
       [tr('田埂小猫','Farm cat','田埂小貓'),
-       tr('设置 → 田埂小猫。默认「我的桌宠」用快照散步、观察、追蝶和打盹。选「手绘小猫」还能看到舔爪、挠痒和伸懒腰。点猫即可换动作。没有快照时自动显示手绘猫。系统开启减少动态效果时，点击才播放。',
-          'Settings → Farm cat. My pet uses snapshots to walk, watch, chase butterflies and nap. Animated cat also licks a paw, scratches and stretches. Tap to change action. Missing snapshots use the drawn cat. With reduced motion, tap to play.',
-          '設定 → 田埂小貓。預設「我的桌寵」用快照散步、觀察、追蝶和打盹。選「手繪小貓」還能看到舔爪、搔癢和伸懶腰。點貓即可換動作。沒有快照時自動顯示手繪貓。系統開啟減少動態效果時，點擊才播放。')],
+       tr('设置 → 田埂小猫。「我的桌宠」按品种和毛色重绘，不显示键盘，还会盯着逗猫棒蓄力扑击、安静陪坐。自定义外观仅近似取色，配饰不随身。两种模式都会追蝶、散步、打盹、舔爪、挠痒和伸懒腰。点猫换动作。系统开启减少动态效果时，点击才播放。',
+          'Settings → Farm cat. My pet uses a keyboard-free illustration inspired by breed and coat. It tracks and pounces on a wand and sits beside you. Custom colors are approximate and accessories are omitted. Both modes walk, chase butterflies, nap, groom, scratch and stretch. Tap to change actions. Reduced motion requires a tap.',
+          '設定 → 田埂小貓。「我的桌寵」依品種和毛色重繪，不顯示鍵盤，還會盯著逗貓棒蓄力撲擊、安靜陪坐。自訂外觀僅近似取色，配飾不隨身。兩種模式都會追蝶、散步、打盹、舔爪、搔癢和伸懶腰。點貓換動作。系統開啟減少動態效果時，點擊才播放。')],
       [tr('增产肥与双倍键数卡','Yield fertilizer and Double keys','增產肥與雙倍鍵數卡'),
        tr('商店买入后到背包 → 道具仓库使用，每种每天一次。拿起增产肥点健康、生长中且未施肥的田，消耗 5～83 份，每份 1 G。收获多一份，等级和挖宝只计一茬。双倍键数卡让接下来 200 次有效键入双倍生长，鼠标不加倍，空田和虫害停长时保留余额，跨日有效。','Shop → Bag → Items. Each once daily. Use 5–83 units at 1 G each on a growing, healthy, unfed crop for an extra portion. Counts as one harvest. Double keys doubles growth for 200 active keystrokes. Clicks excluded. Unused charges carry over.','商店買入後到背包 → 道具倉庫使用，每種每天一次。拿起增產肥點健康、生長中且未施肥的田，消耗 5～83 份，每份 1 G。收穫多一份，等級和挖寶只計一茬。雙倍鍵數卡讓接下來 200 次有效鍵入雙倍生長，滑鼠不加倍，空田和蟲害停長時保留餘額，跨日有效。')],
       [tr('奇遇铃、瓢虫小队与星光露','Lucky bell, Ladybug squad and Star dew','奇遇鈴、瓢蟲小隊與星光露'),
@@ -4969,7 +5141,7 @@
     html += '<div class="setting-block">';
     html += '<div class="setting-title">🌏 ' + pack('language') + '</div>';
     html += '<div class="setting-actions" style="margin-top:0">' + langHtml + '</div>';
-    html += '</div>';
+    html += '</div>'+dockSettings();
 
     html += '<div class="setting-block">';
     html += '<div class="setting-title">🐾 ' + tr('田埂小猫','Farm cat','田埂小貓') + '</div>' +
@@ -4977,8 +5149,7 @@
         var active = !!state.drawnCat === !!i;
         return '<button class="tier-tab' + (active?' is-active':'') + '" data-actor="'+i+'" aria-pressed="'+active+'">'+label+'</button>';
       }).join('') + '</div><div class="setting-desc">' +
-      tr('桌宠快照可追蝶、散步和打盹。手绘猫还会舔爪、挠痒和伸懒腰。点猫换动作。','Pet photos chase butterflies, wander and nap. The drawn cat also grooms, scratches and stretches. Tap to change action.','桌寵快照可追蝶、散步和打盹。手繪貓還會舔爪、搔癢和伸懶腰。點貓換動作。') +
-      (!state.drawnCat && !petFrames.current ? tr(' 暂无快照，使用手绘猫。',' No snapshot yet. Using the drawn cat.') : '') +
+      tr('「我的桌宠」按品种和毛色重绘，新增逗猫棒与陪坐。自定义外观仅近似取色，不含配饰。点猫换动作。','My pet matches breed and coat, with wand play and cozy sitting. Custom colors are approximate. No accessories. Tap to switch actions.','「我的桌寵」依品種和毛色重繪，新增逗貓棒與陪坐。自訂外觀僅近似取色，不含配飾。點貓換動作。') +
       '</div></div><div class="setting-block">';
     html += '<div class="setting-title">📦 ' + pack('stockTitle') + '</div>';
     html += sellModeButtons();
@@ -5052,7 +5223,7 @@
   }
 
   /* ----------------------------------------------------------
-   * 8. 收成卡（Canvas 900×1200）
+   * 8. 收成卡（Canvas 1080×1540）
    * -------------------------------------------------------- */
 
   function roundRect(ctx, x, y, w, h, r) {
@@ -5083,136 +5254,135 @@
     });
   }
 
+  // Paint all state-dependent values synchronously, then composite the local artwork.
   function buildCard() {
-    var W = 900;
-    var H = 1200;
     var canvas = document.createElement('canvas');
-    canvas.width = W;
-    canvas.height = H;
+    canvas.width = 1080;
+    canvas.height = 1540;
     var ctx = canvas.getContext('2d');
     if (!ctx) return Promise.resolve('');
-
-    var bg = ctx.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, '#fdf7ea');
-    bg.addColorStop(0.55, '#f7efdc');
-    bg.addColorStop(1, '#e9f3d6');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, H);
-
-    ctx.fillStyle = 'rgba(240, 181, 82, 0.16)';
-    ctx.beginPath();
-    ctx.arc(820, 120, 150, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#3f3428';
-    ctx.textAlign = 'center';
-    ctx.font = '900 56px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText(pack('title'), W / 2, 100);
-
-    ctx.fillStyle = '#83705b';
-    ctx.font = '700 26px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText((state.petName || 'KuroCat') + pack('farmSuffix') + ' · ' + todayIso(), W / 2, 146);
-
-    ctx.fillStyle = '#b97a22';
-    ctx.font = '900 72px "Segoe UI", "PingFang SC", sans-serif';
-    ctx.fillText('🪙 ' + formatNum(state.gold) + ' G', W / 2, 262);
-
-    ctx.fillStyle = '#5c4b39';
-    ctx.font = '700 24px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText(pack(state.includeClicks ? 'statLineInput' : 'statLine', {
-      n: state.harvested,
-      keys: formatNum(state.todayKeys),
-      lv: levelOf()
-    }), W / 2, 310);
-
-    var cols = 4;
-    var cardW = 196;
-    var cardH = 136;
-    var gap = 14;
-    var gridX = Math.round((W - (cols * cardW + (cols - 1) * gap)) / 2);
-    var gridY = 640;
-    for (var i = 0; i < FIELD_COUNT; i++) {
-      var f = state.fields[i];
-      var col = i % cols;
-      var row = Math.floor(i / cols);
-      var x = gridX + col * (cardW + gap);
-      var y = gridY + row * (cardH + gap);
-      var locked = i >= state.plotsUnlocked;
-      ctx.fillStyle = locked ? 'rgba(250, 244, 232, 0.9)' : 'rgba(255, 253, 247, 0.94)';
-      ctx.strokeStyle = locked ? 'rgba(212, 189, 157, 0.55)' : 'rgba(212, 189, 157, 0.9)';
-      ctx.lineWidth = 3;
-      roundRect(ctx, x, y, cardW, cardH, 22);
+    var dark='#25473b', green='#48825c', muted='#706b5b', amber='#a5641c', ivory='#fffdf6';
+    var pictures=[];
+    function block(x,y,w,h,r,color) {
+      ctx.fillStyle=color;
+      roundRect(ctx,x,y,w,h,r);
       ctx.fill();
-      ctx.stroke();
-
-      var crop = f.cropId ? CROP_MAP[f.cropId] : null;
-      ctx.textAlign = 'center';
-      if (locked) {
-        ctx.fillStyle = '#cbb79b';
-        ctx.font = '600 46px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
-        ctx.fillText('🔒', x + cardW / 2, y + 70);
-        ctx.fillStyle = '#a99680';
-        ctx.font = '700 20px "PingFang SC", "Microsoft YaHei", sans-serif';
-        ctx.fillText(pack('lockedPlot'), x + cardW / 2, y + 112);
-      } else if (crop) {
-        ctx.font = '54px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
-        ctx.fillText(crop.emoji, x + cardW / 2, y + 66);
-        ctx.fillStyle = '#3f3428';
-        ctx.font = '800 22px "PingFang SC", "Microsoft YaHei", sans-serif';
-        ctx.fillText(cropName(crop), x + cardW / 2, y + 100);
-        var need = needOf(crop);
-        var pct = clamp(f.g / need, 0, 1);
-        ctx.fillStyle = '#ece0ca';
-        roundRect(ctx, x + 26, y + 114, cardW - 52, 12, 6);
-        ctx.fill();
-        ctx.fillStyle = pct >= 1 ? '#e9a83c' : '#5c9a4e';
-        roundRect(ctx, x + 26, y + 114, Math.max(12, (cardW - 52) * pct), 12, 6);
-        ctx.fill();
-      } else {
-        ctx.fillStyle = '#cbb79b';
-        ctx.font = '600 40px "Segoe UI", sans-serif';
-        ctx.fillText('＋', x + cardW / 2, y + 70);
-        ctx.fillStyle = '#a99680';
-        ctx.font = '700 20px "PingFang SC", "Microsoft YaHei", sans-serif';
-        ctx.fillText(pack('empty'), x + cardW / 2, y + 106);
-      }
     }
-
-    function drawFooter() {
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#83705b';
-      ctx.font = '700 22px "PingFang SC", "Microsoft YaHei", sans-serif';
-      ctx.fillText(pack('totalEarned', { n: formatNum(state.earned) }), W / 2, 1112);
-      ctx.fillStyle = '#a99680';
-      ctx.font = '600 20px "Segoe UI", "PingFang SC", sans-serif';
-      ctx.fillText('KuroCat · KCS-CAT-FARM · ' + VERSION, W / 2, 1150);
+    function text(value,x,y,size,color,max,align) {
+      ctx.textAlign=align||'left';
+      ctx.fillStyle=color;
+      ctx.font='700 '+size+'px "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.fillText(String(value),x,y,max);
     }
-
-    if (!state.petImg) {
-      drawFooter();
-      return Promise.resolve(canvas.toDataURL('image/png'));
+    function bar(x,y,w,h,progress,color) {
+      block(x,y,w,h,h/2,'#e3e5d6');
+      if(progress>0) block(x,y,w*clamp(progress,0,1),h,h/2,color);
     }
-    return loadImage(state.petImg).then(function (img) {
-      var boxW = 320;
-      var boxH = 320;
-      var bx = W / 2 - boxW / 2;
-      var by = 312;
-      ctx.save();
-      ctx.beginPath();
-      ctx.ellipse(W / 2, by + boxH - 14, 130, 22, 0, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(90, 66, 40, 0.13)';
-      ctx.fill();
-      var ratio = Math.min(boxW / img.width, boxH / img.height);
-      var dw = img.width * ratio;
-      var dh = img.height * ratio;
-      ctx.drawImage(img, W / 2 - dw / 2, by + boxH - dh - 10, dw, dh);
-      ctx.restore();
-      drawFooter();
-      return canvas.toDataURL('image/png');
-    }).catch(function () {
-      drawFooter();
-      return canvas.toDataURL('image/png');
+    function svgUrl(svg) {
+      return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+    }
+    function picture(url,x,y,size,opacity,fallback) {
+      var work=loadImage(url);
+      if(fallback) work=work.catch(function(){return loadImage(fallback);});
+      pictures.push(work.then(function(img) {
+        var ratio=Math.min(size/img.width,size/img.height);
+        var w=img.width*ratio,h=img.height*ratio;
+        ctx.save();
+        ctx.globalAlpha=opacity;
+        ctx.drawImage(img,x-w/2,y-h/2,w,h);
+        ctx.restore();
+      }).catch(function(){}));
+    }
+    var date=todayIso(), lv=levelOf(), book=state.journal.book, g=giftDay();
+    var seen=Object.keys(book), rare=seen.filter(function(k){return book[k]===2;}).length;
+    var encounters=g.date===date ? Number(g.found)+Number(g.received) : 0;
+    if(state.kit.used.lucky===date) encounters++;
+    var special=CROPS.slice(18);
+    var count=function(list){return list.filter(function(c){return !!book[c.id];}).length;};
+    var hybrids=count(special.slice(0,4)), seasonal=count(special.slice(4));
+    var features=[
+      [3,tr('每日行情','Market')],
+      [6,tr('作物杂交','Crosses','作物雜交')],
+      [10,tr('四季限定','Seasons')]
+    ];
+    var seedTiers=TIERS.filter(tierUnlocked).length;
+    var grad=ctx.createLinearGradient(0,0,980,1540);
+    grad.addColorStop(0,'#fff3d7');
+    grad.addColorStop(1,'#e2eedb');
+    block(0,0,1080,1540,0,grad);
+    block(28,28,1024,258,40,dark);
+    text('KUROCAT    /    '+pack('cardTitle'),74,88,29,'#f4cd84',640);
+    text((state.petName||'KuroCat')+pack('farmSuffix'),72,163,58,ivory,650);
+    text(date+'    ·    '+skyLabel(),74,223,30,'#dbeccf',630);
+    block(763,45,224,224,112,'#ffe3a9');
+    var fallback=svgUrl(FALLBACK_CAT_SVG);
+    picture(state.petImg||fallback,875,158,204,1,state.petImg?fallback:null);
+
+    function heading(label,right,y) {
+      text(label,50,y,35,dark,420);
+      text(right,1030,y,26,green,536,'right');
+    }
+    function metric(i,label,value,color) {
+      var x=28+i*259;
+      block(x,306,247,128,25,ivory);
+      text(label,x+123,352,25,muted,218,'center');
+      text(value,x+123,404,38,color,216,'center');
+    }
+    metric(0,tr('持有金币','Balance','持有金幣'),formatNum(state.gold)+' G',amber);
+    metric(1,tr('累计收获','Harvests','累計收穫'),formatNum(state.harvested),dark);
+    metric(2,state.includeClicks?tr('今日输入','Inputs today','今日輸入'):tr('今日键入','Keys today','今日鍵入'),formatNum(state.todayKeys),dark);
+    metric(3,tr('今日奇遇','Events today'),encounters,green);
+
+    block(28,458,1024,240,32,ivory);
+    text('Lv.'+lv,65,525,44,dark,155);
+    text(lv===99 ? tr('已满级','Max level','已滿級') :
+      tr('再收 ','Harvest ','再收 ')+(5-state.harvested%5)+tr(' 茬升至 ',' more for ',' 茬升至 ')+'Lv.'+(lv+1),245,515,27,dark,390);
+    bar(245,532,385,12,lv===99 ? 1 : state.harvested%5/5,green);
+    text(tr('种子档位 ','Seed tiers ','種子檔位 ')+seedTiers+'/'+TIERS.length,1007,521,27,amber,310,'right');
+    features.forEach(function(entry,i){
+      var unlocked=lv>=entry[0], x=60+i*325;
+      block(x,573,310,91,18,unlocked?'#e2efdb':'#f2eee2');
+      text('Lv.'+entry[0]+'  '+entry[1],x+155,611,26,unlocked?dark:muted,297,'center');
+      text(unlocked?tr('已解锁','Unlocked','已解鎖'):tr('还差 ','Need ','還差 ')+
+        ((entry[0]-1)*5-state.harvested)+tr(' 茬',' harvests'),x+155,644,22,unlocked?green:muted,280,'center');
     });
+
+    heading(tr('收获图鉴','Collection','收穫圖鑑')+'   '+seen.length+'/'+CROPS.length,
+      tr('星光品种 ','Star variants ','星光品種 ')+rare+'    ·    '+tr('订单印章 ','Stamps ','訂單印章 ')+formatNum(state.journal.stamps),758);
+    [hybrids,seasonal].forEach(function(n,i){
+      var x=28+519*i;
+      block(x,783,505,186,26,ivory);
+      text(i?tr('四季限定','Seasonal'):tr('杂交品种','Hybrids','雜交品種'),x+26,827,28,dark,240);
+      var title=i?tr('四季花园','Four seasons','四季花園'):tr('育种家','Breeder','育種家');
+      text(n===4?'★ '+title:n+'/4',x+478,827,25,n===4?amber:green,207,'right');
+    });
+    special.forEach(function(c,i){
+      var x=101+(i%4)*119+(i>=4?519:0);
+      picture(svgUrl(specialFruit(c.id)),x,879,78,book[c.id]?1:0.23);
+      text(cropName(c),x,944,22,book[c.id]?dark:'#8b8779',109,'center');
+    });
+
+    heading(tr('田地近况','My plots','田地近況'),tr('已开地 ','Open ','已開地 ')+state.plotsUnlocked+'/'+FIELD_COUNT+
+      '    ·    '+pack('statusMature')+' '+countMature(),1030);
+    state.fields.forEach(function(f,i){
+      var x=28+(i%4)*259,y=1053+Math.floor(i/4)*102;
+      var locked=i>=state.plotsUnlocked, c=locked?null:CROP_MAP[f.cropId];
+      var ratio=c?clamp(f.g/needOf(c),0,1):0;
+      block(x,y,247,91,19,locked?'#eeeadd':ratio>=1?'#ffedc1':ivory);
+      text('#'+(i+1),x+15,y+36,21,muted,48);
+      text(locked?pack('lockedPlot'):c?cropName(c):pack('empty'),x+226,y+36,25,c?dark:muted,159,'right');
+      if(c) {
+        bar(x+16,y+60,132,11,ratio,f.pest?'#c26147':ratio>=1?'#dc9c3c':green);
+        text(f.pest?pack('statusPest'):Math.floor(ratio*100)+'%',x+227,y+73,22,f.pest?'#a4412b':dark,74,'right');
+      } else text(locked?'–':'+',x+124,y+75,30,muted,60,'center');
+    });
+
+    text(pack('totalEarned',{n:formatNum(state.earned)}),47,1408,28,dark,488);
+    text(tr('累计记录奇遇 ','Recorded events ','累計記錄奇遇 ')+formatNum(g.total),1033,1408,28,dark,485,'right');
+    text(g.legacy?tr('累计次数包含旧存档保留的奇遇，最多补入 8 条。','Earlier saves count only the last 8 retained events plus new ones.','累計次數包含舊存檔保留的奇遇，最多補入 8 條。'):
+      tr('浅色图标表示尚未收获的品种。','Faded crops have not been harvested yet.','淺色圖標表示尚未收穫的品種。'),47,1456,23,muted,982);
+    text('KuroCat   /   KCS-CAT-FARM   ·   v'+VERSION,47,1503,22,green,985);
+    return Promise.all(pictures).then(function(){return canvas.toDataURL('image/png');});
   }
 
   function openCardSheet() {
@@ -5276,13 +5446,13 @@
   }
 
   // Local farm animation. No pose calls to the desktop pet.
-  var petFrames = {}, petRevision = 0;
+  var customCoat = null, petRevision = 0;
   var yardCat = (function () {
     var canvas, ctx, actor, frame, last, layout, reduced;
     var time = 0.6, elapsed = 0, action = 'watch', duration = 2.2;
     var position = 0.48, origin = position, destination = position, facing = 1;
     var actions = [], manual = false;
-    var lengths = { chase: 5.3, sleep: 8, lick: 4.6, scratch: 4.1, walk: 4.7, stretch: 3.8, watch: 2.5 };
+    var lengths = { chase: 5.3, sleep: 8, lick: 4.6, scratch: 4.1, walk: 4.7, stretch: 3.8, watch: 2.5, wand: 5.4, sit: 6.4 };
     var palettes = {
       black: ['#37334c','#242238','#ffdf81'], tuxedo: ['#302d3e','#1e1c30','#9ae2b1'],
       white: ['#fffaf3','#c9bcbc','#8aceda'], gray: ['#858798','#5e6073','#fad579'],
@@ -5317,26 +5487,45 @@
       ctx.restore();
     }
 
-    // Ground is y=0. The paws follow the stride, independently of breathing and ear motion.
-    function usePhoto() { return !state.drawnCat && !!petFrames.current; }
-    function drawPet(active,run,breath,crouch,jump,sleep) {
-      var image = petFrames.current;
-      if (sleep>.35 && petFrames.sleep) image=petFrames.sleep;
-      if ((jump || action==='watch') && active>.3 && petFrames.happy) image=petFrames.happy;
-      var k = Math.min(88/image.naturalWidth,77/image.naturalHeight);
-      var w=image.naturalWidth*k, h=image.naturalHeight*k;
-      ctx.save();
-      ctx.rotate(.048*run*Math.sin(time*10)-jump*.14+sleep*.09+active*.035*Math.sin(time*3));
-      ctx.scale(1,1+.017*breath-.15*crouch-(petFrames.sleep ? .04 : .23)*sleep);
-      ctx.drawImage(image,-w/2,-h,w,h);
+    // Keep equipment out of the yard. Host snapshots contain a whole scene,
+    // so both modes animate a local skeleton instead of moving a bitmap.
+    var coats = {
+      black:['#24242a','#14141a','#d3ef5b'], tuxedo:['#262832','#171923','#9ed165'],
+      orange:['#f1a355','#be6725','#ffdc71'], siamese:['#f1e6d1','#62473d','#79d3fb'],
+      ragdoll:['#faf2e4','#917d74','#85ceff'], calico:['#fffcf6','#463a3e','#a6d06c']
+    };
+    function wandToy(x,y,amount) {
+      ctx.save();ctx.globalAlpha=amount;
+      line('#74442e',3.2,68,-75,63,-93,47,-106);
+      line('#f0b065',1.4,68,-75,63,-93,47,-106);
+      line('#5f5247',1,47,-106,(x+47)/2+6,y-22,x,y);
+      ctx.translate(x,y);ctx.rotate(.38*Math.sin(time*8));
+      oval(3,7,4,10,'#cc4664',-.38);oval(-4,6,3,9,'#489b85',.44);
+      line('#f8d993',1,0,0,1,7,6,15);
+      oval(0,0,5.5,5.5,'#a3622d');oval(0,0,4.4,4.4,'#ffda5b');
+      oval(-1,-2,1.6,1.4,'#fffceb');
       ctx.restore();
     }
     function draw(p) {
       var breed = String(state.petBreed || '').toLowerCase();
       var key = ({'orange-tabby':'orange', ginger:'orange', grey:'gray'})[breed] || breed;
+      var pet=!state.drawnCat;
       var colors = Object.prototype.hasOwnProperty.call(palettes,key) ? palettes[key] : palettes.black;
+      if(pet) {
+        if(Object.prototype.hasOwnProperty.call(coats,key)) colors=coats[key];
+        else if(customCoat) colors=customCoat;
+      }
       var fur=colors[0], dark=colors[1], eye=colors[2], cream='#fff4dd', ink='#282137';
       var active = ease(p*6)*ease((1-p)*6);
+      var wand=action==='wand'?active:0, sit=action==='sit'?active:0;
+      // Two feints: track the lure, compress the hindquarters, then spring.
+      var beat=(p*2)%1;
+      var stalk=wand*ease((beat-.24)/.21)*ease((.53-beat)/.08);
+      var leap=wand*Math.max(0,1-Math.pow((beat-.59)/.125,2));
+      var reach=wand*ease((beat-.45)/.10)*ease((.78-beat)/.16);
+      var toyX=44+10*Math.cos(beat*2*Math.PI)+9*reach;
+      var toyY=-62+12*Math.sin(beat*2*Math.PI)-11*reach;
+      var nod=sit*Math.sin(time*2.3);
       var chase = action==='chase', walk=action==='walk';
       var sleep=action==='sleep'?active:0, lick=action==='lick'?active:0;
       var scratch=action==='scratch'?active:0, stretch=action==='stretch'?active:0;
@@ -5345,43 +5534,48 @@
       var jump = chase ? Math.max(0,1-Math.pow((p-.64)/.115,2)) : 0;
       var stride=(position-origin)*layout.span/layout.scale*0.18;
       var breath=Math.sin(time*2.6), lap=Math.sin(elapsed*10), kick=Math.sin(elapsed*23);
-      var bob = run * Math.abs(Math.sin(stride*(usePhoto()?1:.84)))*(usePhoto()?3:1.55);
-      var headX=3+18*run+10*sleep+19*stretch-2*scratch;
+      var bob=run*Math.abs(Math.sin(stride*.84))*1.55;
+      var headX=3+18*run+10*sleep+19*stretch-2*scratch+wand*(toyX-31)*.24+5*leap+3*nod;
       var headY=-51+28*sleep+24*stretch+9*crouch+5*lick+lap*lick*1.6+
-        5*scratch-5*jump+breath*.8+9*run;
+        5*scratch-5*jump+breath*.8+9*run+stalk*10-leap*5+2*nod;
       ctx.clearRect(0,0,canvas.width,canvas.height);
       ctx.save();
       ctx.scale(canvas.width/220,canvas.height/124);
       ctx.translate(110,117); ctx.scale(facing,1); ctx.lineCap='round';
       oval(0,-1,30+7*sleep-7*jump,4,'rgba(67,43,36,.17)');
       if (chase && active>0) {
-        var fly=(usePhoto()?41:51)+10*Math.sin(elapsed*4)+(usePhoto()?16:13)*ease((p-.72)*5)-(usePhoto()?13:2)*jump;
+        var fly=51+10*Math.sin(elapsed*4)+13*ease((p-.72)*5)-2*jump;
         butterfly(fly,-70-11*Math.sin(elapsed*5)-16*jump,active);
       }
-      ctx.translate(0,-bob-17*jump);
-      if (usePhoto()) {
-        drawPet(active,run,breath,crouch,jump,sleep);
-      } else {
-        drawBody();
+      if(wand) wandToy(toyX,toyY,wand);
+      if(sit) {
+        ctx.save();ctx.globalAlpha=sit*(.5+.5*Math.sin(time*3));
+        ctx.translate(31,-75-5*Math.sin(time*1.7));
+        ctx.beginPath();ctx.moveTo(0,5);
+        ctx.bezierCurveTo(-17,-6,-3,-10,0,-4);
+        ctx.bezierCurveTo(5,-12,15,-4,0,5);
+        ctx.fillStyle='#db6478';ctx.fill();ctx.restore();
       }
+      ctx.translate(0,-bob-17*jump-16*leap);
+      drawBody();
       function drawBody() {
         // The back and belly share a continuous contour. Interpolate the pelvis
         // and shoulder independently so the cat can bow without lifting its feet.
         var moving=run*(1-jump), rest=1-run;
-        var hipX=-9-10*run-10*stretch-6*sleep;
+        var hipX=-9-10*run-10*stretch-6*sleep+stalk*Math.sin(time*28)*2;
         var hipY=-16-9*run-13*stretch+2*sleep+6*jump;
-        var shoulderX=3+11*run+12*stretch+6*sleep;
-        var shoulderY=-28+4*run+15*stretch+14*sleep+8*crouch-7*jump;
+        var shoulderX=3+11*run+12*stretch+6*sleep+leap*6+nod*2;
+        var shoulderY=-28+4*run+15*stretch+14*sleep+8*crouch-7*jump+stalk*9-leap*6;
         var base=5+bob, arch=breath*.6;
         var stroke=key==='black'||key==='tuxedo'?'#211f35':dark;
-        var sock=key==='white'?'#fffdf9':cream;
+        var sock=pet && key==='black'?fur:key==='white'?'#fffdf9':cream;
         var phase=Math.abs(stride)*.84;
         function fill(color,outline) {
           ctx.closePath(); ctx.fillStyle=color; ctx.fill();
           if (outline) { ctx.lineWidth=1.35; ctx.strokeStyle=outline; ctx.stroke(); }
         }
         function tail(width,color) {
-          var wave=Math.sin(time*2.7)*(4-3*sleep);
+          var wave=Math.sin(time*2.7)*(4-3*sleep)+stalk*6*Math.sin(time*14)+sit*5*Math.sin(time*1.8);
           var start=hipX-8;
           ctx.beginPath();ctx.moveTo(start,hipY+4);
           var high=run+stretch;
@@ -5392,7 +5586,8 @@
           ctx.bezierCurveTo(tipX-8,tipY+1,tipX-5,tipY-2,tipX,tipY);
           ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();
         }
-        tail(11,stroke);tail(8.5,fur);
+        var fluffy=pet && key==='ragdoll';
+        tail(fluffy?16:11,stroke);tail(fluffy?13:8.5,pet && (fluffy||key==='siamese')?dark:fur);
         function mitten(x,y,angle,far) {
           ctx.save();ctx.translate(x,y);ctx.rotate(angle);
           oval(0,0,6.1,4.6,stroke);
@@ -5443,8 +5638,10 @@
             }
             var pawX=frontX+(headX+2-frontX)*lick;
             var pawY=frontY+(-26-frontY+lap*1.3)*lick;
+            pawX+=(toyX-2-pawX)*reach;
+            pawY+=(toyY+16*leap+10-pawY)*reach;
             leg(shoulderX-4,shoulderY+6,shoulderX-4+10*stretch+16*jump-3*lick,
-              shoulderY+14-12*jump-9*stretch-6*sleep,pawX,pawY,false,-.34*lick-.4*jump,lick>.45);
+              shoulderY+14-12*jump-9*stretch-6*sleep-15*reach,pawX,pawY,false,-.34*lick-.4*jump-.55*reach,lick>.45||reach>.45);
           }
         }
         feet(false);
@@ -5466,10 +5663,10 @@
         ctx.beginPath();ctx.moveTo(shoulderX-9,shoulderY-5);
         ctx.quadraticCurveTo(shoulderX-10,shoulderY+7,shoulderX,shoulderY+12);
         ctx.quadraticCurveTo(shoulderX+10,shoulderY+6,shoulderX+9,shoulderY-5);
-        fill(cream);ctx.restore();
+        fill(pet && key==='black'?fur:cream);ctx.restore();
         feet(true);
         ctx.save(); ctx.translate(headX,headY);
-        ctx.rotate(.08*Math.sin(time*1.9)+scratch*(.26+.035*kick)+lick*.13-.2*jump-.11*run);
+        ctx.rotate(.08*Math.sin(time*1.9)+scratch*(.26+.035*kick)+lick*.13-.2*jump-.11*run+.16*nod-.15*wand);
         for (var s=-1;s<=1;s+=2) {
           ctx.save(); ctx.scale(s,1);ctx.translate(14,-11);
           ctx.rotate(.08+.13*Math.pow(Math.max(0,Math.cos(time*3+s)),14)+.32*sleep);
@@ -5486,20 +5683,26 @@
         if (key==='orange'||key==='gray') {
           for (var stripe=-1;stripe<=1;stripe++) line(dark,3,stripe*8,-18,stripe*6,-14,stripe*5,-10);
         }
-        var close=Math.max(sleep,lick,scratch,stretch,Math.pow(Math.max(0,Math.cos(time*2.3)),110));
+        if(pet && key==='tuxedo') {
+          ctx.beginPath();ctx.moveTo(0,-10);
+          ctx.quadraticCurveTo(-3,3,-16,13);ctx.quadraticCurveTo(0,28,16,13);
+          ctx.quadraticCurveTo(3,3,0,-10);fill(cream);
+        }
+        var close=Math.max(sleep,lick,scratch,stretch,sit*ease((Math.sin(time*2.3)-.32)*2.4),Math.pow(Math.max(0,Math.cos(time*2.3)),110));
         for (var e=-1;e<=1;e+=2) {
           var x=e*10+run*3;
           if (close>.62) line(face===fur && ['white','cream','calico','orange','ragdoll'].includes(key)?ink:cream,2.1,x-4,1,x,4,x+4,1);
           else {
             var open=1-close;
             oval(x,0,5.2,6.4*open,eye);
-            oval(x+(chase?1.8:Math.sin(time*1.6)),chase?-1:0,2.8,5.2*open,ink);
+            oval(x+(chase?1.8:Math.sin(time*1.6))+wand*1.65,chase?-1:-wand*open,2.8+wand*.75,5.2*open,ink);
             oval(x+1,-2*open,1.45,1.45*open,'white');
           }
           oval(e*16,7,3.5,1.6,'#f3a8a1');
           line('#a09292',1,e*17,10,e*22,9,e*27,8);
         }
-        oval(-2,10,5.8,4.8,cream);oval(4,10,5.8,4.8,cream);
+        var muzzle=pet && key==='black'?'#47434c':cream;
+        oval(-2,10,5.8,4.8,muzzle);oval(4,10,5.8,4.8,muzzle);
         oval(1,7,2.4,1.65,'#b76870');
         line(ink,1.2,-3.5,10, -1.8,13.2,1,9.6);
         line(ink,1.2,1,9.6,3.8,13.2,5.5,10);
@@ -5542,13 +5745,14 @@
       if (!canvas) return;
       actions=[]; elapsed=0; duration=lengths.watch;
       actor.dataset.action=action='watch';
-      actor.dataset.model=usePhoto()?'pet':'drawn';
+      actor.dataset.model=state.drawnCat?'drawn':'pet';
       manual=false;
       paint(); resume();
     }
     function nextAction() {
       if (!actions.length) {
-        actions=usePhoto()?['chase','walk','sleep','watch']:['chase','lick','scratch','walk','stretch','sleep','watch'];
+        actions=['chase','lick','scratch','walk','stretch','sleep','watch'];
+        if(!state.drawnCat) actions.push('wand','sit');
         for (var i=actions.length-1;i>0;i--) {
           var j=Math.floor(Math.random()*(i+1)), temp=actions[i];
           actions[i]=actions[j]; actions[j]=temp;
@@ -5557,6 +5761,7 @@
       }
       action=actions.shift();
       origin=position;
+      if(action==='wand'||action==='sit') facing=position>.5?-1:1;
       if (action==='walk'||action==='chase') {
         facing=position > .5 ? -1 : 1;
         destination=facing > 0 ? .78+Math.random()*.2 : .02+Math.random()*.2;
@@ -5586,6 +5791,10 @@
       frame=requestAnimationFrame(tick);
     }
     function resume() {
+      if(document.hidden){
+        if(frame) cancelAnimationFrame(frame);
+        frame=0;last=0;return;
+      }
       if (canvas&&!frame) {last=0; frame=requestAnimationFrame(tick);}
     }
     function start() {
@@ -5594,7 +5803,7 @@
       actor.setAttribute('aria-label',tr('摸摸小猫，换个动作','Pet the cat for another action','摸摸小貓，換個動作'));
       actor.title=actor.getAttribute('aria-label');
       actor.dataset.action=action;
-      actor.dataset.model=usePhoto()?'pet':'drawn';
+      actor.dataset.model=state.drawnCat?'drawn':'pet';
       actor.addEventListener('click',function(){
         if (held) return;
         nextAction();manual=true;paint();resume();
@@ -5629,11 +5838,20 @@
   function plotIndexOf(el) {
     var plot = el.closest ? el.closest('.plot') : null;
     if (!plot) return -1;
+    if (!plot.hasAttribute('data-index')) return -1;
     var idx = Number(plot.getAttribute('data-index'));
     return isNaN(idx) ? -1 : idx;
   }
 
   function bindEvents() {
+    $('toast').setAttribute('role','status');
+    $('app').addEventListener('click', function(ev) {
+      var button = ev.target.closest('button[data-hint]');
+      if (!button) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      toast(button.title);
+    }, true);
     $('put-away').addEventListener('click', function () { hold(''); });
     document.addEventListener('contextmenu', function (e) {
       if (held) { e.preventDefault(); hold(''); }
@@ -5660,6 +5878,17 @@
     if (grid) {
       grid.addEventListener('click', function (ev) {
         var target = ev.target;
+        var locked = target.closest('[data-lock]');
+        if (locked) {
+          var index = Number(locked.dataset.lock);
+          // A stray tap on a locked tile must never spend coins or hit plot 0.
+          if (!held && target.closest('[data-unlock]')) return unlockPlot(index);
+          if (index !== state.plotsUnlocked) return toast(pack('unlockOrder', { n: state.plotsUnlocked + 1 }));
+          if (held) return toast(tr('请先放下手中物品再解锁田地', 'Put down the held item before unlocking.', '請先放下手中物品再解鎖田地'));
+          var cost = PLOT_COSTS[index];
+          if (state.gold < cost) return toast(pack('unlockNeedGold', { n: formatNum(cost-state.gold) }));
+          return toast(tr('点「解锁」开垦这块田，需要 ', 'Tap Unlock to open this plot for ', '點「解鎖」開墾這塊田，需要 ') + cost + ' G');
+        }
         if (held) {
           var tile = target.closest('.plot');
           if (tile) useHeld(tile.hasAttribute('data-index') ? Number(tile.dataset.index) : -1);
@@ -5684,18 +5913,8 @@
           catchPest(Number(pestBtn.getAttribute('data-pest')));
           return;
         }
-        var unlockBtn = target.closest ? target.closest('[data-unlock]') : null;
-        if (unlockBtn) {
-          ev.stopPropagation();
-          unlockPlot(Number(unlockBtn.getAttribute('data-unlock')));
-          return;
-        }
         var idx = plotIndexOf(target);
-        if (idx < 0) return;
-        if (idx >= state.plotsUnlocked) {
-          unlockPlot(idx);
-          return;
-        }
+        if (idx < 0 || idx >= state.plotsUnlocked) return;
         var f = state.fields[idx];
         if (!f || !f.cropId) {
           openSheet('plant', idx);
@@ -5719,7 +5938,8 @@
         var p = Number(btn.getAttribute('data-page'));
         if (isNaN(p) || p === state.page) return;
         if (p > 0 && state.plotsUnlocked < p * PAGE_SIZE) {
-          toast(pack('unlockOrder', { n: state.plotsUnlocked + 1 }));
+          toast(tr('先解锁前 ', 'Unlock the first ', '先解鎖前 ') + (p*PAGE_SIZE) +
+            tr(' 块田才能翻页哦', ' plots to turn the page.', ' 塊田才能翻頁喔'));
           return;
         }
         state.page = p;
@@ -5727,7 +5947,6 @@
         renderFields();
         renderHud();
         yardCat.resize();
-        renderFields();
         toast(pack('pageLabel', { n: p + 1 }));
       });
     }
@@ -5750,7 +5969,10 @@
     });
 
     var all = $('btn-harvest-all');
-    if (all) all.addEventListener('click', harvestAll);
+    if (all) all.addEventListener('click', function () {
+      if (!countMature()) return toast(all.title);
+      harvestAll();
+    });
 
     var shopBtn = $('btn-shop');
     if (shopBtn) shopBtn.addEventListener('click', function () {
@@ -5891,6 +6113,14 @@
           renderSheet();
           return;
         }
+        var dockButton=t.closest('[data-dock-mode]');
+        if(dockButton && state.sheet==='settings'){
+          state.dockMode=dockButton.dataset.dockMode;
+          persist();
+          syncHostDock();
+          renderSheet();
+          return;
+        }
         var langBtn = t.closest ? t.closest('[data-lang]') : null;
         if (langBtn) {
           setLang(langBtn.getAttribute('data-lang'));
@@ -5978,6 +6208,8 @@
     var ks = window.KuroSkill;
     if (!ks || !ks.pet) return Promise.resolve();
     var revision=++petRevision, tasks=[];
+    state.petImg='';
+    customCoat=null;
     if (typeof ks.pet.getMeta === 'function') {
       tasks.push(Promise.resolve().then(function(){ return ks.pet.getMeta(); }).then(function (meta) {
         if (!meta || revision !== petRevision) return;
@@ -5986,39 +6218,47 @@
         renderPet();
       }).catch(function () {}));
     }
-    // Snapshot requests are sequential and only made on startup or a host pet change.
-    if (typeof ks.pet.captureSnapshot === 'function') {
-      async function capture(pose) {
-        try {
-          var snap=await ks.pet.captureSnapshot({pose:pose,width:640,height:640});
-          if (!snap || !snap.dataUrl || revision!==petRevision) return null;
-          var image=await loadImage(snap.dataUrl);
-          if (revision!==petRevision) return null;
-          if (pose==='current') {
-            if (snap.breed) state.petBreed=snap.breed;
-            state.petImg=snap.dataUrl;
-          }
-          return image;
-        } catch (_) { return null; }
+    // Keep a single current snapshot for the avatar and harvest card. For
+    // custom cats sample only opaque upper pixels, away from desk peripherals.
+    function sampleCoat(image) {
+      var tile=document.createElement('canvas');
+      tile.width=tile.height=32;
+      var g=tile.getContext('2d');
+      g.drawImage(image,0,0,32,32);
+      var data=g.getImageData(6,4,20,12).data;
+      var buckets={}, winner;
+      for(var i=0;i<data.length;i+=4) {
+        if(data[i+3]<205) continue;
+        var key=(data[i]>>5)*64+(data[i+1]>>5)*8+(data[i+2]>>5);
+        var entry=buckets[key] || (buckets[key]=[0,0,0,0]);
+        entry[0]++;
+        for(var c=0;c<3;c++) entry[c+1]+=data[i+c];
+        if(!winner||entry[0]>winner[0]) winner=entry;
       }
-      tasks.push(capture('current').then(function(current) {
-        if (revision!==petRevision) return;
-        petFrames={current:current};
-        if (!current) state.petImg='';
-        renderPet();
-        yardCat.reset();
-        if (state.sheet==='settings') renderSheet();
-        if (!current) return;
-        capture('sleep').then(function(sleep) {
-          if (revision!==petRevision) return;
-          petFrames.sleep=sleep;
-          return capture('happy').then(function(happy) {
-            if (revision===petRevision) petFrames.happy=happy;
-          });
-        });
-      }));
+      if(!winner || winner[0]<8) return null;
+      function tint(scale) {
+        return 'rgb('+winner.slice(1).map(function(x){return Math.round(x/winner[0]*scale);}).join(',')+')';
+      }
+      return [tint(1),tint(.62),'#ffe18e'];
     }
-    return Promise.all(tasks);
+    if (typeof ks.pet.captureSnapshot === 'function') {
+      tasks.push(Promise.resolve().then(function(){
+        return ks.pet.captureSnapshot({pose:'current',width:640,height:640});
+      }).then(async function(snap){
+        if (!snap || !snap.dataUrl || revision!==petRevision) return;
+        var image=await loadImage(snap.dataUrl);
+        if (revision!==petRevision) return;
+        state.petImg=snap.dataUrl;
+        if(snap.breed) state.petBreed=snap.breed;
+        customCoat=sampleCoat(image);
+      }).catch(function(){}));
+    }
+    return Promise.all(tasks).then(function(){
+      if(revision!==petRevision) return;
+      renderPet();
+      yardCat.reset();
+      if(state.sheet==='settings') renderSheet();
+    });
   }
 
   function mountFallbackCat() {
@@ -6065,38 +6305,14 @@
       applyLocale();
       if(writable && autoLadybugs()) persist();
       render();
+      startActivitySync();
       startCat();
-      return refreshPet();
-    }).then(function () {
-      return refreshDay();
-    }).then(function () {
-      return refreshVisitRoom();
-    }).then(function () {
-      setInterval(refreshDay, POLL_MS);
-
       if (window.KuroSkill && typeof window.KuroSkill.on === 'function') {
-        window.KuroSkill.on('activity-tick', function (day) {
-          var grew = applyDay(day);
-          if (grew) render();
-          else renderHud();
-        });
-        window.KuroSkill.on('pet-changed', function () {
-          refreshPet();
-        });
+        window.KuroSkill.on('pet-changed', function () { refreshPet(); });
       }
-
-      window.addEventListener('resize', function () {
-        yardCat.resize();
-        renderFields();
-      });
-
-      document.addEventListener('visibilitychange', function () {
-        if (!document.hidden) refreshDay();
-        else persist();
-      });
-      window.addEventListener('pagehide', function () {
-        persist();
-      });
+      window.addEventListener('resize',function(){yardCat.resize(); renderFields();});
+      Promise.resolve().then(refreshPet).catch(function(){});
+      Promise.resolve().then(refreshVisitRoom).catch(function(){});
     }).catch(function () {
       render();
     });
