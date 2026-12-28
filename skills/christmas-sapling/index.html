@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>喵喵树</title>
+    <link rel="stylesheet" href="./style.css">
+  </head>
+  <body>
+    <main class="garden" hidden>
+      <div id="tree-view">
+        <header class="garden-status">
+          <h1 id="stage">小树苗</h1>
+          <p id="growth"></p>
+          <span id="tree-balance" aria-label="喵喵币"></span>
+        </header>
+        <button id="close-garden" type="button" aria-label="关闭小树面板" hidden>×</button>
+        <div class="scene">
+          <div class="scene-content">
+            <canvas id="tree" width="960" height="608" aria-hidden="true"></canvas>
+            <div id="branches" class="branches" aria-label="树上的装饰"></div>
+          </div>
+        </div>
+        <div class="controls">
+          <button id="water" class="water" type="button" title="点按浇一滴，长按连续浇水" disabled>浇水</button>
+          <button id="redeem-tree" type="button" hidden>兑换 1 喵喵币</button>
+          <button id="box" type="button" aria-expanded="false" aria-controls="tray">装饰盒</button>
+          <button id="open-home" type="button" disabled>家园</button>
+        </div>
+        <section id="tray" class="tray" aria-label="装饰盒" hidden>
+          <div id="tray-items"></div>
+          <div id="tray-pages" hidden>
+            <button id="tray-prev" type="button" aria-label="装饰盒上一页">‹</button>
+            <span id="tray-page-number"></span>
+            <button id="tray-next" type="button" aria-label="装饰盒下一页">›</button>
+          </div>
+        </section>
+        <p id="message" class="message" role="status" aria-live="polite"></p>
+      </div>
+      <section id="home-view" hidden>
+        <header class="home-header">
+          <button id="back-home" type="button">返回小树</button>
+          <h1 id="home-title">我的家园</h1>
+          <span id="home-balance"></span>
+        </header>
+        <div id="yard" aria-label="庭院">
+          <canvas id="yard-tree" width="320" height="270" aria-label="小树和黑猫"></canvas>
+          <div id="yard-fixtures"></div>
+          <div id="yard-items"></div>
+        </div>
+        <div id="yard-controls" class="controls">
+          <div id="yard-inventory" aria-label="庭院物件"></div>
+          <div class="yard-actions">
+            <button id="store-furnishing" type="button" hidden>收回</button>
+            <button id="arrange-yard" type="button">布置</button>
+            <button id="open-exchange" type="button">兑换</button>
+          </div>
+        </div>
+        <div id="home-store" hidden>
+          <div id="exchange-list"></div>
+        </div>
+        <div id="home-unlock" hidden>
+          <p>花 5 枚喵喵币开通家园。</p>
+          <button id="unlock-home" type="button">5 币开通</button>
+        </div>
+        <p id="home-message" class="message" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+    <script src="./sprites.js"></script>
+    <script src="./home-art.js"></script>
+    <script src="./skill.js"></script>
+  </body>
+</html>

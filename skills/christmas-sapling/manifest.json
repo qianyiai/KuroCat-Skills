@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "apiVersion": 1,
+  "id": "christmas-sapling",
+  "code": "KCS-CHRISTMAS-SAPLING",
+  "name": {
+    "zh-CN": "喵喵树",
+    "en-US": "Meow Tree"
+  },
+  "tagline": {
+    "zh-CN": "打字攒水，把小树苗养成圣诞树",
+    "en-US": "Type to collect water, grow a tree, and decorate your garden"
+  },
+  "version": "0.2.11",
+  "minClientVersion": "5.2.7",
+  "permissions": [
+    "activity.daily_stats",
+    "storage.local"
+  ],
+  "privacyNote": "仅使用 KuroCat 的每日敲键总数来计算水量。小树、装饰、喵喵币和家园布置仅保存在本机。",
+  "window": {
+    "mode": "panel",
+    "width": 520,
+    "height": 502,
+    "resizable": false
+  },
+  "author": "wuxian93",
+  "license": "MIT",
+  "official": false,
+  "category": "fun",
+  "platforms": [
+    "windows",
+    "macos",
+    "linux"
+  ],
+  "offlineOnly": true,
+  "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/christmas-sapling",
+  "changelog": {
+    "zh-CN": "满级后手动兑换喵喵币，树饰每种只解锁一次并保留挂放位置。优化庭院摆放点和房门对齐，适配左右路灯，花盆、长椅和路灯可收回物件栏。",
+    "en-US": "Redeem mature trees manually, collect one of each ornament, and keep ornament placements. Garden improvements include safer placement spots, a better-aligned path and door, mirrored lamps, and furniture that can be put away."
+  }
+}
