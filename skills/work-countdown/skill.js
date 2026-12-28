@@ -12,7 +12,7 @@
     lunch: true,
     lunchStart: '12:00',
     lunchEnd: '13:00',
-    skin: 'dark',
+    skin: 'peach',
     preRemind: true,
     preLead: 10,
     overtime: true,
@@ -25,7 +25,7 @@
     waterRemind: true,
     waterEvery: 60
   };
-  var SKIN_NAMES = { dark: '暗夜亮绿', cream: '浅米色', aqua: '水漾蓝' };
+  var SKIN_NAMES = { peach: '蜜桃汽水', mint: '薄荷布丁', pitch: '夜场荧光', berry: '蓝莓奶盖' };
   var LEAD_OPTIONS = [5, 10, 15, 20, 30];
   var SED_OPTIONS = [30, 45, 60, 90];
   var WATER_OPTIONS = [30, 45, 60, 90, 120];
@@ -34,8 +34,24 @@
   var WATER_REMIND_ID = 'water';
   var WEEKDAY_NAMES = ['日', '一', '二', '三', '四', '五', '六'];
 
+  /* 国家法定节假日（国务院办公厅放假安排 / 香港天文台农历对照表）
+     覆盖 2026–2035；超出范围时退回固定的元旦、劳动节、国庆节。 */
+  var HOLIDAYS_BY_YEAR = {
+    2026: [[1, 1, '元旦'], [2, 17, '春节'], [4, 5, '清明节'], [5, 1, '劳动节'], [6, 19, '端午节'], [9, 25, '中秋节'], [10, 1, '国庆节']],
+    2027: [[1, 1, '元旦'], [2, 6, '春节'], [4, 5, '清明节'], [5, 1, '劳动节'], [6, 9, '端午节'], [9, 15, '中秋节'], [10, 1, '国庆节']],
+    2028: [[1, 1, '元旦'], [1, 26, '春节'], [4, 4, '清明节'], [5, 1, '劳动节'], [5, 28, '端午节'], [10, 1, '国庆节'], [10, 3, '中秋节']],
+    2029: [[1, 1, '元旦'], [2, 13, '春节'], [4, 4, '清明节'], [5, 1, '劳动节'], [6, 16, '端午节'], [9, 22, '中秋节'], [10, 1, '国庆节']],
+    2030: [[1, 1, '元旦'], [2, 3, '春节'], [4, 5, '清明节'], [5, 1, '劳动节'], [6, 5, '端午节'], [9, 12, '中秋节'], [10, 1, '国庆节']],
+    2031: [[1, 1, '元旦'], [1, 23, '春节'], [4, 5, '清明节'], [5, 1, '劳动节'], [6, 24, '端午节'], [10, 1, '中秋·国庆']],
+    2032: [[1, 1, '元旦'], [2, 11, '春节'], [4, 4, '清明节'], [5, 1, '劳动节'], [6, 12, '端午节'], [9, 19, '中秋节'], [10, 1, '国庆节']],
+    2033: [[1, 1, '元旦'], [1, 31, '春节'], [4, 4, '清明节'], [5, 1, '劳动节'], [6, 1, '端午节'], [9, 8, '中秋节'], [10, 1, '国庆节']],
+    2034: [[1, 1, '元旦'], [2, 19, '春节'], [4, 5, '清明节'], [5, 1, '劳动节'], [6, 20, '端午节'], [9, 27, '中秋节'], [10, 1, '国庆节']],
+    2035: [[1, 1, '元旦'], [2, 8, '春节'], [4, 5, '清明节'], [5, 1, '劳动节'], [6, 10, '端午节'], [9, 16, '中秋节'], [10, 1, '国庆节']]
+  };
+  var HOLIDAYS_FALLBACK = [[1, 1, '元旦'], [5, 1, '劳动节'], [10, 1, '国庆节']];
+
   function normalizeSkin(raw) {
-    return raw === 'cream' || raw === 'aqua' ? raw : 'dark';
+    return raw === 'peach' || raw === 'mint' || raw === 'pitch' || raw === 'berry' ? raw : 'peach';
   }
 
   function normalizeLead(raw) {
@@ -764,7 +780,7 @@
       kind: 'daily',
       enabled: on,
       time: preMin > 0 ? toHHMM(preMin) : '00:00',
-      weekdays: effectiveWeekendType(state.cfg, Date.now()) === 'single' ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5],
+      weekdays: [1, 2, 3, 4, 5],
       title: '快下班啦',
       sub: '还有 ' + lead + ' 分钟收工，收拾一下准备走～',
       icon: '⏳',
@@ -1038,7 +1054,37 @@
     return mins + ' 分钟';
   }
 
-  /* ---------- 节奏指标条：本周进度 / 距周末 / 距发薪日 ---------- */
+  function holidayEntriesForYear(year) {
+    return HOLIDAYS_BY_YEAR[year] || HOLIDAYS_FALLBACK;
+  }
+
+  /* 离当天最近的法定节假日（当天就是节日时返回当天） */
+  function nextHoliday(nowMs) {
+    var d = new Date(nowMs);
+    var y = d.getFullYear();
+    var today = new Date(y, d.getMonth(), d.getDate(), 0, 0, 0, 0).getTime();
+    var DAY = 86400000;
+    var best = null;
+    for (var yy = y; yy <= y + 1; yy++) {
+      var entries = holidayEntriesForYear(yy);
+      for (var i = 0; i < entries.length; i++) {
+        var e = entries[i];
+        var time = new Date(yy, e[0] - 1, e[1], 0, 0, 0, 0).getTime();
+        if (time < today) continue;
+        if (!best || time < best.time) best = { name: e[2], time: time };
+      }
+    }
+    if (!best) {
+      best = { name: '元旦', time: new Date(y + 1, 0, 1, 0, 0, 0, 0).getTime() };
+    }
+    return {
+      name: best.name,
+      time: best.time,
+      days: Math.max(0, Math.round((best.time - today) / DAY))
+    };
+  }
+
+  /* ---------- 节奏指标条：本周进度 / 距周末 / 距发薪日 / 距最近节假日 ---------- */
   function renderRhythm() {
     var wv = $('rhythm-week');
     if (!wv) return;
@@ -1119,6 +1165,17 @@
     var psub = $('rhythm-payday-sub');
     if (pv) pv.textContent = daysLeft <= 0 ? '今天发薪' : daysLeft + ' 天';
     if (psub) psub.textContent = target.getMonth() + 1 + '月' + target.getDate() + '日';
+
+    var holiday = nextHoliday(now);
+    var hv = $('rhythm-holiday');
+    var hsub = $('rhythm-holiday-sub');
+    var hlabel = $('rhythm-holiday-label');
+    if (hv) hv.textContent = holiday.days <= 0 ? '今天' : holiday.days === 1 ? '明天' : holiday.days + ' 天';
+    if (hlabel) hlabel.textContent = holiday.days <= 0 ? holiday.name : '距' + holiday.name;
+    if (hsub) {
+      var hd = new Date(holiday.time);
+      hsub.textContent = hd.getMonth() + 1 + '月' + hd.getDate() + '日';
+    }
     renderWeekendPicker();
   }
 
@@ -1582,10 +1639,8 @@
       chips[i].addEventListener('click', function (ev) {
         var mode = ev.currentTarget.getAttribute('data-shift');
         if (mode === 'early') {
-          var rawStart = toMin(state.cfg.start);
-          var rawEnd = toMin(state.cfg.end);
-          var startMin = rawStart === null ? toMin(DEFAULT_CFG.start) : rawStart;
-          var endMin = (rawEnd === null ? toMin(DEFAULT_CFG.end) : rawEnd) - 30;
+          var startMin = toMin(state.cfg.start) || toMin(DEFAULT_CFG.start);
+          var endMin = (toMin(state.cfg.end) || toMin(DEFAULT_CFG.end)) - 30;
           if (endMin <= startMin) {
             showToast('再提前就比上班还早了');
             return;
@@ -1595,10 +1650,8 @@
             state.cfg.lunch = false;
           }
         } else if (mode === 'lunch') {
-          var rawSt = toMin(state.cfg.start);
-          var rawEn = toMin(state.cfg.end);
-          var st = rawSt === null ? toMin(DEFAULT_CFG.start) : rawSt;
-          var en = rawEn === null ? toMin(DEFAULT_CFG.end) : rawEn;
+          var st = toMin(state.cfg.start) || toMin(DEFAULT_CFG.start);
+          var en = toMin(state.cfg.end) || toMin(DEFAULT_CFG.end);
           var dls = toMin(DEFAULT_CFG.lunchStart);
           var dle = toMin(DEFAULT_CFG.lunchEnd);
           if (!(dls > st && dle < en)) {
@@ -1643,7 +1696,6 @@
           state.cfg.altWeekAnchor = mondayIso(new Date());
         }
         saveCfg();
-        syncPreRemind();
         renderInputs();
         renderRhythm();
         if (nextMode === 'double') showToast('已设为双休：周六周日休息');
@@ -1659,7 +1711,6 @@
         state.cfg.altWeekType = nextType;
         state.cfg.altWeekAnchor = mondayIso(new Date());
         saveCfg();
-        syncPreRemind();
         renderInputs();
         renderRhythm();
         showToast('本周按' + (nextType === 'big' ? '双休' : '单休') + '计算，下周自动切换');

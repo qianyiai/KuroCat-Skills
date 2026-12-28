@@ -1,140 +1,198 @@
+/* 皮肤：蜜桃汽水（默认）—— 奶油蜜桃底 + 草莓粉 #FF6B8B + 橘子汽水橙 */
 :root,
-body[data-skin="dark"] {
-  --bg: #0f1310;
-  --bg-grad-a: #1b2317;
-  --bg-grad-b: #0f1310;
-  --bg-2: #161c14;
-  --line: #26301f;
-  --text: #eef2e6;
-  --muted: #8d9a84;
-  --accent: #c7f24a;
-  --accent-2: #a8d637;
-  --accent-dim: rgba(199, 242, 74, 0.16);
-  --accent-border: rgba(199, 242, 74, 0.28);
-  --accent-hover: rgba(199, 242, 74, 0.4);
-  --accent-focus: rgba(199, 242, 74, 0.55);
-  --hero-grad-a: #1d2618;
-  --hero-grad-b: #141a12;
-  --track-bg: #1f271b;
-  --bar-off: #2a3423;
-  --input-bg: #1d2519;
-  --panel-inset: rgba(255, 255, 255, 0.028);
-  --switch-track: #2a3423;
-  --switch-thumb: #8d9a84;
-  --switch-on: rgba(199, 242, 74, 0.28);
-  --hour-on-a: #c7f24a;
-  --hour-on-b: #8fbc2a;
-  --row-line: rgba(255, 255, 255, 0.05);
-  --foot: #6f7c67;
-  --toast-bg: rgba(29, 37, 25, 0.96);
-  --toast-border: rgba(199, 242, 74, 0.35);
-  --off-color: #8fc8ff;
-  --off-bg: rgba(143, 200, 255, 0.14);
-  --off-border: rgba(143, 200, 255, 0.3);
-  --before-color: #ffce7a;
-  --before-bg: rgba(255, 206, 122, 0.14);
-  --before-border: rgba(255, 206, 122, 0.3);
-  --lunch-color: #ffd58f;
-  --lunch-bg: rgba(255, 206, 122, 0.18);
-  --lunch-border: rgba(255, 206, 122, 0.38);
-  --fill-lunch-a: #ffce7a;
-  --fill-lunch-b: #e0a84f;
-  --lunch-seg: rgba(255, 206, 122, 0.26);
-  --lunch-seg-border: rgba(255, 206, 122, 0.55);
-  --card-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+body[data-skin="peach"] {
+  --bg: #fff4ef;
+  --bg-grad-a: #ffe7dd;
+  --bg-grad-b: #fff6f0;
+  --bg-2: #fffdfb;
+  --line: #f6d8ce;
+  --text: #4a2b34;
+  --muted: #a37c82;
+  --accent: #ff6b8b;
+  --accent-2: #f04f78;
+  --accent-dim: rgba(255, 107, 139, 0.14);
+  --accent-border: rgba(255, 107, 139, 0.34);
+  --accent-hover: rgba(255, 107, 139, 0.48);
+  --accent-focus: rgba(255, 107, 139, 0.62);
+  --hero-grad-a: #ffe1d8;
+  --hero-grad-b: #fff3ea;
+  --track-bg: #ffe3d9;
+  --bar-off: #f7d7cd;
+  --input-bg: #fffaf6;
+  --panel-inset: rgba(255, 107, 139, 0.035);
+  --switch-track: #f3d2c7;
+  --switch-thumb: #c79aa1;
+  --switch-on: rgba(255, 107, 139, 0.26);
+  --hour-on-a: #ff9bb0;
+  --hour-on-b: #ff6186;
+  --row-line: rgba(160, 90, 100, 0.10);
+  --foot: #b08a8f;
+  --toast-bg: rgba(255, 250, 246, 0.98);
+  --toast-border: rgba(255, 107, 139, 0.42);
+  --off-color: #2f8f8a;
+  --off-bg: rgba(47, 143, 138, 0.12);
+  --off-border: rgba(47, 143, 138, 0.28);
+  --before-color: #c97812;
+  --before-bg: rgba(255, 170, 60, 0.16);
+  --before-border: rgba(230, 140, 30, 0.32);
+  --lunch-color: #c97812;
+  --lunch-bg: rgba(255, 170, 60, 0.18);
+  --lunch-border: rgba(230, 140, 30, 0.34);
+  --fill-lunch-a: #ffd27a;
+  --fill-lunch-b: #ffa94d;
+  --lunch-seg: rgba(255, 170, 60, 0.28);
+  --lunch-seg-border: rgba(230, 140, 30, 0.55);
+  --card-shadow: 0 12px 28px rgba(255, 120, 130, 0.14);
 }
 
-/* 皮肤：浅米色 —— 奶油米白底 + 焦糖棕强调色 */
-body[data-skin="cream"] {
-  --bg: #f3ebdb;
-  --bg-grad-a: #faf3e6;
-  --bg-grad-b: #f3ebdb;
-  --bg-2: #fbf7ee;
-  --line: #e4d7bd;
-  --text: #3e3423;
-  --muted: #8a7a62;
-  --accent: #c08535;
-  --accent-2: #a96f24;
-  --accent-dim: rgba(192, 133, 53, 0.13);
-  --accent-border: rgba(192, 133, 53, 0.28);
-  --accent-hover: rgba(192, 133, 53, 0.45);
-  --accent-focus: rgba(192, 133, 53, 0.6);
-  --hero-grad-a: #fffbf2;
-  --hero-grad-b: #f6eddc;
-  --track-bg: #ede2cc;
-  --bar-off: #e6dac3;
-  --input-bg: #fffdf8;
-  --panel-inset: rgba(192, 133, 53, 0.035);
-  --switch-track: #e4d7bd;
-  --switch-thumb: #b3a388;
-  --switch-on: rgba(192, 133, 53, 0.26);
-  --hour-on-a: #dfb05c;
-  --hour-on-b: #c08535;
-  --row-line: rgba(90, 70, 40, 0.08);
-  --foot: #a09078;
-  --toast-bg: rgba(255, 251, 243, 0.98);
-  --toast-border: rgba(192, 133, 53, 0.4);
-  --off-color: #3b7f8f;
-  --off-bg: rgba(59, 127, 143, 0.12);
-  --off-border: rgba(59, 127, 143, 0.3);
-  --before-color: #b1741f;
-  --before-bg: rgba(177, 116, 31, 0.12);
-  --before-border: rgba(177, 116, 31, 0.3);
-  --lunch-color: #b26d1c;
-  --lunch-bg: rgba(178, 109, 28, 0.13);
-  --lunch-border: rgba(178, 109, 28, 0.34);
-  --fill-lunch-a: #e0a94a;
-  --fill-lunch-b: #c4862c;
-  --lunch-seg: rgba(196, 134, 44, 0.24);
-  --lunch-seg-border: rgba(196, 134, 44, 0.6);
-  --card-shadow: 0 8px 22px rgba(120, 94, 52, 0.08);
+/* 皮肤：夜场荧光 —— 深橄榄黑底 + 亮绿 #5CFF5C + 琥珀金 #FFB703，参考赛场 App 的高对比霓虹风 */
+body[data-skin="pitch"] {
+  --bg: #070b05;
+  --bg-grad-a: #2d3c0f;
+  --bg-grad-b: #070b05;
+  --bg-2: #131a0d;
+  --line: #2b3520;
+  --text: #f4f8ea;
+  --muted: #8e9b82;
+  --accent: #5cff5c;
+  --accent-2: #0b6b2f;
+  --accent-dim: rgba(92, 255, 92, 0.14);
+  --accent-border: rgba(92, 255, 92, 0.36);
+  --accent-hover: rgba(92, 255, 92, 0.5);
+  --accent-focus: rgba(92, 255, 92, 0.65);
+  --hero-grad-a: #202c10;
+  --hero-grad-b: #0f1509;
+  --track-bg: #1f2a16;
+  --bar-off: #273120;
+  --input-bg: #182011;
+  --panel-inset: rgba(92, 255, 92, 0.035);
+  --switch-track: #2b3620;
+  --switch-thumb: #7f8c74;
+  --switch-on: rgba(92, 255, 92, 0.28);
+  --hour-on-a: #5cff5c;
+  --hour-on-b: #5cff5c;
+  --row-line: rgba(92, 255, 92, 0.08);
+  --foot: #6a765f;
+  --toast-bg: rgba(19, 26, 13, 0.97);
+  --toast-border: rgba(92, 255, 92, 0.42);
+  --off-color: #5cff5c;
+  --off-bg: rgba(92, 255, 92, 0.14);
+  --off-border: rgba(92, 255, 92, 0.34);
+  --before-color: #ffc21a;
+  --before-bg: rgba(255, 183, 3, 0.14);
+  --before-border: rgba(255, 183, 3, 0.36);
+  --lunch-color: #ffc21a;
+  --lunch-bg: rgba(255, 183, 3, 0.16);
+  --lunch-border: rgba(255, 183, 3, 0.38);
+  --fill-lunch-a: #ffd24a;
+  --fill-lunch-b: #ffb703;
+  --lunch-seg: rgba(255, 183, 3, 0.24);
+  --lunch-seg-border: rgba(255, 183, 3, 0.6);
+  --card-shadow: 0 14px 30px rgba(0, 0, 0, 0.42);
 }
 
-/* 皮肤：水漾蓝 —— 只保留 Aqua Splash 水蓝 #85CED1 + 明黄 #FFE45C 双色 */
-body[data-skin="aqua"] {
-  --bg: #eefafb;
-  --bg-grad-a: #f8fefe;
-  --bg-grad-b: #e3f6f7;
-  --bg-2: #faffff;
-  --line: #c5e6e8;
-  --text: #1d3b42;
-  --muted: #5c838a;
-  --accent: #1f8a90;
-  --accent-2: #ffe45c;
-  --accent-dim: rgba(133, 206, 209, 0.24);
-  --accent-border: rgba(31, 138, 144, 0.32);
-  --accent-hover: rgba(31, 138, 144, 0.5);
-  --accent-focus: rgba(31, 138, 144, 0.55);
-  --hero-grad-a: #ffffff;
-  --hero-grad-b: #e9fafa;
-  --track-bg: #cfecee;
-  --bar-off: #c9e7e9;
-  --input-bg: #ffffff;
-  --panel-inset: rgba(133, 206, 209, 0.07);
-  --switch-track: #cde9eb;
-  --switch-thumb: #86b6bb;
-  --switch-on: rgba(255, 228, 92, 0.55);
-  --hour-on-a: #85ced1;
-  --hour-on-b: #1f8a90;
-  --row-line: rgba(29, 90, 100, 0.08);
-  --foot: #7aa3a8;
-  --toast-bg: rgba(250, 255, 255, 0.98);
-  --toast-border: rgba(31, 138, 144, 0.4);
-  --off-color: #1f8a90;
-  --off-bg: rgba(133, 206, 209, 0.24);
-  --off-border: rgba(31, 138, 144, 0.35);
-  --before-color: #a87300;
-  --before-bg: rgba(255, 228, 92, 0.45);
-  --before-border: rgba(230, 180, 30, 0.55);
-  --lunch-color: #a87300;
-  --lunch-bg: rgba(255, 228, 92, 0.42);
-  --lunch-border: rgba(230, 180, 30, 0.55);
-  --fill-lunch-a: #ffe98a;
-  --fill-lunch-b: #ffe45c;
-  --lunch-seg: rgba(255, 228, 92, 0.55);
-  --lunch-seg-border: rgba(226, 176, 20, 0.65);
-  --card-shadow: 0 8px 22px rgba(42, 130, 140, 0.1);
+/* 皮肤：薄荷布丁 —— 薄荷奶绿底 + 青提绿 #1FB88A + 柠檬黄 #FFD44D */
+body[data-skin="mint"] {
+  --bg: #f1fcf6;
+  --bg-grad-a: #d7f7e9;
+  --bg-grad-b: #f8fffb;
+  --bg-2: #ffffff;
+  --line: #cdeee0;
+  --text: #1f4a3e;
+  --muted: #709a8c;
+  --accent: #1fb88a;
+  --accent-2: #129b73;
+  --accent-dim: rgba(31, 184, 138, 0.14);
+  --accent-border: rgba(31, 184, 138, 0.34);
+  --accent-hover: rgba(31, 184, 138, 0.48);
+  --accent-focus: rgba(31, 184, 138, 0.62);
+  --hero-grad-a: #cdf5e4;
+  --hero-grad-b: #f6fff9;
+  --track-bg: #d7f3e5;
+  --bar-off: #c8ebdc;
+  --input-bg: #f9fffc;
+  --panel-inset: rgba(31, 184, 138, 0.035);
+  --switch-track: #cbeade;
+  --switch-thumb: #8fbcad;
+  --switch-on: rgba(31, 184, 138, 0.26);
+  --hour-on-a: #6edbb6;
+  --hour-on-b: #1aae81;
+  --row-line: rgba(30, 110, 90, 0.09);
+  --foot: #85ab9e;
+  --toast-bg: rgba(249, 255, 252, 0.98);
+  --toast-border: rgba(31, 184, 138, 0.4);
+  --off-color: #3f7fb8;
+  --off-bg: rgba(63, 127, 184, 0.12);
+  --off-border: rgba(63, 127, 184, 0.28);
+  --before-color: #b7770a;
+  --before-bg: rgba(255, 210, 80, 0.20);
+  --before-border: rgba(230, 170, 20, 0.36);
+  --lunch-color: #b7770a;
+  --lunch-bg: rgba(255, 210, 80, 0.22);
+  --lunch-border: rgba(230, 170, 20, 0.4);
+  --fill-lunch-a: #ffe071;
+  --fill-lunch-b: #ffbf3d;
+  --lunch-seg: rgba(255, 205, 70, 0.32);
+  --lunch-seg-border: rgba(225, 165, 20, 0.6);
+  --card-shadow: 0 12px 28px rgba(40, 160, 130, 0.12);
 }
+
+/* 皮肤：蓝莓奶盖 —— 奶紫底 + 蓝莓紫 #8B6CF6 + 棉花糖粉 + 奶油黄 */
+body[data-skin="berry"] {
+  --bg: #f7f2ff;
+  --bg-grad-a: #e9deff;
+  --bg-grad-b: #fff5fc;
+  --bg-2: #ffffff;
+  --line: #e1d4f8;
+  --text: #37295c;
+  --muted: #8b7ca9;
+  --accent: #8b6cf6;
+  --accent-2: #7253e3;
+  --accent-dim: rgba(139, 108, 246, 0.14);
+  --accent-border: rgba(139, 108, 246, 0.34);
+  --accent-hover: rgba(139, 108, 246, 0.48);
+  --accent-focus: rgba(139, 108, 246, 0.62);
+  --hero-grad-a: #e6dbff;
+  --hero-grad-b: #fff1fb;
+  --track-bg: #ebe1fb;
+  --bar-off: #e0d4f4;
+  --input-bg: #fcf9ff;
+  --panel-inset: rgba(139, 108, 246, 0.035);
+  --switch-track: #e0d4f4;
+  --switch-thumb: #a696c0;
+  --switch-on: rgba(139, 108, 246, 0.26);
+  --hour-on-a: #b79cff;
+  --hour-on-b: #8463f2;
+  --row-line: rgba(90, 70, 140, 0.09);
+  --foot: #9b8cb8;
+  --toast-bg: rgba(252, 249, 255, 0.98);
+  --toast-border: rgba(139, 108, 246, 0.4);
+  --off-color: #2f8f8a;
+  --off-bg: rgba(47, 143, 138, 0.12);
+  --off-border: rgba(47, 143, 138, 0.28);
+  --before-color: #b7770a;
+  --before-bg: rgba(255, 200, 90, 0.18);
+  --before-border: rgba(230, 165, 30, 0.34);
+  --lunch-color: #b7770a;
+  --lunch-bg: rgba(255, 200, 90, 0.20);
+  --lunch-border: rgba(230, 165, 30, 0.38);
+  --fill-lunch-a: #ffd36e;
+  --fill-lunch-b: #ffb13f;
+  --lunch-seg: rgba(255, 195, 80, 0.30);
+  --lunch-seg-border: rgba(225, 160, 25, 0.58);
+  --card-shadow: 0 12px 28px rgba(130, 100, 220, 0.13);
+}
+
+/* 浅色皮肤：原生控件用浅色配色，避免下拉/时间按钮出现深色底 */
+body[data-skin="peach"] .time-btn,
+body[data-skin="mint"] .time-btn,
+body[data-skin="berry"] .time-btn,
+body[data-skin="peach"] .mini-select,
+body[data-skin="mint"] .mini-select,
+body[data-skin="berry"] .mini-select {
+  color-scheme: light;
+}
+
 
 * {
   box-sizing: border-box;
@@ -375,10 +433,10 @@ body[data-state="overtime"] .bar-fill {
   color: var(--muted);
 }
 
-/* 节奏指标：合并为一条紧凑的三栏信息带 */
+/* 节奏指标：合并为一条紧凑的四栏信息带 */
 .rhythm {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0;
   background: var(--bg-2);
   border: 1px solid var(--line);
@@ -394,7 +452,7 @@ body[data-state="overtime"] .bar-fill {
   background: var(--bg-2);
   border: 0;
   border-radius: 0;
-  padding: 9px 11px 10px;
+  padding: 9px 8px 10px;
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -440,6 +498,25 @@ body[data-state="overtime"] .bar-fill {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+@media (max-width: 430px) {
+  .rhythm-item {
+    padding: 9px 6px 10px;
+  }
+
+  .rhythm-k {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+
+  .rhythm-v {
+    font-size: 13.5px;
+  }
+
+  .rhythm-sub {
+    font-size: 9.5px;
+  }
 }
 
 /* 今日打卡 */
@@ -715,10 +792,6 @@ body[data-state="overtime"] .bar-fill {
   transition: border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
 }
 
-body[data-skin="cream"] .time-btn,
-body[data-skin="aqua"] .time-btn {
-  color-scheme: light;
-}
 
 .time-btn:hover:not(:disabled) {
   border-color: var(--accent-hover);
@@ -961,10 +1034,6 @@ body[data-skin="aqua"] .time-btn {
   cursor: pointer;
 }
 
-body[data-skin="cream"] .mini-select,
-body[data-skin="aqua"] .mini-select {
-  color-scheme: light;
-}
 
 .mini-select:focus {
   border-color: var(--accent-focus);
@@ -979,12 +1048,22 @@ body[data-skin="aqua"] .mini-select {
 .skin-row {
   padding: 11px 0 3px;
   border-bottom: 0;
+  align-items: flex-start;
+}
+
+.skin-row .row-label {
+  padding-top: 5px;
 }
 
 .skin-picker {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
   gap: 5px;
+  row-gap: 6px;
+  flex: 1;
+  min-width: 0;
 }
 
 .skin-chip {
@@ -1025,16 +1104,20 @@ body[data-skin="aqua"] .mini-select {
   flex: none;
 }
 
-.skin-dot-dark {
-  background: linear-gradient(135deg, #1b2317 0 50%, #c7f24a 50% 100%);
+.skin-dot-pitch {
+  background: linear-gradient(135deg, #0b1008 0 48%, #5cff5c 48% 76%, #ffb703 76% 100%);
 }
 
-.skin-dot-cream {
-  background: linear-gradient(135deg, #f3ebdb 0 50%, #c08535 50% 100%);
+.skin-dot-peach {
+  background: linear-gradient(135deg, #ffe1d8 0 50%, #ff6b8b 50% 100%);
 }
 
-.skin-dot-aqua {
-  background: linear-gradient(135deg, #85ced1 0 50%, #ffe45c 50% 100%);
+.skin-dot-mint {
+  background: linear-gradient(135deg, #d7f7e9 0 50%, #1fb88a 50% 100%);
+}
+
+.skin-dot-berry {
+  background: linear-gradient(135deg, #e9deff 0 50%, #8b6cf6 50% 100%);
 }
 
 .settings-card .switch-row {
@@ -1429,4 +1512,133 @@ body[data-skin="aqua"] .mini-select {
 .picker-item.is-active {
   color: var(--accent);
   font-weight: 700;
+}
+
+/* 夜场荧光：参考图的荧光黄绿实心胶囊 + 顶部赛场绿光 */
+body[data-skin="pitch"] .summary-card {
+  background:
+    radial-gradient(110% 120% at 12% 0%, rgba(92, 255, 92, 0.18) 0%, transparent 55%),
+    linear-gradient(160deg, var(--hero-grad-a) 0%, var(--hero-grad-b) 100%);
+}
+
+body[data-skin="pitch"] .summary-card::before {
+  background: radial-gradient(circle, rgba(92, 255, 92, 0.24) 0%, transparent 68%);
+}
+
+body[data-skin="pitch"] .skin-chip[aria-checked="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0b1008;
+  box-shadow: none;
+}
+
+body[data-skin="pitch"] .skin-chip[aria-checked="true"] .skin-dot {
+  border-color: rgba(0, 0, 0, 0.32);
+}
+
+body[data-skin="pitch"][data-state="working"] .hero-pill {
+  background: var(--accent);
+  color: #0b1008;
+  border-color: transparent;
+}
+
+body[data-skin="pitch"] .seg-btn[aria-checked="true"] {
+  background: var(--accent);
+  color: #0b1008;
+  box-shadow: none;
+}
+
+body[data-skin="pitch"] .punch-in:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0b1008;
+}
+
+body[data-skin="pitch"] .punch-in:hover:not(:disabled) {
+  background: #7bff7b;
+  border-color: #7bff7b;
+}
+
+/* 蜜桃汽水 / 薄荷布丁 / 蓝莓奶盖：糖纸感的实心选中态与状态胶囊 */
+body[data-skin="peach"] .summary-card {
+  background:
+    radial-gradient(110% 120% at 100% 0%, rgba(255, 191, 122, 0.42) 0%, transparent 52%),
+    radial-gradient(100% 110% at 0% 0%, rgba(255, 146, 172, 0.30) 0%, transparent 56%),
+    linear-gradient(160deg, var(--hero-grad-a) 0%, var(--hero-grad-b) 100%);
+}
+
+body[data-skin="mint"] .summary-card {
+  background:
+    radial-gradient(110% 120% at 100% 0%, rgba(255, 220, 100, 0.44) 0%, transparent 52%),
+    radial-gradient(100% 110% at 0% 0%, rgba(90, 220, 180, 0.28) 0%, transparent 56%),
+    linear-gradient(160deg, var(--hero-grad-a) 0%, var(--hero-grad-b) 100%);
+}
+
+body[data-skin="berry"] .summary-card {
+  background:
+    radial-gradient(110% 120% at 100% 0%, rgba(255, 150, 205, 0.34) 0%, transparent 52%),
+    radial-gradient(100% 110% at 0% 0%, rgba(165, 135, 255, 0.28) 0%, transparent 56%),
+    linear-gradient(160deg, var(--hero-grad-a) 0%, var(--hero-grad-b) 100%);
+}
+
+body[data-skin="peach"] .skin-chip[aria-checked="true"],
+body[data-skin="mint"] .skin-chip[aria-checked="true"],
+body[data-skin="berry"] .skin-chip[aria-checked="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 4px 10px var(--accent-dim);
+}
+
+body[data-skin="peach"] .skin-chip[aria-checked="true"],
+body[data-skin="peach"][data-state="working"] .hero-pill,
+body[data-skin="peach"] .seg-btn[aria-checked="true"],
+body[data-skin="peach"] .punch-in:not(:disabled) {
+  color: #3f1b24;
+}
+
+body[data-skin="mint"] .skin-chip[aria-checked="true"],
+body[data-skin="mint"][data-state="working"] .hero-pill,
+body[data-skin="mint"] .seg-btn[aria-checked="true"],
+body[data-skin="mint"] .punch-in:not(:disabled) {
+  color: #0b352b;
+}
+
+body[data-skin="berry"] .skin-chip[aria-checked="true"],
+body[data-skin="berry"][data-state="working"] .hero-pill,
+body[data-skin="berry"] .seg-btn[aria-checked="true"],
+body[data-skin="berry"] .punch-in:not(:disabled) {
+  color: #1f1640;
+}
+
+body[data-skin="peach"] .skin-chip[aria-checked="true"] .skin-dot,
+body[data-skin="mint"] .skin-chip[aria-checked="true"] .skin-dot,
+body[data-skin="berry"] .skin-chip[aria-checked="true"] .skin-dot {
+  border-color: rgba(0, 0, 0, 0.22);
+}
+
+body[data-skin="peach"][data-state="working"] .hero-pill,
+body[data-skin="mint"][data-state="working"] .hero-pill,
+body[data-skin="berry"][data-state="working"] .hero-pill {
+  background: var(--accent);
+  border-color: transparent;
+}
+
+body[data-skin="peach"] .seg-btn[aria-checked="true"],
+body[data-skin="mint"] .seg-btn[aria-checked="true"],
+body[data-skin="berry"] .seg-btn[aria-checked="true"] {
+  background: var(--accent);
+  box-shadow: none;
+}
+
+body[data-skin="peach"] .punch-in:not(:disabled),
+body[data-skin="mint"] .punch-in:not(:disabled),
+body[data-skin="berry"] .punch-in:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+body[data-skin="peach"] .punch-in:hover:not(:disabled),
+body[data-skin="mint"] .punch-in:hover:not(:disabled),
+body[data-skin="berry"] .punch-in:hover:not(:disabled) {
+  filter: brightness(1.05);
 }
