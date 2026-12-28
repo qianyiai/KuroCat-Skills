@@ -1380,6 +1380,65 @@
     },
     {
       "schemaVersion": 1,
+      "id": "cat-kegel-coach",
+      "code": "KCS-CAT-KEGEL",
+      "version": "1.0.0",
+      "apiVersion": 3,
+      "minClientVersion": "5.2.7",
+      "author": "嘀嗒",
+      "license": "MIT",
+      "official": false,
+      "featured": false,
+      "category": "game",
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "offlineOnly": true,
+      "permissions": [
+        "pet.pose",
+        "pet.overlay",
+        "pet.events",
+        "storage.local"
+      ],
+      "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/cat-kegel-coach",
+      "window": {
+        "mode": "panel",
+        "width": 420,
+        "height": 560,
+        "resizable": true,
+        "minWidth": 360,
+        "minHeight": 500
+      },
+      "name": {
+        "zh-CN": "猫咪提肛小练",
+        "zh-TW": "貓咪提肛小練",
+        "en-US": "Cat Kegel Coach"
+      },
+      "tagline": {
+        "zh-CN": "独立暗色小窗提醒你轻轻收一放，猫咪陪你完成 8 次节奏跟练",
+        "zh-TW": "獨立暗色小窗提醒你輕輕收一放，貓咪陪你完成 8 次節奏跟練",
+        "en-US": "A standalone dark rhythm window for gentle contract-and-relax breaks with your cat"
+      },
+      "description": {
+        "zh-CN": "一个可自由跨屏拖动的独立暗色小窗，不再占用桌面舞台或移动猫咪。定时提醒可开关，间隔可选 15 / 30 / 45 / 60 分钟，也可随时手动开始；默认 8 次，每次收紧 3 秒、放松 4 秒。可选需要按住或免按键纯跟练，配合键可点击后按任意键录入；默契分只计算按钮配合时机，不检测真实身体动作。支持暂停与中央继续、桌面猫咪动作、当前猫咪爪图光标挂件和本地纪录。提醒仅在技能窗口存活时运行。",
+        "zh-TW": "一個可自由跨屏拖動的獨立暗色小窗，不再佔用桌面舞台或移動貓咪。定時提醒可開關，間隔可選 15 / 30 / 45 / 60 分鐘，也可隨時手動開始；預設 8 次，每次收緊 3 秒、放鬆 4 秒。可選需要按住或免按鍵純跟練，配合鍵可點擊後按任意鍵錄入；默契分只計算按鈕配合時機，不檢測真實身體動作。支援暫停與中央繼續、桌面貓咪動作、目前貓咪爪圖光標掛件和本機紀錄。提醒僅在技能視窗存活時執行。",
+        "en-US": "A standalone dark window with native cross-monitor dragging; it never takes over the desktop stage or moves the cat. Toggle the reminder and choose a 15/30/45/60-minute nudge, or start any time. A default round has 8 reps: contract for 3 seconds, relax for 4. Choose hold-to-score or no-input practice, and capture any keyboard key for hold mode. Scores measure only button timing, never physical muscle activity. Includes pause/resume controls, pet motions, the current cat's paw cursor prop and local records. Reminders run only while this skill window is alive."
+      },
+      "privacyNote": {
+        "zh-CN": "100% 本地离线、零网络请求。只保存提醒开关、提醒间隔、每轮次数、静音、配合方式、配合键 ID、下一次提醒时间与数字纪录，通常小于 1 KB。pet.events 只接收脱敏左右手敲键脉冲、摸猫与隐私状态，不接触键码、字符或窗口标题；按钮与录入的配合键只用于本轮计时，不记录输入。猫咪爪图仅在本地光标挂件使用。不申请桌面舞台、后台提醒、文件或联机权限。",
+        "zh-TW": "100% 本機離線、零網路請求。只保存提醒間隔、每輪次數、靜音、配合方式、配合鍵 ID、下一次提醒時間與數字紀錄，通常小於 1 KB。pet.events 只接收脫敏左右手敲鍵脈衝、摸貓與隱私狀態，不接觸鍵碼、字元或視窗標題；按鈕與錄入的配合鍵只用於本輪計時，不記錄輸入。貓咪爪圖僅在本機光標掛件使用。不申請桌面舞台、背景提醒、檔案或聯機權限。",
+        "en-US": "100% local and offline with zero network requests. Only reminder enabled state, interval, reps, mute, input mode, captured key ID, next reminder time and numeric records are stored, typically under 1 KB. pet.events receives only anonymized left/right typing pulses, pet interactions and privacy state—no key codes, characters or window titles. Button and captured-key input is used for live timing only and never logged. The cat paw image is used locally for the cursor prop. No desktop-stage, background-reminder, file or co-op permission is requested."
+      },
+      "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\">\n  <defs>\n    <linearGradient id=\"bg\" x1=\"18\" y1=\"8\" x2=\"112\" y2=\"120\" gradientUnits=\"userSpaceOnUse\">\n      <stop stop-color=\"#24202d\"/>\n      <stop offset=\"1\" stop-color=\"#0d0e13\"/>\n    </linearGradient>\n    <linearGradient id=\"neon\" x1=\"30\" y1=\"28\" x2=\"102\" y2=\"102\" gradientUnits=\"userSpaceOnUse\">\n      <stop stop-color=\"#ffd66b\"/>\n      <stop offset=\"1\" stop-color=\"#ff6f9d\"/>\n    </linearGradient>\n  </defs>\n  <rect x=\"4\" y=\"4\" width=\"120\" height=\"120\" rx=\"32\" fill=\"url(#bg)\"/>\n  <circle cx=\"64\" cy=\"64\" r=\"43\" fill=\"none\" stroke=\"url(#neon)\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-dasharray=\"224 46\" transform=\"rotate(-58 64 64)\"/>\n  <path d=\"M43 57 40 39l16 10c5-2 11-2 16 0l16-10-3 18c4 6 5 14 2 22-4 11-13 18-23 18S45 90 41 79c-3-8-2-16 2-22Z\" fill=\"#191820\" stroke=\"#fff3dc\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n  <path d=\"M51 66q5-6 10 0M69 66q5-6 10 0M60 75q4 5 8 0\" fill=\"none\" stroke=\"url(#neon)\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n  <path d=\"m96 25 2 7 7 2-7 2-2 7-2-7-7-2 7-2 2-7Z\" fill=\"#ffd66b\"/>\n</svg>",
+      "sourcePath": "skills/cat-kegel-coach",
+      "packFile": "packs/cat-kegel-coach@1.0.0.kcskill.json",
+      "packSha256": "afe7831531f5fb2e4e7f5e75ea0cb7f4a6fad890e66e7c460ff1654448488c9e",
+      "packBytes": 62812
+    },
+    {
+      "schemaVersion": 1,
       "id": "cat-loaf-puzzle",
       "code": "KCS-CAT-LOAF",
       "version": "1.0.1",
