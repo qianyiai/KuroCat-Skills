@@ -4737,6 +4737,21 @@
     function commit() {
       geo.setDrawRange(0, count);
       if (count > 0) {
+        if (typeof posAttr.clearUpdateRanges === 'function' && typeof posAttr.addUpdateRange === 'function') {
+          posAttr.clearUpdateRanges();
+          posAttr.addUpdateRange(0, count * 3);
+          uvAttr.clearUpdateRanges();
+          uvAttr.addUpdateRange(0, count * 2);
+          colAttr.clearUpdateRanges();
+          colAttr.addUpdateRange(0, count * 4);
+        } else if (posAttr.updateRange) {
+          posAttr.updateRange.offset = 0;
+          posAttr.updateRange.count = count * 3;
+          uvAttr.updateRange.offset = 0;
+          uvAttr.updateRange.count = count * 2;
+          colAttr.updateRange.offset = 0;
+          colAttr.updateRange.count = count * 4;
+        }
         posAttr.needsUpdate = true;
         uvAttr.needsUpdate = true;
         colAttr.needsUpdate = true;
@@ -4798,11 +4813,12 @@
     if (!THREE) return null;
     var POST = (typeof window !== 'undefined' && window.THREE_POST) || null;
 
+    var useComposer = Boolean(POST && POST.EffectComposer && POST.RenderPass && POST.UnrealBloomPass && POST.ShaderPass && POST.OutputPass);
     var renderer;
     try {
       renderer = new THREE.WebGLRenderer({
         canvas: canvas,
-        antialias: true,
+        antialias: !useComposer,
         powerPreference: 'high-performance',
       });
     } catch (_e) {
@@ -4813,6 +4829,8 @@
     renderer.setPixelRatio(1);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap || THREE.PCFSoftShadowMap;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = true;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.95;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -5774,6 +5792,23 @@
     var tmpVec = new THREE.Vector3();
     var tmpCamRight = new THREE.Vector3();
     var tmpCamUp = new THREE.Vector3();
+    var shadowFrameTick = 0;
+
+    // Reusable 4-float RGBA scratch buffers for ZERO per-frame VFX GC allocations!
+    var _cOuterA = [0, 0, 0, 0];
+    var _cOuterB = [0, 0, 0, 0];
+    var _cCoreA = [0, 0, 0, 0];
+    var _cCoreB = [0, 0, 0, 0];
+    var _cSpA = [0, 0, 0, 0];
+    var _cSpB = [0, 0, 0, 0];
+    var _cBoltA = [0, 0, 0, 0];
+    var _cBoltB = [0, 0, 0, 0];
+    var _cMagA = [0.24, 1.18, 1.48, 0.90];
+    var _cMagB = [1.38, 0.34, 1.42, 0.90];
+    function setRgba(dst, r, g, b, a) {
+      dst[0] = r; dst[1] = g; dst[2] = b; dst[3] = a;
+      return dst;
+    }
 
     function pushRibbonSegment(fx, p0x, p0y, p0z, p1x, p1y, p1z, ax, ay, az, w0, w1, v0, v1, cA, cB) {
       fx.pushQuad(
@@ -5800,6 +5835,7 @@
         if (composer) composer.setSize(W, H);
         if (bloomPass) bloomPass.setSize(Math.max(160, Math.round(W * 0.5)), Math.max(120, Math.round(H * 0.5)));
         camera.aspect = W / Math.max(1, H);
+        renderer.shadowMap.needsUpdate = true;
       }
 
       // Strict Phase Accumulation for Animated Water Ripples, Boost Pads, Item Cubes & Per-Map World Props!
@@ -5821,7 +5857,14 @@
       var isLobbyFly = state.phase === 'lobby' && !isGarage;
       var isSuper = localRacer.boostType === 'cww' || localRacer.boostType === 'wcw';
       var isN2o = localRacer.n2oTimer > 0 || (localRacer.padTimer || 0) > 0;
-      var localAirY = typeof localRacer.airY === 'number' ? Math.max(0, localRacer.airY) : 0;
+      var localWx = typeof localRacer.renderX === 'number' ? localRacer.renderX : localRacer.worldX;
+      var localWy = typeof localRacer.renderY === 'number' ? localRacer.renderY : localRacer.worldY;
+      var localWz = typeof localRacer.renderZ === 'number' ? localRacer.renderZ : localRacer.worldZ;
+      var localYaw = typeof localRacer.renderYaw === 'number' ? localRacer.renderYaw : localRacer.worldYaw;
+      var localDriftYaw = typeof localRacer.renderDriftYaw === 'number' ? localRacer.renderDriftYaw : localRacer.driftYaw;
+      var localAirY = typeof localRacer.renderAirY === 'number'
+        ? Math.max(0, localRacer.renderAirY)
+        : (typeof localRacer.airY === 'number' ? Math.max(0, localRacer.airY) : 0);
 
       var fwdX, fwdZ, rightX, rightZ;
       var shx = shakeOffset ? shakeOffset.x : 0;
@@ -5832,16 +5875,16 @@
         if (garageState.autoSpin) {
           garageState.yawOffset = (garageState.yawOffset + safeDt * 0.34) % TAU;
         }
-        var gYaw = localRacer.worldYaw + garageState.yawOffset;
+        var gYaw = localYaw + garageState.yawOffset;
         var gDist = 6.2;
-        var gCamX = localRacer.worldX - Math.sin(gYaw) * gDist;
-        var gCamZ = localRacer.worldZ + Math.cos(gYaw) * gDist;
-        var gCamY = localRacer.worldY + 2.35;
+        var gCamX = localWx - Math.sin(gYaw) * gDist;
+        var gCamZ = localWz + Math.cos(gYaw) * gDist;
+        var gCamY = localWy + 2.35;
         // Shift lookAt slightly to camera-right so the 3D kart sits proudly left-of-center beside the Garage card!
         var gRightX = Math.cos(gYaw), gRightZ = Math.sin(gYaw);
-        var gLookX = localRacer.worldX + gRightX * 1.48;
-        var gLookY = localRacer.worldY + 1.18;
-        var gLookZ = localRacer.worldZ + gRightZ * 1.48;
+        var gLookX = localWx + gRightX * 1.48;
+        var gLookY = localWy + 1.18;
+        var gLookZ = localWz + gRightZ * 1.48;
         cam.x = gCamX; cam.y = gCamY; cam.z = gCamZ; cam.initPos = true;
         camera.fov = 46;
         camera.aspect = W / Math.max(1, H);
@@ -5850,12 +5893,10 @@
         camera.up.set(0, 1, 0);
         camera.lookAt(gLookX, gLookY, gLookZ);
         camera.updateMatrixWorld();
-        fwdX = Math.sin(localRacer.worldYaw); fwdZ = -Math.cos(localRacer.worldYaw);
+        fwdX = Math.sin(localYaw); fwdZ = -Math.cos(localYaw);
       } else {
-        // Authentic QQ Speed PC Zero-Lag Heroic Chase Camera:
-        // Smooths relative rig offsets (dist/up/swing/yaw/fov) anchored directly to kart worldXZ so
-        // 460 km/h CWW NEVER suffers world-space lerp lag that shrinks the car into the distance!
-        var targetYaw = localRacer.worldYaw + localRacer.driftYaw * 0.22;
+        // Authentic QQ Speed PC Zero-Lag Heroic Chase Camera (frame-rate independent exponential damping!):
+        var targetYaw = localYaw + localDriftYaw * 0.22;
         if (!cam.ready) {
           cam.yaw = targetYaw;
           cam.ready = true;
@@ -5863,7 +5904,7 @@
           var dy = targetYaw - cam.yaw;
           while (dy > Math.PI) dy -= TAU;
           while (dy < -Math.PI) dy += TAU;
-          cam.yaw += dy * Math.min(1, safeDt * 9.0);
+          cam.yaw += dy * (1 - Math.exp(-9.0 * safeDt));
         }
 
         var isMiniBoost = !isSuper && !isN2o && (localRacer.boostTimer > 0 || localRacer.miniTimer > 0);
@@ -5872,9 +5913,9 @@
           : cam.mode === 1
             ? (isSuper ? 72 : isN2o ? 67 : isMiniBoost ? 64 : 61)
             : (isSuper ? 67 : isN2o ? 62 : isMiniBoost ? 59 : 56);
-        cam.fovDeg += (targetFov - cam.fovDeg) * Math.min(1, safeDt * 7.2);
-        var targetRoll = cam.mode === 2 ? 0 : (localRacer.drifting ? -localRacer.driftYaw * 0.095 : -(localRacer.steerVisual || 0) * 0.025);
-        cam.roll += (targetRoll - cam.roll) * Math.min(1, safeDt * 7.4);
+        cam.fovDeg += (targetFov - cam.fovDeg) * (1 - Math.exp(-7.2 * safeDt));
+        var targetRoll = cam.mode === 2 ? 0 : (localRacer.drifting ? -localDriftYaw * 0.095 : -(localRacer.steerVisual || 0) * 0.025);
+        cam.roll += (targetRoll - cam.roll) * (1 - Math.exp(-7.4 * safeDt));
 
         fwdX = Math.sin(cam.yaw); fwdZ = -Math.cos(cam.yaw);
         rightX = Math.cos(cam.yaw); rightZ = Math.sin(cam.yaw);
@@ -5882,22 +5923,22 @@
         var goalX, goalY, goalZ, lookX, lookY, lookZ;
         if (cam.mode === 2 && !isLobbyFly) {
           // Mode 2: Front-3/4 Hero Cockpit View (zero velocity lag!)
-          if (!cam.initPos) { cam.smoothY = localRacer.worldY; cam.initPos = true; }
-          else { cam.smoothY += (localRacer.worldY - cam.smoothY) * Math.min(1, safeDt * 18.0); }
-          goalX = localRacer.worldX + fwdX * 4.85 + rightX * 1.90;
+          if (!cam.initPos) { cam.smoothY = localWy; cam.initPos = true; }
+          else { cam.smoothY += (localWy - cam.smoothY) * (1 - Math.exp(-18.0 * safeDt)); }
+          goalX = localWx + fwdX * 4.85 + rightX * 1.90;
           goalY = cam.smoothY + 2.02;
-          goalZ = localRacer.worldZ + fwdZ * 4.85 + rightZ * 1.90;
-          lookX = localRacer.worldX;
+          goalZ = localWz + fwdZ * 4.85 + rightZ * 1.90;
+          lookX = localWx;
           lookY = cam.smoothY + 1.16;
-          lookZ = localRacer.worldZ;
+          lookZ = localWz;
           cam.x = goalX; cam.y = goalY; cam.z = goalZ;
         } else {
-          var targetSwing = isLobbyFly ? 0 : (-localRacer.driftYaw * (cam.mode === 1 ? 1.10 : 0.82));
+          var targetSwing = isLobbyFly ? 0 : (-localDriftYaw * (cam.mode === 1 ? 1.10 : 0.82));
           var targetDist = isLobbyFly
             ? 12.2
             : cam.mode === 1
-              ? (isSuper ? 8.35 : isN2o ? 7.95 : isMiniBoost ? 7.72 : 7.50 + localAirY * 0.14 + Math.abs(localRacer.driftYaw) * 0.36)
-              : (isSuper ? 6.75 : isN2o ? 6.45 : isMiniBoost ? 6.22 : 6.05 + localAirY * 0.12 + Math.abs(localRacer.driftYaw) * 0.30);
+              ? (isSuper ? 8.35 : isN2o ? 7.95 : isMiniBoost ? 7.72 : 7.50 + localAirY * 0.14 + Math.abs(localDriftYaw) * 0.36)
+              : (isSuper ? 6.75 : isN2o ? 6.45 : isMiniBoost ? 6.22 : 6.05 + localAirY * 0.12 + Math.abs(localDriftYaw) * 0.30);
           var targetUp = isLobbyFly
             ? 5.6
             : cam.mode === 1
@@ -5909,22 +5950,22 @@
             cam.dist = targetDist;
             cam.up = targetUp;
             cam.swing = targetSwing;
-            cam.smoothY = localRacer.worldY;
+            cam.smoothY = localWy;
             cam.initPos = true;
           } else {
-            var rk = Math.min(1, safeDt * 8.2);
+            var rk = 1 - Math.exp(-8.2 * safeDt);
             cam.dist += (targetDist - cam.dist) * rk;
             cam.up += (targetUp - cam.up) * rk;
-            cam.swing += (targetSwing - cam.swing) * Math.min(1, safeDt * 9.5);
-            cam.smoothY += (localRacer.worldY - cam.smoothY) * Math.min(1, safeDt * 18.0);
+            cam.swing += (targetSwing - cam.swing) * (1 - Math.exp(-9.5 * safeDt));
+            cam.smoothY += (localWy - cam.smoothY) * (1 - Math.exp(-18.0 * safeDt));
           }
 
-          goalX = localRacer.worldX - fwdX * cam.dist + rightX * cam.swing;
+          goalX = localWx - fwdX * cam.dist + rightX * cam.swing;
           goalY = cam.smoothY + cam.up;
-          goalZ = localRacer.worldZ - fwdZ * cam.dist + rightZ * cam.swing;
-          lookX = localRacer.worldX + fwdX * lookAhead - rightX * (cam.swing * 0.22);
+          goalZ = localWz - fwdZ * cam.dist + rightZ * cam.swing;
+          lookX = localWx + fwdX * lookAhead - rightX * (cam.swing * 0.22);
           lookY = cam.smoothY + (cam.mode === 1 ? 1.32 : 1.06) - localAirY * 0.08;
-          lookZ = localRacer.worldZ + fwdZ * lookAhead - rightZ * (cam.swing * 0.22);
+          lookZ = localWz + fwdZ * lookAhead - rightZ * (cam.swing * 0.22);
           cam.x = goalX; cam.y = goalY; cam.z = goalZ;
         }
 
@@ -5941,23 +5982,27 @@
       tmpCamRight.setFromMatrixColumn(camera.matrixWorld, 0).normalize();
       tmpCamUp.setFromMatrixColumn(camera.matrixWorld, 1).normalize();
 
-      // 2. Snap 2048x2048 Soft Sun Shadow Frustum to 2m Grid Following Local Racer (zero shadow shimmer!)
-      var anchorX = Math.round((localRacer.worldX + (isGarage ? 0 : fwdX * 24.0)) * 0.5) * 2.0;
-      var anchorY = Math.round(localRacer.worldY * 0.5) * 2.0;
-      var anchorZ = Math.round((localRacer.worldZ + (isGarage ? 0 : fwdZ * 24.0)) * 0.5) * 2.0;
-      sunLight.target.position.set(anchorX, anchorY, anchorZ);
-      sunLight.target.updateMatrixWorld();
-      sunLight.position.set(
-        anchorX + activeSunDir[0] * 115.0,
-        anchorY + activeSunDir[1] * 115.0,
-        anchorZ + activeSunDir[2] * 115.0
-      );
+      // 2. Snap 1024x1024 Soft Sun Shadow Frustum at 30 Hz (every 2nd frame) to halve shadow-pass GPU cost!
+      if (isGarage || shadowFrameTick === 0) {
+        var anchorX = Math.round((localWx + (isGarage ? 0 : fwdX * 24.0)) * 0.5) * 2.0;
+        var anchorY = Math.round(localWy * 0.5) * 2.0;
+        var anchorZ = Math.round((localWz + (isGarage ? 0 : fwdZ * 24.0)) * 0.5) * 2.0;
+        sunLight.target.position.set(anchorX, anchorY, anchorZ);
+        sunLight.target.updateMatrixWorld();
+        sunLight.position.set(
+          anchorX + activeSunDir[0] * 115.0,
+          anchorY + activeSunDir[1] * 115.0,
+          anchorZ + activeSunDir[2] * 115.0
+        );
+        renderer.shadowMap.needsUpdate = true;
+      }
+      shadowFrameTick = (shadowFrameTick + 1) & 1;
 
       // 3. Radial Peripheral Speed Motion Blur Pass (ramps smoothly from 330 km/h -> 460 km/h CWW!)
       if (speedBlurPass) {
         var kmh = (localRacer.speed || 0) * 4.08;
         var targetBlur = (isLobbyFly || isGarage || cam.mode === 2) ? 0.0 : clamp((kmh - 330.0) / 130.0, 0.0, 1.0) * (isSuper ? 0.0155 : 0.0115);
-        speedBlurCurr += (targetBlur - speedBlurCurr) * Math.min(1, safeDt * 7.5);
+        speedBlurCurr += (targetBlur - speedBlurCurr) * (1 - Math.exp(-7.5 * safeDt));
         speedBlurPass.uniforms.uBlurAmount.value = speedBlurCurr;
       }
 
@@ -5982,9 +6027,16 @@
         var zapJitter = (r.zapTimer || 0) > 0 ? Math.sin(jetPhase * 2.4) * 0.14 : 0;
         var zapScale = (r.zapTimer || 0) > 0 ? 0.84 : 1.0;
         var boostSquat = isGarage ? 0 : (r.boostType === 'cww' || r.boostType === 'wcw') ? 0.045 : (r.n2oTimer > 0 || r.miniTimer > 0) ? 0.025 : 0;
-        var totalYaw = r.worldYaw + r.driftYaw + spinExtra;
-        rig.root.position.set(r.worldX, r.worldY, r.worldZ);
-        rig.root.rotation.set(r.worldPitch + boostSquat, -totalYaw, r.worldRoll + zapJitter);
+        var rWx = typeof r.renderX === 'number' ? r.renderX : r.worldX;
+        var rWy = typeof r.renderY === 'number' ? r.renderY : r.worldY;
+        var rWz = typeof r.renderZ === 'number' ? r.renderZ : r.worldZ;
+        var rYaw = typeof r.renderYaw === 'number' ? r.renderYaw : r.worldYaw;
+        var rDriftYaw = typeof r.renderDriftYaw === 'number' ? r.renderDriftYaw : r.driftYaw;
+        var rPitch = typeof r.renderPitch === 'number' ? r.renderPitch : r.worldPitch;
+        var rRoll = typeof r.renderRoll === 'number' ? r.renderRoll : r.worldRoll;
+        var totalYaw = rYaw + rDriftYaw + spinExtra;
+        rig.root.position.set(rWx, rWy, rWz);
+        rig.root.rotation.set(rPitch + boostSquat, -totalYaw, rRoll + zapJitter);
         rig.root.scale.set(zapScale, zapScale, zapScale);
 
         // Rider expressive cornering lean + wheel spin/countersteer + fluttering scarf!
@@ -6210,13 +6262,15 @@
         }
 
         // Grounded Contact Shadow pinned at rc.groundY + 0.045 (expands & softens smoothly on jump! exact concept_03!)
-        var groundY = typeof r.groundY === 'number' ? r.groundY : r.worldY;
-        var airY = typeof r.airY === 'number' ? Math.max(0, r.airY) : Math.max(0, r.worldY - groundY);
+        var groundY = typeof r.renderGroundY === 'number' ? r.renderGroundY : (typeof r.groundY === 'number' ? r.groundY : rWy);
+        var airY = typeof r.renderAirY === 'number'
+          ? Math.max(0, r.renderAirY)
+          : (typeof r.airY === 'number' ? Math.max(0, r.airY) : Math.max(0, rWy - groundY));
         var airNorm = Math.min(1.0, airY / 6.5);
         rig.shadowMesh.position.set(
-          r.worldX - activeSunDir[0] * airY * 0.36,
+          rWx - activeSunDir[0] * airY * 0.36,
           groundY + 0.045,
-          r.worldZ - activeSunDir[2] * airY * 0.36
+          rWz - activeSunDir[2] * airY * 0.36
         );
         rig.shadowMesh.rotation.set(0, -totalYaw, 0);
         rig.shadowMesh.scale.set(1.0 + airNorm * 0.38, 1.0, 1.0 + airNorm * 0.34);
@@ -6226,7 +6280,7 @@
         if (r.isLocal && !isGarage) {
           exhaustLightActive = true;
           var bX = -Math.sin(totalYaw), bZ = Math.cos(totalYaw);
-          exhaustLight.position.set(r.worldX + bX * 3.8, r.worldY + 0.55, r.worldZ + bZ * 3.8);
+          exhaustLight.position.set(rWx + bX * 3.8, rWy + 0.55, rWz + bZ * 3.8);
           if (isSupR) {
             exhaustLight.color.setHex(0xff9414);
             exhaustLight.intensity = 2.6 + Math.sin(jetPhase) * 0.35;
@@ -6317,17 +6371,26 @@
         var fr = state.racers[rf];
         if ((isLobbyFly && fr.isLocal) || (isGarage && !fr.isLocal)) continue;
 
-        var totalYawF = fr.worldYaw + fr.driftYaw;
-        tmpEuler.set(fr.worldPitch, -totalYawF, fr.worldRoll, 'YXZ');
+        var fWx = typeof fr.renderX === 'number' ? fr.renderX : fr.worldX;
+        var fWy = typeof fr.renderY === 'number' ? fr.renderY : fr.worldY;
+        var fWz = typeof fr.renderZ === 'number' ? fr.renderZ : fr.worldZ;
+        var fYaw = typeof fr.renderYaw === 'number' ? fr.renderYaw : fr.worldYaw;
+        var fDriftYaw = typeof fr.renderDriftYaw === 'number' ? fr.renderDriftYaw : fr.driftYaw;
+        var fPitch = typeof fr.renderPitch === 'number' ? fr.renderPitch : fr.worldPitch;
+        var fRoll = typeof fr.renderRoll === 'number' ? fr.renderRoll : fr.worldRoll;
+        var totalYawF = fYaw + fDriftYaw;
+        tmpEuler.set(fPitch, -totalYawF, fRoll, 'YXZ');
         tmpKartMat.makeRotationFromEuler(tmpEuler);
-        tmpKartMat.setPosition(fr.worldX, fr.worldY, fr.worldZ);
+        tmpKartMat.setPosition(fWx, fWy, fWz);
         var m = tmpKartMat.elements;
         var rxF = m[0], ryF = m[1], rzF = m[2];
         var uxF = m[4], uyF = m[5], uzF = m[6];
         var bxF = m[8], byF = m[9], bzF = m[10]; // +Z backward jet vector!
 
-        var groundYF = typeof fr.groundY === 'number' ? fr.groundY : fr.worldY;
-        var airYF = typeof fr.airY === 'number' ? Math.max(0, fr.airY) : Math.max(0, fr.worldY - groundYF);
+        var groundYF = typeof fr.renderGroundY === 'number' ? fr.renderGroundY : (typeof fr.groundY === 'number' ? fr.groundY : fWy);
+        var airYF = typeof fr.renderAirY === 'number'
+          ? Math.max(0, fr.renderAirY)
+          : (typeof fr.airY === 'number' ? Math.max(0, fr.airY) : Math.max(0, fWy - groundYF));
 
         // Sunlit billowing tire smoke puffs during ground drift!
         if (fr.drifting && airYF < 0.35) {
@@ -6336,9 +6399,9 @@
             var age = (fxPhase * 2.4 + sm * 0.17) % 1.0;
             var smR = 0.32 + age * 0.78;
             var smA = (1.0 - age) * 0.38;
-            var smX = fr.worldX + rxF * (smSide - fr.driftDir * age * 0.72) + bxF * (1.22 + age * 2.5);
+            var smX = fWx + rxF * (smSide - fr.driftDir * age * 0.72) + bxF * (1.22 + age * 2.5);
             var smY = groundYF + 0.28 + age * 0.92;
-            var smZ = fr.worldZ + rzF * (smSide - fr.driftDir * age * 0.72) + bzF * (1.22 + age * 2.5);
+            var smZ = fWz + rzF * (smSide - fr.driftDir * age * 0.72) + bzF * (1.22 + age * 2.5);
             var rX = tmpCamRight.x * smR, rY = tmpCamRight.y * smR, rZ = tmpCamRight.z * smR;
             var uX = tmpCamUp.x * smR, uY = tmpCamUp.y * smR, uZ = tmpCamUp.z * smR;
             smokeFx.pushQuad(
@@ -6352,7 +6415,7 @@
           }
         }
 
-        // QUAD VOLUMETRIC PLASMA JET PLUMES from ALL 4 Exhaust Nozzles — Punchy Pixar Cones & Zero White Washout!
+        // QUAD VOLUMETRIC PLASMA JET PLUMES from ALL 4 Exhaust Nozzles — Zero-GC scratch colors!
         var boost = !isGarage && (fr.n2oTimer > 0 || fr.miniTimer > 0 || fr.boostTimer > 0 || (fr.padTimer || 0) > 0);
         var superBoost = fr.boostType === 'cww' || fr.boostType === 'wcw';
         var n2oActive = fr.n2oTimer > 0 || (fr.padTimer || 0) > 0;
@@ -6370,7 +6433,6 @@
             var noz = nozzleList[nIdx];
             tmpVec.set(noz.x, noz.y, noz.z).applyMatrix4(tmpKartMat);
             var nx0 = tmpVec.x, ny0 = tmpVec.y, nz0 = tmpVec.z;
-            // Exact cannon barrel world jet direction
             var jxF = rxF * noz.dx + uxF * noz.dy + bxF * noz.dz;
             var jyF = ryF * noz.dx + uyF * noz.dy + byF * noz.dz;
             var jzF = rzF * noz.dx + uzF * noz.dy + bzF * noz.dz;
@@ -6383,7 +6445,6 @@
 
             for (var fs = 0; fs < segs; fs++) {
               var t0 = fs / segs, t1 = (fs + 1) / segs;
-              // Bulge slightly right outside the cannon rim, then taper crisply to a roaring jet tip (Pixar style!)
               var prof0 = t0 < 0.22 ? (0.76 + (t0 / 0.22) * 0.26) : (1.02 * Math.pow(1.0 - (t0 - 0.22) / 0.78, 0.85));
               var prof1 = t1 < 0.22 ? (0.76 + (t1 / 0.22) * 0.26) : (1.02 * Math.pow(Math.max(0, 1.0 - (t1 - 0.22) / 0.78), 0.85));
               var w0 = baseW * prof0, w1 = baseW * prof1;
@@ -6394,51 +6455,46 @@
               var p0x = nx0 + jxF * d0 + rxF * jit0, p0y = ny0 + jyF * d0 + ryF * jit0, p0z = nz0 + jzF * d0 + rzF * jit0;
               var p1x = nx0 + jxF * d1 + rxF * jit1, p1y = ny0 + jyF * d1 + ryF * jit1, p1z = nz0 + jzF * d1 + rzF * jit1;
 
-              var outerA, outerB, coreA, coreB;
               if (superBoost) {
                 if (noz.upper) {
-                  outerA = [1.34, 0.56 - t0 * 0.16, 0.06, 0.84 * (1.0 - t0 * 0.45)];
-                  outerB = [1.14, 0.36 - t1 * 0.12, 0.02, 0.84 * (1.0 - t1 * 0.94)];
-                  coreA  = [1.48, 1.28, 0.68, 0.88 * (1.0 - t0 * 0.58)];
-                  coreB  = [1.26, 0.92, 0.30, 0.88 * (1.0 - t1 * 0.96)];
+                  setRgba(_cOuterA, 1.34, 0.56 - t0 * 0.16, 0.06, 0.84 * (1.0 - t0 * 0.45));
+                  setRgba(_cOuterB, 1.14, 0.36 - t1 * 0.12, 0.02, 0.84 * (1.0 - t1 * 0.94));
+                  setRgba(_cCoreA,  1.48, 1.28, 0.68, 0.88 * (1.0 - t0 * 0.58));
+                  setRgba(_cCoreB,  1.26, 0.92, 0.30, 0.88 * (1.0 - t1 * 0.96));
                 } else {
-                  outerA = [0.76 - t0 * 0.58, 0.28 + t0 * 0.60, 1.42, 0.84 * (1.0 - t0 * 0.45)];
-                  outerB = [0.16, 0.86, 1.44, 0.84 * (1.0 - t1 * 0.94)];
-                  coreA  = [1.18, 1.32, 1.50, 0.88 * (1.0 - t0 * 0.58)];
-                  coreB  = [0.64, 1.20, 1.46, 0.88 * (1.0 - t1 * 0.96)];
+                  setRgba(_cOuterA, 0.76 - t0 * 0.58, 0.28 + t0 * 0.60, 1.42, 0.84 * (1.0 - t0 * 0.45));
+                  setRgba(_cOuterB, 0.16, 0.86, 1.44, 0.84 * (1.0 - t1 * 0.94));
+                  setRgba(_cCoreA,  1.18, 1.32, 1.50, 0.88 * (1.0 - t0 * 0.58));
+                  setRgba(_cCoreB,  0.64, 1.20, 1.46, 0.88 * (1.0 - t1 * 0.96));
                 }
               } else if (n2oActive || driftFlame) {
-                // Concept-Art Vibrant Cobalt-Blue + Electric Cyan-White Roaring Jet Cones!
-                outerA = [0.06, 0.44, 1.44, 0.86 * (1.0 - t0 * 0.44)];
-                outerB = [0.02, 0.26, 1.18, 0.86 * (1.0 - t1 * 0.95)];
-                coreA  = [0.76, 1.20, 1.56, 0.90 * (1.0 - t0 * 0.58)];
-                coreB  = [0.24, 0.82, 1.42, 0.90 * (1.0 - t1 * 0.97)];
+                setRgba(_cOuterA, 0.06, 0.44, 1.44, 0.86 * (1.0 - t0 * 0.44));
+                setRgba(_cOuterB, 0.02, 0.26, 1.18, 0.86 * (1.0 - t1 * 0.95));
+                setRgba(_cCoreA,  0.76, 1.20, 1.56, 0.90 * (1.0 - t0 * 0.58));
+                setRgba(_cCoreB,  0.24, 0.82, 1.42, 0.90 * (1.0 - t1 * 0.97));
               } else if (boost) {
-                outerA = [1.30, 0.50, 0.06, 0.78 * (1.0 - t0 * 0.50)];
-                outerB = [1.08, 0.30, 0.02, 0.78 * (1.0 - t1 * 0.95)];
-                coreA  = [1.46, 1.22, 0.52, 0.84 * (1.0 - t0 * 0.62)];
-                coreB  = [1.20, 0.84, 0.22, 0.84 * (1.0 - t1 * 0.96)];
+                setRgba(_cOuterA, 1.30, 0.50, 0.06, 0.78 * (1.0 - t0 * 0.50));
+                setRgba(_cOuterB, 1.08, 0.30, 0.02, 0.78 * (1.0 - t1 * 0.95));
+                setRgba(_cCoreA,  1.46, 1.22, 0.52, 0.84 * (1.0 - t0 * 0.62));
+                setRgba(_cCoreB,  1.20, 0.84, 0.22, 0.84 * (1.0 - t1 * 0.96));
               } else if (noz.sparkStyle === 'ember') {
-                // Warm orange-amber tin fish-can ember puffs on Starter Cardboard Kart!
-                outerA = [1.24, 0.54, 0.10, 0.44 * (1.0 - t0 * 0.60)];
-                outerB = [0.96, 0.32, 0.04, 0.44 * (1.0 - t1)];
-                coreA  = [1.46, 1.16, 0.56, 0.52 * (1.0 - t0 * 0.72)];
-                coreB  = [1.20, 0.78, 0.22, 0.52 * (1.0 - t1)];
+                setRgba(_cOuterA, 1.24, 0.54, 0.10, 0.44 * (1.0 - t0 * 0.60));
+                setRgba(_cOuterB, 0.96, 0.32, 0.04, 0.44 * (1.0 - t1));
+                setRgba(_cCoreA,  1.46, 1.16, 0.56, 0.52 * (1.0 - t0 * 0.72));
+                setRgba(_cCoreB,  1.20, 0.78, 0.22, 0.52 * (1.0 - t1));
               } else {
-                outerA = [0.08, 0.52, 1.05, 0.34 * (1.0 - t0 * 0.65)];
-                outerB = [0.05, 0.36, 0.84, 0.34 * (1.0 - t1)];
-                coreA  = [0.56, 0.92, 1.18, 0.38 * (1.0 - t0 * 0.75)];
-                coreB  = [0.24, 0.72, 1.02, 0.38 * (1.0 - t1)];
+                setRgba(_cOuterA, 0.08, 0.52, 1.05, 0.34 * (1.0 - t0 * 0.65));
+                setRgba(_cOuterB, 0.05, 0.36, 0.84, 0.34 * (1.0 - t1));
+                setRgba(_cCoreA,  0.56, 0.92, 1.18, 0.38 * (1.0 - t0 * 0.75));
+                setRgba(_cCoreB,  0.24, 0.72, 1.02, 0.38 * (1.0 - t1));
               }
 
-              // Crossed volumetric plasma ribbons (3 planes at 60°/90° feel lush from every camera angle!)
-              pushRibbonSegment(plasmaFx, p0x, p0y, p0z, p1x, p1y, p1z, rxF, ryF, rzF, w0, w1, t0, t1, outerA, outerB);
-              pushRibbonSegment(plasmaFx, p0x, p0y, p0z, p1x, p1y, p1z, uxF, uyF, uzF, w0 * 0.84, w1 * 0.84, t0, t1, outerA, outerB);
-              pushRibbonSegment(plasmaFx, p0x, p0y, p0z, p1x, p1y, p1z, rxF, ryF, rzF, w0 * 0.38, w1 * 0.38, t0, t1, coreA, coreB);
-              pushRibbonSegment(plasmaFx, p0x, p0y, p0z, p1x, p1y, p1z, uxF, uyF, uzF, w0 * 0.34, w1 * 0.34, t0, t1, coreA, coreB);
+              pushRibbonSegment(plasmaFx, p0x, p0y, p0z, p1x, p1y, p1z, rxF, ryF, rzF, w0, w1, t0, t1, _cOuterA, _cOuterB);
+              pushRibbonSegment(plasmaFx, p0x, p0y, p0z, p1x, p1y, p1z, uxF, uyF, uzF, w0 * 0.84, w1 * 0.84, t0, t1, _cOuterA, _cOuterB);
+              pushRibbonSegment(plasmaFx, p0x, p0y, p0z, p1x, p1y, p1z, rxF, ryF, rzF, w0 * 0.38, w1 * 0.38, t0, t1, _cCoreA, _cCoreB);
+              pushRibbonSegment(plasmaFx, p0x, p0y, p0z, p1x, p1y, p1z, uxF, uyF, uzF, w0 * 0.34, w1 * 0.34, t0, t1, _cCoreA, _cCoreB);
             }
 
-            // Razor-Sharp Tapered 4-Point Diamond Star Glints & Embers!
             if (boost || driftFlame) {
               var sparkCount = superBoost ? 5 : 2;
               for (var sp = 0; sp < sparkCount; sp++) {
@@ -6450,27 +6506,36 @@
                 var spy = ny0 + jyF * sDist + ryF * sLat + uyF * sUp;
                 var spz = nz0 + jzF * sDist + rzF * sLat + uzF * sUp;
                 var sFade = 1.0 - sAge;
-                var spC = superBoost ? [1.50, 1.28, 0.56, sFade * 0.92] : [0.56, 1.12, 1.54, sFade * 0.86];
-                var spZero = [spC[0], spC[1], spC[2], 0];
+                if (superBoost) {
+                  setRgba(_cSpA, 1.50, 1.28, 0.56, sFade * 0.92);
+                  setRgba(_cSpB, 1.50, 1.28, 0.56, 0);
+                } else {
+                  setRgba(_cSpA, 0.56, 1.12, 1.54, sFade * 0.86);
+                  setRgba(_cSpB, 0.56, 1.12, 1.54, 0);
+                }
                 var sLen = superBoost ? 0.64 : 0.42, sW = superBoost ? 0.040 : 0.032;
-                pushRibbonSegment(sparkFx, spx, spy, spz, spx + jxF * sLen, spy + jyF * sLen, spz + jzF * sLen, rxF, ryF, rzF, sW, sW * 0.15, 0, 1, spC, spZero);
+                pushRibbonSegment(sparkFx, spx, spy, spz, spx + jxF * sLen, spy + jyF * sLen, spz + jzF * sLen, rxF, ryF, rzF, sW, sW * 0.15, 0, 1, _cSpA, _cSpB);
                 if (superBoost && sp % 2 === 0) {
                   var gSz = 0.24 * sFade;
                   var gW0 = gSz * 0.14, gW1 = 0.004;
-                  pushRibbonSegment(sparkFx, spx, spy, spz, spx + tmpCamRight.x * gSz, spy + tmpCamRight.y * gSz, spz + tmpCamRight.z * gSz, tmpCamUp.x, tmpCamUp.y, tmpCamUp.z, gW0, gW1, 0, 1, spC, spZero);
-                  pushRibbonSegment(sparkFx, spx, spy, spz, spx - tmpCamRight.x * gSz, spy - tmpCamRight.y * gSz, spz - tmpCamRight.z * gSz, tmpCamUp.x, tmpCamUp.y, tmpCamUp.z, gW0, gW1, 0, 1, spC, spZero);
-                  pushRibbonSegment(sparkFx, spx, spy, spz, spx + tmpCamUp.x * gSz, spy + tmpCamUp.y * gSz, spz + tmpCamUp.z * gSz, tmpCamRight.x, tmpCamRight.y, tmpCamRight.z, gW0, gW1, 0, 1, spC, spZero);
-                  pushRibbonSegment(sparkFx, spx, spy, spz, spx - tmpCamUp.x * gSz, spy - tmpCamUp.y * gSz, spz - tmpCamUp.z * gSz, tmpCamRight.x, tmpCamRight.y, tmpCamRight.z, gW0, gW1, 0, 1, spC, spZero);
+                  pushRibbonSegment(sparkFx, spx, spy, spz, spx + tmpCamRight.x * gSz, spy + tmpCamRight.y * gSz, spz + tmpCamRight.z * gSz, tmpCamUp.x, tmpCamUp.y, tmpCamUp.z, gW0, gW1, 0, 1, _cSpA, _cSpB);
+                  pushRibbonSegment(sparkFx, spx, spy, spz, spx - tmpCamRight.x * gSz, spy - tmpCamRight.y * gSz, spz - tmpCamRight.z * gSz, tmpCamUp.x, tmpCamUp.y, tmpCamUp.z, gW0, gW1, 0, 1, _cSpA, _cSpB);
+                  pushRibbonSegment(sparkFx, spx, spy, spz, spx + tmpCamUp.x * gSz, spy + tmpCamUp.y * gSz, spz + tmpCamUp.z * gSz, tmpCamRight.x, tmpCamRight.y, tmpCamRight.z, gW0, gW1, 0, 1, _cSpA, _cSpB);
+                  pushRibbonSegment(sparkFx, spx, spy, spz, spx - tmpCamUp.x * gSz, spy - tmpCamUp.y * gSz, spz - tmpCamUp.z * gSz, tmpCamRight.x, tmpCamRight.y, tmpCamRight.z, gW0, gW1, 0, 1, _cSpA, _cSpB);
                 }
               }
             }
           }
 
-          // Crisp Crackling 3D Golden + Cyan Lightning Arcs enveloping chassis on CWW / WCW!
           if (superBoost) {
             for (var lb = 0; lb < 4; lb++) {
-              var boltC = lb % 2 === 0 ? [1.42, 1.08, 0.28, 0.82] : [0.28, 0.98, 1.46, 0.82];
-              var boltFade = [boltC[0], boltC[1], boltC[2], 0];
+              if (lb % 2 === 0) {
+                setRgba(_cBoltA, 1.42, 1.08, 0.28, 0.82);
+                setRgba(_cBoltB, 1.42, 1.08, 0.28, 0);
+              } else {
+                setRgba(_cBoltA, 0.28, 0.98, 1.46, 0.82);
+                setRgba(_cBoltB, 0.28, 0.98, 1.46, 0);
+              }
               var bAng = fxPhase * 3.8 + lb * 1.57;
               tmpVec.set(Math.cos(bAng) * 1.52, 0.78 + Math.sin(bAng * 1.8) * 0.34, 0.55).applyMatrix4(tmpKartMat);
               var pSx = tmpVec.x, pSy = tmpVec.y, pSz = tmpVec.z;
@@ -6478,33 +6543,32 @@
               var pMx = tmpVec.x, pMy = tmpVec.y, pMz = tmpVec.z;
               tmpVec.set(Math.cos(bAng) * 1.38, 0.62, 2.95).applyMatrix4(tmpKartMat);
               var pEx = tmpVec.x, pEy = tmpVec.y, pEz = tmpVec.z;
-              pushRibbonSegment(sparkFx, pSx, pSy, pSz, pMx, pMy, pMz, 0, 1, 0, 0.052, 0.052, 0, 1, boltC, boltC);
-              pushRibbonSegment(sparkFx, pMx, pMy, pMz, pEx, pEy, pEz, 0, 1, 0, 0.052, 0.022, 0, 1, boltC, boltFade);
+              pushRibbonSegment(sparkFx, pSx, pSy, pSz, pMx, pMy, pMz, 0, 1, 0, 0.052, 0.052, 0, 1, _cBoltA, _cBoltA);
+              pushRibbonSegment(sparkFx, pMx, pMy, pMz, pEx, pEy, pEz, 0, 1, 0, 0.052, 0.022, 0, 1, _cBoltA, _cBoltB);
             }
           }
         }
 
-        // Abundant Pixar Molten Orange-Gold & Tier-Accented Ground Drift Tire Sparks!
+        // Abundant Pixar Molten Orange-Gold & Tier-Accented Ground Drift Tire Sparks (Zero-GC!)
         if (fr.drifting && airYF < 0.35 && fr.speed > 18) {
           var tier = fr.driftTier || 1;
-          var spMain = tier === 3
-            ? [1.56, 1.18, 0.24, 0.96]
-            : tier === 2
-              ? [1.52, 0.88, 0.26, 0.94]
-              : [1.48, 0.96, 0.22, 0.92];
-          var spAccent = tier === 3
-            ? [1.60, 1.40, 0.65, 0.96]
-            : tier === 2
-              ? [1.26, 0.56, 1.50, 0.88]
-              : [1.56, 0.68, 0.14, 0.92];
+          var mR = tier === 3 ? 1.56 : tier === 2 ? 1.52 : 1.48;
+          var mG = tier === 3 ? 1.18 : tier === 2 ? 0.88 : 0.96;
+          var mB = tier === 3 ? 0.24 : tier === 2 ? 0.26 : 0.22;
+          var mA = tier === 3 ? 0.96 : tier === 2 ? 0.94 : 0.92;
+          var aR = tier === 3 ? 1.60 : tier === 2 ? 1.26 : 1.56;
+          var aG = tier === 3 ? 1.40 : tier === 2 ? 0.56 : 0.68;
+          var aB = tier === 3 ? 0.65 : tier === 2 ? 1.50 : 0.14;
+          var aA = tier === 3 ? 0.96 : tier === 2 ? 0.88 : 0.92;
           var nSparks = tier === 3 ? 24 : tier === 2 ? 20 : 16;
           for (var dk = 0; dk < nSparks; dk++) {
             var wheelX = dk % 2 === 0 ? -0.94 : 0.94;
             var ageS = (fxPhase * 3.8 + dk * 0.193) % 1.0;
-            var colUse = (dk % 4 === 0) ? spAccent : spMain;
+            var isAcc = (dk % 4 === 0);
+            var cR = isAcc ? aR : mR, cG = isAcc ? aG : mG, cB = isAcc ? aB : mB, cA = isAcc ? aA : mA;
             var fadeS = (1.0 - ageS * 0.85);
-            var spHead = [colUse[0], colUse[1], colUse[2], colUse[3] * fadeS];
-            var spTail = [colUse[0], colUse[1] * 0.55, colUse[2] * 0.3, 0];
+            setRgba(_cSpA, cR, cG, cB, cA * fadeS);
+            setRgba(_cSpB, cR, cG * 0.55, cB * 0.3, 0);
             tmpVec.set(wheelX, 0.14, 1.04).applyMatrix4(tmpKartMat);
             var spAng = dk * 2.39996 + fxPhase * 3.1;
             var spreadOut = 0.25 + Math.abs(Math.sin(spAng)) * 1.45;
@@ -6517,26 +6581,27 @@
             var sx1 = sx0 + bxF * streakLen - rxF * fr.driftDir * 0.28;
             var sy1 = sy0 + 0.10 + (dk % 3) * 0.06;
             var sz1 = sz0 + bzF * streakLen - rzF * fr.driftDir * 0.28;
-            pushRibbonSegment(sparkFx, sx0, sy0, sz0, sx1, sy1, sz1, tmpCamUp.x, tmpCamUp.y, tmpCamUp.z, 0.044, 0.010, 0, 1, spHead, spTail);
+            pushRibbonSegment(sparkFx, sx0, sy0, sz0, sx1, sy1, sz1, tmpCamUp.x, tmpCamUp.y, tmpCamUp.z, 0.044, 0.010, 0, 1, _cSpA, _cSpB);
           }
         }
 
         // 3D Magnetic Pull Beam (Item Mode Magnet!)
         if (!isGarage && (fr.magnetTimer || 0) > 0 && fr.magnetTargetSeat >= 0 && state.racers[fr.magnetTargetSeat]) {
           var tgt = state.racers[fr.magnetTargetSeat];
-          var mColA = [0.24, 1.18, 1.48, 0.90];
-          var mColB = [1.38, 0.34, 1.42, 0.90];
+          var tWx = typeof tgt.renderX === 'number' ? tgt.renderX : tgt.worldX;
+          var tWy = typeof tgt.renderY === 'number' ? tgt.renderY : tgt.worldY;
+          var tWz = typeof tgt.renderZ === 'number' ? tgt.renderZ : tgt.worldZ;
           for (var ms = 0; ms < 5; ms++) {
             var mt0 = ms / 5, mt1 = (ms + 1) / 5;
             var mj0 = Math.sin(jetPhase * 2.1 + ms * 2.2) * 0.32 * Math.sin(mt0 * Math.PI);
             var mj1 = Math.sin(jetPhase * 2.1 + (ms + 1) * 2.2) * 0.32 * Math.sin(mt1 * Math.PI);
-            var mx0 = fr.worldX + (tgt.worldX - fr.worldX) * mt0 + tmpCamRight.x * mj0;
-            var my0 = fr.worldY + 1.1 + (tgt.worldY - fr.worldY) * mt0 + Math.sin(mt0 * Math.PI) * 0.5;
-            var mz0 = fr.worldZ + (tgt.worldZ - fr.worldZ) * mt0 + tmpCamRight.z * mj0;
-            var mx1 = fr.worldX + (tgt.worldX - fr.worldX) * mt1 + tmpCamRight.x * mj1;
-            var my1 = fr.worldY + 1.1 + (tgt.worldY - fr.worldY) * mt1 + Math.sin(mt1 * Math.PI) * 0.5;
-            var mz1 = fr.worldZ + (tgt.worldZ - fr.worldZ) * mt1 + tmpCamRight.z * mj1;
-            pushRibbonSegment(sparkFx, mx0, my0, mz0, mx1, my1, mz1, tmpCamUp.x, tmpCamUp.y, tmpCamUp.z, 0.14, 0.14, 0, 1, mColA, mColB);
+            var mx0 = fWx + (tWx - fWx) * mt0 + tmpCamRight.x * mj0;
+            var my0 = fWy + 1.1 + (tWy - fWy) * mt0 + Math.sin(mt0 * Math.PI) * 0.5;
+            var mz0 = fWz + (tWz - fWz) * mt0 + tmpCamRight.z * mj0;
+            var mx1 = fWx + (tWx - fWx) * mt1 + tmpCamRight.x * mj1;
+            var my1 = fWy + 1.1 + (tWy - fWy) * mt1 + Math.sin(mt1 * Math.PI) * 0.5;
+            var mz1 = fWz + (tWz - fWz) * mt1 + tmpCamRight.z * mj1;
+            pushRibbonSegment(sparkFx, mx0, my0, mz0, mx1, my1, mz1, tmpCamUp.x, tmpCamUp.y, tmpCamUp.z, 0.14, 0.14, 0, 1, _cMagA, _cMagB);
           }
         }
       }
@@ -6545,14 +6610,15 @@
       var lfx = state.lightningFx || [];
       for (var li = 0; li < lfx.length; li++) {
         var lf = lfx[li];
-        var lCol = [1.50, 1.32, 0.42, clamp(lf.timer * 1.4, 0.2, 0.96)];
-        var lCol2 = [0.75, 0.48, 1.50, clamp(lf.timer * 1.4, 0.2, 0.96)];
+        var lAlpha = clamp(lf.timer * 1.4, 0.2, 0.96);
+        setRgba(_cBoltA, 1.50, 1.32, 0.42, lAlpha);
+        setRgba(_cBoltB, 0.75, 0.48, 1.50, lAlpha);
         var px = lf.x, py = lf.y + 18.0, pz = lf.z;
         for (var ls = 0; ls < 6; ls++) {
           var nx = lf.x + (ls < 5 ? Math.sin(jetPhase * 3.1 + ls * 4.3 + li) * 1.15 : 0);
           var ny = lf.y + 18.0 * (1.0 - (ls + 1) / 6);
           var nz = lf.z + (ls < 5 ? Math.cos(jetPhase * 2.7 + ls * 3.7 + li) * 1.15 : 0);
-          pushRibbonSegment(sparkFx, px, py, pz, nx, ny, nz, tmpCamRight.x, tmpCamRight.y, tmpCamRight.z, 0.24, 0.16, 0, 1, lCol, lCol2);
+          pushRibbonSegment(sparkFx, px, py, pz, nx, ny, nz, tmpCamRight.x, tmpCamRight.y, tmpCamRight.z, 0.24, 0.16, 0, 1, _cBoltA, _cBoltB);
           px = nx; py = ny; pz = nz;
         }
       }
@@ -6571,7 +6637,13 @@
 
     return {
       render: render,
-      setTrack: setTrack,
+      setTrack: function (nextTrack) {
+        setTrack(nextTrack);
+        renderer.shadowMap.needsUpdate = true;
+      },
+      setBloomEnabled: function (on) {
+        if (bloomPass) bloomPass.enabled = Boolean(on);
+      },
       getMapId: function () { return currentMapId; },
       setGarageView: function (active, yawOffset) {
         garageState.active = Boolean(active);

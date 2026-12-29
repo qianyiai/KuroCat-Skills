@@ -500,7 +500,16 @@
     shakeMag: 0,
     lastCountdownNum: 4,
     lastTs: 0,
+    physAcc: 0,
     lastNetSendMs: 0,
+    lastNetSig: '',
+    emaFrameMs: 16.6,
+    drsScale: 1.0,
+    drsBloomOn: true,
+    lastDrsAdjustMs: 0,
+    minimapBgCache: null,
+    speedoBgCache: null,
+    speedVigCache: null,
     lastCpmPollMs: 0,
     lastBoardMs: 0,
     hudBoardCache: null,
@@ -1721,6 +1730,9 @@
       typingBoostEnabled: S.typingBoost,
     });
     ensureTrackMapId(S.race.track, S.selectedMapId);
+    S.physAcc = 0;
+    S.lastNetSig = '';
+    S.minimapBgCache = null;
     applyLocalCustomToRace();
     ensureRenderer(S.race.track);
     if (S.renderer) {
@@ -1782,6 +1794,9 @@
     });
     S.race.phase = 'lobby';
     ensureTrackMapId(S.race.track, S.selectedMapId);
+    S.physAcc = 0;
+    S.lastNetSig = '';
+    S.minimapBgCache = null;
     applyLocalCustomToRace();
     ensureRenderer(S.race.track);
     var mapSpec = getMapSpec(S.selectedMapId);
@@ -3130,7 +3145,26 @@
     }
   }
 
-  /* ------------------- Dynamic Peripheral Radial Speed-Lines Overlay */
+  /* ------------------- Dynamic Peripheral Radial Speed-Lines Overlay (Zero-GC Cached) */
+
+  function getSpeedVigCanvas(isSuperGold) {
+    if (!S.speedVigCache) S.speedVigCache = {};
+    var key = isSuperGold ? 'gold' : 'cyan';
+    if (S.speedVigCache[key]) return S.speedVigCache[key];
+    var c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 256;
+    var g = c.getContext('2d');
+    if (g) {
+      var vig = g.createRadialGradient(128, 128, 105, 128, 128, 188);
+      vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      vig.addColorStop(1, isSuperGold ? 'rgba(255, 206, 82, 0.14)' : 'rgba(42, 224, 255, 0.13)');
+      g.fillStyle = vig;
+      g.fillRect(0, 0, 256, 256);
+    }
+    S.speedVigCache[key] = c;
+    return c;
+  }
 
   function renderSpeedLines(dt, local) {
     var canvas = $('speed-lines');
@@ -3139,7 +3173,7 @@
     var isRacing = Boolean(S.race && S.race.phase === 'racing' && !S.lobbyOpen && local);
     var kmh = isRacing ? E.speedToKmh(local.speed) : 0;
     var targetAlpha = kmh > 330 ? clamp((kmh - 330) / 96, 0, 1) : 0;
-    S.speedLineAlpha = lerp(S.speedLineAlpha, targetAlpha, Math.min(1, dt * 8.0));
+    S.speedLineAlpha = lerp(S.speedLineAlpha, targetAlpha, 1 - Math.exp(-dt * 8.0));
 
     if (S.speedLineAlpha < 0.015) {
       if (!S.speedLineCleared) {
@@ -3156,8 +3190,9 @@
 
     var W = Math.max(320, Math.round(S.vpW || window.innerWidth || 960));
     var H = Math.max(240, Math.round(S.vpH || window.innerHeight || 540));
-    var targetW = Math.min(1920, W);
-    var targetH = Math.min(1080, H);
+    // Half-resolution backing buffer for crisp soft speed streaks with 4x lower 2D compositor fill cost!
+    var targetW = Math.min(960, Math.max(320, Math.round(W * 0.65)));
+    var targetH = Math.min(540, Math.max(240, Math.round(H * 0.65)));
     if (canvas.width !== targetW || canvas.height !== targetH) {
       canvas.width = targetW;
       canvas.height = targetH;
@@ -3180,21 +3215,20 @@
     var cy = H * 0.5;
     var diag = Math.sqrt(cx * cx + cy * cy);
 
-    // Subtle corner aura glow at very high speed
+    // Subtle corner aura glow from pre-baked 256x256 offscreen sprite (ZERO per-frame gradient allocation!)
     if (S.speedLineAlpha > 0.25) {
-      var vig = ctx.createRadialGradient(cx, cy, diag * 0.58, cx, cy, diag * 1.04);
-      vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
-      vig.addColorStop(
-        1,
-        isSuperGold
-          ? 'rgba(255, 206, 82, ' + (S.speedLineAlpha * 0.14).toFixed(3) + ')'
-          : 'rgba(42, 224, 255, ' + (S.speedLineAlpha * 0.13).toFixed(3) + ')'
-      );
-      ctx.fillStyle = vig;
-      ctx.fillRect(0, 0, W, H);
+      ctx.save();
+      ctx.globalAlpha = S.speedLineAlpha;
+      ctx.drawImage(getSpeedVigCanvas(isSuperGold), 0, 0, W, H);
+      ctx.restore();
     }
 
+    // Zero-gradient 2-segment tapered strokes (eliminates 46 createLinearGradient calls/frame!)
     ctx.lineCap = 'round';
+    var tailColorWarm = isSuperGold ? '#ffd452' : '#d7fcff';
+    var tailColorCool = isSuperGold ? '#fffce8' : '#40e0ff';
+    var tipColor = isSuperGold ? '#ffffff' : '#ebfeff';
+
     for (var i = 0; i < SPEED_LINES.length; i++) {
       var ln = SPEED_LINES[i];
       var prog = (S.speedLinePhase + ln.offset) % 1;
@@ -3202,47 +3236,134 @@
       var alpha = S.speedLineAlpha * env * (isSuperGold ? 0.62 : 0.48);
       if (alpha < 0.03) continue;
 
-      // Concentrate strictly around outer perimeter (keep center 66% crystal clear!)
       var rStart = diag * (ln.innerFrac + prog * 0.24);
-      var rEnd = rStart + diag * (ln.lenFrac * (0.75 + S.speedLineAlpha * 0.65));
+      var segLen = diag * (ln.lenFrac * (0.75 + S.speedLineAlpha * 0.65));
+      var rMid = rStart + segLen * 0.55;
+      var rEnd = rStart + segLen;
       var cosA = Math.cos(ln.angle);
       var sinA = Math.sin(ln.angle);
       var x0 = cx + cosA * rStart;
       var y0 = cy + sinA * rStart;
+      var xm = cx + cosA * rMid;
+      var ym = cy + sinA * rMid;
       var x1 = cx + cosA * rEnd;
       var y1 = cy + sinA * rEnd;
+      var lw = ln.width * (0.85 + S.speedLineAlpha * 0.55);
 
-      var grad = ctx.createLinearGradient(x0, y0, x1, y1);
-      if (isSuperGold) {
-        grad.addColorStop(0, 'rgba(255, 248, 204, 0)');
-        grad.addColorStop(
-          0.55,
-          ln.warmBias
-            ? 'rgba(255, 212, 82, ' + (alpha * 0.92).toFixed(3) + ')'
-            : 'rgba(255, 252, 232, ' + alpha.toFixed(3) + ')'
-        );
-        grad.addColorStop(1, 'rgba(255, 255, 255, ' + Math.min(1, alpha * 1.15).toFixed(3) + ')');
-      } else {
-        grad.addColorStop(0, 'rgba(130, 242, 255, 0)');
-        grad.addColorStop(
-          0.55,
-          ln.warmBias
-            ? 'rgba(215, 252, 255, ' + alpha.toFixed(3) + ')'
-            : 'rgba(64, 224, 255, ' + (alpha * 0.9).toFixed(3) + ')'
-        );
-        grad.addColorStop(1, 'rgba(235, 254, 255, ' + Math.min(1, alpha * 1.1).toFixed(3) + ')');
-      }
-
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = ln.width * (0.85 + S.speedLineAlpha * 0.55);
+      ctx.globalAlpha = alpha * 0.45;
+      ctx.strokeStyle = ln.warmBias ? tailColorWarm : tailColorCool;
+      ctx.lineWidth = lw * 0.72;
       ctx.beginPath();
       ctx.moveTo(x0, y0);
+      ctx.lineTo(xm, ym);
+      ctx.stroke();
+
+      ctx.globalAlpha = Math.min(1, alpha * 1.05);
+      ctx.strokeStyle = tipColor;
+      ctx.lineWidth = lw;
+      ctx.beginPath();
+      ctx.moveTo(xm, ym);
       ctx.lineTo(x1, y1);
       ctx.stroke();
     }
+    ctx.globalAlpha = 1;
   }
 
-  /* ------------------- Exact Minimap & Cat-Eared Black-Chrome Speedometer HUD */
+  /* ------------------- Exact Minimap & Cat-Eared Black-Chrome Speedometer HUD (Offscreen Static Cached!) */
+
+  function getMinimapStaticCanvas(track, W, H, dpr) {
+    var mapKey = ((track.map && track.map.id) || S.selectedMapId || 'm') + '|' + Math.round(W * dpr) + 'x' + Math.round(H * dpr);
+    if (S.minimapBgCache && S.minimapBgCache.key === mapKey) {
+      return S.minimapBgCache.canvas;
+    }
+    var off = document.createElement('canvas');
+    off.width = Math.round(W * dpr);
+    off.height = Math.round(H * dpr);
+    var ctx = off.getContext('2d');
+    if (ctx) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var pts = track.minimap;
+      var b = track.bounds;
+
+      // Bake the entire glowing white track loop + shortcuts + start stripe ONCE per map!
+      ctx.save();
+      ctx.beginPath();
+      for (var i = 0; i < pts.length; i++) {
+        var x = pts[i].x * W;
+        var y = pts[i].y * H;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+
+      ctx.strokeStyle = 'rgba(10, 18, 36, 0.32)';
+      ctx.lineWidth = 9.0;
+      ctx.stroke();
+
+      ctx.shadowColor = 'rgba(255, 255, 255, 0.9)';
+      ctx.shadowBlur = 7;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.56)';
+      ctx.lineWidth = 6.6;
+      ctx.stroke();
+
+      ctx.shadowColor = 'rgba(232, 248, 255, 0.96)';
+      ctx.shadowBlur = 3.5;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.97)';
+      ctx.lineWidth = 4.6;
+      ctx.stroke();
+
+      var scs = track.shortcuts;
+      if (Array.isArray(scs) && scs.length > 0) {
+        ctx.setLineDash([3.5, 2.5]);
+        ctx.shadowColor = 'rgba(255, 212, 64, 0.92)';
+        ctx.shadowBlur = 4;
+        ctx.strokeStyle = '#ffd84d';
+        ctx.lineWidth = 2.6;
+        for (var sci = 0; sci < scs.length; sci++) {
+          var sp = scs[sci].minimap;
+          if (!sp || sp.length < 2) continue;
+          ctx.beginPath();
+          for (var spj = 0; spj < sp.length; spj++) {
+            var sx = sp[spj].x * W;
+            var sy = sp[spj].y * H;
+            if (spj === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          }
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+      }
+      ctx.restore();
+
+      var stW = E.trackToWorld(track, track.startS, 0, 0);
+      var stX = (0.1 + ((stW.x - b.minX + b.padX) / b.span) * 0.8) * W;
+      var stY = (0.1 + ((stW.z - b.minZ + b.padZ) / b.span) * 0.8) * H;
+      var rxN = stW.frame ? stW.frame.rx : 1;
+      var rzN = stW.frame ? stW.frame.rz : 0;
+      var rLen = Math.hypot(rxN, rzN) || 1;
+      rxN /= rLen;
+      rzN /= rLen;
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = 'rgba(12, 18, 34, 0.72)';
+      ctx.lineWidth = 4.4;
+      ctx.beginPath();
+      ctx.moveTo(stX - rxN * 4.5, stY - rzN * 4.5);
+      ctx.lineTo(stX + rxN * 4.5, stY + rzN * 4.5);
+      ctx.stroke();
+      ctx.strokeStyle = '#ffd84d';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(stX - rxN * 4.2, stY - rzN * 4.2);
+      ctx.lineTo(stX + rxN * 4.2, stY + rzN * 4.2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    S.minimapBgCache = { key: mapKey, canvas: off };
+    return off;
+  }
 
   function renderMinimap() {
     if (!S.race) return;
@@ -3264,158 +3385,63 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
 
-    var pts = S.race.track.minimap;
+    // 1 single drawImage blit of pre-baked static track + shortcuts + finish line!
+    var bgCanvas = getMinimapStaticCanvas(S.race.track, W, H, dpr);
+    ctx.drawImage(bgCanvas, 0, 0, W, H);
+
     var b = S.race.track.bounds;
+    var invSpan = 0.8 / b.span;
 
-    // Bold glowing white track loop over frosted glass (matching concept_05)
-    ctx.save();
-    ctx.beginPath();
-    for (var i = 0; i < pts.length; i++) {
-      var x = pts[i].x * W;
-      var y = pts[i].y * H;
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-    ctx.closePath();
-    ctx.lineJoin = 'round';
-    ctx.lineCap = 'round';
-
-    // Subtle edge separation so the white ribbon stays readable over sunlit buildings
-    ctx.strokeStyle = 'rgba(10, 18, 36, 0.32)';
-    ctx.lineWidth = 9.0;
-    ctx.stroke();
-
-    // Soft outer white luminous glow
-    ctx.shadowColor = 'rgba(255, 255, 255, 0.9)';
-    ctx.shadowBlur = 7;
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.56)';
-    ctx.lineWidth = 6.6;
-    ctx.stroke();
-
-    // Bold crisp pure-white core road loop
-    ctx.shadowColor = 'rgba(232, 248, 255, 0.96)';
-    ctx.shadowBlur = 3.5;
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.97)';
-    ctx.lineWidth = 4.6;
-    ctx.stroke();
-
-    // Inner U-Turn Shortcut Lanes drawn as crisp glowing golden-cyan dashed chords!
-    var scs = S.race.track.shortcuts;
-    if (Array.isArray(scs) && scs.length > 0) {
-      ctx.setLineDash([3.5, 2.5]);
-      ctx.shadowColor = 'rgba(255, 212, 64, 0.92)';
-      ctx.shadowBlur = 4;
-      ctx.strokeStyle = '#ffd84d';
-      ctx.lineWidth = 2.6;
-      for (var sci = 0; sci < scs.length; sci++) {
-        var sp = scs[sci].minimap;
-        if (!sp || sp.length < 2) continue;
-        ctx.beginPath();
-        for (var spj = 0; spj < sp.length; spj++) {
-          var sx = sp[spj].x * W;
-          var sy = sp[spj].y * H;
-          if (spj === 0) ctx.moveTo(sx, sy);
-          else ctx.lineTo(sx, sy);
-        }
-        ctx.stroke();
-      }
-      ctx.setLineDash([]);
-    }
-    ctx.restore();
-
-    // Perpendicular golden start/finish stripe
-    var stW = E.trackToWorld(S.race.track, S.race.track.startS, 0, 0);
-    var stX = (0.1 + ((stW.x - b.minX + b.padX) / b.span) * 0.8) * W;
-    var stY = (0.1 + ((stW.z - b.minZ + b.padZ) / b.span) * 0.8) * H;
-    var rxN = stW.frame ? stW.frame.rx : 1;
-    var rzN = stW.frame ? stW.frame.rz : 0;
-    var rLen = Math.hypot(rxN, rzN) || 1;
-    rxN /= rLen;
-    rzN /= rLen;
-    ctx.save();
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = 'rgba(12, 18, 34, 0.72)';
-    ctx.lineWidth = 4.4;
-    ctx.beginPath();
-    ctx.moveTo(stX - rxN * 4.5, stY - rzN * 4.5);
-    ctx.lineTo(stX + rxN * 4.5, stY + rzN * 4.5);
-    ctx.stroke();
-    ctx.strokeStyle = '#ffd84d';
-    ctx.lineWidth = 2.6;
-    ctx.beginPath();
-    ctx.moveTo(stX - rxN * 4.2, stY - rzN * 4.2);
-    ctx.lineTo(stX + rxN * 4.2, stY + rzN * 4.2);
-    ctx.stroke();
-    ctx.restore();
-
-    // Draw rival dots first so player crimson marker stays cleanly on top
+    // Draw rival dots first so player crimson marker stays cleanly on top (ZERO shadowBlur/gradients per frame!)
     var localRacer = null;
+    ctx.lineWidth = 1.25;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
     for (var ri = S.race.racers.length - 1; ri >= 0; ri--) {
       var r = S.race.racers[ri];
       if (r.isLocal) {
         localRacer = r;
         continue;
       }
-      var rx = (0.1 + ((r.worldX - b.minX + b.padX) / b.span) * 0.8) * W;
-      var ry = (0.1 + ((r.worldZ - b.minZ + b.padZ) / b.span) * 0.8) * H;
-      ctx.save();
+      var rWx = typeof r.renderX === 'number' ? r.renderX : r.worldX;
+      var rWz = typeof r.renderZ === 'number' ? r.renderZ : r.worldZ;
+      var rx = (0.1 + (rWx - b.minX + b.padX) * invSpan) * W;
+      var ry = (0.1 + (rWz - b.minZ + b.padZ) * invSpan) * H;
       ctx.beginPath();
       ctx.arc(rx, ry, 3.6, 0, TAU);
       ctx.fillStyle = SEAT_COLORS[r.seat % 4];
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
-      ctx.lineWidth = 1.25;
       ctx.stroke();
-      ctx.restore();
     }
 
-    // Vivid crimson player dot with luminous white halo (matching concept_05)
+    // Vivid crimson player dot with luminous layered halo (zero shadowBlur!)
     if (localRacer) {
-      var px = (0.1 + ((localRacer.worldX - b.minX + b.padX) / b.span) * 0.8) * W;
-      var py = (0.1 + ((localRacer.worldZ - b.minZ + b.padZ) / b.span) * 0.8) * H;
-      ctx.save();
+      var lWx = typeof localRacer.renderX === 'number' ? localRacer.renderX : localRacer.worldX;
+      var lWz = typeof localRacer.renderZ === 'number' ? localRacer.renderZ : localRacer.worldZ;
+      var px = (0.1 + (lWx - b.minX + b.padX) * invSpan) * W;
+      var py = (0.1 + (lWz - b.minZ + b.padZ) * invSpan) * H;
 
-      // Soft outer white-crimson glow halo
-      var halo = ctx.createRadialGradient(px, py, 2.5, px, py, 10.5);
-      halo.addColorStop(0, 'rgba(255, 255, 255, 0.94)');
-      halo.addColorStop(0.55, 'rgba(255, 56, 74, 0.42)');
-      halo.addColorStop(1, 'rgba(255, 36, 54, 0)');
-      ctx.fillStyle = halo;
+      ctx.fillStyle = 'rgba(255, 56, 74, 0.24)';
       ctx.beginPath();
-      ctx.arc(px, py, 10.5, 0, TAU);
+      ctx.arc(px, py, 9.6, 0, TAU);
       ctx.fill();
 
-      // Crisp solid white halo ring
-      ctx.shadowColor = 'rgba(255, 255, 255, 0.95)';
-      ctx.shadowBlur = 5;
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(px, py, 6.2, 0, TAU);
+      ctx.arc(px, py, 6.1, 0, TAU);
       ctx.fill();
-      ctx.shadowBlur = 0;
-
-      // Hairline dark rim for separation over bright white road
       ctx.strokeStyle = 'rgba(12, 18, 36, 0.28)';
       ctx.lineWidth = 0.9;
       ctx.stroke();
 
-      // Vivid glossy crimson core
-      var dotGrad = ctx.createRadialGradient(px - 1.3, py - 1.4, 0.6, px, py, 4.6);
-      dotGrad.addColorStop(0, '#ff7a82');
-      dotGrad.addColorStop(0.42, '#ff1e34');
-      dotGrad.addColorStop(1, '#b8061c');
-      ctx.fillStyle = dotGrad;
+      ctx.fillStyle = '#ff1e34';
       ctx.beginPath();
       ctx.arc(px, py, 4.4, 0, TAU);
       ctx.fill();
 
-      // Tiny glossy specular highlight
       ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
       ctx.beginPath();
       ctx.arc(px - 1.3, py - 1.4, 1.15, 0, TAU);
       ctx.fill();
-
-      ctx.restore();
     }
   }
 
@@ -3511,6 +3537,230 @@
     ctx.restore();
   }
 
+  function getSpeedoStaticCache(LW, LH, dpr, liveCtx) {
+    var key = Math.round(LW * dpr) + 'x' + Math.round(LH * dpr);
+    if (S.speedoBgCache && S.speedoBgCache.key === key) {
+      return S.speedoBgCache;
+    }
+    var off = document.createElement('canvas');
+    off.width = Math.round(LW * dpr);
+    off.height = Math.round(LH * dpr);
+    var ctx = off.getContext('2d');
+    var cx = LW * 0.5;
+    var cy = 106;
+    var R_OUT = 70;
+    var R_IN = 62;
+    var R_ARC = 50;
+    var startA = Math.PI * 0.98;
+    var endA = Math.PI * 2.02;
+    var sweep = endA - startA;
+    var maxDial = 400;
+
+    if (ctx) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // 1. Sculpted Metallic Chrome Cat Ears
+      drawMetallicCatEar(ctx, cx, cy, -1);
+      drawMetallicCatEar(ctx, cx, cy, 1);
+
+      // 2. Outer Brushed Black-Chrome Circular Bezel
+      var rimGrad = ctx.createLinearGradient(cx - 26, cy - R_OUT, cx + 26, cy + R_OUT);
+      rimGrad.addColorStop(0, '#eef5ff');
+      rimGrad.addColorStop(0.18, '#b2c0d6');
+      rimGrad.addColorStop(0.46, '#394356');
+      rimGrad.addColorStop(0.76, '#58647a');
+      rimGrad.addColorStop(1, '#121824');
+      ctx.fillStyle = rimGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R_OUT, 0, TAU);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(6, 10, 18, 0.94)';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, R_OUT - 2.2, Math.PI * 1.05, Math.PI * 1.95);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+      ctx.lineWidth = 1.3;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, R_OUT - 2.2, Math.PI * 0.12, Math.PI * 0.88);
+      ctx.strokeStyle = 'rgba(182, 212, 244, 0.36)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, R_IN + 2.2, 0, TAU);
+      ctx.fillStyle = '#070a12';
+      ctx.fill();
+
+      // 3. Glossy Dark-Carbon Inner Dial Face + Stripes + Glass + Static Arc Base + Ticks + Numerals
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, R_IN, 0, TAU);
+      ctx.clip();
+
+      var faceGrad = ctx.createRadialGradient(cx, cy - 26, 6, cx, cy, R_IN + 4);
+      faceGrad.addColorStop(0, '#2a3345');
+      faceGrad.addColorStop(0.54, '#131824');
+      faceGrad.addColorStop(1, '#060910');
+      ctx.fillStyle = faceGrad;
+      ctx.fillRect(cx - R_IN, cy - R_IN, R_IN * 2, R_IN * 2);
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.032)';
+      ctx.lineWidth = 1;
+      for (var d = -R_IN * 2; d <= R_IN * 2; d += 5) {
+        ctx.beginPath();
+        ctx.moveTo(cx - R_IN + d, cy - R_IN);
+        ctx.lineTo(cx - R_IN + d + R_IN, cy + R_IN);
+        ctx.stroke();
+      }
+
+      var glassGrad = ctx.createLinearGradient(cx, cy - R_IN, cx, cy - 2);
+      glassGrad.addColorStop(0, 'rgba(255, 255, 255, 0.14)');
+      glassGrad.addColorStop(0.55, 'rgba(210, 232, 255, 0.04)');
+      glassGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = glassGrad;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy - 29, R_IN * 0.88, R_IN * 0.56, 0, 0, TAU);
+      ctx.fill();
+
+      var baseArcGrad = ctx.createLinearGradient(cx - R_ARC, cy, cx + R_ARC, cy);
+      baseArcGrad.addColorStop(0, '#2de860');
+      baseArcGrad.addColorStop(0.38, '#a6f232');
+      baseArcGrad.addColorStop(0.66, '#ffd22e');
+      baseArcGrad.addColorStop(0.86, '#ff861c');
+      baseArcGrad.addColorStop(1, '#ff3c1c');
+
+      ctx.lineCap = 'butt';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R_ARC, startA, endA);
+      ctx.stroke();
+
+      ctx.save();
+      ctx.globalAlpha = 0.2;
+      ctx.strokeStyle = baseArcGrad;
+      ctx.lineWidth = 8.4;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R_ARC, startA, endA);
+      ctx.stroke();
+      ctx.restore();
+
+      // Static Tick Marks & Speed Numerals (0, 100, 200, 300) + KM/H label
+      for (var t = 0; t <= 16; t++) {
+        var tf = t / 16;
+        var ta = startA + sweep * tf;
+        var isMajor = (t % 4) === 0;
+        var isMid = (t % 2) === 0;
+        var rOuter = R_ARC + 6.2;
+        var rInner = isMajor ? R_ARC - 5.2 : isMid ? R_ARC - 2.0 : R_ARC + 0.5;
+        ctx.strokeStyle =
+          tf >= 0.75
+            ? (isMajor ? '#ff8b66' : 'rgba(255, 128, 86, 0.65)')
+            : (isMajor ? '#ffffff' : 'rgba(220, 234, 255, 0.55)');
+        ctx.lineWidth = isMajor ? 1.95 : isMid ? 1.2 : 0.9;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(ta) * rInner, cy + Math.sin(ta) * rInner);
+        ctx.lineTo(cx + Math.cos(ta) * rOuter, cy + Math.sin(ta) * rOuter);
+        ctx.stroke();
+      }
+
+      ctx.font = 'italic 800 9.5px -apple-system, "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      var labels = [
+        { v: 0, dx: 4, dy: 0 },
+        { v: 100, dx: 2, dy: 2 },
+        { v: 200, dx: 0, dy: 2 },
+        { v: 300, dx: -2, dy: 2 },
+      ];
+      for (var li = 0; li < labels.length; li++) {
+        var lb = labels[li];
+        var la = startA + (lb.v / maxDial) * sweep;
+        var lx = cx + Math.cos(la) * (R_ARC - 16) + lb.dx;
+        var ly = cy + Math.sin(la) * (R_ARC - 16) + lb.dy;
+        ctx.fillStyle = lb.v >= 300 ? '#ffd8a8' : '#edf5ff';
+        ctx.fillText(String(lb.v), lx, ly);
+      }
+
+      ctx.fillStyle = 'rgba(214, 230, 252, 0.88)';
+      ctx.font = '800 9.5px -apple-system, "Segoe UI", sans-serif';
+      ctx.fillText('KM/H', cx, cy + 45);
+      ctx.restore();
+    }
+
+    // Pre-build reusable gradients bound to liveCtx (ZERO per-frame gradient allocations!)
+    var badgeCx = cx;
+    var badgeCy = cy + R_OUT - 1;
+    var arcGrad = liveCtx.createLinearGradient(cx - R_ARC, cy, cx + R_ARC, cy);
+    arcGrad.addColorStop(0, '#2de860');
+    arcGrad.addColorStop(0.38, '#a6f232');
+    arcGrad.addColorStop(0.66, '#ffd22e');
+    arcGrad.addColorStop(0.86, '#ff861c');
+    arcGrad.addColorStop(1, '#ff3c1c');
+
+    var wedgeGradStd = liveCtx.createRadialGradient(cx, cy, 8, cx, cy, R_ARC + 2);
+    wedgeGradStd.addColorStop(0, 'rgba(255, 198, 42, 0.02)');
+    wedgeGradStd.addColorStop(0.5, 'rgba(255, 168, 32, 0.28)');
+    wedgeGradStd.addColorStop(1, 'rgba(255, 96, 24, 0.52)');
+
+    var wedgeGradCww = liveCtx.createRadialGradient(cx, cy, 8, cx, cy, R_ARC + 2);
+    wedgeGradCww.addColorStop(0, 'rgba(255, 198, 42, 0.02)');
+    wedgeGradCww.addColorStop(0.5, 'rgba(255, 214, 72, 0.36)');
+    wedgeGradCww.addColorStop(1, 'rgba(255, 96, 24, 0.52)');
+
+    var needleGrad = liveCtx.createLinearGradient(-6, 0, R_ARC + 4, 0);
+    needleGrad.addColorStop(0, '#a81818');
+    needleGrad.addColorStop(0.32, '#ff3a28');
+    needleGrad.addColorStop(0.76, '#ffcb38');
+    needleGrad.addColorStop(1, '#fffbe6');
+
+    var hubGrad = liveCtx.createRadialGradient(cx - 2, cy - 2, 1, cx, cy, 8);
+    hubGrad.addColorStop(0, '#dce6f6');
+    hubGrad.addColorStop(0.45, '#59667d');
+    hubGrad.addColorStop(1, '#121824');
+
+    var shieldRimSup = liveCtx.createLinearGradient(badgeCx, badgeCy - 14, badgeCx, badgeCy + 14);
+    shieldRimSup.addColorStop(0, '#fff9c4');
+    shieldRimSup.addColorStop(0.42, '#f2c144');
+    shieldRimSup.addColorStop(0.75, '#7c5818');
+    shieldRimSup.addColorStop(1, '#e8c468');
+
+    var shieldRimStd = liveCtx.createLinearGradient(badgeCx, badgeCy - 14, badgeCx, badgeCy + 14);
+    shieldRimStd.addColorStop(0, '#eef5ff');
+    shieldRimStd.addColorStop(0.45, '#92a2bc');
+    shieldRimStd.addColorStop(0.78, '#384358');
+    shieldRimStd.addColorStop(1, '#bccbe0');
+
+    var plateGrad = liveCtx.createLinearGradient(badgeCx, badgeCy - 10, badgeCx, badgeCy + 10);
+    plateGrad.addColorStop(0, '#2a3346');
+    plateGrad.addColorStop(0.48, '#121723');
+    plateGrad.addColorStop(1, '#080c14');
+
+    var sGrad = liveCtx.createLinearGradient(badgeCx, badgeCy - 8, badgeCx, badgeCy + 8);
+    sGrad.addColorStop(0, '#fffce0');
+    sGrad.addColorStop(0.52, '#ffd440');
+    sGrad.addColorStop(1, '#ff8e14');
+
+    S.speedoBgCache = {
+      key: key,
+      canvas: off,
+      arcGrad: arcGrad,
+      wedgeGradStd: wedgeGradStd,
+      wedgeGradCww: wedgeGradCww,
+      needleGrad: needleGrad,
+      hubGrad: hubGrad,
+      shieldRimSup: shieldRimSup,
+      shieldRimStd: shieldRimStd,
+      plateGrad: plateGrad,
+      sGrad: sGrad,
+    };
+    return S.speedoBgCache;
+  }
+
   function drawSpeedometer() {
     if (!S.race) return;
     var local = getLocalRacer();
@@ -3522,7 +3772,7 @@
 
     var LW = 186;
     var LH = 196;
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     var pw = Math.round(LW * dpr);
     var ph = Math.round(LH * dpr);
     if (canvas.width !== pw || canvas.height !== ph) {
@@ -3530,13 +3780,16 @@
       canvas.height = ph;
     }
 
+    var cache = getSpeedoStaticCache(LW, LH, dpr, ctx);
+
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, LW, LH);
+    // 1 single drawImage blit for chrome cat ears, bezel, carbon dial, ticks, and numerals!
+    ctx.drawImage(cache.canvas, 0, 0, LW, LH);
 
     var cx = LW * 0.5;
     var cy = 106;
     var R_OUT = 70;
-    var R_IN = 62;
     var R_ARC = 50;
 
     var kmh = E.speedToKmh(local.speed);
@@ -3552,109 +3805,18 @@
     var sweep = endA - startA;
     var needleA = startA + sweep * frac;
 
-    // 1. Sculpted Metallic Chrome Cat Ears (top-left & top-right)
-    drawMetallicCatEar(ctx, cx, cy, -1);
-    drawMetallicCatEar(ctx, cx, cy, 1);
-
-    // 2. Outer Brushed Black-Chrome Circular Bezel
-    var rimGrad = ctx.createLinearGradient(cx - 26, cy - R_OUT, cx + 26, cy + R_OUT);
-    rimGrad.addColorStop(0, '#eef5ff');
-    rimGrad.addColorStop(0.18, '#b2c0d6');
-    rimGrad.addColorStop(0.46, '#394356');
-    rimGrad.addColorStop(0.76, '#58647a');
-    rimGrad.addColorStop(1, '#121824');
-    ctx.fillStyle = rimGrad;
-    ctx.beginPath();
-    ctx.arc(cx, cy, R_OUT, 0, TAU);
-    ctx.fill();
-
-    ctx.strokeStyle = 'rgba(6, 10, 18, 0.94)';
-    ctx.lineWidth = 1.8;
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.arc(cx, cy, R_OUT - 2.2, Math.PI * 1.05, Math.PI * 1.95);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
-    ctx.lineWidth = 1.3;
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.arc(cx, cy, R_OUT - 2.2, Math.PI * 0.12, Math.PI * 0.88);
-    ctx.strokeStyle = 'rgba(182, 212, 244, 0.36)';
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.arc(cx, cy, R_IN + 2.2, 0, TAU);
-    ctx.fillStyle = '#070a12';
-    ctx.fill();
-
-    // 3. Glossy Dark-Carbon Inner Dial Face
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx, cy, R_IN, 0, TAU);
-    ctx.clip();
-
-    var faceGrad = ctx.createRadialGradient(cx, cy - 26, 6, cx, cy, R_IN + 4);
-    faceGrad.addColorStop(0, '#2a3345');
-    faceGrad.addColorStop(0.54, '#131824');
-    faceGrad.addColorStop(1, '#060910');
-    ctx.fillStyle = faceGrad;
-    ctx.fillRect(cx - R_IN, cy - R_IN, R_IN * 2, R_IN * 2);
-
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.032)';
-    ctx.lineWidth = 1;
-    for (var d = -R_IN * 2; d <= R_IN * 2; d += 5) {
-      ctx.beginPath();
-      ctx.moveTo(cx - R_IN + d, cy - R_IN);
-      ctx.lineTo(cx - R_IN + d + R_IN, cy + R_IN);
-      ctx.stroke();
-    }
-
-    var glassGrad = ctx.createLinearGradient(cx, cy - R_IN, cx, cy - 2);
-    glassGrad.addColorStop(0, 'rgba(255, 255, 255, 0.14)');
-    glassGrad.addColorStop(0.55, 'rgba(210, 232, 255, 0.04)');
-    glassGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-    ctx.fillStyle = glassGrad;
-    ctx.beginPath();
-    ctx.ellipse(cx, cy - 29, R_IN * 0.88, R_IN * 0.56, 0, 0, TAU);
-    ctx.fill();
-
-    // 4. Luminous Gradient Speed Arc
-    var arcGrad = ctx.createLinearGradient(cx - R_ARC, cy, cx + R_ARC, cy);
-    arcGrad.addColorStop(0, '#2de860');
-    arcGrad.addColorStop(0.38, '#a6f232');
-    arcGrad.addColorStop(0.66, '#ffd22e');
-    arcGrad.addColorStop(0.86, '#ff861c');
-    arcGrad.addColorStop(1, '#ff3c1c');
-
+    // Dynamic Speed Arc & High-Speed Wedge
     ctx.lineCap = 'butt';
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
-    ctx.lineWidth = 10;
-    ctx.beginPath();
-    ctx.arc(cx, cy, R_ARC, startA, endA);
-    ctx.stroke();
-
-    ctx.save();
-    ctx.globalAlpha = 0.2;
-    ctx.strokeStyle = arcGrad;
-    ctx.lineWidth = 8.4;
-    ctx.beginPath();
-    ctx.arc(cx, cy, R_ARC, startA, endA);
-    ctx.stroke();
-    ctx.restore();
-
     if (frac > 0.005) {
-      ctx.save();
       ctx.globalAlpha = 0.28 + (isSuperGear ? 0.14 * pulse : 0);
-      ctx.strokeStyle = arcGrad;
+      ctx.strokeStyle = cache.arcGrad;
       ctx.lineWidth = 14;
       ctx.beginPath();
       ctx.arc(cx, cy, R_ARC, startA, needleA);
       ctx.stroke();
-      ctx.restore();
 
-      ctx.strokeStyle = arcGrad;
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = cache.arcGrad;
       ctx.lineWidth = 8.8;
       ctx.beginPath();
       ctx.arc(cx, cy, R_ARC, startA, needleA);
@@ -3670,11 +3832,7 @@
     if (frac > 0.55) {
       var trailSpan = Math.min(0.46, (frac - 0.5) * 0.92);
       var trailStart = Math.max(startA, needleA - trailSpan);
-      var wedgeGrad = ctx.createRadialGradient(cx, cy, 8, cx, cy, R_ARC + 2);
-      wedgeGrad.addColorStop(0, 'rgba(255, 198, 42, 0.02)');
-      wedgeGrad.addColorStop(0.5, isCww ? 'rgba(255, 214, 72, 0.36)' : 'rgba(255, 168, 32, 0.28)');
-      wedgeGrad.addColorStop(1, 'rgba(255, 96, 24, 0.52)');
-      ctx.fillStyle = wedgeGrad;
+      ctx.fillStyle = isCww ? cache.wedgeGradCww : cache.wedgeGradStd;
       ctx.beginPath();
       ctx.moveTo(cx, cy);
       ctx.arc(cx, cy, R_ARC - 4, trailStart, needleA);
@@ -3682,58 +3840,20 @@
       ctx.fill();
     }
 
-    // 5. Crisp Tick Marks & Speed Numerals (0, 100, 200, 300)
-    for (var t = 0; t <= 16; t++) {
-      var tf = t / 16;
-      var ta = startA + sweep * tf;
-      var isMajor = (t % 4) === 0;
-      var isMid = (t % 2) === 0;
-      var rOuter = R_ARC + 6.2;
-      var rInner = isMajor ? R_ARC - 5.2 : isMid ? R_ARC - 2.0 : R_ARC + 0.5;
-      ctx.strokeStyle =
-        tf >= 0.75
-          ? (isMajor ? '#ff8b66' : 'rgba(255, 128, 86, 0.65)')
-          : (isMajor ? '#ffffff' : 'rgba(220, 234, 255, 0.55)');
-      ctx.lineWidth = isMajor ? 1.95 : isMid ? 1.2 : 0.9;
-      ctx.beginPath();
-      ctx.moveTo(cx + Math.cos(ta) * rInner, cy + Math.sin(ta) * rInner);
-      ctx.lineTo(cx + Math.cos(ta) * rOuter, cy + Math.sin(ta) * rOuter);
-      ctx.stroke();
-    }
-
-    ctx.fillStyle = '#eef5ff';
-    ctx.font = 'italic 800 9.5px -apple-system, "Segoe UI", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    var labels = [
-      { v: 0, dx: 4, dy: 0 },
-      { v: 100, dx: 2, dy: 2 },
-      { v: 200, dx: 0, dy: 2 },
-      { v: 300, dx: -2, dy: 2 },
-    ];
-    for (var li = 0; li < labels.length; li++) {
-      var lb = labels[li];
-      var la = startA + (lb.v / maxDial) * sweep;
-      var lx = cx + Math.cos(la) * (R_ARC - 16) + lb.dx;
-      var ly = cy + Math.sin(la) * (R_ARC - 16) + lb.dy;
-      ctx.fillStyle = lb.v >= 300 ? '#ffd8a8' : '#edf5ff';
-      ctx.fillText(String(lb.v), lx, ly);
-    }
-
-    // 6. Sharp Glowing Crimson-Gold Speed Needle + Metallic Pivot Hub
+    // Sharp Glowing Crimson-Gold Speed Needle (layered glow, ZERO shadowBlur!)
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(needleA);
-    ctx.shadowColor = isSuperGear ? 'rgba(255, 196, 48, 0.95)' : 'rgba(255, 72, 48, 0.85)';
-    ctx.shadowBlur = isSuperGear ? 12 : 8;
+    ctx.fillStyle = isSuperGear ? 'rgba(255, 196, 48, 0.26)' : 'rgba(255, 72, 48, 0.22)';
+    ctx.beginPath();
+    ctx.moveTo(-8, -4.6);
+    ctx.lineTo(R_ARC + 4.5, -2.1);
+    ctx.lineTo(R_ARC + 4.5, 2.1);
+    ctx.lineTo(-8, 4.6);
+    ctx.closePath();
+    ctx.fill();
 
-    var needleGrad = ctx.createLinearGradient(-6, 0, R_ARC + 4, 0);
-    needleGrad.addColorStop(0, '#a81818');
-    needleGrad.addColorStop(0.32, '#ff3a28');
-    needleGrad.addColorStop(0.76, '#ffcb38');
-    needleGrad.addColorStop(1, '#fffbe6');
-    ctx.fillStyle = needleGrad;
-
+    ctx.fillStyle = cache.needleGrad;
     ctx.beginPath();
     ctx.moveTo(-8, -2.5);
     ctx.lineTo(R_ARC + 3.5, -0.7);
@@ -3743,8 +3863,6 @@
     ctx.fill();
 
     if (isN2o || isCww || kmh >= 340) {
-      ctx.shadowColor = isCww ? 'rgba(255, 226, 98, 0.95)' : 'rgba(92, 238, 255, 0.95)';
-      ctx.shadowBlur = 10;
       ctx.strokeStyle = isCww ? '#fff8cc' : '#b8f6ff';
       ctx.lineWidth = 1.35;
       ctx.beginPath();
@@ -3754,11 +3872,8 @@
     }
     ctx.restore();
 
-    var hubGrad = ctx.createRadialGradient(cx - 2, cy - 2, 1, cx, cy, 8);
-    hubGrad.addColorStop(0, '#dce6f6');
-    hubGrad.addColorStop(0.45, '#59667d');
-    hubGrad.addColorStop(1, '#121824');
-    ctx.fillStyle = hubGrad;
+    // Metallic Pivot Hub
+    ctx.fillStyle = cache.hubGrad;
     ctx.beginPath();
     ctx.arc(cx, cy, 7.8, 0, TAU);
     ctx.fill();
@@ -3771,88 +3886,46 @@
     ctx.arc(cx, cy, 3.4, 0, TAU);
     ctx.fill();
 
-    // 7. Bold Italic White-Glow Digital Speed Readout + KM/H
-    ctx.save();
+    // Bold Italic Digital Speed Readout (zero shadowBlur!)
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.shadowColor = isCww
-      ? 'rgba(255, 212, 64, 0.92)'
-      : isN2o
-        ? 'rgba(64, 232, 255, 0.85)'
-        : 'rgba(184, 224, 255, 0.58)';
-    ctx.shadowBlur = isSuperGear ? 12 : 7;
-    ctx.fillStyle = isCww ? '#fff4a8' : '#ffffff';
     ctx.font = 'italic 900 30px -apple-system, "Segoe UI", sans-serif';
+    ctx.fillStyle = isCww
+      ? 'rgba(255, 212, 64, 0.32)'
+      : isN2o
+        ? 'rgba(64, 232, 255, 0.28)'
+        : 'rgba(184, 224, 255, 0.18)';
+    ctx.fillText(String(kmh), cx - 1, cy + 29.5);
+    ctx.fillStyle = isCww ? '#fff4a8' : '#ffffff';
     ctx.fillText(String(kmh), cx - 1, cy + 28);
 
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = 'rgba(214, 230, 252, 0.88)';
-    ctx.font = '800 9.5px -apple-system, "Segoe UI", sans-serif';
-    ctx.fillText('KM/H', cx, cy + 45);
-    ctx.restore();
-
-    ctx.restore();
-
-    // 8. Glossy Beveled Metallic Gear Shield Badge at Bottom Rim
+    // Glossy Beveled Metallic Gear Shield Badge at Bottom Rim
     var badgeCx = cx;
     var badgeCy = cy + R_OUT - 1;
     var badgeW = 35;
     var badgeH = 25;
     var gearText = isSuperGear ? 'S' : String(clamp(Math.floor(kmh / 62) + 1, 1, 6));
 
-    ctx.save();
     if (isSuperGear) {
-      ctx.shadowColor = 'rgba(255, 198, 42, ' + (0.68 + 0.25 * pulse).toFixed(2) + ')';
-      ctx.shadowBlur = 12;
-    } else {
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
-      ctx.shadowBlur = 6;
+      traceShieldPath(ctx, badgeCx, badgeCy, badgeW + 5, badgeH + 5);
+      ctx.fillStyle = 'rgba(255, 198, 42, ' + (0.24 + 0.12 * pulse).toFixed(2) + ')';
+      ctx.fill();
     }
 
     traceShieldPath(ctx, badgeCx, badgeCy, badgeW, badgeH);
-    var shieldRim = ctx.createLinearGradient(badgeCx, badgeCy - 14, badgeCx, badgeCy + 14);
-    if (isSuperGear) {
-      shieldRim.addColorStop(0, '#fff9c4');
-      shieldRim.addColorStop(0.42, '#f2c144');
-      shieldRim.addColorStop(0.75, '#7c5818');
-      shieldRim.addColorStop(1, '#e8c468');
-    } else {
-      shieldRim.addColorStop(0, '#eef5ff');
-      shieldRim.addColorStop(0.45, '#92a2bc');
-      shieldRim.addColorStop(0.78, '#384358');
-      shieldRim.addColorStop(1, '#bccbe0');
-    }
-    ctx.fillStyle = shieldRim;
+    ctx.fillStyle = isSuperGear ? cache.shieldRimSup : cache.shieldRimStd;
     ctx.fill();
-    ctx.shadowBlur = 0;
     ctx.strokeStyle = '#090d16';
     ctx.lineWidth = 1.6;
     ctx.stroke();
 
     traceShieldPath(ctx, badgeCx, badgeCy, badgeW - 6.5, badgeH - 6.5);
-    var plateGrad = ctx.createLinearGradient(badgeCx, badgeCy - 10, badgeCx, badgeCy + 10);
-    plateGrad.addColorStop(0, '#2a3346');
-    plateGrad.addColorStop(0.48, '#121723');
-    plateGrad.addColorStop(1, '#080c14');
-    ctx.fillStyle = plateGrad;
+    ctx.fillStyle = cache.plateGrad;
     ctx.fill();
 
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
     ctx.font = 'italic 900 16px -apple-system, "Segoe UI", sans-serif';
-    if (isSuperGear) {
-      var sGrad = ctx.createLinearGradient(badgeCx, badgeCy - 8, badgeCx, badgeCy + 8);
-      sGrad.addColorStop(0, '#fffce0');
-      sGrad.addColorStop(0.52, '#ffd440');
-      sGrad.addColorStop(1, '#ff8e14');
-      ctx.shadowColor = 'rgba(255, 206, 56, 0.95)';
-      ctx.shadowBlur = 8;
-      ctx.fillStyle = sGrad;
-    } else {
-      ctx.fillStyle = '#edf5ff';
-    }
+    ctx.fillStyle = isSuperGear ? cache.sGrad : '#edf5ff';
     ctx.fillText(gearText, badgeCx - 0.5, badgeCy + 1);
-    ctx.restore();
   }
 
   function computeRosterPipsState(racer, isLocal) {
@@ -4347,8 +4420,37 @@
   function tick(ts) {
     requestAnimationFrame(tick);
     if (!S.lastTs) S.lastTs = ts;
-    var dt = clamp((ts - S.lastTs) / 1000, 0.001, 0.05);
+    var rawFrameMs = ts - S.lastTs;
+    var dt = clamp(rawFrameMs / 1000, 0.001, 0.05);
     S.lastTs = ts;
+
+    // EWMA Dynamic Resolution Scaling (DRS) + Auto-Bloom Hysteresis during live racing
+    if (S.race && S.race.phase === 'racing' && !S.lobbyOpen && rawFrameMs > 4 && rawFrameMs < 120) {
+      S.emaFrameMs += (rawFrameMs - S.emaFrameMs) * 0.08;
+      if (ts - S.lastDrsAdjustMs > 1250) {
+        if (S.emaFrameMs > 23.0) {
+          S.lastDrsAdjustMs = ts;
+          if (S.drsBloomOn) {
+            S.drsBloomOn = false;
+            if (S.renderer && S.renderer.setBloomEnabled) S.renderer.setBloomEnabled(false);
+          } else if (S.drsScale > 0.86) {
+            S.drsScale = 0.85;
+          } else if (S.drsScale > 0.73) {
+            S.drsScale = 0.72;
+          }
+        } else if (S.emaFrameMs < 14.2) {
+          S.lastDrsAdjustMs = ts;
+          if (S.drsScale < 0.84) {
+            S.drsScale = 0.85;
+          } else if (S.drsScale < 0.99) {
+            S.drsScale = 1.0;
+          } else if (!S.drsBloomOn) {
+            S.drsBloomOn = true;
+            if (S.renderer && S.renderer.setBloomEnabled) S.renderer.setBloomEnabled(true);
+          }
+        }
+      }
+    }
 
     var canvas = $('gp-canvas');
     var cssW = Math.max(320, Math.round(S.vpW || window.innerWidth || 960));
@@ -4359,11 +4461,12 @@
       (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)
     );
     var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    // Cap WebGL backing buffer cleanly (1080p desktop, lean 1440x810 budget on mobile phones for smooth 60 FPS!)
+    // Cap WebGL backing buffer cleanly (1080p desktop, lean 1440x810 budget on mobile phones + adaptive DRS!)
     var MAX_W = isMobilePerf ? 1440 : 1920;
     var MAX_H = isMobilePerf ? 810 : 1080;
     var MAX_PX = MAX_W * MAX_H;
-    var scale = Math.min(dpr, MAX_W / cssW, MAX_H / cssH, Math.sqrt(MAX_PX / Math.max(1, cssW * cssH)));
+    var baseScale = Math.min(dpr, MAX_W / cssW, MAX_H / cssH, Math.sqrt(MAX_PX / Math.max(1, cssW * cssH)));
+    var scale = baseScale * (S.drsScale || 1.0);
     var cw = Math.max(320, Math.round(cssW * scale));
     var ch = Math.max(240, Math.round(cssH * scale));
     if ((canvas.width !== cw || canvas.height !== ch) && (!S.canvasSizedOnce || ts - S.lastResizeMs >= 90)) {
@@ -4429,6 +4532,11 @@
           local.worldYaw = fw.frame.yaw;
           local.driftYaw = 0;
         }
+        S.physAcc = 0;
+        if (E.snapshotRacersForRender && E.interpolateRacersForRender) {
+          E.snapshotRacersForRender(S.race);
+          E.interpolateRacersForRender(S.race, 1);
+        }
       } else if (S.race.phase === 'countdown' || S.race.phase === 'racing') {
         var steer = (S.keys.right ? 1 : 0) - (S.keys.left ? 1 : 0);
         // QQ Speed Mobile Auto-Throttle: on touch UI, automatically supply forward gas while racing unless braking!
@@ -4452,7 +4560,34 @@
         S.pendingMiniTap = false;
         S.pendingSuperTap = false;
 
-        E.stepRace(S.race, dt, inp);
+        // Glenn Fiedler Fixed-Timestep Accumulator (60 Hz) + Render Alpha Interpolation!
+        var FIXED_DT = 1 / 60;
+        S.physAcc = Math.min((S.physAcc || 0) + dt, FIXED_DT * 3.5);
+        var stepped = 0;
+        while (S.physAcc >= FIXED_DT) {
+          if (E.snapshotRacersForRender) E.snapshotRacersForRender(S.race);
+          E.stepRace(S.race, FIXED_DT, inp);
+          inp.shiftTap = false;
+          inp.n2o = false;
+          inp.useItem = false;
+          inp.swapItem = false;
+          inp.miniTap = false;
+          inp.superTap = false;
+          S.physAcc -= FIXED_DT;
+          stepped++;
+        }
+        if (stepped === 0 && (inp.shiftTap || inp.n2o || inp.useItem || inp.swapItem || inp.miniTap || inp.superTap)) {
+          // Preserve unconsumed one-shot taps across ultra-high-refresh (120/144Hz) sub-frames!
+          S.pendingShiftTap = S.pendingShiftTap || inp.shiftTap;
+          S.pendingN2o = S.pendingN2o || inp.n2o;
+          S.pendingUseItem = S.pendingUseItem || inp.useItem;
+          S.pendingSwapItem = S.pendingSwapItem || inp.swapItem;
+          S.pendingMiniTap = S.pendingMiniTap || inp.miniTap;
+          S.pendingSuperTap = S.pendingSuperTap || inp.superTap;
+        }
+        if (E.interpolateRacersForRender) {
+          E.interpolateRacersForRender(S.race, clamp(S.physAcc / FIXED_DT, 0, 1));
+        }
         drainRaceEvents();
 
         var isRacing = S.race.phase === 'racing' && !S.lobbyOpen;
@@ -4472,9 +4607,26 @@
           S.selectedMapId
         );
 
-        if (S.online && isRacing && local && ts - S.lastNetSendMs >= 90) {
-          S.lastNetSendMs = ts;
-          sendNet(E.makeStatePacket(local));
+        // 16 Hz (62ms) compact state broadcast + immediate trigger on shortcut/air/boost transitions!
+        if (S.online && isRacing && local) {
+          var netSig =
+            (local.shortcutId >= 0 ? 's' + local.shortcutId : 'm') +
+            '|' + (local.isAirborne ? '1' : '0') +
+            '|' + (local.boostType || 'n') +
+            '|' + (local.spinTimer > 0 ? 'p' : '');
+          var elapsedSend = ts - S.lastNetSendMs;
+          var urgentChange = netSig !== S.lastNetSig && elapsedSend >= 28;
+          if (elapsedSend >= 62 || urgentChange) {
+            S.lastNetSendMs = ts;
+            S.lastNetSig = netSig;
+            sendNet(E.makeStatePacket(local, S.race));
+          }
+        }
+      } else {
+        S.physAcc = 0;
+        if (E.snapshotRacersForRender && E.interpolateRacersForRender) {
+          E.snapshotRacersForRender(S.race);
+          E.interpolateRacersForRender(S.race, 1);
         }
       }
 

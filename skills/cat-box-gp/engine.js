@@ -2038,7 +2038,40 @@
       driftTotalSec: 0,
       cwwCount: 0,
       liveCpm: 0,
+
+      // Render-interpolation scratch fields (for fixed-timestep 60/120/144Hz zero-jitter visuals)
+      prevWorldX: wpos.x,
+      prevWorldY: wpos.y,
+      prevWorldZ: wpos.z,
+      prevGroundY: wpos.y,
+      prevAirY: 0,
+      prevWorldYaw: wpos.frame.yaw,
+      prevDriftYaw: 0,
+      prevWorldPitch: Math.asin(clamp(wpos.frame.ty, -0.6, 0.6)),
+      prevWorldRoll: wpos.pipeRoll,
+      renderX: wpos.x,
+      renderY: wpos.y,
+      renderZ: wpos.z,
+      renderGroundY: wpos.y,
+      renderAirY: 0,
+      renderYaw: wpos.frame.yaw,
+      renderDriftYaw: 0,
+      renderPitch: Math.asin(clamp(wpos.frame.ty, -0.6, 0.6)),
+      renderRoll: wpos.pipeRoll,
+
+      // Adaptive Snapshot Interpolation Buffer + Cubic Hermite Spline + Visual Error Decay state
       remoteTarget: null,
+      remoteSnaps: [],
+      netClockOffsetMs: null,
+      netLastTransitMs: null,
+      netJitterMs: 14,
+      netSmoothDelayMs: 118,
+      netLastRecvMs: 0,
+      netSynthTimeMs: 0,
+      netInited: false,
+      visErrWx: 0,
+      visErrWy: 0,
+      visErrWz: 0,
     };
   }
 
@@ -2144,7 +2177,8 @@
       projectiles: [],
       lightningFx: [],
       nextEntityId: 1,
-      skids: [],          // 3D persistent tire mark quads
+      skids: [],          // 3D persistent tire mark ring buffer (max 420, zero-GC)
+      skidCursor: 0,
       events: [],
       finishOrder: [],
       rng: createRng(seed ^ 0x5f3759df),
@@ -2972,69 +3006,10 @@
       }
     }
 
-    // Remote human interpolation path (AAA dead-reckoning velocity prediction + critically-damped jitter convergence)
+    // Remote human interpolation path:
+    // Adaptive Snapshot Interpolation Buffer + Track/Shortcut Frenet Cubic Hermite Spline + Visual Error Decay
     if (!racer.isLocal && !racer.isAi) {
-      var rt = racer.remoteTarget;
-      if (!rt) {
-        var rwWait = trackToWorld(track, racer.s, racer.lat, 0);
-        racer.groundY = rwWait.y;
-        racer.worldX = rwWait.x;
-        racer.worldY = rwWait.y;
-        racer.worldZ = rwWait.z;
-        racer.worldYaw = rwWait.frame.yaw;
-        racer.worldPitch = Math.asin(clamp(rwWait.frame.ty, -0.6, 0.6));
-        racer.worldRoll = rwWait.pipeRoll;
-        return;
-      }
-      var ageSec = clamp(((state.elapsedMs || 0) - (rt.recvAtMs || 0)) / 1000, 0, 0.32);
-      var predSpeed = typeof rt.estSpeed === 'number' ? rt.estSpeed : rt.speed;
-      // Continuously advance along the track at live velocity every render frame (eliminates 10Hz stop-and-go stutter!)
-      racer.speed = lerp(racer.speed, rt.speed, 1 - Math.exp(-dt * 12));
-      if (ageSec < 0.30) {
-        racer.totalDist += Math.max(0, lerp(racer.speed, predSpeed, 0.5)) * dt;
-      }
-      var targetDist = rt.totalDist + predSpeed * ageSec;
-      var distErr = targetDist - racer.totalDist;
-      if (Math.abs(distErr) > 45) {
-        racer.totalDist = targetDist;
-      } else {
-        racer.totalDist += distErr * (1 - Math.exp(-dt * 6.5));
-      }
-      if (racer.totalDist < 0) racer.totalDist = 0;
-
-      racer.s = ((track.startS + racer.totalDist) % track.trackLength + track.trackLength) % track.trackLength;
-      var latPred = clamp(rt.lat + (rt.latVel || 0) * Math.min(ageSec, 0.12), -14, 14);
-      racer.lat = lerp(racer.lat, latPred, 1 - Math.exp(-dt * 10));
-      racer.driftYaw = lerp(racer.driftYaw, rt.driftYaw || 0, 1 - Math.exp(-dt * 11));
-      racer.driftSlip = racer.driftYaw;
-      racer.driftAngle = racer.driftYaw;
-      racer.drifting = Math.abs(racer.driftYaw) > 0.16;
-      racer.driftTier = rt.driftTier || 0;
-      racer.boostType = rt.boostType || 'none';
-      racer.boostTimer = racer.boostType !== 'none' ? 0.25 : 0;
-      racer.lap = Math.max(racer.lap, Math.min(state.laps, Math.floor(racer.totalDist / track.trackLength) + 1));
-      if (rt.lap > racer.lap) racer.lap = rt.lap;
-      var airPred = clamp((rt.airY || 0) + (rt.airVel || 0) * Math.min(ageSec, 0.08), 0, 14);
-      racer.airY = lerp(racer.airY || 0, airPred, 1 - Math.exp(-dt * 14));
-      racer.isAirborne = racer.airY > 0.08;
-      if (typeof rt.shieldActive === 'boolean') racer.shieldTimer = rt.shieldActive ? 0.5 : 0;
-      if (typeof rt.spinning === 'boolean') racer.spinTimer = rt.spinning ? 0.35 : 0;
-      if (typeof rt.zapped === 'boolean') racer.zapTimer = rt.zapped ? 0.35 : 0;
-      if (rt.finished && !racer.finished) {
-        racer.finished = true;
-        racer.finishMs = rt.finishMs || state.elapsedMs;
-        state.finishOrder.push(racer.seat);
-      }
-      var rw = trackToWorld(track, racer.s, racer.lat, 0);
-      racer.groundY = rw.y;
-      racer.worldX = rw.x;
-      racer.worldY = rw.y + racer.airY;
-      racer.worldZ = rw.z;
-      racer.worldYaw = rw.frame.yaw;
-      racer.worldPitch = Math.asin(clamp(rw.frame.ty, -0.6, 0.6));
-      racer.worldRoll = rw.pipeRoll;
-      racer.wheelPhase = (racer.wheelPhase + dt * (4 + racer.speed * 0.4)) % TAU;
-      racer.scarfPhase = (racer.scarfPhase + dt * (6 + racer.speed * 0.15)) % TAU;
+      stepRemoteRacer(state, racer, dt);
       return;
     }
 
@@ -3671,7 +3646,7 @@
     }
     racer.worldRoll = wpos.pipeRoll + clamp(-racer.steerVisual * 0.055 - clamp(racer.driftYaw, -0.8, 0.8) * 0.08, -0.14, 0.14);
 
-    // Emit persistent 3D black rubber drift tire skid strips on the road (never while airborne!)
+    // Emit persistent 3D black rubber drift tire skid strips via O(1) zero-GC ring buffer (never while airborne!)
     if (racer.drifting && racer.speed > 18 && racer.airY <= 0.18) {
       var prevW = trackToWorld(track, racer.s - Math.max(1.2, ds * 1.15), racer.lat - racer.vLat * dt, 0.05);
       var currW = trackToWorld(track, racer.s, racer.lat, 0.05);
@@ -3683,19 +3658,32 @@
       var bz0 = prevW.z + Math.cos(totalYaw) * rearOff;
       var bx1 = currW.x - Math.sin(totalYaw) * rearOff;
       var bz1 = currW.z + Math.cos(totalYaw) * rearOff;
+      var SKID_CAP = 420;
       for (var wSide = -1; wSide <= 1; wSide += 2) {
-        if (state.skids.length > 420) state.skids.shift();
         var offW = wSide * 0.85;
-        state.skids.push({
-          x0: bx0 + rxCar * offW,
-          y0: prevW.y + 0.05,
-          z0: bz0 + rzCar * offW,
-          x1: bx1 + rxCar * offW,
-          y1: currW.y + 0.05,
-          z1: bz1 + rzCar * offW,
-          rx: rxCar,
-          rz: rzCar,
-        });
+        if (state.skids.length < SKID_CAP) {
+          state.skids.push({
+            x0: bx0 + rxCar * offW,
+            y0: prevW.y + 0.05,
+            z0: bz0 + rzCar * offW,
+            x1: bx1 + rxCar * offW,
+            y1: currW.y + 0.05,
+            z1: bz1 + rzCar * offW,
+            rx: rxCar,
+            rz: rzCar,
+          });
+        } else {
+          var slot = state.skids[state.skidCursor];
+          slot.x0 = bx0 + rxCar * offW;
+          slot.y0 = prevW.y + 0.05;
+          slot.z0 = bz0 + rzCar * offW;
+          slot.x1 = bx1 + rxCar * offW;
+          slot.y1 = currW.y + 0.05;
+          slot.z1 = bz1 + rzCar * offW;
+          slot.rx = rxCar;
+          slot.rz = rzCar;
+          state.skidCursor = (state.skidCursor + 1) % SKID_CAP;
+        }
       }
     }
 
@@ -3740,7 +3728,7 @@
 
     if (state.phase !== 'racing') return state;
 
-    state.elapsedMs += Math.round(dt * 1000);
+    state.elapsedMs += dt * 1000;
     if (state.goBannerTimer > 0) state.goBannerTimer = Math.max(0, state.goBannerTimer - dt);
 
     // Precompute active magnet slowdown targets before stepping racers
@@ -3780,15 +3768,24 @@
     // Step Mystery Item Boxes, Banana Hazards, Homing Missiles & Lightning FX
     stepItemWorldEntities(state, dt);
 
-    // Light kart-to-kart 3D jostling separation
+    // Light kart-to-kart 3D jostling separation (NEVER overwrite authoritative remote human lat!)
     for (var a = 0; a < state.racers.length; a++) {
       for (var b = a + 1; b < state.racers.length; b++) {
         var ra = state.racers[a];
         var rb = state.racers[b];
+        var aRemote = !ra.isLocal && !ra.isAi;
+        var bRemote = !rb.isLocal && !rb.isAi;
+        if (aRemote && bRemote) continue;
         if (Math.abs(ra.totalDist - rb.totalDist) < 3.6 && Math.abs(ra.lat - rb.lat) < 2.2 && Math.abs(ra.airY - rb.airY) < 1.8) {
           var push = ra.lat <= rb.lat ? -0.45 : 0.45;
-          ra.lat += push;
-          rb.lat -= push;
+          if (aRemote) {
+            rb.lat -= push * 1.4;
+          } else if (bRemote) {
+            ra.lat += push * 1.4;
+          } else {
+            ra.lat += push;
+            rb.lat -= push;
+          }
         }
       }
     }
@@ -3846,18 +3843,27 @@
     };
   }
 
-  function makeStatePacket(racer) {
+  function makeStatePacket(racer, state) {
+    var elapsedMs = state && typeof state.elapsedMs === 'number' ? state.elapsedMs : 0;
     var pkt = {
       k: 'st',
+      t: Math.round(elapsedMs),
       d: Math.round(racer.totalDist * 10),
       x: Math.round(racer.lat * 100),
       sp: Math.round(racer.speed * 10),
+      vl: Math.round((racer.vLat || 0) * 100),
+      av: Math.round((racer.airVy || 0) * 100),
       dr: Math.round(racer.driftYaw * 100),
       dt: racer.driftTier,
       bt: racer.boostType === 'none' ? 'n' : racer.boostType.slice(0, 3),
       lp: racer.lap,
       ay: Math.round((racer.airY || 0) * 100),
     };
+    if (typeof racer.shortcutId === 'number' && racer.shortcutId >= 0) {
+      pkt.sc = racer.shortcutId;
+      pkt.ss = Math.round((racer.shortcutS || 0) * 10);
+      pkt.sx = Math.round((racer.shortcutLat || 0) * 100);
+    }
     if (racer.shieldTimer > 0) pkt.sh = 1;
     if (racer.spinTimer > 0) pkt.spn = 1;
     if (racer.zapTimer > 0) pkt.zp = 1;
@@ -3913,48 +3919,491 @@
     return 'none';
   }
 
+  function getNetClockMs(state) {
+    if (!state) return 0;
+    if (state.phase === 'countdown') {
+      return -(Number(state.countdown) || 0) * 1000;
+    }
+    return Number(state.elapsedMs) || 0;
+  }
+
+  function lerpAngleRad(a, b, t) {
+    var d = b - a;
+    while (d > Math.PI) d -= TAU;
+    while (d < -Math.PI) d += TAU;
+    return a + d * t;
+  }
+
+  /**
+   * Monotonic-safe Cubic Hermite spline evaluation matching both position and tangent velocity (C1 continuous).
+   */
+  function hermiteEval(p0, v0, p1, v1, dtSec, u, enforceMonotoneForward) {
+    var m0 = v0 * dtSec;
+    var m1 = v1 * dtSec;
+    if (enforceMonotoneForward && p1 >= p0) {
+      var span = p1 - p0;
+      var maxTan = span * 2.25;
+      m0 = clamp(m0, 0, maxTan);
+      m1 = clamp(m1, 0, maxTan);
+    } else {
+      var lim = Math.max(Math.abs(p1 - p0) * 2.4, 2.5);
+      m0 = clamp(m0, -lim, lim);
+      m1 = clamp(m1, -lim, lim);
+    }
+    var u2 = u * u;
+    var u3 = u2 * u;
+    return (
+      (2 * u3 - 3 * u2 + 1) * p0 +
+      (u3 - 2 * u2 + u) * m0 +
+      (-2 * u3 + 3 * u2) * p1 +
+      (u3 - u2) * m1
+    );
+  }
+
+  function evalRemoteWorldPose(track, totalDist, lat, scId, scS, scLat) {
+    if (scId >= 0 && track.shortcuts && track.shortcuts[scId]) {
+      var sc = track.shortcuts[scId];
+      var clampedSs = clamp(scS, 0, sc.length);
+      var clampedSx = clamp(scLat, -sc.hw + 0.6, sc.hw - 0.6);
+      return shortcutToWorld(sc, clampedSs, clampedSx, 0);
+    }
+    var s = ((track.startS + totalDist) % track.trackLength + track.trackLength) % track.trackLength;
+    return trackToWorld(track, s, lat, 0);
+  }
+
+  /**
+   * Smoothly steps a remote human racer using:
+   * - RFC 3550 adaptive jitter buffer (95..220ms)
+   * - Track/Shortcut Frenet-space Cubic Hermite spline interpolation (C1 continuous)
+   * - Seamless cross-fade across shortcut entry/exit boundaries
+   * - Bounded exponentially-damped extrapolation during packet loss (no hard stop!)
+   * - Visual Error Offset Decay (no 45m hard teleport!)
+   */
+  function stepRemoteRacer(state, racer, dt) {
+    var track = state.track;
+    var snaps = racer.remoteSnaps;
+    if (!snaps || snaps.length === 0) {
+      var rwWait = trackToWorld(track, racer.s, racer.lat, 0);
+      racer.groundY = rwWait.y;
+      racer.worldX = rwWait.x;
+      racer.worldY = rwWait.y;
+      racer.worldZ = rwWait.z;
+      racer.worldYaw = rwWait.frame.yaw;
+      racer.worldPitch = Math.asin(clamp(rwWait.frame.ty, -0.6, 0.6));
+      racer.worldRoll = rwWait.pipeRoll;
+      return;
+    }
+
+    var nowMs = getNetClockMs(state);
+    var targetDelayMs = clamp(95 + (racer.netJitterMs || 14) * 2.2, 95, 220);
+    if (typeof racer.netSmoothDelayMs !== 'number' || !isFinite(racer.netSmoothDelayMs)) {
+      racer.netSmoothDelayMs = targetDelayMs;
+    } else {
+      racer.netSmoothDelayMs += (targetDelayMs - racer.netSmoothDelayMs) * (1 - Math.exp(-dt * 2.4));
+    }
+
+    var clockOff = typeof racer.netClockOffsetMs === 'number' ? racer.netClockOffsetMs : 0;
+    var estSenderNowMs = nowMs - clockOff;
+    var renderT = estSenderNowMs - racer.netSmoothDelayMs;
+
+    var prevWx = racer.worldX;
+    var prevWy = racer.worldY;
+    var prevWz = racer.worldZ;
+
+    var resDist, resLat, resSpeed, resDriftYaw, resAirY;
+    var resDriftTier, resBoostType, resLap, resScId, resScS, resScLat;
+    var resShield, resSpin, resZap;
+    var newGroundY, newWx, newWy, newWz, newYaw, newPitch, newRoll;
+
+    var firstSnap = snaps[0];
+    var lastSnap = snaps[snaps.length - 1];
+
+    if (snaps.length === 1 || renderT <= firstSnap.t) {
+      // Early warmup: anchor smoothly on oldest available snapshot
+      resDist = firstSnap.totalDist;
+      resLat = firstSnap.lat;
+      resSpeed = firstSnap.speed;
+      resDriftYaw = firstSnap.driftYaw;
+      resAirY = firstSnap.airY;
+      resDriftTier = firstSnap.driftTier;
+      resBoostType = firstSnap.boostType;
+      resLap = firstSnap.lap;
+      resScId = firstSnap.scId;
+      resScS = firstSnap.scS;
+      resScLat = firstSnap.scLat;
+      resShield = firstSnap.shieldActive;
+      resSpin = firstSnap.spinning;
+      resZap = firstSnap.zapped;
+
+      var w0 = evalRemoteWorldPose(track, resDist, resLat, resScId, resScS, resScLat);
+      newGroundY = w0.y;
+      newWx = w0.x;
+      newWy = w0.y + resAirY;
+      newWz = w0.z;
+      newYaw = w0.frame.yaw;
+      newPitch = Math.asin(clamp(w0.frame.ty, -0.6, 0.6));
+      newRoll = w0.pipeRoll;
+    } else if (renderT <= lastSnap.t) {
+      // Normal path: locate bracketing snapshots A <= renderT <= B and evaluate Cubic Hermite spline!
+      var hi = snaps.length - 1;
+      for (var si = 1; si < snaps.length; si++) {
+        if (snaps[si].t >= renderT) {
+          hi = si;
+          break;
+        }
+      }
+      var snapA = snaps[hi - 1];
+      var snapB = snaps[hi];
+      var dtMs = Math.max(1, snapB.t - snapA.t);
+      var dtSec = dtMs / 1000;
+      var u = clamp((renderT - snapA.t) / dtMs, 0, 1);
+
+      resDist = hermiteEval(snapA.totalDist, snapA.speed, snapB.totalDist, snapB.speed, dtSec, u, true);
+      resLat = clamp(hermiteEval(snapA.lat, snapA.vLat, snapB.lat, snapB.vLat, dtSec, u, false), -14, 14);
+      resAirY = clamp(hermiteEval(snapA.airY, snapA.airVy, snapB.airY, snapB.airVy, dtSec, u, false), 0, 14);
+      resSpeed = lerp(snapA.speed, snapB.speed, u);
+      resDriftYaw = lerpAngleRad(snapA.driftYaw, snapB.driftYaw, u);
+
+      var stateRef = u < 0.5 ? snapA : snapB;
+      resDriftTier = stateRef.driftTier;
+      resBoostType = stateRef.boostType;
+      resLap = Math.max(snapA.lap, snapB.lap);
+      resShield = stateRef.shieldActive;
+      resSpin = stateRef.spinning;
+      resZap = stateRef.zapped;
+
+      if (snapA.scId >= 0 && snapA.scId === snapB.scId) {
+        // Both snapshots inside the SAME inner shortcut: Hermite-interpolate directly in shortcut coordinates!
+        resScId = snapA.scId;
+        resScS = hermiteEval(snapA.scS, snapA.speed, snapB.scS, snapB.speed, dtSec, u, true);
+        resScLat = clamp(hermiteEval(snapA.scLat, snapA.vLat, snapB.scLat, snapB.vLat, dtSec, u, false), -10, 10);
+        var wSc = evalRemoteWorldPose(track, resDist, resLat, resScId, resScS, resScLat);
+        newGroundY = wSc.y;
+        newWx = wSc.x;
+        newWy = wSc.y + resAirY;
+        newWz = wSc.z;
+        newYaw = wSc.frame.yaw;
+        newPitch = Math.asin(clamp(wSc.frame.ty, -0.6, 0.6));
+        newRoll = wSc.pipeRoll;
+      } else if (snapA.scId !== snapB.scId) {
+        // Entering or exiting a shortcut between A and B: smoothstep cross-fade in 3D world space (ZERO pop!)
+        resScId = u < 0.5 ? snapA.scId : snapB.scId;
+        resScS = u < 0.5 ? snapA.scS : snapB.scS;
+        resScLat = u < 0.5 ? snapA.scLat : snapB.scLat;
+        var wStart = evalRemoteWorldPose(track, snapA.totalDist, snapA.lat, snapA.scId, snapA.scS, snapA.scLat);
+        var wEnd = evalRemoteWorldPose(track, snapB.totalDist, snapB.lat, snapB.scId, snapB.scS, snapB.scLat);
+        var su = u * u * (3 - 2 * u);
+        newGroundY = lerp(wStart.y, wEnd.y, su);
+        newWx = lerp(wStart.x, wEnd.x, su);
+        newWy = newGroundY + resAirY;
+        newWz = lerp(wStart.z, wEnd.z, su);
+        newYaw = lerpAngleRad(wStart.frame.yaw, wEnd.frame.yaw, su);
+        newPitch = lerp(
+          Math.asin(clamp(wStart.frame.ty, -0.6, 0.6)),
+          Math.asin(clamp(wEnd.frame.ty, -0.6, 0.6)),
+          su
+        );
+        newRoll = lerp(wStart.pipeRoll, wEnd.pipeRoll, su);
+      } else {
+        // Normal main track Hermite evaluation
+        resScId = -1;
+        resScS = 0;
+        resScLat = 0;
+        var wMain = evalRemoteWorldPose(track, resDist, resLat, -1, 0, 0);
+        newGroundY = wMain.y;
+        newWx = wMain.x;
+        newWy = wMain.y + resAirY;
+        newWz = wMain.z;
+        newYaw = wMain.frame.yaw;
+        newPitch = Math.asin(clamp(wMain.frame.ty, -0.6, 0.6));
+        newRoll = wMain.pipeRoll;
+      }
+    } else {
+      // Packet loss / TCP stall buffer underrun: bounded exponentially-damped extrapolation (never hard-stops at 300ms!)
+      var extraSec = clamp((renderT - lastSnap.t) / 1000, 0, 0.45);
+      var dampK = 2.2;
+      var effSec = (1 - Math.exp(-dampK * extraSec)) / dampK;
+      var speedDecay = Math.exp(-dampK * extraSec);
+
+      resDist = lastSnap.totalDist + lastSnap.speed * effSec;
+      resLat = clamp(lastSnap.lat + lastSnap.vLat * Math.min(effSec, 0.14), -14, 14);
+      resAirY = clamp(lastSnap.airY + lastSnap.airVy * Math.min(effSec, 0.12) - 12.0 * Math.min(effSec, 0.12) * Math.min(effSec, 0.12), 0, 14);
+      resSpeed = lastSnap.speed * speedDecay;
+      resDriftYaw = lastSnap.driftYaw;
+      resDriftTier = lastSnap.driftTier;
+      resBoostType = lastSnap.boostType;
+      resLap = lastSnap.lap;
+      resShield = lastSnap.shieldActive;
+      resSpin = lastSnap.spinning;
+      resZap = lastSnap.zapped;
+
+      if (lastSnap.scId >= 0 && track.shortcuts && track.shortcuts[lastSnap.scId]) {
+        var scEx = track.shortcuts[lastSnap.scId];
+        var predScS = lastSnap.scS + lastSnap.speed * effSec;
+        if (predScS <= scEx.length) {
+          resScId = lastSnap.scId;
+          resScS = predScS;
+          resScLat = clamp(lastSnap.scLat + lastSnap.vLat * Math.min(effSec, 0.12), -scEx.hw + 0.8, scEx.hw - 0.8);
+        } else {
+          resScId = -1;
+          resScS = 0;
+          resScLat = 0;
+        }
+      } else {
+        resScId = -1;
+        resScS = 0;
+        resScLat = 0;
+      }
+
+      var wEx = evalRemoteWorldPose(track, resDist, resLat, resScId, resScS, resScLat);
+      newGroundY = wEx.y;
+      newWx = wEx.x;
+      newWy = wEx.y + resAirY;
+      newWz = wEx.z;
+      newYaw = wEx.frame.yaw;
+      newPitch = Math.asin(clamp(wEx.frame.ty, -0.6, 0.6));
+      newRoll = wEx.pipeRoll;
+    }
+
+    // Visual Error Offset Decay: absorb any sudden packet-recovery jump smoothly instead of hard-teleporting!
+    var wasInited = Boolean(racer.netInited);
+    if (wasInited) {
+      var prevTargetWx = prevWx - (racer.visErrWx || 0);
+      var prevTargetWy = prevWy - (racer.visErrWy || 0);
+      var prevTargetWz = prevWz - (racer.visErrWz || 0);
+      var dWx = newWx - prevTargetWx;
+      var dWy = newWy - prevTargetWy;
+      var dWz = newWz - prevTargetWz;
+      var stepDist = Math.hypot(dWx, dWz);
+      var maxNatural = Math.max(4.8, Math.max(racer.speed || 0, resSpeed || 0) * dt * 2.4 + 1.6);
+      if (stepDist > maxNatural && stepDist < 160) {
+        racer.visErrWx = clamp((racer.visErrWx || 0) - dWx, -40, 40);
+        racer.visErrWy = clamp((racer.visErrWy || 0) - dWy, -12, 12);
+        racer.visErrWz = clamp((racer.visErrWz || 0) - dWz, -40, 40);
+      } else if (stepDist >= 160) {
+        racer.visErrWx = 0;
+        racer.visErrWy = 0;
+        racer.visErrWz = 0;
+      }
+      var errDecay = Math.exp(-dt * 9.5);
+      racer.visErrWx *= errDecay;
+      racer.visErrWy *= errDecay;
+      racer.visErrWz *= errDecay;
+      if (Math.abs(racer.visErrWx) < 0.004) racer.visErrWx = 0;
+      if (Math.abs(racer.visErrWy) < 0.004) racer.visErrWy = 0;
+      if (Math.abs(racer.visErrWz) < 0.004) racer.visErrWz = 0;
+    } else {
+      racer.netInited = true;
+      racer.visErrWx = 0;
+      racer.visErrWy = 0;
+      racer.visErrWz = 0;
+    }
+
+    racer.totalDist = Math.max(0, resDist);
+    racer.s = ((track.startS + racer.totalDist) % track.trackLength + track.trackLength) % track.trackLength;
+    racer.lat = resLat;
+    racer.shortcutId = resScId;
+    racer.shortcutS = resScS;
+    racer.shortcutLat = resScLat;
+    racer.speed = lerp(racer.speed, resSpeed, 1 - Math.exp(-dt * 16));
+    racer.driftYaw = lerpAngleRad(racer.driftYaw || 0, resDriftYaw, 1 - Math.exp(-dt * 18));
+    racer.driftSlip = racer.driftYaw;
+    racer.driftAngle = racer.driftYaw;
+    racer.drifting = Math.abs(racer.driftYaw) > 0.16;
+    racer.driftTier = resDriftTier || 0;
+    racer.boostType = resBoostType || 'none';
+    racer.boostTimer = racer.boostType !== 'none' ? 0.25 : 0;
+    racer.n2oTimer = (racer.boostType === 'n2o' || racer.boostType === 'cww' || racer.boostType === 'wcw') ? 0.25 : 0;
+    racer.miniTimer = (racer.boostType === 'mini' || racer.boostType === 'double' || racer.boostType === 'cww' || racer.boostType === 'wcw') ? 0.25 : 0;
+    racer.lap = Math.max(racer.lap, Math.min(state.laps, Math.floor(racer.totalDist / track.trackLength) + 1));
+    if (resLap > racer.lap) racer.lap = resLap;
+    racer.airY = resAirY;
+    racer.isAirborne = resAirY > 0.08;
+    racer.shieldTimer = resShield ? 0.5 : 0;
+    racer.spinTimer = resSpin ? 0.35 : 0;
+    racer.zapTimer = resZap ? 0.35 : 0;
+
+    racer.groundY = newGroundY + (racer.visErrWy || 0);
+    racer.worldX = newWx + (racer.visErrWx || 0);
+    racer.worldY = newWy + (racer.visErrWy || 0);
+    racer.worldZ = newWz + (racer.visErrWz || 0);
+    racer.worldYaw = wasInited ? lerpAngleRad(racer.worldYaw, newYaw, 1 - Math.exp(-dt * 24)) : newYaw;
+    racer.worldPitch = wasInited ? lerp(racer.worldPitch || 0, newPitch, 1 - Math.exp(-dt * 18)) : newPitch;
+    racer.worldRoll = wasInited ? lerp(racer.worldRoll || 0, newRoll, 1 - Math.exp(-dt * 18)) : newRoll;
+    racer.wheelPhase = (racer.wheelPhase + dt * (4 + racer.speed * 0.4)) % TAU;
+    racer.scarfPhase = (racer.scarfPhase + dt * (6 + racer.speed * 0.15)) % TAU;
+  }
+
   function applyRemoteState(state, seat, pkt) {
     var racer = state.racers[seat];
     if (!racer || racer.isLocal) return;
-    var nowMs = state.elapsedMs || 0;
-    var prev = racer.remoteTarget;
+    var nowMs = getNetClockMs(state);
+    if (!Array.isArray(racer.remoteSnaps)) racer.remoteSnaps = [];
+    var snaps = racer.remoteSnaps;
+    var prev = snaps.length > 0 ? snaps[snaps.length - 1] : null;
+
     var nextDist = (Number(pkt.d) || 0) / 10;
     var nextLat = clamp((Number(pkt.x) || 0) / 100, -14, 14);
     var nextSpeed = clamp((Number(pkt.sp) || 0) / 10, 0, 165);
     var nextAirY = clamp((Number(pkt.ay) || 0) / 100, 0, 14);
-    var latVel = 0;
-    var airVel = 0;
-    var estSpeed = nextSpeed;
-    if (prev && typeof prev.recvAtMs === 'number') {
-      var dtPkt = (nowMs - prev.recvAtMs) / 1000;
-      if (dtPkt >= 0.025 && dtPkt <= 0.4) {
-        latVel = clamp((nextLat - prev.lat) / dtPkt, -12, 12);
-        airVel = clamp((nextAirY - prev.airY) / dtPkt, -18, 18);
-        var impliedSp = (nextDist - prev.totalDist) / dtPkt;
-        if (impliedSp >= -5 && impliedSp <= 170) {
-          estSpeed = clamp(nextSpeed * 0.65 + impliedSp * 0.35, 0, 165);
+    var hasSenderT = typeof pkt.t === 'number' && isFinite(pkt.t) && pkt.t >= 0;
+    var hasVl = typeof pkt.vl === 'number' && isFinite(pkt.vl);
+    var hasAv = typeof pkt.av === 'number' && isFinite(pkt.av);
+    var nextScId = (typeof pkt.sc === 'number' && isFinite(pkt.sc) && pkt.sc >= 0) ? Math.floor(pkt.sc) : -1;
+    var nextScS = nextScId >= 0 ? Math.max(0, (Number(pkt.ss) || 0) / 10) : 0;
+    var nextScLat = nextScId >= 0 ? clamp((Number(pkt.sx) || 0) / 100, -10, 10) : 0;
+
+    var senderT;
+    if (hasSenderT) {
+      senderT = pkt.t;
+      var transitMs = nowMs - senderT;
+      // Handle race restart or extreme tab-sleep jump cleanly
+      if (prev && senderT < 2000 && prev.t > 5000) {
+        snaps.length = 0;
+        prev = null;
+        racer.netClockOffsetMs = transitMs;
+        racer.netLastTransitMs = transitMs;
+        racer.netJitterMs = 14;
+        racer.netInited = false;
+      } else if (racer.netClockOffsetMs === null) {
+        racer.netClockOffsetMs = transitMs;
+        racer.netLastTransitMs = transitMs;
+        racer.netJitterMs = 14;
+      } else {
+        // RFC 3550 EWMA jitter estimation
+        var dTransit = Math.abs(transitMs - (racer.netLastTransitMs !== null ? racer.netLastTransitMs : transitMs));
+        if (dTransit <= 300) {
+          racer.netJitterMs += (dTransit - racer.netJitterMs) * 0.125;
+        }
+        racer.netLastTransitMs = transitMs;
+
+        // Asymmetric min-delay clock offset tracker:
+        // Fast lock when packet arrives sooner (closer to true min latency), gentle drift when delayed!
+        var deltaOff = transitMs - racer.netClockOffsetMs;
+        if (Math.abs(deltaOff) > 1200) {
+          racer.netClockOffsetMs = transitMs;
+          snaps.length = 0;
+          prev = null;
+        } else if (deltaOff < 0) {
+          racer.netClockOffsetMs += deltaOff * 0.28;
+        } else {
+          racer.netClockOffsetMs += deltaOff * 0.018;
         }
       }
+    } else {
+      // Backward-compatible path for legacy v1.0.2 peers without `pkt.t`
+      if (racer.netLastRecvMs > 0) {
+        var gapMs = nowMs - racer.netLastRecvMs;
+        var legJit = clamp(Math.abs(gapMs - 90), 0, 180);
+        racer.netJitterMs += (legJit - racer.netJitterMs) * 0.125;
+      }
+      senderT = Math.max(nowMs, (racer.netSynthTimeMs || 0) + 18);
+      racer.netSynthTimeMs = senderT;
+      racer.netClockOffsetMs = 0;
     }
-    racer.remoteTarget = {
+    racer.netLastRecvMs = nowMs;
+
+    var vLat = 0;
+    var airVy = 0;
+    if (hasVl) {
+      vLat = clamp(pkt.vl / 100, -18, 18);
+    } else if (prev) {
+      var dtSecLeg = (senderT - prev.t) / 1000;
+      if (dtSecLeg >= 0.055 && dtSecLeg <= 0.38) {
+        vLat = clamp((nextLat - prev.lat) / dtSecLeg, -10, 10);
+      }
+    }
+    if (hasAv) {
+      airVy = clamp(pkt.av / 100, -24, 24);
+    } else if (prev) {
+      var dtSecAir = (senderT - prev.t) / 1000;
+      if (dtSecAir >= 0.055 && dtSecAir <= 0.38) {
+        airVy = clamp((nextAirY - prev.airY) / dtSecAir, -16, 16);
+      }
+    }
+
+    var snap = {
+      t: senderT,
+      recvAtMs: nowMs,
       totalDist: nextDist,
       lat: nextLat,
       speed: nextSpeed,
-      estSpeed: estSpeed,
-      latVel: latVel,
-      airVel: airVel,
-      recvAtMs: nowMs,
+      vLat: vLat,
+      airY: nextAirY,
+      airVy: airVy,
+      scId: nextScId,
+      scS: nextScS,
+      scLat: nextScLat,
       driftYaw: clamp((Number(pkt.dr) || 0) / 100, -3.2, 3.2),
       driftTier: clamp(Number(pkt.dt) || 0, 0, 3),
       boostType: decodeBoostCode(pkt.bt),
       lap: clamp(Number(pkt.lp) || 1, 1, state.laps),
-      airY: nextAirY,
       shieldActive: Boolean(pkt.sh),
       spinning: Boolean(pkt.spn),
       zapped: Boolean(pkt.zp),
-      finished: racer.finished,
-      finishMs: racer.finishMs,
     };
+
+    // Maintain monotonic timestamp-ordered snapshot ring buffer (drop duplicates & ultra-stale out-of-order)
+    if (snaps.length === 0 || senderT > snaps[snaps.length - 1].t) {
+      snaps.push(snap);
+    } else if (senderT === snaps[snaps.length - 1].t) {
+      snaps[snaps.length - 1] = snap;
+    } else if (senderT > snaps[0].t) {
+      // Out-of-order packet still inside window: binary/linear insert at sorted position
+      var insIdx = snaps.length - 1;
+      while (insIdx > 0 && snaps[insIdx - 1].t > senderT) insIdx--;
+      if (snaps[insIdx].t === senderT) snaps[insIdx] = snap;
+      else snaps.splice(insIdx, 0, snap);
+    }
+    while (snaps.length > 16) snaps.shift();
+
+    racer.remoteTarget = snap;
+  }
+
+  function snapshotRacersForRender(state) {
+    if (!state || !state.racers) return;
+    for (var i = 0; i < state.racers.length; i++) {
+      var r = state.racers[i];
+      r.prevWorldX = r.worldX;
+      r.prevWorldY = r.worldY;
+      r.prevWorldZ = r.worldZ;
+      r.prevGroundY = r.groundY;
+      r.prevAirY = r.airY;
+      r.prevWorldYaw = r.worldYaw;
+      r.prevDriftYaw = r.driftYaw;
+      r.prevWorldPitch = r.worldPitch;
+      r.prevWorldRoll = r.worldRoll;
+    }
+  }
+
+  function interpolateRacersForRender(state, alpha) {
+    if (!state || !state.racers) return;
+    var a = clamp(alpha, 0, 1);
+    for (var i = 0; i < state.racers.length; i++) {
+      var r = state.racers[i];
+      var jumpCheck = Math.abs(r.worldX - r.prevWorldX) + Math.abs(r.worldZ - r.prevWorldZ);
+      if (jumpCheck > 40) {
+        r.renderX = r.worldX;
+        r.renderY = r.worldY;
+        r.renderZ = r.worldZ;
+        r.renderGroundY = r.groundY;
+        r.renderAirY = r.airY;
+        r.renderYaw = r.worldYaw;
+        r.renderDriftYaw = r.driftYaw;
+        r.renderPitch = r.worldPitch;
+        r.renderRoll = r.worldRoll;
+      } else {
+        r.renderX = lerp(r.prevWorldX, r.worldX, a);
+        r.renderY = lerp(r.prevWorldY, r.worldY, a);
+        r.renderZ = lerp(r.prevWorldZ, r.worldZ, a);
+        r.renderGroundY = lerp(r.prevGroundY, r.groundY, a);
+        r.renderAirY = lerp(r.prevAirY, r.airY, a);
+        r.renderYaw = lerpAngleRad(r.prevWorldYaw, r.worldYaw, a);
+        r.renderDriftYaw = lerpAngleRad(r.prevDriftYaw, r.driftYaw, a);
+        r.renderPitch = lerp(r.prevWorldPitch, r.worldPitch, a);
+        r.renderRoll = lerp(r.prevWorldRoll, r.worldRoll, a);
+      }
+    }
   }
 
   return {
@@ -3994,5 +4443,7 @@
     makeLobbyConfigPacket: makeLobbyConfigPacket,
     makeLobbyBusyPacket: makeLobbyBusyPacket,
     applyRemoteState: applyRemoteState,
+    snapshotRacersForRender: snapshotRacersForRender,
+    interpolateRacersForRender: interpolateRacersForRender,
   };
 });
