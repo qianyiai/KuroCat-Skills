@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "desk-muscle-cat",
+  "code": "KCS-DESK-MUSCLE-CAT",
+  "version": "2.2.0",
+  "apiVersion": 3,
+  "minClientVersion": "5.2.7",
+  "author": "Always",
+  "style": "可爱风",
+  "license": "MIT",
+  "official": false,
+  "featured": false,
+  "category": "game",
+  "platforms": [
+    "windows",
+    "macos",
+    "linux"
+  ],
+  "offlineOnly": true,
+  "permissions": [
+    "pet.pose",
+    "pet.events",
+    "pet.overlay",
+    "pet.meta",
+    "pet.snapshot",
+    "storage.local"
+  ],
+  "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/desk-muscle-cat",
+  "window": {
+    "mode": "panel",
+    "width": 880,
+    "height": 580,
+    "resizable": true,
+    "minWidth": 560,
+    "minHeight": 440
+  },
+  "name": {
+    "zh-CN": "桌面健身 · 软萌喵动动",
+    "zh-TW": "桌面健身 · 軟萌喵動動",
+    "en-US": "Desk Fitness · Kawaii Cat Workout"
+  },
+  "tagline": {
+    "zh-CN": "把本机小猫放进软萌跑道，敲一下键盘它就往前冲一格！",
+    "zh-TW": "把本機小貓放進軟萌跑道，敲一下鍵盤牠就往前衝一格！",
+    "en-US": "Put your real kitty on a pastel track — every keystroke pushes it one step forward!"
+  },
+  "description": {
+    "zh-CN": "可爱风桌面健身游戏（参考《猫咪赛车》的窗口形态与画风）：技能会打开一个 880×580 的标准面板窗口，里面是一条粉嫩软萌的训练跑道。跑道上的运动员是一只 Q 版健身猫——沿用《猫咪赛车》的美术语言（粗墨线描边、渐变毛发、动漫大眼、腮红、胡须、虎斑纹），关节完整，四肢会跟着动作真实地动起来，哑铃牢牢握在爪子里。内置《猫咪赛车》同款四只猫造型：橘子 / 乌米 / 奶芙 / 银豆，一键切换毛色。猫头可以换成你本机真实猫咪的头像（含皇冠、围巾、墨镜等穿戴配饰），没有头像时自动退回内置猫头。敲键盘 → 健身猫向前冲一格、扬起爱心与汗珠；点击窗口 → 额外加练；摸猫 → 加油加成；摸尾巴 → 切换动作。四种训练动作（🎀 哑铃弯举 / 🍑 深蹲起跳 / 🌸 开合跳 / ⚡ 冲刺跑）与三档强度，四肢围度随训练量变粗，实时展示肌肉进度、称号、距离、今日次数、节奏与最佳纪录。右上角卡片是你本机猫咪的实拍照片（带重试与空图检测，皮肤还没渲染完时会自动补拍）。默认开启「联动桌面小猫」：窗口里跑的同时，桌面上的活体小猫会用同一套骨骼姿态通道同步做动作，并迸发漫画特效、弹出里程碑气泡、在桌宠旁常驻 HUD。全部数据仅以数字计数保存在 512 KB 隔离存储，纯本地零外网。",
+    "zh-TW": "可愛風桌面健身遊戲（參考《貓咪賽車》的視窗形態與畫風）：技能會開啟一個 880×580 的標準面板視窗，裡面是一條粉嫩軟萌的訓練跑道，跑道上的運動員是一隻 Q 版健身貓——沿用《貓咪賽車》的美術語言（粗墨線描邊、漸變毛髮、動漫大眼、腮紅、鬍鬚、虎斑紋），關節完整，四肢會跟著動作真實地動起來。內建《貓咪賽車》同款四隻貓造型：橘子 / 烏米 / 奶芙 / 銀豆，一鍵切換毛色。貓頭可以換成你本機真實小貓的頭像（含皇冠、圍巾、墨鏡等配飾），沒有頭像時自動退回內建貓頭。四種訓練動作與三檔強度，四肢圍度會隨訓練量變粗。預設開啟「連動桌面小貓」，純本機零外網。",
+    "en-US": "A kawaii desktop workout game with the same window model and art direction as Meow Racers: a standard 880x580 panel opens with a pastel training track, and the athlete is a chibi 'fitness cat' drawn in the same visual language (bold ink outlines, gradient fur, big anime eyes, blush, whiskers, tabby markings) with a fully articulated body whose limbs really move for each drill. Four coats from Meow Racers ship in - Mikan, Inky, Mochi and Pip - switchable in one click. The head can be swapped for a real photo of YOUR cat (crown, scarf and shades included); it falls back to the built-in cat head automatically. Every keystroke pushes it one step down the track with hearts and sweat; clicks add extra reps; petting gives a bonus; a tail tap switches the drill. Four drills (dumbbell curl, squat jump, jumping jack, sprint) and three intensities grow the limb bulk over time. 'Link the desktop kitty' is on by default: the live pet mirrors the same skeletal pose channels and pops comic VFX. Numeric-only counters in 512 KB isolated storage, zero network."
+  },
+  "privacyNote": {
+    "zh-CN": "100% 纯本地离线：只接收脱敏左右手敲键节奏脉冲与摸猫互动事件，零按键字符、零键码、零窗口标题；隔离存储仅保存肌肉等级、四肢肌肉值、次数、距离、日期与所选猫造型编号等数字，绝不记录输入内容；猫咪头像与实拍照片仅保存在内存中用于渲染，不写入存储也不外传。密码框聚焦或 Esc 时立即停止训练、清除姿态与光标道具并归位。",
+    "zh-TW": "100% 純本機離線：只接收脫敏左右手敲鍵節奏脈衝與摸貓互動事件，零按鍵字元、零鍵碼、零視窗標題；隔離儲存僅儲存肌肉等級、四肢肌肉值、次數、距離與日期等數字；貓咪實拍圖僅保存在記憶體中用於本視窗渲染，不寫入儲存也不外傳。密碼框聚焦或 Esc 時立即停止訓練、清除姿態與游標道具並歸位。",
+    "en-US": "100% local & offline: only anonymized left/right key rhythm pulses and pet-interaction events are used - no key characters, no key codes, no window titles. Isolated storage holds numeric counters, muscle tier, limb values and distance. The cat photo lives in memory for the card only, never in storage and never uploaded. Privacy mode or Esc instantly stops the workout and clears pose and cursor props."
+  }
+}

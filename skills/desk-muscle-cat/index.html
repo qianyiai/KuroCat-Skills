@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <title>桌面健身 · 软萌喵动动</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">🏋️</span>
+        <div class="brand-text">
+          <h1>桌面健身 · 软萌喵动动</h1>
+          <p id="brandSub">敲一下键盘，健身猫就往前冲一格～</p>
+        </div>
+      </div>
+
+      <div class="kitty-card" id="kittyCard" title="你的本机猫咪（实拍照片）">
+        <div class="kitty-avatar" id="kittyAvatar">
+          <img id="avatarImg" alt="" />
+          <span id="avatarFallback">🐱</span>
+        </div>
+        <div class="kitty-meta">
+          <strong id="kittyName">本机猫咪</strong>
+          <span id="kittyBreed">正在读取猫咪资料…</span>
+          <span class="chip" id="linkChip">联动中</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="icon-btn" id="btnSound" type="button" title="音效开关">🔊</button>
+        <button class="icon-btn" id="btnClose" type="button" title="关闭技能窗口">✕</button>
+      </div>
+    </header>
+
+    <main class="stage-wrap" id="stageWrap">
+      <canvas id="scene"></canvas>
+
+      <div class="hud hud-left">
+        <div class="hud-title">软萌肌肉</div>
+        <div class="meter"><div class="meter-fill" id="muscleFill"></div></div>
+        <div class="hud-line">
+          <span class="tier" id="tierName">奶糖小猫</span>
+          <span class="lv" id="lvText">Lv.0</span>
+        </div>
+        <div class="limbs" id="limbText">四肢：等待开练</div>
+      </div>
+
+      <div class="hud hud-right">
+        <div class="stat"><span class="stat-k">距离</span><span class="stat-v" id="distText">0 m</span></div>
+        <div class="stat"><span class="stat-k">今日</span><span class="stat-v" id="todayText">0 下</span></div>
+        <div class="stat"><span class="stat-k">计时</span><span class="stat-v" id="timeText">00:00</span></div>
+        <div class="stat"><span class="stat-k">最佳</span><span class="stat-v" id="bestText">0 m</span></div>
+        <div class="pace" id="paceText">节奏：-- 下/分</div>
+        <div class="combo" id="comboText">连击 ×1</div>
+      </div>
+
+      <div class="station-bar">
+        <div class="station-track"><div class="station-fill" id="stationFill"></div></div>
+        <span class="station-label" id="stationLabel">下一站 25 m</span>
+      </div>
+
+      <div class="banner" id="banner"><span id="bannerText"></span></div>
+
+      <div class="pause-veil" id="pauseVeil">
+        <div class="pause-card">
+          <span class="pause-icon">⏸</span>
+          <span class="pause-text">训练暂停</span>
+          <small>敲一下键盘或点「开始训练」继续</small>
+        </div>
+      </div>
+    </main>
+
+    <section class="controls">
+      <div class="control-group">
+        <span class="group-label">训练动作</span>
+        <div class="seg" id="modeSeg">
+          <button type="button" data-mode="lift">🎀 哑铃弯举</button>
+          <button type="button" data-mode="squat">🍑 深蹲起跳</button>
+          <button type="button" data-mode="jack">🌸 开合跳</button>
+          <button type="button" data-mode="sprint">⚡ 冲刺跑</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <span class="group-label">强度</span>
+        <div class="seg small" id="diffSeg">
+          <button type="button" data-diff="easy">轻氧</button>
+          <button type="button" data-diff="normal">燃脂</button>
+          <button type="button" data-diff="hard">暴汗</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <span class="group-label">桌面联动</span>
+        <div class="seg small" id="linkSeg">
+          <button type="button" data-link="1">🔗 联动桌面小猫</button>
+          <button type="button" data-link="0">🔇 只看窗口</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <span class="group-label">猫咪造型</span>
+        <div class="seg small" id="coatSeg">
+          <button type="button" data-coat="0"><i class="dot" style="background:#ffae45"></i>橘子</button>
+          <button type="button" data-coat="1"><i class="dot" style="background:#52627a"></i>乌米</button>
+          <button type="button" data-coat="2"><i class="dot" style="background:#fffdfa"></i>奶芙</button>
+          <button type="button" data-coat="3"><i class="dot" style="background:#a8bad3"></i>银豆</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <span class="group-label">猫头</span>
+        <div class="seg small" id="faceSeg">
+          <button type="button" data-face="1">🎭 我的猫头</button>
+          <button type="button" data-face="0">🐱 内置猫头</button>
+        </div>
+      </div>
+
+      <div class="control-actions">
+        <button class="btn primary" id="btnRun" type="button">▶ 开始训练</button>
+        <button class="btn" id="btnReset" type="button">↺ 重置</button>
+      </div>
+    </section>
+
+    <footer class="hints">
+      <span>⌨️ 敲键盘 = 健身猫向前冲一格</span>
+      <span>🖱️ 点跑道 = 加练一下</span>
+      <span>🐾 摸头 = 加油 +3</span>
+      <span>🐈 摸尾巴 = 换动作</span>
+      <span class="hint-safe">🔒 纯本地 · 只收左右手节奏脉冲，不记录按键内容</span>
+    </footer>
+  </div>
+
+  <script src="./skill.js"></script>
+</body>
+</html>
