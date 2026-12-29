@@ -32,6 +32,7 @@
 | ♟️ 双猫象棋 (`dual-xiangqi`) | `KCS-DUAL-XIANGQI` | v1.0.5 · API v3 | 社区 鹿台阁共创：标准 9×10 中国象棋，双方真实猫爪镜像落子、完整将帅对脸/长将规则、悔棋求和与换先重开、支持盲盒直匹与单人 AI | 鹿台阁 | [skills/dual-xiangqi](skills/dual-xiangqi) |
 | ♔ 双猫国际象棋 (`dual-chess`) | `KCS-DUAL-CHESS` | v1.0.1 · API v3 | 社区 派小星共创：完整 FIDE 规则国际象棋（王车易位/过路兵/升变）+ 5 选 3 猫咪技能、Elo 五段位计时、真猫爪落子、盲盒直匹与单人 AI | 派小星 | [skills/dual-chess](skills/dual-chess) |
 | 🐱 猫猫 2048 (`cat-2048`) | `KCS-CAT-2048` | v1.0.0 · API v3 | 贴在桌宠旁边的透明 2048：委屈小猫一路合成戴王冠 2048，桌面猫伸爪帮拨、摸猫补撤销、点「先忙」变淡穿透 | 匿名小铲屎官 | [skills/cat-2048](skills/cat-2048) |
+| 🐾 猫咪提肛小练 (`cat-kegel-coach`) | `KCS-CAT-KEGEL` | v1.0.0 · API v3 | 社区 嘀嗒共创：可自由跨屏拖动的独立暗色小窗，定时收放跟练、任意键录入、暂停 / 继续、桌宠姿态联动与本地连续纪录 | 嘀嗒 | [skills/cat-kegel-coach](skills/cat-kegel-coach) |
 | 🥐 喵语法语 (`meow-french`) | `KCS-MEOW-FRENCH` | v1.0.0 · API v3 | 贴在桌宠旁的法语听音拼写小课堂：内置 A1–B2 480 词、三级渐进提示、13 键法语重音快捷栏、可颂光标挂件、先忙穿透与 30 天打卡 | 电子芝士 (ZekeLin) | [skills/meow-french](skills/meow-french) |
 | 📊 今日打字战绩 (`daily-typing-report`) | `KCS-DAILY-STATS` | v1.0.6 · API v1 | 24 小时效率曲线 + 你的专属猫咪战绩图，支持个人榜与下班打卡 | 谦一 | [skills/daily-typing-report](skills/daily-typing-report) |
 | ☕ 猫猫咖啡厅 (`cat-cafe`) | `KCS-CAT-CAFE` | v1.0.2 · API v1 | 无缝切入 3D 透明木质吧台全自动手冲，全部 12 款特调皆配专属拉花可放大手绘，做好自动喝完继续冲 | 谦一 | [skills/cat-cafe](skills/cat-cafe) |

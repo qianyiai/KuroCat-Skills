@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>猫咪提肛小练</title>
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+<div id="app" class="app" data-phase="idle">
+  <!-- panel 使用系统标题栏自由跨屏拖动，卡片本身不接管窗口移动。 -->
+  <header class="topbar">
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32"><path d="m9 13-1-8 7 5c2-1 4-1 6 0l7-5-1 8c2 3 2 7 0 10-2 4-6 6-9 6s-7-2-9-6c-2-3-2-7 0-10Z"/><path d="M12 17q2-3 4 0m3 0q2-3 4 0m-8 4q3 3 6 0"/></svg>
+    </div>
+    <div class="brand-copy">
+      <strong>提肛小练 <span>by 嘀嗒</span></strong>
+      <small id="level">LV.1 轻松起步</small>
+    </div>
+    <div class="today-pill"><b id="today-top">0</b><span>今日</span></div>
+  </header>
+
+  <main class="card">
+    <section id="play-view" class="view play-view">
+      <div class="session-meta">
+        <span id="next-label">下次提醒</span>
+        <strong id="countdown">45:00</strong>
+        <button type="button" id="btn-stop" class="stop-btn" title="结束本轮，不计入完成" hidden>结束</button>
+      </div>
+
+      <div class="scene" id="scene" aria-hidden="true">
+        <div class="scene-glow"></div>
+        <svg class="progress-ring" viewBox="0 0 128 128">
+          <circle class="ring-track" cx="64" cy="64" r="56" />
+          <circle id="ring-value" class="ring-value" cx="64" cy="64" r="56" />
+        </svg>
+        <span class="music-note note-a">♪</span><span class="music-note note-b">♫</span>
+        <svg class="desk-cat" viewBox="0 0 180 128">
+          <g class="desk-line">
+            <path d="M19 93h142M34 93v28m112-28v28M41 93V62h46v31"/>
+            <rect x="50" y="48" width="30" height="22" rx="3"/>
+            <path d="M55 53h20v12H55zM27 84h12m-6-6v12"/>
+          </g>
+          <g class="cat-line">
+            <path d="M105 43c-4-6-4-13-2-20l10 7c5-2 10-2 15 0l10-7c2 7 2 14-2 20 4 5 5 12 3 19-2 9-10 15-19 15s-17-6-19-15c-2-7-1-14 4-19Z"/>
+            <path d="M110 51q4-5 8 0m7 0q4-5 8 0m-15 8q4 4 8 0M105 73c-8 6-10 13-9 20m36-18c8 4 11 10 12 18M101 78l-12 9m48-9 9 9"/>
+            <path class="tail-line" d="M137 89c20 3 22-15 10-17"/>
+          </g>
+          <g class="spark-line"><path d="m151 24 2 6 6 2-6 2-2 6-2-6-6-2 6-2 2-6Z"/></g>
+        </svg>
+      </div>
+
+      <div class="phase-copy">
+        <span id="phase-kicker" class="phase-kicker">嘀嗒一下 · 自然呼吸</span>
+        <h1 id="phase-title">工位轻轻练</h1>
+        <p id="phase-subtitle">8 次 · 收紧 3 秒 · 放松 4 秒</p>
+      </div>
+
+      <div id="rep-dots" class="rep-dots" aria-label="本轮进度" hidden></div>
+      <div id="home-stats" class="home-stats">
+        <div><b id="today-reps">0</b><span>今日次数</span></div>
+        <div><b id="streak">0</b><span>连续天数</span></div>
+        <div><b id="best">--</b><span>最佳默契</span></div>
+      </div>
+      <p class="health-note">量力而行 · 不憋气 · 不检测真实身体动作</p>
+    </section>
+
+    <section id="result-view" class="view result-view" hidden>
+      <span class="result-kicker">本轮完成 · 猫咪为你鼓掌</span>
+      <div class="result-medal" aria-hidden="true">✦</div>
+      <div class="result-score"><b id="result-average">0</b><span id="result-score-label">默契分</span></div>
+      <h2 id="result-title">节奏刚刚好</h2>
+      <p id="result-detail">完成 8 次，记得让全身也舒展一下。</p>
+      <div class="result-best"><span>本地最佳</span><b id="result-best">--</b></div>
+    </section>
+
+    <section id="paused-view" class="view paused-view" hidden>
+      <div class="pause-icon" aria-hidden="true">Ⅱ</div>
+      <h2 id="paused-title">先停一下</h2>
+      <p id="paused-text">本轮进度还在，准备好再继续。</p>
+      <button type="button" id="btn-resume" class="pause-resume">继续</button>
+      <small>密码输入时会自动暂停并清理动作与道具。</small>
+    </section>
+
+    <section id="settings-view" class="view settings-view" hidden>
+      <span class="settings-kicker">本地偏好 · 自动保存</span>
+      <h2>提醒与节奏</h2>
+      <label>定时提醒
+        <button type="button" id="btn-reminder-toggle" class="switch" role="switch" aria-checked="true" aria-label="定时提醒" title="关闭后不再自动提醒，仍可手动跟练"><span></span></button>
+      </label>
+      <label>提醒间隔
+        <select id="interval-select">
+          <option value="15">15 分钟</option><option value="30">30 分钟</option>
+          <option value="45">45 分钟</option><option value="60">60 分钟</option>
+        </select>
+      </label>
+      <label>每轮次数
+        <select id="reps-select"><option value="6">6 次</option><option value="8">8 次</option><option value="10">10 次</option></select>
+      </label>
+      <label>收紧配合
+        <select id="input-mode-select">
+          <option value="hold">需要按住（计默契分）</option>
+          <option value="free">无需按键（纯跟练）</option>
+        </select>
+      </label>
+      <label id="key-setting-label">配合键
+        <button type="button" id="btn-capture-key" class="key-capture" title="点击后按下任意键">空格 Space</button>
+      </label>
+      <p id="key-capture-hint">点击按键框后按下任意键即可修改；Esc 取消录入。键盘仅在本窗口内生效，纯跟练不计分。</p>
+    </section>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <button type="button" id="action" class="action-btn">
+    <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M9 13c-3-1-5 1-4 4 1 4 5 7 9 7s8-3 9-7c1-3-1-5-4-4-1-4-3-5-5-5s-4 1-5 5Z"/><path d="M5 9c-2 0-3-2-2-4s4-1 4 1m5-2C11 1 13 0 14 1s0 4-1 5m5-1c0-3 2-4 3-3s1 4-1 5"/></svg>
+    <span id="action-text">开始跟练</span>
+  </button>
+
+  <footer class="foot">
+    <button type="button" id="btn-pause" title="暂停当前跟练">暂停</button>
+    <button type="button" id="btn-sound" title="关闭声音" aria-label="关闭声音"></button>
+    <button type="button" id="btn-settings" title="提醒与节奏设置">设置</button>
+  </footer>
+  <div id="privacy-cover" class="privacy-cover" hidden>
+    <b>已隐私暂停</b><span>密码输入期间，画面、声音、动作与计时均已停止。</span>
+  </div>
+  <div id="live" class="sr" aria-live="polite"></div>
+</div>
+<script src="./engine.js"></script>
+<script src="./skill.js"></script>
+</body>
+</html>
