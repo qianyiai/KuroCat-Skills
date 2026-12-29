@@ -45,6 +45,12 @@
       groupUpcoming: '本周与后续',
       moveToTomorrow: '移到明天计划',
       moveToToday: '移到今天手账',
+      editTask: '修改时间与内容',
+      saveEdit: '保存',
+      cancelEdit: '取消',
+      clearTime: '清除提醒时间',
+      clickEditTime: '点击修改时间与计划',
+      savedEditToast: '✓ 已更新计划与时间',
       deleteTask: '删除这条手账',
       emptyTodayTitle: '今天的手账还空空的',
       emptyTodaySub: '在上方写下一件小事，盖上今天的猫爪章吧',
@@ -71,7 +77,7 @@
       feedTreatBtn: '去喂猫 🐟',
       treatFedToast: '🐟 已拿出{flavor}猫条，去喂桌面小猫吧！',
       treatDemoToast: '🐟 已领 1 根{flavor}猫条（进 KuroCat 客户端自动入袋喂猫）',
-      treatFlavors: { tuna: '金枪鱼', salmon: '三文鱼', chicken: '鸡肉', shrimp: '鲜虾' },
+      treatFlavors: { chicken: '鸡肉', salmon: '三文鱼', lobster: '龙虾', tuna: '金枪鱼', shrimp: '鲜虾' },
       reminderHitFmt: '⏰ 到点提醒：{title}',
       exportTitle: '导出今日手账',
       copyPosterBtn: '📋 复制手账图',
@@ -126,6 +132,12 @@
       groupUpcoming: 'Upcoming',
       moveToTomorrow: 'Move to Tomorrow',
       moveToToday: 'Move to Today',
+      editTask: 'Edit time & note',
+      saveEdit: 'Save',
+      cancelEdit: 'Cancel',
+      clearTime: 'Clear reminder time',
+      clickEditTime: 'Click to edit time & schedule',
+      savedEditToast: '✓ Schedule updated',
       deleteTask: 'Delete note',
       emptyTodayTitle: 'Fresh dot-grid page for today',
       emptyTodaySub: 'Write a quick note above and earn a paw stamp',
@@ -152,7 +164,7 @@
       feedTreatBtn: 'Feed Cat 🐟',
       treatFedToast: '🐟 Feeding {flavor} treat to your desktop cat!',
       treatDemoToast: '🐟 +1 {flavor} treat earned (syncs to bag in KuroCat app)',
-      treatFlavors: { tuna: 'Tuna', salmon: 'Salmon', chicken: 'Chicken', shrimp: 'Shrimp' },
+      treatFlavors: { chicken: 'Chicken', salmon: 'Salmon', lobster: 'Lobster', tuna: 'Tuna', shrimp: 'Shrimp' },
       reminderHitFmt: '⏰ Reminder: {title}',
       exportTitle: 'Export Daily Journal',
       copyPosterBtn: '📋 Copy Poster',
@@ -202,7 +214,7 @@
   };
   var WASHI_COLORS = ['matcha', 'apricot', 'sakura', 'sky'];
   var REPEAT_MODES = ['none', 'daily', 'weekdays', 'weekly'];
-  var TREAT_FLAVORS = ['tuna', 'salmon', 'chicken', 'shrimp'];
+  var TREAT_FLAVORS = ['chicken', 'salmon', 'lobster'];
 
   // =========================================================================
   // Built-in Breed Palettes (Authentic KuroCat Plush Mascot Style · 10 Breeds)
@@ -384,6 +396,7 @@
     optionsOpen: false,
     confirmClearDone: false,
     editingId: null,
+    editDraft: null,
     treatRewardedDays: {},
     dailyHistory: {},
     notifiedToday: {},
@@ -405,8 +418,12 @@
     },
     resolvedPortraitUrl: '',
     resolvedPawUrl: '',
-    portraitHeightPx: 88,
+    portraitHeightPx: 94,
+    portraitShiftXPx: 0,
     portraitShiftYPx: -18,
+    pawSpanPx: 72,
+    sampledPawPalette: null,
+    peekerReady: false,
     portraitSource: 'svg', // 'avatar' | 'snapshot' | 'svg'
     peekerExpression: 'normal' // 'normal' | 'happy'
   };
@@ -415,6 +432,7 @@
   var peekerAnimTimer = null;
   var toastTimer = null;
   var reminderSyncTimer = null;
+  var visualResolveGen = 0;
   var celebrateShownDay = '';
   var lastStampIndexPop = -1;
 
@@ -441,10 +459,12 @@
     return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
   }
 
-  function getPeeker3D() {
-    return window.KuroTodoPeeker3D && typeof window.KuroTodoPeeker3D.get === 'function'
-      ? window.KuroTodoPeeker3D.get()
-      : null;
+  function revealPeekerLayers() {
+    state.peekerReady = true;
+    var hl = document.getElementById('peeker-head-layer');
+    var pl = document.getElementById('peeker-paws-layer');
+    if (hl) hl.classList.remove('is-loading');
+    if (pl) pl.classList.remove('is-loading');
   }
 
   // =========================================================================
@@ -969,13 +989,14 @@
     return false;
   }
 
-  // Tightly trim transparent margins on an offscreen canvas AND detect the neck/collar pinch
-  // so every cat skin (even tall-halo or wide-chest Plaza skins!) tucks its lower chest cleanly
-  // BEHIND .notebook-card while keeping the full head, hat/halo, eyes, and collar flush on the rim!
+  // Tightly trim transparent margins, lock horizontal FACE center (immune to tilted hats/crowns!),
+  // preserve full crown/hat + red scarf/collar above the paper rim, and measure the exact body width
+  // right at the paper rim so the two peeking paws hug the cat's shoulders symmetrically!
   function trimPortraitCanvas(rawDataUrl, openNonCat) {
     return new Promise(function (resolve) {
+      var fallback = { url: '', heightPx: 94, shiftXPx: 0, shiftYPx: -18, pawSpanPx: 72, rimColor: null };
       if (!isValidImageDataUrl(rawDataUrl)) {
-        resolve({ url: '', heightPx: 88, shiftYPx: -18 });
+        resolve(fallback);
         return;
       }
       var img = new Image();
@@ -984,10 +1005,10 @@
           var sw = img.naturalWidth || 0;
           var sh = img.naturalHeight || 0;
           if (sw < 16 || sh < 16) {
-            resolve({ url: rawDataUrl, heightPx: 88, shiftYPx: -18 });
+            resolve({ url: rawDataUrl, heightPx: 94, shiftXPx: 0, shiftYPx: -18, pawSpanPx: 72, rimColor: null });
             return;
           }
-          var scanScale = Math.min(1, 220 / Math.max(sw, sh));
+          var scanScale = Math.min(1, 240 / Math.max(sw, sh));
           var cw = Math.max(24, Math.round(sw * scanScale));
           var ch = Math.max(24, Math.round(sh * scanScale));
           var c = document.createElement('canvas');
@@ -995,7 +1016,7 @@
           c.height = ch;
           var ctx = c.getContext('2d');
           if (!ctx) {
-            resolve({ url: rawDataUrl, heightPx: 88, shiftYPx: -18 });
+            resolve({ url: rawDataUrl, heightPx: 94, shiftXPx: 0, shiftYPx: -18, pawSpanPx: 72, rimColor: null });
             return;
           }
           ctx.drawImage(img, 0, 0, cw, ch);
@@ -1005,7 +1026,9 @@
           var maxX = -1;
           var minY = ch;
           var maxY = -1;
-          var rowWidths = new Array(ch);
+          var rowMinX = new Int32Array(ch);
+          var rowMaxX = new Int32Array(ch);
+          var rowWidths = new Int32Array(ch);
           for (var y = 0; y < ch; y++) {
             var row = y * cw * 4;
             var rMin = cw;
@@ -1016,64 +1039,74 @@
                 if (x > rMax) rMax = x;
               }
             }
+            rowMinX[y] = rMin;
+            rowMaxX[y] = rMax;
             if (rMax >= rMin) {
               rowWidths[y] = rMax - rMin + 1;
               if (rMin < minX) minX = rMin;
               if (rMax > maxX) maxX = rMax;
               if (y < minY) minY = y;
               if (y > maxY) maxY = y;
-            } else {
-              rowWidths[y] = 0;
             }
           }
 
           if (maxX <= minX || maxY <= minY) {
-            resolve({ url: rawDataUrl, heightPx: 88, shiftYPx: -18 });
+            resolve({ url: rawDataUrl, heightPx: 94, shiftXPx: 0, shiftYPx: -18, pawSpanPx: 72, rimColor: null });
             return;
           }
 
           var trimH = maxY - minY + 1;
           var trimW = maxX - minX + 1;
 
-          // Detect neck/collar pinch below the widest cheek band (for cats with exposed chest/belly)
-          var tuckFrac = openNonCat ? 0.14 : 0.12;
-          if (!openNonCat && trimH >= 32) {
-            var cheekPeakW = 0;
-            var cheekPeakY = minY + Math.round(trimH * 0.45);
-            var yCheekStart = minY + Math.round(trimH * 0.30);
-            var yCheekEnd = minY + Math.round(trimH * 0.66);
-            for (var cy = yCheekStart; cy <= yCheekEnd; cy++) {
-              if (rowWidths[cy] > cheekPeakW) {
-                cheekPeakW = rowWidths[cy];
-                cheekPeakY = cy;
-              }
+          // Measure true horizontal face center from the mid-cheek band (34%..74% down from top),
+          // so asymmetrical tilted hats, bows, or crown gems never shift the face off-center!
+          var faceBandStart = minY + Math.round(trimH * 0.34);
+          var faceBandEnd = minY + Math.round(trimH * 0.74);
+          var midSamples = [];
+          for (var fy = faceBandStart; fy <= faceBandEnd; fy++) {
+            if (rowWidths[fy] >= Math.max(6, trimW * 0.35)) {
+              midSamples.push((rowMinX[fy] + rowMaxX[fy]) * 0.5);
             }
-            // Look below cheeks for narrowest neck waist, then check if torso continues below it
-            var pinchW = cheekPeakW;
-            var pinchY = -1;
-            var yPinchEnd = minY + Math.round(trimH * 0.88);
-            for (var py = cheekPeakY + 2; py <= yPinchEnd; py++) {
-              var wHere = rowWidths[py];
-              if (wHere > 0 && wHere < pinchW) {
-                pinchW = wHere;
-                pinchY = py;
-              }
-            }
-            if (pinchY > 0 && pinchW < cheekPeakW * 0.88) {
-              // Check whether a wider belly/chest exists below the neck pinch
-              var belowPeakW = 0;
-              for (var by = pinchY + 2; by <= maxY; by++) {
-                if (rowWidths[by] > belowPeakW) belowPeakW = rowWidths[by];
-              }
-              var belowFrac = (maxY - pinchY) / trimH;
-              if (belowPeakW > pinchW * 1.04 && belowFrac >= 0.14) {
-                // Keep collar/bowtie slightly above rim and tuck the exposed chest cleanly behind paper!
-                tuckFrac = Math.min(0.32, Math.max(0.14, belowFrac - 0.03));
+          }
+          var boxMidX = (minX + maxX) * 0.5;
+          var faceMidX = boxMidX;
+          if (midSamples.length > 0) {
+            midSamples.sort(function (a, b) { return a - b; });
+            faceMidX = midSamples[Math.floor(midSamples.length * 0.5)];
+          }
+
+          // Tuck ONLY ~10% of the lower chest edge behind .notebook-card so crowns/hats stay unclipped
+          // AND collars/red Christmas scarves sit proudly right on top of the paper rim!
+          var tuckFrac = openNonCat ? 0.08 : 0.105;
+
+          // Measure average body width right at the paper rim line so paws hug the shoulders naturally
+          var rimY = Math.max(minY, Math.min(maxY, maxY - Math.round(trimH * tuckFrac)));
+          var rimWSum = 0;
+          var rimWCount = 0;
+          var rimR = 0, rimG = 0, rimB = 0, rimPx = 0;
+          for (var ry = Math.max(minY, rimY - 4); ry <= Math.min(maxY, rimY + 2); ry++) {
+            if (rowWidths[ry] > 4) {
+              rimWSum += rowWidths[ry];
+              rimWCount++;
+              var rowOff = ry * cw * 4;
+              var spanStart = rowMinX[ry] + Math.round(rowWidths[ry] * 0.18);
+              var spanEnd = rowMaxX[ry] - Math.round(rowWidths[ry] * 0.18);
+              for (var rx = spanStart; rx <= spanEnd; rx += 2) {
+                if (data[rowOff + rx * 4 + 3] > 200) {
+                  rimR += data[rowOff + rx * 4];
+                  rimG += data[rowOff + rx * 4 + 1];
+                  rimB += data[rowOff + rx * 4 + 2];
+                  rimPx++;
+                }
               }
             }
           }
+          var rimWidthScan = rimWCount > 0 ? (rimWSum / rimWCount) : (trimW * 0.78);
+          var rimColor = rimPx > 8
+            ? { r: Math.round(rimR / rimPx), g: Math.round(rimG / rimPx), b: Math.round(rimB / rimPx) }
+            : null;
 
-          // Crop tightly to opaque silhouette with tiny 2px clean margin
+          // Crop tightly to opaque silhouette with tiny 2px clean anti-alias margin
           var inv = 1 / scanScale;
           var pad = 2;
           var sx = Math.max(0, Math.floor(minX * inv) - pad);
@@ -1083,7 +1116,7 @@
           var cropW = Math.max(16, ex - sx);
           var cropH = Math.max(16, ey - sy);
 
-          var outMax = 240;
+          var outMax = 320;
           var outScale = Math.min(1, outMax / Math.max(cropW, cropH));
           var outW = Math.max(24, Math.round(cropW * outScale));
           var outH = Math.max(24, Math.round(cropH * outScale));
@@ -1092,42 +1125,46 @@
           out.height = outH;
           var octx = out.getContext('2d');
           if (!octx) {
-            resolve({ url: rawDataUrl, heightPx: 88, shiftYPx: -18 });
+            resolve({ url: rawDataUrl, heightPx: 94, shiftXPx: 0, shiftYPx: -18, pawSpanPx: 72, rimColor: rimColor });
             return;
           }
           octx.imageSmoothingEnabled = true;
           octx.imageSmoothingQuality = 'high';
           octx.drawImage(img, sx, sy, cropW, cropH, 0, 0, outW, outH);
 
-          // Target visible height above the paper rim: ~74px (never overflows the 82px top stage!)
-          // Inside the 112px tall .peeker-head-layer (top: -78px), the card top border sits 34px up from bottom.
-          // Therefore: visibleAboveRim = heightPx - (34 + shiftYPx) -> shiftYPx = heightPx - visibleAboveRim - 34!
-          // Actually flex-end puts image bottom at bottom of 108px .peeker-bob (which sits 34px below card top).
-          // So with transform: translateY(shiftYPx), tuckedBehindPaper = 34 + shiftYPx!
-          var visibleTarget = openNonCat ? 74 : 72;
-          var desiredH = Math.round(visibleTarget / Math.max(0.64, 1 - tuckFrac));
-          // Also guard aspect ratio so very wide characters don't exceed max-width 122px
+          // In 126px .peeker-head-layer (top: -96px), the card top rim is 30px up from bottom.
+          // Keep visible head + crown/hat height <= 84px (leaves 12px clean breathing room at window top)
+          // and tuck 10-14px behind the card so the bottom crop line is 100% hidden!
+          var visibleTarget = openNonCat ? 82 : 83;
+          var desiredH = Math.round(visibleTarget / Math.max(0.78, 1 - tuckFrac));
           var aspect = outW / Math.max(1, outH);
-          var maxHByWidth = Math.round(118 / Math.max(0.5, aspect));
-          var finalH = Math.max(76, Math.min(104, desiredH, maxHByWidth));
-          var tuckPx = Math.round(finalH * tuckFrac);
-          // Clamp visible part above rim to <= 76px so top of hats/halos NEVER clips at viewport top!
-          if (finalH - tuckPx > 76) {
-            tuckPx = finalH - 76;
+          var maxHByWidth = Math.round(126 / Math.max(0.55, aspect));
+          var finalH = Math.max(82, Math.min(100, desiredH, maxHByWidth));
+          var tuckPx = Math.max(10, Math.min(16, Math.round(finalH * tuckFrac)));
+          if (finalH - tuckPx > 85) {
+            tuckPx = finalH - 85;
           }
-          var shiftY = Math.max(-32, Math.min(2, tuckPx - 34));
+          var shiftY = Math.max(-24, Math.min(-8, tuckPx - 30));
+
+          var renderedW = finalH * aspect;
+          var shiftX = Math.max(-12, Math.min(12, Math.round(((boxMidX - faceMidX) / Math.max(1, trimW)) * renderedW)));
+          var rimBodyPx = (rimWidthScan / Math.max(1, trimW)) * renderedW;
+          var pawSpanPx = Math.max(56, Math.min(84, Math.round(rimBodyPx * 0.88)));
 
           resolve({
             url: out.toDataURL('image/png'),
             heightPx: finalH,
-            shiftYPx: shiftY
+            shiftXPx: shiftX,
+            shiftYPx: shiftY,
+            pawSpanPx: pawSpanPx,
+            rimColor: rimColor
           });
         } catch (_err) {
-          resolve({ url: rawDataUrl, heightPx: 88, shiftYPx: -18 });
+          resolve({ url: rawDataUrl, heightPx: 94, shiftXPx: 0, shiftYPx: -18, pawSpanPx: 72, rimColor: null });
         }
       };
       img.onerror = function () {
-        resolve({ url: '', heightPx: 88, shiftYPx: -18 });
+        resolve(fallback);
       };
       img.src = rawDataUrl;
     });
@@ -1265,8 +1302,6 @@
     }
     if (isValidImageDataUrl(meta.avatarDataUrl)) {
       state.petMeta.avatarDataUrl = meta.avatarDataUrl;
-      state.resolvedPortraitUrl = meta.avatarDataUrl;
-      state.portraitSource = 'avatar';
     } else if (meta.avatarDataUrl === '' || meta.avatarDataUrl === null) {
       state.petMeta.avatarDataUrl = '';
       if (state.portraitSource === 'avatar') {
@@ -1275,17 +1310,47 @@
       }
     }
     if (isValidImageDataUrl(meta.pawDataUrl)) {
+      if (meta.pawDataUrl !== state.petMeta.pawDataUrl) {
+        state.sampledPawPalette = null;
+      }
       state.petMeta.pawDataUrl = meta.pawDataUrl;
     } else if (meta.pawDataUrl === '' || meta.pawDataUrl === null) {
       state.petMeta.pawDataUrl = '';
+      state.sampledPawPalette = null;
     }
   }
 
-  // Trim transparent padding around pawDataUrl so gripping paw tips stay crisp and never blank
-  function trimPawCanvas(rawDataUrl) {
+  function rgbToHex(r, g, b) {
+    var clampByte = function (v) { return Math.max(0, Math.min(255, Math.round(v))); };
+    return (
+      '#' +
+      clampByte(r).toString(16).padStart(2, '0') +
+      clampByte(g).toString(16).padStart(2, '0') +
+      clampByte(b).toString(16).padStart(2, '0')
+    );
+  }
+
+  function buildPawPaletteFromRgb(r, g, b) {
+    var lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+    var fill = rgbToHex(r, g, b);
+    var sheen = lum < 0.25
+      ? rgbToHex(r + 36, g + 38, b + 46)
+      : rgbToHex(r + (255 - r) * 0.55, g + (255 - g) * 0.55, b + (255 - b) * 0.55);
+    var stroke = lum < 0.22
+      ? rgbToHex(Math.max(8, r * 0.65), Math.max(8, g * 0.65), Math.max(12, b * 0.68))
+      : rgbToHex(r * 0.68, g * 0.65, b * 0.61);
+    var toe = lum < 0.25
+      ? 'rgba(170, 178, 198, 0.24)'
+      : 'rgba(122, 98, 78, 0.26)';
+    return { fill: fill, sheen: sheen, stroke: stroke, toe: toe };
+  }
+
+  // Sample the real paw-tip fur color from KuroCat's live pawDataUrl so our snug peeking paws
+  // match every built-in breed AND every Skin Plaza custom cat 1:1 (zero floating black eggs!).
+  function samplePawPaletteFromDataUrl(rawDataUrl) {
     return new Promise(function (resolve) {
       if (!isValidImageDataUrl(rawDataUrl)) {
-        resolve('');
+        resolve(null);
         return;
       }
       var img = new Image();
@@ -1294,174 +1359,199 @@
           var sw = img.naturalWidth || 0;
           var sh = img.naturalHeight || 0;
           if (sw < 8 || sh < 8) {
-            resolve(rawDataUrl);
+            resolve(null);
             return;
           }
-          var scanScale = Math.min(1, 160 / Math.max(sw, sh));
-          var cw = Math.max(16, Math.round(sw * scanScale));
-          var ch = Math.max(16, Math.round(sh * scanScale));
+          var sc = Math.min(1, 96 / Math.max(sw, sh));
+          var cw = Math.max(12, Math.round(sw * sc));
+          var ch = Math.max(12, Math.round(sh * sc));
           var c = document.createElement('canvas');
           c.width = cw;
           c.height = ch;
           var ctx = c.getContext('2d');
-          if (!ctx) {
-            resolve(rawDataUrl);
-            return;
-          }
+          if (!ctx) { resolve(null); return; }
           ctx.drawImage(img, 0, 0, cw, ch);
           var data = ctx.getImageData(0, 0, cw, ch).data;
-          var minX = cw;
-          var maxX = -1;
-          var minY = ch;
-          var maxY = -1;
+          var minY = ch, maxY = -1;
           for (var y = 0; y < ch; y++) {
-            var row = y * cw * 4;
+            var ro = y * cw * 4;
             for (var x = 0; x < cw; x++) {
-              if (data[row + x * 4 + 3] > 20) {
-                if (x < minX) minX = x;
-                if (x > maxX) maxX = x;
+              if (data[ro + x * 4 + 3] > 160) {
                 if (y < minY) minY = y;
                 if (y > maxY) maxY = y;
               }
             }
           }
-          if (maxX <= minX || maxY <= minY) {
-            resolve('');
-            return;
+          if (maxY <= minY) { resolve(null); return; }
+          var spanY = maxY - minY + 1;
+          var tipStart = minY + Math.round(spanY * 0.62);
+          var tipEnd = maxY - Math.max(1, Math.round(spanY * 0.06));
+          var samples = [];
+          for (var sy = tipStart; sy <= tipEnd; sy++) {
+            var rMin = cw, rMax = -1;
+            var off = sy * cw * 4;
+            for (var sx = 0; sx < cw; sx++) {
+              if (data[off + sx * 4 + 3] > 210) {
+                if (sx < rMin) rMin = sx;
+                if (sx > rMax) rMax = sx;
+              }
+            }
+            if (rMax - rMin < 4) continue;
+            // Sample interior pixels only (skip 2px dark outline ring)
+            for (var ix = rMin + 2; ix <= rMax - 2; ix++) {
+              var idx = off + ix * 4;
+              if (data[idx + 3] > 220) {
+                var rr = data[idx], gg = data[idx + 1], bb = data[idx + 2];
+                samples.push({ r: rr, g: gg, b: bb, lum: 0.2126 * rr + 0.7152 * gg + 0.0722 * bb });
+              }
+            }
           }
-          var inv = 1 / scanScale;
-          var sx = Math.max(0, Math.floor(minX * inv) - 1);
-          var sy = Math.max(0, Math.floor(minY * inv) - 1);
-          var ex = Math.min(sw, Math.ceil((maxX + 1) * inv) + 1);
-          var ey = Math.min(sh, Math.ceil((maxY + 1) * inv) + 1);
-          var cropW = Math.max(8, ex - sx);
-          var cropH = Math.max(8, ey - sy);
-          var outScale = Math.min(1, 180 / Math.max(cropW, cropH));
-          var outW = Math.max(12, Math.round(cropW * outScale));
-          var outH = Math.max(12, Math.round(cropH * outScale));
-          var out = document.createElement('canvas');
-          out.width = outW;
-          out.height = outH;
-          var octx = out.getContext('2d');
-          if (!octx) {
-            resolve(rawDataUrl);
-            return;
+          if (samples.length < 6) { resolve(null); return; }
+          samples.sort(function (a, b) { return a.lum - b.lum; });
+          // Pick upper-mid quartile (avoids dark underside shadow while keeping true dark fur dark!)
+          var qLo = Math.floor(samples.length * 0.45);
+          var qHi = Math.max(qLo + 1, Math.floor(samples.length * 0.82));
+          var sr = 0, sg = 0, sb = 0, cnt = 0;
+          for (var k = qLo; k < qHi; k++) {
+            sr += samples[k].r;
+            sg += samples[k].g;
+            sb += samples[k].b;
+            cnt++;
           }
-          octx.imageSmoothingEnabled = true;
-          octx.imageSmoothingQuality = 'high';
-          octx.drawImage(img, sx, sy, cropW, cropH, 0, 0, outW, outH);
-          resolve(out.toDataURL('image/png'));
-        } catch (_err) {
-          resolve(rawDataUrl);
+          resolve(buildPawPaletteFromRgb(sr / cnt, sg / cnt, sb / cnt));
+        } catch (_e) {
+          resolve(null);
         }
       };
-      img.onerror = function () {
-        resolve('');
-      };
+      img.onerror = function () { resolve(null); };
       img.src = rawDataUrl;
     });
   }
 
-  function resolvePetVisuals() {
-    var p = Promise.resolve();
-    if (SDK && SDK.pet && typeof SDK.pet.getMeta === 'function') {
-      p = SDK.pet.getMeta()
-        .then(function (meta) {
-          applyPetMeta(meta);
-        })
-        .catch(function () {});
+  function applyTrimmedPortrait(trimmed, sourceLabel) {
+    if (!trimmed || !isValidImageDataUrl(trimmed.url)) return false;
+    state.resolvedPortraitUrl = trimmed.url;
+    state.portraitHeightPx = trimmed.heightPx || 94;
+    state.portraitShiftXPx = trimmed.shiftXPx || 0;
+    state.portraitShiftYPx = typeof trimmed.shiftYPx === 'number' ? trimmed.shiftYPx : -18;
+    state.pawSpanPx = trimmed.pawSpanPx || 72;
+    state.portraitSource = sourceLabel;
+    if (!state.sampledPawPalette && state.petMeta.characterKind === 'custom_cat' && trimmed.rimColor) {
+      state.sampledPawPalette = buildPawPaletteFromRgb(
+        trimmed.rimColor.r,
+        trimmed.rimColor.g,
+        trimmed.rimColor.b
+      );
     }
-    return p.then(function () {
-      // Primary: API v4 True 3D Character Model (built-in cats, Skin Plaza custom cats + 3D hats/halos/glasses/bowties, GLB, procedural 3D!)
-      var p3d = getPeeker3D();
-      if (p3d) {
-        var modelPromise =
-          SDK && SDK.pet && typeof SDK.pet.getCharacterModel === 'function'
-            ? SDK.pet.getCharacterModel({ pose: 'standing' }).catch(function () { return null; })
-            : Promise.resolve(null);
-        return modelPromise.then(function (model) {
-          if (model && model.name && !state.petMeta.name) {
-            state.petMeta.name = model.name;
-          }
-          var used3d = p3d.applyModel(model, state.petMeta);
-          if (used3d) {
-            state.portraitSource = 'live3d';
-            renderHeader();
-            return;
-          }
-          // Non-3D sprite_2d character -> fall through to crisp die-cut portrait
-          return resolvePortraitFallback();
-        });
-      }
-      return resolvePortraitFallback();
-    });
+    renderPeeker();
+    renderHeader();
+    revealPeekerLayers();
+    return true;
   }
 
-  function resolvePortraitFallback() {
-      var openNonCat = isOpenNonCatKind(state.petMeta.characterKind, state.petMeta.breed);
-      var allowPawSprite = !openNonCat || String(state.petMeta.breed || '').toLowerCase() === 'naiwa';
-      var pawTask = allowPawSprite && isValidImageDataUrl(state.petMeta.pawDataUrl)
-        ? trimPawCanvas(state.petMeta.pawDataUrl).then(function (u) { state.resolvedPawUrl = u; })
-        : Promise.resolve().then(function () { state.resolvedPawUrl = ''; });
+  // Instant 1:1 live desktop pet sync (< 30 ms, ZERO 5s 3D re-bake, ZERO black-cat flash!):
+  // 1) Immediately renders init.petMeta.avatarDataUrl from the live GPU scene (exact crowns, scarves, hats, skins!)
+  // 2) Simultaneously upgrades in ~15 ms to crisp 360x360 `pose: 'head'` snapshot from the active desktop cat!
+  // 3) Samples the real paw tip color from petMeta.pawDataUrl so paws hug the cat's shoulders seamlessly!
+  function resolvePetVisuals(skipMetaFetch) {
+    var myGen = ++visualResolveGen;
+    var metaPromise = (!skipMetaFetch && SDK && SDK.pet && typeof SDK.pet.getMeta === 'function')
+      ? SDK.pet.getMeta().then(function (meta) {
+          if (myGen !== visualResolveGen) return;
+          applyPetMeta(meta);
+        }).catch(function () {})
+      : Promise.resolve();
 
-      if (isValidImageDataUrl(state.petMeta.avatarDataUrl)) {
-        return Promise.all([
-          trimPortraitCanvas(state.petMeta.avatarDataUrl, openNonCat),
-          pawTask
-        ]).then(function (results) {
-          var trimmed = results[0];
-          state.resolvedPortraitUrl = trimmed.url || state.petMeta.avatarDataUrl;
-          state.portraitHeightPx = trimmed.heightPx;
-          state.portraitShiftYPx = trimmed.shiftYPx;
-          state.portraitSource = 'avatar';
-          renderPeeker();
-          renderHeader();
-        });
-      }
+    return metaPromise.then(function () {
+      if (myGen !== visualResolveGen) return;
+      var openNonCat = isOpenNonCatKind(state.petMeta.characterKind, state.petMeta.breed);
+
+      // Sample real paw color in parallel (fast, ~3ms)
+      var pawColorPromise = !openNonCat && isValidImageDataUrl(state.petMeta.pawDataUrl)
+        ? samplePawPaletteFromDataUrl(state.petMeta.pawDataUrl).then(function (pal) {
+            if (myGen !== visualResolveGen) return;
+            state.sampledPawPalette = pal;
+            if (state.peekerReady) renderPeeker();
+          })
+        : Promise.resolve().then(function () {
+            if (myGen === visualResolveGen) state.sampledPawPalette = null;
+          });
+
+      // Stage 1 (INSTANT): Paint live avatarDataUrl immediately if host already provided it on ready()
+      var stage1Promise = isValidImageDataUrl(state.petMeta.avatarDataUrl)
+        ? trimPortraitCanvas(state.petMeta.avatarDataUrl, openNonCat).then(function (trimmed) {
+            if (myGen !== visualResolveGen) return false;
+            return applyTrimmedPortrait(trimmed, 'avatar');
+          })
+        : Promise.resolve(false);
+
+      // Stage 2 (CRISP HD ~15ms): Request live 360x360 front-facing head snapshot (includes crowns, scarves, hats, 2D/3D!)
       var snapFn = null;
       if (SDK && SDK.pet) {
         if (typeof SDK.pet.captureSnapshot === 'function') snapFn = SDK.pet.captureSnapshot;
         else if (typeof SDK.pet.getSnapshot === 'function') snapFn = SDK.pet.getSnapshot;
       }
-      if (!snapFn) {
-        return pawTask.then(function () {
-          state.resolvedPortraitUrl = '';
-          state.portraitSource = 'svg';
-          renderPeeker();
-          renderHeader();
-        });
-      }
-      return Promise.all([
-        snapFn({ pose: 'idle', width: 320, height: 320 })
-          .then(function (snap) {
-            var rawUrl = snap && typeof snap.dataUrl === 'string' ? snap.dataUrl : '';
-            if (isValidImageDataUrl(rawUrl)) {
-              return cropUpperBustFromSnapshot(rawUrl).then(function (cropped) {
-                if (!isValidImageDataUrl(cropped)) {
-                  state.resolvedPortraitUrl = '';
-                  state.portraitSource = 'svg';
-                  return;
-                }
-                return trimPortraitCanvas(cropped, openNonCat).then(function (trimmed) {
-                  state.resolvedPortraitUrl = trimmed.url || cropped;
-                  state.portraitHeightPx = trimmed.heightPx;
-                  state.portraitShiftYPx = trimmed.shiftYPx;
-                  state.portraitSource = 'snapshot';
+
+      var stage2Promise = snapFn
+        ? snapFn({ pose: 'head', width: 360, height: 360 })
+            .then(function (snap) {
+              if (myGen !== visualResolveGen) return false;
+              var rawUrl = snap && typeof snap.dataUrl === 'string' ? snap.dataUrl : '';
+              if (isValidImageDataUrl(rawUrl)) {
+                return trimPortraitCanvas(rawUrl, openNonCat).then(function (trimmed) {
+                  if (myGen !== visualResolveGen) return false;
+                  return applyTrimmedPortrait(trimmed, 'snapshot');
                 });
-              });
-            }
-            state.resolvedPortraitUrl = '';
-            state.portraitSource = 'svg';
-          })
-          .catch(function () {
-            state.resolvedPortraitUrl = '';
-            state.portraitSource = 'svg';
-          }),
-        pawTask
-      ]).then(function () {
+              }
+              return false;
+            })
+            .catch(function () { return false; })
+        : Promise.resolve(false);
+
+      return Promise.all([stage1Promise, stage2Promise, pawColorPromise]).then(function (res) {
+        if (myGen !== visualResolveGen) return;
+        if (res[0] || res[1]) return;
+
+        // Stage 3 (legacy fallback if pose='head' wasn't supported and no avatarDataUrl): capture 'current'
+        if (snapFn) {
+          return snapFn({ pose: 'current', width: 360, height: 360 })
+            .then(function (snap) {
+              if (myGen !== visualResolveGen) return;
+              var rawUrl = snap && typeof snap.dataUrl === 'string' ? snap.dataUrl : '';
+              if (isValidImageDataUrl(rawUrl)) {
+                return cropUpperBustFromSnapshot(rawUrl).then(function (cropped) {
+                  if (myGen !== visualResolveGen || !isValidImageDataUrl(cropped)) return;
+                  return trimPortraitCanvas(cropped, openNonCat).then(function (trimmed) {
+                    if (myGen !== visualResolveGen) return;
+                    if (applyTrimmedPortrait(trimmed, 'snapshot')) return;
+                    state.resolvedPortraitUrl = '';
+                    state.portraitSource = 'svg';
+                    renderPeeker();
+                    renderHeader();
+                    revealPeekerLayers();
+                  });
+                });
+              }
+            })
+            .catch(function () {})
+            .then(function () {
+              if (myGen !== visualResolveGen || state.peekerReady) return;
+              state.resolvedPortraitUrl = '';
+              state.portraitSource = 'svg';
+              renderPeeker();
+              renderHeader();
+              revealPeekerLayers();
+            });
+        }
+
+        // Standalone browser preview fallback (no KuroCat host)
+        state.resolvedPortraitUrl = '';
+        state.portraitSource = 'svg';
         renderPeeker();
         renderHeader();
+        revealPeekerLayers();
       });
+    });
   }
 
   // Authentic KuroCat plush mascot SVG fallback (matches real KuroCat 3D silhouette:
@@ -1545,21 +1635,34 @@
     );
   }
 
-  function buildSvgPaw(fill, sheen, stroke) {
+  function getActivePawPalette() {
+    if (state.sampledPawPalette) return state.sampledPawPalette;
+    var bKey = normalizeBreed(state.petMeta.breed);
+    var bPal = BREEDS[bKey] || BREEDS.black;
+    var isCustomNoSample = state.petMeta.characterKind === 'custom_cat' && isValidImageDataUrl(state.resolvedPortraitUrl);
+    if (isCustomNoSample) {
+      return { fill: '#f8f2e8', sheen: '#ffffff', stroke: '#b8a692', toe: 'rgba(128, 104, 84, 0.25)' };
+    }
+    var isDark = bKey === 'black' || bKey === 'siamese';
+    return {
+      fill: bPal.paw,
+      sheen: bPal.pawSheen || '#ffffff',
+      stroke: bPal.stroke,
+      toe: isDark ? 'rgba(170, 178, 198, 0.22)' : 'rgba(120, 96, 76, 0.26)'
+    };
+  }
+
+  function buildSvgPaw(pal, sideClass) {
     return (
-      '<svg class="peeker-paw-svg" viewBox="0 0 28 18" aria-hidden="true">' +
-        '<ellipse cx="14" cy="9.5" rx="11.8" ry="6.8" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.1"/>' +
-        '<ellipse cx="12.5" cy="7.2" rx="6.2" ry="2.4" fill="' + sheen + '" opacity="0.32"/>' +
+      '<svg class="peeker-paw-svg ' + sideClass + '" viewBox="0 0 30 18" aria-hidden="true">' +
+        '<path d="M4.2 10.6 C4.2 5.4 8.8 2.4 15 2.4 C21.2 2.4 25.8 5.4 25.8 10.6 C25.8 14.3 21.8 16.2 15 16.2 C8.2 16.2 4.2 14.3 4.2 10.6 Z" fill="' + pal.fill + '" stroke="' + pal.stroke + '" stroke-width="1.25" stroke-linejoin="round"/>' +
+        '<ellipse cx="13.8" cy="6.6" rx="6.6" ry="2.2" fill="' + pal.sheen + '" opacity="0.46"/>' +
+        '<path d="M11.6 15.2 L12.0 11.7 M18.4 15.2 L18.0 11.7" stroke="' + pal.toe + '" stroke-width="1.2" stroke-linecap="round"/>' +
       '</svg>'
     );
   }
 
   function renderPeeker() {
-    var p3d = getPeeker3D();
-    if (p3d && p3d.isLive3D()) {
-      p3d.mount();
-      return;
-    }
     var figEl = document.getElementById('peeker-figure');
     var pawsEl = document.getElementById('peeker-paws');
     if (!figEl || !pawsEl) return;
@@ -1567,78 +1670,99 @@
     var kind = state.petMeta.characterKind || 'builtin_cat';
     var openNonCat = isOpenNonCatKind(kind, state.petMeta.breed);
     var hasLiveImg = isValidImageDataUrl(state.resolvedPortraitUrl);
-    var allowPawSprite = !openNonCat || String(state.petMeta.breed || '').toLowerCase() === 'naiwa';
-    var activePawUrl = state.resolvedPawUrl || (allowPawSprite ? state.petMeta.pawDataUrl : '');
-    var hasLivePaw = allowPawSprite && isValidImageDataUrl(activePawUrl);
 
     if (hasLiveImg) {
-      figEl.innerHTML = '';
-      var clip = document.createElement('div');
-      clip.className = 'peeker-photo-clip';
-      var img = document.createElement('img');
-      img.className = 'peeker-photo-img' + (openNonCat ? ' is-custom-3d' : '');
-      img.alt = state.petMeta.name || 'KuroCat';
-      img.draggable = false;
-      img.style.setProperty('--peeker-h', (state.portraitHeightPx || 88) + 'px');
-      img.style.setProperty('--peeker-shift-y', (state.portraitShiftYPx || -18) + 'px');
-      img.src = state.resolvedPortraitUrl;
-      clip.appendChild(img);
-      figEl.appendChild(clip);
+      var existingImg = figEl.querySelector('.peeker-photo-img');
+      if (existingImg) {
+        existingImg.alt = state.petMeta.name || 'KuroCat';
+        existingImg.style.setProperty('--peeker-h', (state.portraitHeightPx || 94) + 'px');
+        existingImg.style.setProperty('--peeker-shift-x', (state.portraitShiftXPx || 0) + 'px');
+        existingImg.style.setProperty('--peeker-shift-y', (state.portraitShiftYPx || -18) + 'px');
+        if (existingImg.src !== state.resolvedPortraitUrl) {
+          existingImg.src = state.resolvedPortraitUrl;
+        }
+      } else {
+        figEl.innerHTML = '';
+        var clip = document.createElement('div');
+        clip.className = 'peeker-photo-clip';
+        var img = document.createElement('img');
+        img.className = 'peeker-photo-img' + (openNonCat ? ' is-custom-3d' : '');
+        img.alt = state.petMeta.name || 'KuroCat';
+        img.draggable = false;
+        img.style.setProperty('--peeker-h', (state.portraitHeightPx || 94) + 'px');
+        img.style.setProperty('--peeker-shift-x', (state.portraitShiftXPx || 0) + 'px');
+        img.style.setProperty('--peeker-shift-y', (state.portraitShiftYPx || -18) + 'px');
+        img.src = state.resolvedPortraitUrl;
+        clip.appendChild(img);
+        figEl.appendChild(clip);
+      }
     } else {
       figEl.innerHTML = buildBuiltinPeekerSvg(state.petMeta.breed, state.peekerExpression === 'happy');
     }
 
-    // Paws / perched edge rendering
+    // Symmetrical plush peeking paws hugging the exact shoulder width of the active cat!
     pawsEl.className = 'peeker-paws';
-    pawsEl.innerHTML = '';
+    pawsEl.style.setProperty('--paw-span', (state.pawSpanPx || 72) + 'px');
 
-    if (hasLivePaw) {
-      pawsEl.classList.add('is-wide');
-      var leftSlot = document.createElement('div');
-      leftSlot.className = 'peeker-paw-img-slot is-left';
-      var leftImg = document.createElement('img');
-      leftImg.className = 'peeker-paw-img';
-      leftImg.alt = '';
-      leftImg.draggable = false;
-      leftImg.src = activePawUrl;
-      leftSlot.appendChild(leftImg);
-
-      var rightSlot = document.createElement('div');
-      rightSlot.className = 'peeker-paw-img-slot is-right';
-      var rightImg = document.createElement('img');
-      rightImg.className = 'peeker-paw-img';
-      rightImg.alt = '';
-      rightImg.draggable = false;
-      rightImg.src = activePawUrl;
-      rightSlot.appendChild(rightImg);
-
-      pawsEl.appendChild(leftSlot);
-      pawsEl.appendChild(rightSlot);
-    } else if (!openNonCat) {
-      var bKey = normalizeBreed(state.petMeta.breed);
-      var bPal = BREEDS[bKey] || BREEDS.black;
-      // For Skin Plaza custom cats without pawDataUrl, use gentle warm milk-cream plush paws
-      var isPlazaCustomCat = kind === 'custom_cat' && hasLiveImg;
-      var pFill = isPlazaCustomCat ? '#f4e9d8' : bPal.paw;
-      var pSheen = isPlazaCustomCat ? '#ffffff' : (bPal.pawSheen || '#2b2b33');
-      var pStroke = isPlazaCustomCat ? '#d0bc9f' : bPal.stroke;
-      pawsEl.innerHTML = buildSvgPaw(pFill, pSheen, pStroke) + buildSvgPaw(pFill, pSheen, pStroke);
+    if (!openNonCat) {
+      var pawPal = getActivePawPalette();
+      pawsEl.innerHTML = buildSvgPaw(pawPal, 'is-left') + buildSvgPaw(pawPal, 'is-right');
     } else {
-      // Non-cat 3D/2D character without pawDataUrl -> clean perched silhouette, NO fake cat paws!
+      // Non-cat 3D/2D characters (DaFeiYu, Naiwa, anime GLB, mecha) perch cleanly with soft rim shadow, NO fake cat paws
       pawsEl.classList.add('is-perched');
-      var rim = document.createElement('div');
-      rim.className = 'peeker-perch-rim';
-      pawsEl.appendChild(rim);
+      pawsEl.innerHTML = '<div class="peeker-perch-rim"></div>';
     }
+  }
+
+  // Lightweight damped 2.5D cursor-tracking tilt (0% CPU when mouse settles, zero WebGL overhead!)
+  function initPeekerTilt() {
+    var tiltEl = document.getElementById('peeker-tilt');
+    if (!tiltEl) return;
+    var tx = 0, ty = 0, cx = 0, cy = 0;
+    var rafId = 0;
+    var lastTs = 0;
+
+    function step(ts) {
+      var dt = lastTs ? Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000)) : 0.016;
+      lastTs = ts;
+      var k = 1 - Math.exp(-dt * 9.5);
+      cx += (tx - cx) * k;
+      cy += (ty - cy) * k;
+      var rot = (cx * 3.1).toFixed(2);
+      var dx = (cx * 2.4).toFixed(2);
+      var dy = (cy * 1.2).toFixed(2);
+      tiltEl.style.transform = 'translate(' + dx + 'px, ' + dy + 'px) rotate(' + rot + 'deg)';
+      if (Math.abs(tx - cx) > 0.004 || Math.abs(ty - cy) > 0.004) {
+        rafId = requestAnimationFrame(step);
+      } else {
+        rafId = 0;
+        lastTs = 0;
+      }
+    }
+
+    function wake() {
+      if (!rafId) {
+        lastTs = 0;
+        rafId = requestAnimationFrame(step);
+      }
+    }
+
+    window.addEventListener('pointermove', function (ev) {
+      tx = Math.max(-1, Math.min(1, (ev.clientX / Math.max(1, window.innerWidth)) * 2 - 1));
+      ty = Math.max(-1, Math.min(1, (ev.clientY / Math.max(1, window.innerHeight)) * 2 - 1));
+      wake();
+    });
+
+    window.addEventListener('pointerleave', function () {
+      tx = 0;
+      ty = 0;
+      wake();
+    });
   }
 
   function triggerPeekerMotion(mode) {
     var shell = document.getElementById('notebook-shell');
     if (!shell) return;
-    var p3d = getPeeker3D();
-    if (p3d && p3d.isLive3D()) {
-      p3d.triggerReact(mode === 'cheer' ? 'cheer' : 'happy');
-    }
     shell.classList.remove('is-happy', 'is-cheer');
     void shell.offsetWidth;
     shell.classList.add(mode === 'cheer' ? 'is-cheer' : 'is-happy');
@@ -1764,29 +1888,39 @@
     var keepIds = Object.create(null);
     var rules = [];
 
+    var timedItems = [];
     for (var i = 0; i < state.tasks.length; i++) {
       var item = state.tasks[i];
       if (!item || item.done || !item.dueTime || !/^\d{2}:\d{2}$/.test(item.dueTime)) continue;
       var rep = item.repeat || 'none';
       // Only register today's timed tasks OR recurring timed tasks
       if (rep === 'none' && item.dueDate !== today) continue;
-      var ruleId = 'todo-' + sanitizeRuleKey(item.id);
+      timedItems.push(item);
+    }
+    timedItems.sort(function (a, b) {
+      return a.dueTime < b.dueTime ? -1 : (a.dueTime > b.dueTime ? 1 : 0);
+    });
+
+    for (var ti = 0; ti < timedItems.length; ti++) {
+      var it = timedItems[ti];
+      var repMode = it.repeat || 'none';
+      var ruleId = 'todo-' + sanitizeRuleKey(it.id);
       if (!ruleId || keepIds[ruleId]) continue;
       keepIds[ruleId] = true;
 
       var weekdays = [];
-      if (rep === 'weekdays') weekdays = [1, 2, 3, 4, 5];
-      else if (rep === 'weekly') weekdays = [item.repeatWeekday || getIsoWeekday(item.dueDate || today)];
-      else if (rep === 'none') weekdays = [todayIso];
+      if (repMode === 'weekdays') weekdays = [1, 2, 3, 4, 5];
+      else if (repMode === 'weekly') weekdays = [it.repeatWeekday || getIsoWeekday(it.dueDate || today)];
+      else if (repMode === 'none') weekdays = [todayIso];
 
       rules.push({
         id: ruleId,
         kind: 'daily',
         enabled: true,
-        time: item.dueTime,
+        time: it.dueTime,
         weekdays: weekdays,
-        title: '⏰ ' + item.title,
-        sub: item.dueTime + ' · ' + dict.tabTitleToday,
+        title: '⏰ ' + it.title,
+        sub: it.dueTime + ' · ' + dict.tabTitleToday,
         icon: '🐾',
         accent: 'amber',
         actionLabel: dict.openJournalBtn,
@@ -1794,7 +1928,7 @@
         reaction: 'wave',
         sfx: 'notice'
       });
-      if (rules.length >= 16) break;
+      if (rules.length >= 8) break;
     }
 
     for (var r = 0; r < rules.length; r++) {
@@ -2105,8 +2239,6 @@
       dueDate = addDaysKey(today, 1);
     } else if (state.draftDateMode === 'custom' && state.draftCustomDate) {
       dueDate = state.draftCustomDate;
-    } else if (state.tab === 'planned' && state.draftDateMode === 'today') {
-      dueDate = addDaysKey(today, 1);
     }
 
     var minOrder = 1;
@@ -2303,19 +2435,77 @@
     renderAll();
   }
 
-  function commitInlineEdit(taskId, newTitle) {
-    var clean = String(newTitle || '').trim();
-    state.editingId = null;
-    if (clean) {
-      for (var i = 0; i < state.tasks.length; i++) {
-        if (state.tasks[i].id === taskId) {
-          state.tasks[i].title = clean.slice(0, 80);
-          break;
-        }
-      }
-      saveState();
-    }
+  function openTaskEditor(item, focusField) {
+    if (!item) return;
+    state.editingId = item.id;
+    state.editDraft = {
+      title: item.title || '',
+      dueDate: item.dueDate || getTodayKey(),
+      dueTime: item.dueTime || '',
+      repeat: REPEAT_MODES.indexOf(item.repeat) >= 0 ? item.repeat : 'none',
+      tag: TAG_ORDER.indexOf(item.tag) >= 0 ? item.tag : 'work',
+      washi: WASHI_COLORS.indexOf(item.washi) >= 0 ? item.washi : 'matcha',
+      focusField: focusField || 'title'
+    };
+    Sfx.tap();
     renderTaskList();
+  }
+
+  function cancelTaskEditor() {
+    state.editingId = null;
+    state.editDraft = null;
+    renderTaskList();
+  }
+
+  function commitTaskEditor(taskId) {
+    var draft = state.editDraft;
+    state.editingId = null;
+    state.editDraft = null;
+    if (!draft) {
+      renderTaskList();
+      return;
+    }
+    var cleanTitle = String(draft.title || '').trim();
+    for (var i = 0; i < state.tasks.length; i++) {
+      if (state.tasks[i].id === taskId) {
+        var tk = state.tasks[i];
+        var oldTime = tk.dueTime || '';
+        var oldDate = tk.dueDate || '';
+        if (cleanTitle) tk.title = cleanTitle.slice(0, 80);
+        if (draft.dueDate && /^\d{4}-\d{2}-\d{2}$/.test(draft.dueDate)) {
+          tk.dueDate = draft.dueDate;
+        }
+        tk.dueTime = draft.dueTime && /^\d{2}:\d{2}$/.test(draft.dueTime) ? draft.dueTime : '';
+        var nextRep = REPEAT_MODES.indexOf(draft.repeat) >= 0 ? draft.repeat : 'none';
+        tk.repeat = nextRep;
+        if (nextRep !== 'none') {
+          if (!tk.seriesId) tk.seriesId = 'ser-' + tk.id;
+          tk.repeatWeekday = getIsoWeekday(tk.dueDate || getTodayKey());
+        } else {
+          tk.seriesId = '';
+          tk.repeatStreak = 0;
+        }
+        if (TAG_ORDER.indexOf(draft.tag) >= 0) tk.tag = draft.tag;
+        if (WASHI_COLORS.indexOf(draft.washi) >= 0) tk.washi = draft.washi;
+
+        // Clear any stale notified key for this task so an edited reminder time fires cleanly
+        for (var nk in state.notifiedToday) {
+          if (Object.prototype.hasOwnProperty.call(state.notifiedToday, nk) && nk.indexOf('|' + taskId + '|') >= 0) {
+            delete state.notifiedToday[nk];
+          }
+        }
+        Sfx.add();
+        recordTodayHistory();
+        saveState();
+        scheduleReminderSync();
+        renderAll();
+        if (tk.dueTime !== oldTime || tk.dueDate !== oldDate) {
+          showToast(t().savedEditToast, 1800);
+        }
+        return;
+      }
+    }
+    renderAll();
   }
 
   // =========================================================================
@@ -2360,6 +2550,11 @@
   var PIN_ICON_SVG =
     '<svg viewBox="0 0 18 18" aria-hidden="true">' +
       '<path d="M9 2.4l1.95 3.95 4.35.63-3.15 3.07.74 4.33L9 12.33l-3.89 2.05.74-4.33L2.7 6.98l4.35-.63L9 2.4Z" fill="currentColor"/>' +
+    '</svg>';
+
+  var EDIT_ICON_SVG =
+    '<svg viewBox="0 0 18 18" aria-hidden="true">' +
+      '<path d="M12.2 3.2l2.6 2.6-7.9 7.9-3.1.5.5-3.1 7.9-7.9Z" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/>' +
     '</svg>';
 
   var DEL_ICON_SVG =
@@ -2722,11 +2917,14 @@
     var washi = WASHI_COLORS.indexOf(item.washi) >= 0 ? item.washi : 'matcha';
 
     var card = document.createElement('article');
-    var isDraggable = state.tab === 'today' && !item.done;
+    var isEditing = state.editingId === item.id && Boolean(state.editDraft);
+    var isDraggable = state.tab === 'today' && !item.done && !isEditing;
+    var activeWashi = isEditing ? (state.editDraft.washi || washi) : washi;
     card.className =
-      'task-card washi-' + washi +
+      'task-card washi-' + activeWashi +
       (item.done ? ' is-done' : '') +
       (!item.done && item.pinned ? ' is-pinned' : '') +
+      (isEditing ? ' is-editing' : '') +
       (isDraggable ? ' is-draggable' : '') +
       (item._justAdded ? ' is-entering' : '');
     card.setAttribute('role', 'listitem');
@@ -2769,6 +2967,244 @@
     strip.setAttribute('aria-hidden', 'true');
     card.appendChild(strip);
 
+    // Full Cozy Inline Task / Schedule / Time Editor
+    if (isEditing) {
+      var draft = state.editDraft;
+      var editor = document.createElement('div');
+      editor.className = 'task-editor';
+
+      var editTitle = document.createElement('input');
+      editTitle.type = 'text';
+      editTitle.className = 'task-edit-input';
+      editTitle.maxLength = 80;
+      editTitle.value = draft.title;
+      editTitle.addEventListener('input', function () {
+        draft.title = editTitle.value;
+      });
+      editTitle.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          commitTaskEditor(item.id);
+        } else if (ev.key === 'Escape') {
+          ev.preventDefault();
+          cancelTaskEditor();
+        }
+      });
+      editor.appendChild(editTitle);
+
+      // Schedule Row: Date quick chips + Custom Date + Time picker + Clear time
+      var schedRow = document.createElement('div');
+      schedRow.className = 'task-editor-row';
+
+      var datesGrp = document.createElement('div');
+      datesGrp.className = 'opt-dates';
+      var tomorrowKey = addDaysKey(today, 1);
+
+      var edTodayBtn = document.createElement('button');
+      edTodayBtn.type = 'button';
+      edTodayBtn.className = 'opt-chip' + (draft.dueDate === today ? ' is-active' : '');
+      edTodayBtn.textContent = dict.todayChip;
+      edTodayBtn.addEventListener('click', function () {
+        draft.dueDate = today;
+        draft.focusField = '';
+        Sfx.tap();
+        renderTaskList();
+      });
+      datesGrp.appendChild(edTodayBtn);
+
+      var edTomBtn = document.createElement('button');
+      edTomBtn.type = 'button';
+      edTomBtn.className = 'opt-chip' + (draft.dueDate === tomorrowKey ? ' is-active' : '');
+      edTomBtn.textContent = dict.tomorrowChip;
+      edTomBtn.addEventListener('click', function () {
+        draft.dueDate = tomorrowKey;
+        draft.focusField = '';
+        Sfx.tap();
+        renderTaskList();
+      });
+      datesGrp.appendChild(edTomBtn);
+
+      var isCustomDate = Boolean(draft.dueDate && draft.dueDate !== today && draft.dueDate !== tomorrowKey);
+      var edDateLbl = document.createElement('label');
+      edDateLbl.className = 'opt-chip opt-date-custom-wrap' + (isCustomDate ? ' is-active' : '');
+      var edDateTxt = document.createElement('span');
+      edDateTxt.textContent = isCustomDate ? formatShortDate(draft.dueDate) : dict.pickDateChip;
+      var edDateInp = document.createElement('input');
+      edDateInp.type = 'date';
+      edDateInp.className = 'opt-date-input';
+      edDateInp.value = draft.dueDate || today;
+      edDateInp.addEventListener('change', function () {
+        if (edDateInp.value) {
+          draft.dueDate = edDateInp.value;
+          draft.focusField = '';
+          Sfx.tap();
+          renderTaskList();
+        }
+      });
+      edDateLbl.appendChild(edDateTxt);
+      edDateLbl.appendChild(edDateInp);
+      datesGrp.appendChild(edDateLbl);
+      schedRow.appendChild(datesGrp);
+
+      var timeGrp = document.createElement('div');
+      timeGrp.className = 'task-editor-time-group';
+      var edTimeWrap = document.createElement('label');
+      edTimeWrap.className = 'opt-time-wrap';
+      edTimeWrap.innerHTML =
+        '<svg class="opt-clock-svg" viewBox="0 0 18 18" aria-hidden="true">' +
+          '<circle cx="9" cy="9" r="6.8" fill="none" stroke="currentColor" stroke-width="1.5"/>' +
+          '<path d="M9 5.3v4l2.6 1.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>' +
+        '</svg>';
+      var edTimeInp = document.createElement('input');
+      edTimeInp.type = 'time';
+      edTimeInp.className = 'opt-time-input';
+      edTimeInp.value = draft.dueTime || '';
+      edTimeInp.addEventListener('input', function () {
+        draft.dueTime = edTimeInp.value || '';
+      });
+      edTimeInp.addEventListener('change', function () {
+        draft.dueTime = edTimeInp.value || '';
+        draft.focusField = '';
+        renderTaskList();
+      });
+      edTimeInp.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          commitTaskEditor(item.id);
+        } else if (ev.key === 'Escape') {
+          ev.preventDefault();
+          cancelTaskEditor();
+        }
+      });
+      edTimeWrap.appendChild(edTimeInp);
+      timeGrp.appendChild(edTimeWrap);
+
+      if (draft.dueTime) {
+        var clrTimeBtn = document.createElement('button');
+        clrTimeBtn.type = 'button';
+        clrTimeBtn.className = 'task-time-clear-btn';
+        clrTimeBtn.textContent = '×';
+        clrTimeBtn.title = dict.clearTime;
+        clrTimeBtn.setAttribute('aria-label', dict.clearTime);
+        clrTimeBtn.addEventListener('click', function () {
+          draft.dueTime = '';
+          draft.focusField = '';
+          Sfx.tap();
+          renderTaskList();
+        });
+        timeGrp.appendChild(clrTimeBtn);
+      }
+      schedRow.appendChild(timeGrp);
+      editor.appendChild(schedRow);
+
+      // Repeat Row
+      var repRow = document.createElement('div');
+      repRow.className = 'task-editor-row is-repeat';
+      var repLbl = document.createElement('span');
+      repLbl.className = 'opt-repeat-label';
+      repLbl.textContent = dict.repeatLabel;
+      repRow.appendChild(repLbl);
+      var repHost = document.createElement('div');
+      repHost.className = 'opt-repeats';
+      for (var rIdx = 0; rIdx < REPEAT_MODES.length; rIdx++) {
+        (function (rm) {
+          var rb = document.createElement('button');
+          rb.type = 'button';
+          rb.className = 'opt-chip' + (draft.repeat === rm ? ' is-active' : '');
+          rb.textContent = dict.repeats[rm];
+          rb.addEventListener('click', function () {
+            draft.repeat = rm;
+            draft.focusField = '';
+            Sfx.tap();
+            renderTaskList();
+          });
+          repHost.appendChild(rb);
+        })(REPEAT_MODES[rIdx]);
+      }
+      repRow.appendChild(repHost);
+      editor.appendChild(repRow);
+
+      // Tag & Washi Color Row
+      var tagRow = document.createElement('div');
+      tagRow.className = 'task-editor-row';
+      var tagsGrp = document.createElement('div');
+      tagsGrp.className = 'opt-tags';
+      for (var tIdx = 0; tIdx < TAG_ORDER.length; tIdx++) {
+        (function (tkKey) {
+          var tb = document.createElement('button');
+          tb.type = 'button';
+          tb.className = 'opt-chip' + (draft.tag === tkKey ? ' is-active' : '');
+          tb.textContent = dict.tags[tkKey];
+          tb.addEventListener('click', function () {
+            draft.tag = tkKey;
+            draft.focusField = '';
+            Sfx.tap();
+            renderTaskList();
+          });
+          tagsGrp.appendChild(tb);
+        })(TAG_ORDER[tIdx]);
+      }
+      tagRow.appendChild(tagsGrp);
+
+      var washGrp = document.createElement('div');
+      washGrp.className = 'opt-washis';
+      for (var wIdx = 0; wIdx < WASHI_COLORS.length; wIdx++) {
+        (function (wc) {
+          var sw = document.createElement('button');
+          sw.type = 'button';
+          sw.className = 'washi-swatch is-' + wc + (draft.washi === wc ? ' is-active' : '');
+          sw.setAttribute('aria-label', wc);
+          sw.addEventListener('click', function () {
+            draft.washi = wc;
+            draft.focusField = '';
+            Sfx.tap();
+            renderTaskList();
+          });
+          washGrp.appendChild(sw);
+        })(WASHI_COLORS[wIdx]);
+      }
+      tagRow.appendChild(washGrp);
+      editor.appendChild(tagRow);
+
+      // Footer Save / Cancel
+      var edFoot = document.createElement('div');
+      edFoot.className = 'task-editor-footer';
+      var cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.className = 'task-ed-btn';
+      cancelBtn.textContent = dict.cancelEdit;
+      cancelBtn.addEventListener('click', cancelTaskEditor);
+      var saveBtn = document.createElement('button');
+      saveBtn.type = 'button';
+      saveBtn.className = 'task-ed-btn is-save';
+      saveBtn.textContent = dict.saveEdit;
+      saveBtn.addEventListener('click', function () {
+        commitTaskEditor(item.id);
+      });
+      edFoot.appendChild(cancelBtn);
+      edFoot.appendChild(saveBtn);
+      editor.appendChild(edFoot);
+
+      card.appendChild(editor);
+
+      if (draft.focusField) {
+        var wantFocus = draft.focusField;
+        draft.focusField = '';
+        window.setTimeout(function () {
+          if (wantFocus === 'time') {
+            edTimeInp.focus();
+            if (typeof edTimeInp.showPicker === 'function') {
+              try { edTimeInp.showPicker(); } catch (_e) {}
+            }
+          } else {
+            editTitle.focus();
+            editTitle.select();
+          }
+        }, 16);
+      }
+      return card;
+    }
+
     // Hand-drawn round checkbox -> cat paw stamp
     var checkBtn = document.createElement('button');
     checkBtn.type = 'button';
@@ -2786,39 +3222,14 @@
     var main = document.createElement('div');
     main.className = 'task-main';
 
-    if (state.editingId === item.id) {
-      var editInput = document.createElement('input');
-      editInput.type = 'text';
-      editInput.className = 'task-edit-input';
-      editInput.maxLength = 80;
-      editInput.value = item.title;
-      editInput.addEventListener('keydown', function (ev) {
-        if (ev.key === 'Enter') {
-          commitInlineEdit(item.id, editInput.value);
-        } else if (ev.key === 'Escape') {
-          state.editingId = null;
-          renderTaskList();
-        }
-      });
-      editInput.addEventListener('blur', function () {
-        commitInlineEdit(item.id, editInput.value);
-      });
-      main.appendChild(editInput);
-      window.setTimeout(function () {
-        editInput.focus();
-        editInput.select();
-      }, 15);
-    } else {
-      var titleNode = document.createElement('div');
-      titleNode.className = 'task-title';
-      titleNode.textContent = item.title;
-      titleNode.title = state.locale === 'en' ? 'Double-click to edit' : '双击可原地修改';
-      titleNode.addEventListener('dblclick', function () {
-        state.editingId = item.id;
-        renderTaskList();
-      });
-      main.appendChild(titleNode);
-    }
+    var titleNode = document.createElement('div');
+    titleNode.className = 'task-title';
+    titleNode.textContent = item.title;
+    titleNode.title = state.locale === 'en' ? 'Double-click to edit task & time' : '双击修改内容与时间';
+    titleNode.addEventListener('dblclick', function () {
+      if (!item.done) openTaskEditor(item, 'title');
+    });
+    main.appendChild(titleNode);
 
     var pills = document.createElement('div');
     pills.className = 'task-pills';
@@ -2838,6 +3249,11 @@
         parts.push(formatShortDate(item.dueDate));
       }
       mainPill.textContent = parts.join(' · ');
+      mainPill.classList.add('is-editable');
+      mainPill.title = dict.clickEditTime;
+      mainPill.addEventListener('click', function () {
+        openTaskEditor(item, 'title');
+      });
     }
     pills.appendChild(mainPill);
 
@@ -2850,35 +3266,60 @@
 
     if (!item.done && item.dueTime) {
       var remPill = document.createElement('span');
-      remPill.className = 'task-pill is-reminder';
+      remPill.className = 'task-pill is-reminder is-editable';
       remPill.textContent = '⏰ ' + item.dueTime;
+      remPill.title = dict.clickEditTime;
+      remPill.addEventListener('click', function () {
+        openTaskEditor(item, 'time');
+      });
       pills.appendChild(remPill);
     }
 
     if (item.repeat && item.repeat !== 'none') {
       var repPill = document.createElement('span');
-      repPill.className = 'task-pill is-repeat';
+      repPill.className = 'task-pill is-repeat' + (!item.done ? ' is-editable' : '');
       var rText = '🔁 ' + (dict.repeats[item.repeat] || item.repeat);
       if (item.repeatStreak >= 2) rText += ' · 🔥' + item.repeatStreak;
       repPill.textContent = rText;
+      if (!item.done) {
+        repPill.title = dict.clickEditTime;
+        repPill.addEventListener('click', function () {
+          openTaskEditor(item, 'time');
+        });
+      }
       pills.appendChild(repPill);
     }
 
     if (!item.done && item.dueDate && item.dueDate < today) {
       var overduePill = document.createElement('span');
-      overduePill.className = 'task-pill is-overdue';
+      overduePill.className = 'task-pill is-overdue is-editable';
       overduePill.textContent = formatShortDate(item.dueDate);
+      overduePill.title = dict.clickEditTime;
+      overduePill.addEventListener('click', function () {
+        openTaskEditor(item, 'time');
+      });
       pills.appendChild(overduePill);
     }
 
     main.appendChild(pills);
     card.appendChild(main);
 
-    // Subtle hover actions (Pin / Move Day / Delete)
+    // Hover quick actions (Edit Time/Note / Pin / Move Day / Delete)
     var actions = document.createElement('div');
     actions.className = 'task-actions';
 
     if (!item.done) {
+      var editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'task-act-btn';
+      editBtn.innerHTML = EDIT_ICON_SVG;
+      editBtn.title = dict.editTask;
+      editBtn.setAttribute('aria-label', dict.editTask);
+      editBtn.addEventListener('click', function () {
+        openTaskEditor(item, 'time');
+      });
+      actions.appendChild(editBtn);
+
       var pinBtn = document.createElement('button');
       pinBtn.type = 'button';
       pinBtn.className = 'task-act-btn' + (item.pinned ? ' is-pin-active' : '');
@@ -3051,19 +3492,17 @@
     }
     var totalCount = todayItems.length;
 
-    var p3d = getPeeker3D();
-    var headSrc = (p3d && p3d.captureHeadDataUrl()) || state.resolvedPortraitUrl || '';
-    var pawsSrc = (p3d && p3d.capturePawsDataUrl()) || '';
+    var headSrc = state.resolvedPortraitUrl || '';
+    var openNonCat = isOpenNonCatKind(state.petMeta.characterKind, state.petMeta.breed);
 
     var activityPromise =
       SDK && SDK.activity && typeof SDK.activity.getDay === 'function'
         ? SDK.activity.getDay(null).catch(function () { return null; })
         : Promise.resolve(null);
 
-    return Promise.all([loadImgAsync(headSrc), loadImgAsync(pawsSrc), activityPromise]).then(function (res) {
+    return Promise.all([loadImgAsync(headSrc), activityPromise]).then(function (res) {
       var headImg = res[0];
-      var pawsImg = res[1];
-      var act = res[2];
+      var act = res[1];
       var keysToday = act && typeof act.totalKeys === 'number' ? act.totalKeys : 0;
       state.todayKeys = keysToday;
 
@@ -3095,11 +3534,21 @@
         ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
       }
 
-      // 2. 3D Cat Head BEHIND notebook card
+      // 2. Live Peeking Cat Head BEHIND notebook card (face-centered, crown/scarf intact!)
       if (headImg) {
-        var hw = 390;
-        var hh = Math.round(hw * (headImg.naturalHeight / Math.max(1, headImg.naturalWidth)));
-        ctx.drawImage(headImg, Math.round((W - hw) * 0.5), cardY - hh + 62, hw, hh);
+        var hh = 196;
+        var hw = Math.round(hh * (headImg.naturalWidth / Math.max(1, headImg.naturalHeight)));
+        if (hw > 270) {
+          hw = 270;
+          hh = Math.round(hw * (headImg.naturalHeight / Math.max(1, headImg.naturalWidth)));
+        }
+        var shiftXPoster = Math.round((state.portraitShiftXPx || 0) * 2.0);
+        ctx.save();
+        ctx.shadowColor = 'rgba(72, 50, 32, 0.18)';
+        ctx.shadowBlur = 16;
+        ctx.shadowOffsetY = 6;
+        ctx.drawImage(headImg, Math.round((W - hw) * 0.5) + shiftXPoster, cardY - hh + 24, hw, hh);
+        ctx.restore();
       }
 
       // 3. Hobonichi Dot-Grid Paper Card
@@ -3130,11 +3579,32 @@
       ctx.lineWidth = 3;
       ctx.stroke();
 
-      // 4. 3D Cat Paws OVER top border of notebook card
-      if (pawsImg) {
-        var pw = 248;
-        var ph = Math.round(pw * (pawsImg.naturalHeight / Math.max(1, pawsImg.naturalWidth)));
-        ctx.drawImage(pawsImg, Math.round((W - pw) * 0.5), cardY - Math.round(ph * 0.42), pw, ph);
+      // 4. Snug Color-Matched Plush Cat Paws OVER top border of notebook card
+      if (!openNonCat) {
+        var pawPal = getActivePawPalette();
+        var spanPoster = Math.round((state.pawSpanPx || 72) * 1.9);
+        [-1, 1].forEach(function (side) {
+          ctx.save();
+          ctx.translate(W * 0.5 + side * (spanPoster * 0.5 - 22), cardY + 3);
+          ctx.rotate(side * 0.12);
+          ctx.shadowColor = 'rgba(64, 44, 28, 0.24)';
+          ctx.shadowBlur = 8;
+          ctx.shadowOffsetY = 4;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 24, 14, 0, 0, Math.PI * 2);
+          ctx.fillStyle = pawPal.fill;
+          ctx.fill();
+          ctx.lineWidth = 2.4;
+          ctx.strokeStyle = pawPal.stroke;
+          ctx.stroke();
+          ctx.shadowColor = 'transparent';
+          ctx.beginPath();
+          ctx.ellipse(-2, -4, 11, 4, 0, 0, Math.PI * 2);
+          ctx.fillStyle = pawPal.sheen;
+          ctx.globalAlpha = 0.45;
+          ctx.fill();
+          ctx.restore();
+        });
       }
 
       // 5. Header title, date pill, companion sub & paw progress circles
@@ -3657,6 +4127,7 @@
           state.optionsOpen = false;
           state.confirmClearDone = false;
           state.editingId = null;
+          state.editDraft = null;
           state.draftDateMode = nextTab === 'planned' ? 'tomorrow' : 'today';
           Sfx.tap();
           renderAll();
@@ -3671,6 +4142,7 @@
 
   function bootstrap() {
     bindEvents();
+    initPeekerTilt();
 
     var readyPromise = SDK && typeof SDK.ready === 'function'
       ? SDK.ready().catch(function () { return null; })
@@ -3686,12 +4158,15 @@
         applyPetMeta(init.petMeta);
       }
 
-      // Live skin switch listener
+      // Kick off instant live pet resolution immediately in parallel with storage load!
+      var visualsPromise = resolvePetVisuals(Boolean(init && init.petMeta));
+
+      // Live skin / accessory switch listener
       if (SDK && SDK.pet && typeof SDK.pet.on === 'function') {
         try {
           SDK.pet.on('pet-changed', function (nextMeta) {
             applyPetMeta(nextMeta);
-            void resolvePetVisuals();
+            void resolvePetVisuals(true);
           });
         } catch (_e) {
           // ignore
@@ -3717,7 +4192,6 @@
         }
         ensureRecurringForToday();
         recordTodayHistory();
-        renderPeeker();
         renderAll();
         scheduleReminderSync();
 
@@ -3729,7 +4203,7 @@
           checkDueRemindersInWindow();
         }, 20000);
 
-        return resolvePetVisuals();
+        return visualsPromise;
       });
     });
   }

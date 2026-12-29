@@ -9,15 +9,17 @@
 <body>
   <main class="desk-stage" id="desk-stage">
     <section class="notebook-shell" id="notebook-shell" aria-label="喵喵手账待办">
-      <!-- Layer 1 (BEHIND notebook card): Active 3D KuroCat / Skin Plaza Character peeking over the top edge -->
-      <div class="peeker-head-layer" id="peeker-head-layer" aria-hidden="true">
+      <!-- Layer 1 (BEHIND notebook card): Active KuroCat / Skin Plaza Character peeking over the top edge -->
+      <div class="peeker-head-layer is-loading" id="peeker-head-layer" aria-hidden="true">
         <div class="peeker-bob" id="peeker-bob">
-          <div class="peeker-figure" id="peeker-figure"></div>
+          <div class="peeker-tilt" id="peeker-tilt">
+            <div class="peeker-figure" id="peeker-figure"></div>
+          </div>
         </div>
       </div>
 
-      <!-- Layer 3 (OVER top card border): Snug 3D gripping paws & interactive pet hit area -->
-      <div class="peeker-paws-layer" id="peeker-paws-layer" aria-hidden="true">
+      <!-- Layer 3 (OVER top card border): Snug color-matched gripping paws & interactive pet hit area -->
+      <div class="peeker-paws-layer is-loading" id="peeker-paws-layer" aria-hidden="true">
         <div class="peeker-paws" id="peeker-paws"></div>
       </div>
       <div class="peeker-particles" id="peeker-particles" aria-hidden="true"></div>
@@ -236,8 +238,6 @@
     </section>
   </main>
 
-  <script src="./vendor-three.js"></script>
-  <script src="./peeker-3d.js"></script>
   <script src="./skill.js"></script>
 </body>
 </html>

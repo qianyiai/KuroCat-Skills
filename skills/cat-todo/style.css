@@ -114,23 +114,41 @@ body {
   left: 50%;
   transform: translateX(-50%);
   width: 224px;
-  height: 132px;
+  height: 126px;
   z-index: 1;
   pointer-events: none;
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  opacity: 1;
+  transition: opacity 0.16s ease-out;
+}
+
+.peeker-head-layer.is-loading,
+.peeker-paws-layer.is-loading {
+  opacity: 0;
 }
 
 .peeker-bob {
   position: relative;
   width: 224px;
-  height: 132px;
+  height: 126px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  transform-origin: center 75%;
+  transform-origin: center 78%;
   animation: peekerBreathe 3.2s ease-in-out infinite;
+}
+
+.peeker-tilt {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transform-origin: center 80%;
+  will-change: transform;
 }
 
 .notebook-shell.is-happy .peeker-bob {
@@ -156,15 +174,15 @@ body {
   height: 74px;
   display: block;
   overflow: visible;
-  transform: translateY(-28px);
+  transform: translateY(-24px);
   filter: drop-shadow(0 4px 6px rgba(52, 38, 26, 0.16));
 }
 
 /* Live 3D / 2D portrait tucked naturally BEHIND the top edge of .notebook-card! */
 .peeker-photo-clip {
   position: relative;
-  width: 136px;
-  height: 108px;
+  width: 156px;
+  height: 120px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -174,69 +192,85 @@ body {
 .peeker-photo-img {
   display: block;
   width: auto;
-  height: var(--peeker-h, 88px);
-  max-width: 122px;
+  height: var(--peeker-h, 94px);
+  max-width: 132px;
   object-fit: contain;
   object-position: center bottom;
-  /* Positive translateY shifts lower chest/belly cleanly behind .notebook-card (card top is 34px up from bottom of 112px layer) */
-  transform: translateY(var(--peeker-shift-y, -18px));
-  /* Crisp Japanese stationery die-cut white outline + gentle drop shadow */
-  filter:
-    drop-shadow(1.3px 0 0 rgba(255, 253, 248, 0.96))
-    drop-shadow(-1.3px 0 0 rgba(255, 253, 248, 0.96))
-    drop-shadow(0 -1.3px 0 rgba(255, 253, 248, 0.96))
-    drop-shadow(0 1px 0 rgba(255, 253, 248, 0.92))
-    drop-shadow(0 4px 7px rgba(84, 62, 45, 0.16));
+  /* Face-centered X shift & natural rim tuck behind .notebook-card (card top sits 30px up from bottom of 126px layer) */
+  transform: translateX(var(--peeker-shift-x, 0px)) translateY(var(--peeker-shift-y, -18px));
+  filter: drop-shadow(0 4px 8px rgba(72, 50, 32, 0.18));
   pointer-events: none;
 }
 
-/* Over-paper snug paws layer (hooks right across the front top border of .notebook-card!) */
+/* Over-paper snug paws layer (dynamically aligned to the exact shoulder/rim width of the active cat!) */
 .peeker-paws-layer {
   position: absolute;
   top: -7px;
   left: 50%;
   transform: translateX(-50%);
-  width: 104px;
+  width: 132px;
   height: 20px;
   z-index: 12;
   pointer-events: none;
   display: flex;
   align-items: center;
   justify-content: center;
+  opacity: 1;
+  transition: opacity 0.16s ease-out;
 }
 
 .peeker-paws {
-  width: 86px;
+  width: var(--paw-span, 74px);
   height: 18px;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  padding: 0 3px;
-}
-
-.peeker-paws.is-wide {
-  width: 88px;
-  padding: 0 2px;
+  padding: 0;
+  transition: width 0.18s ease;
 }
 
 .peeker-paws.is-perched {
+  width: 68px;
   justify-content: center;
   padding: 0;
 }
 
 .peeker-paw-svg {
-  width: 21px;
-  height: 13px;
+  width: 23px;
+  height: 14px;
   display: block;
-  filter: drop-shadow(0 2px 2.5px rgba(58, 40, 26, 0.24));
-  transition: transform 0.22s ease;
+  filter: drop-shadow(0 2.5px 2.8px rgba(64, 44, 28, 0.24));
+  transition: transform 0.2s cubic-bezier(0.22, 1.35, 0.36, 1);
 }
 
-.notebook-shell.is-happy .peeker-paw-svg,
-.notebook-shell.is-cheer .peeker-paw-svg,
-.notebook-shell.is-happy .peeker-paw-img-slot,
-.notebook-shell.is-cheer .peeker-paw-img-slot {
-  transform: translateY(-1.5px) scale(1.06);
+.peeker-paw-svg.is-left {
+  transform: rotate(-7deg);
+}
+
+.peeker-paw-svg.is-right {
+  transform: rotate(7deg);
+}
+
+.notebook-shell.is-happy .peeker-paw-svg.is-left,
+.notebook-shell.is-cheer .peeker-paw-svg.is-left {
+  animation: pawPatLeft 0.56s ease both;
+}
+
+.notebook-shell.is-happy .peeker-paw-svg.is-right,
+.notebook-shell.is-cheer .peeker-paw-svg.is-right {
+  animation: pawPatRight 0.56s ease both;
+}
+
+@keyframes pawPatLeft {
+  0%, 100% { transform: rotate(-7deg) translateY(0); }
+  30% { transform: rotate(-12deg) translateY(-3.5px) scale(1.06); }
+  65% { transform: rotate(-5deg) translateY(0.5px); }
+}
+
+@keyframes pawPatRight {
+  0%, 100% { transform: rotate(7deg) translateY(0); }
+  45% { transform: rotate(12deg) translateY(-3.5px) scale(1.06); }
+  78% { transform: rotate(5deg) translateY(0.5px); }
 }
 
 /* Snug sleek gripping paw tips from real pawDataUrl (undistorted bottom paw pad/hand) */
@@ -867,7 +901,8 @@ body {
   font-size: 11px;
   font-weight: 600;
   color: var(--ink-body);
-  width: 56px;
+  width: 74px;
+  min-width: 70px;
   padding: 0;
 }
 
@@ -1870,4 +1905,113 @@ body {
 .exp-btn.is-md {
   grid-column: 1 / -1;
   background: #f4ebe0;
+}
+
+/* ==========================================================================
+   v1.1.1 Inline Task Schedule / Time / Tag Editor
+   ========================================================================== */
+
+.task-pill.is-editable {
+  cursor: pointer;
+  transition: filter 0.14s ease, transform 0.12s ease;
+}
+
+.task-pill.is-editable:hover {
+  filter: brightness(0.95);
+  transform: translateY(-0.5px);
+}
+
+.task-card.is-editing {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 10px 12px 10px 16px;
+  cursor: default;
+  box-shadow: 0 6px 16px rgba(96, 70, 44, 0.13), inset 0 0 0 1.4px rgba(200, 150, 93, 0.65);
+}
+
+.task-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: 100%;
+}
+
+.task-editor-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.task-editor-row.is-repeat {
+  justify-content: flex-start;
+  padding-top: 2px;
+  border-top: 1px dashed rgba(178, 154, 126, 0.42);
+}
+
+.task-editor-time-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.task-time-clear-btn {
+  width: 20px;
+  height: 20px;
+  border: 1px solid #dfd0ba;
+  border-radius: 999px;
+  background: #fdf9f1;
+  color: #8f7760;
+  font-size: 13px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.task-time-clear-btn:hover {
+  background: #fde2de;
+  border-color: #d68a7b;
+  color: #b44335;
+}
+
+.task-editor-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+.task-ed-btn {
+  border: 1px solid #d7c3a8;
+  background: rgba(255, 253, 248, 0.92);
+  color: #6f5742;
+  border-radius: 8px;
+  padding: 4px 11px;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.task-ed-btn:hover {
+  border-color: var(--caramel);
+  color: var(--ink-title);
+}
+
+.task-ed-btn.is-save {
+  background: var(--caramel);
+  border-color: var(--caramel);
+  color: #fffdf8;
+}
+
+.task-ed-btn.is-save:hover {
+  background: var(--caramel-hover);
 }
