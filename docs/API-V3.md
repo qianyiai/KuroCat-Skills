@@ -20,7 +20,7 @@
 
 ## 1. 沙箱安全架构与硬性上限
 
-所有 KuroCat 技能均运行在强隔离的 `<iframe sandbox="allow-scripts">`（**无 `allow-same-origin`**）中，宿主强制注入离线安全策略（CSP）与随机 `nonce` 通信桥接：
+所有 KuroCat 技能均运行在强隔离的 `<iframe sandbox="allow-scripts">`（**无 `allow-same-origin`**）中，宿主注入沙箱安全策略（CSP）与随机 `nonce` 通信桥接；需要联网的技能（如全服榜单、串门联机）统一经宿主官方安全桥接（`KuroSkill.leaderboard.*` / `KuroSkill.visit.*`）访问云端：
 
 ```http
 default-src 'none';
@@ -39,7 +39,7 @@ base-uri 'none';
 | **单技能包体上限** | **2 MB**（`2 * 1024 * 1024` B） | 含 `manifest`、`icon.svg` 及内联后的完整 HTML/CSS/JS |
 | **本地隔离存储** | **512 KB**（`storage.local`） | 每个技能独立 JSON 文件，互不可见 |
 | **允许的浏览器能力** | WebAudio、Canvas 2D、WebGL、内联 JS/CSS、`data:` / `blob:` 图片与音频 | 可零依赖合成乐器音效、绘制 60fps 动画或 3D 场景 |
-| **严格禁止的调用** | `fetch`、`XMLHttpRequest`、`WebSocket`、`EventSource`、`sendBeacon`、`eval`、`new Function`、`__TAURI__`、`document.cookie`、`localStorage`、`sessionStorage`、任何 `http(s)` 外链 | CI 构建脚本与客户端加载器双重静态扫描拦截 |
+| **禁止绕过沙箱的调用** | 直接 `fetch`、`XMLHttpRequest`、`WebSocket`、`EventSource`、`sendBeacon`、`eval`、`new Function`、`__TAURI__`、`document.cookie`、`localStorage`、`sessionStorage`、外部 `http(s)` 脚本/样式外链 | 联网需求统一经宿主桥接 API（如 `leaderboard.*`、`visit.*`），CI 与客户端加载器双重静态扫描防绕过 |
 | **隐私铁律** | 零按键内容、零窗口标题、输密码自动静音/强退 | 任何权限均不可读取真实键盘字符或用户磁盘任意路径 |
 
 ---

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KuroCat Daily Typing Report</title>
+  <title>KuroCat Global Daily Report</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body data-theme="lavender">
@@ -15,7 +15,7 @@
 
       <header class="card-topbar">
         <div class="brand-mark">
-          <img class="brand-logo-img" id="brand-logo-img" alt="KuroCat" width="36" height="36" />
+          <img class="brand-logo-img" id="brand-logo-img" alt="KuroCat" width="34" height="34" />
           <span class="brand-name">KuroCat</span>
         </div>
 
@@ -27,39 +27,69 @@
       </header>
 
       <section class="hero-head">
-        <h1 class="hero-title" id="hero-title">今日打字战绩</h1>
+        <h1 class="hero-title" id="hero-title">今日全服战绩</h1>
         <div class="hero-badges">
-          <button type="button" class="rank-pill" id="rank-pill" title="点击查看近期个人榜">
-            <span id="rank-pill-text">第 1 名</span>
+          <button type="button" class="rank-pill" id="rank-pill" title="点击查看全服战绩榜">
+            <span id="rank-pill-text">🏆 全服同步中…</span>
+          </button>
+          <button type="button" class="title-pill" id="title-pill" title="点击查看今日称号说明与全图鉴">
+            <span id="title-pill-text">🐟 优雅摸鱼猫</span>
           </button>
           <span class="clockout-pill hidden" id="clockout-pill">已下班 18:00</span>
           <span class="demo-pill hidden" id="demo-pill">示例预览</span>
         </div>
       </section>
 
-      <!-- Collapsible Mini Personal Leaderboard -->
+      <!-- Collapsible Global + Personal Leaderboard Drawer -->
       <section class="leaderboard-drawer hidden" id="leaderboard-drawer">
         <div class="leaderboard-head">
-          <span id="lb-title">近 30 天个人榜</span>
-          <button type="button" class="lb-close-btn" id="btn-lb-close">×</button>
+          <div class="lb-tabs" role="tablist">
+            <button type="button" class="lb-tab active" data-lb-tab="global_keys" id="tab-lb-keys">🏆 全服按键</button>
+            <button type="button" class="lb-tab" data-lb-tab="global_companion" id="tab-lb-comp">⏱️ 全服陪伴</button>
+            <button type="button" class="lb-tab" data-lb-tab="personal" id="tab-lb-personal">📅 个人历史</button>
+          </div>
+          <div class="lb-head-actions">
+            <button type="button" class="lb-refresh-btn" id="btn-lb-refresh" title="刷新全服榜单">↻</button>
+            <button type="button" class="lb-close-btn" id="btn-lb-close">×</button>
+          </div>
         </div>
+        <div class="lb-summary" id="lb-summary"></div>
         <div class="leaderboard-list" id="leaderboard-list"></div>
+        <div class="lb-me-bar hidden" id="lb-me-bar"></div>
       </section>
 
-      <!-- Key & Click Metric Cards -->
+      <!-- Collapsible Daily Title Gallery Drawer -->
+      <section class="title-drawer hidden" id="title-drawer">
+        <div class="leaderboard-head">
+          <span id="title-drawer-heading">🏅 今日称号与全图鉴</span>
+          <button type="button" class="lb-close-btn" id="btn-title-close">×</button>
+        </div>
+        <div class="title-current-desc" id="title-current-desc"></div>
+        <div class="title-gallery" id="title-gallery"></div>
+      </section>
+
+      <!-- 3-Column Metric Cards: Keys, Clicks & Companion Time -->
       <section class="metrics-grid">
         <div class="metric-card">
           <div class="metric-label" id="label-keys">按键次数</div>
           <div class="metric-value" id="val-keys">0</div>
+          <div class="metric-sub" id="sub-keys">全服均 --</div>
         </div>
         <div class="metric-card">
           <div class="metric-label" id="label-clicks">鼠标点击</div>
           <div class="metric-value" id="val-clicks">0</div>
+          <div class="metric-sub" id="sub-clicks">巅峰 --:--</div>
+        </div>
+        <div class="metric-card metric-card-companion">
+          <div class="metric-label" id="label-companion">陪伴时间</div>
+          <div class="metric-value" id="val-companion">0m</div>
+          <div class="metric-sub" id="sub-companion">活跃 0m</div>
         </div>
       </section>
 
       <!-- Active User's Cat Stage -->
       <section class="cat-stage" id="cat-stage">
+        <div class="live-telemetry-pill hidden" id="live-telemetry-pill"></div>
         <div class="cat-pose-toolbar" id="cat-pose-toolbar">
           <button type="button" class="pose-chip active" data-pose="current" id="pose-current">当前</button>
           <button type="button" class="pose-chip" data-pose="exhausted" id="pose-exhausted">累瘫</button>
@@ -142,6 +172,12 @@
             <input type="checkbox" id="chk-workday-auto-open" />
           </label>
         </div>
+        <div class="schedule-row schedule-row-divider">
+          <label class="switch-row" for="chk-global-enabled">
+            <span id="lbl-global-enable">参与全服战绩排名（关闭仅本地）</span>
+            <input type="checkbox" id="chk-global-enabled" checked />
+          </label>
+        </div>
       </div>
 
       <!-- Export, Theme & Source Row -->
@@ -156,12 +192,14 @@
           <button type="button" class="theme-dot active" data-theme-pick="lavender" title="薰衣草紫"></button>
           <button type="button" class="theme-dot" data-theme-pick="cream" title="奶油暖白"></button>
           <button type="button" class="theme-dot" data-theme-pick="midnight" title="暗夜极客"></button>
+          <button type="button" class="theme-dot" data-theme-pick="obsidian" title="黑猫青柠"></button>
         </div>
       </div>
 
       <div class="footer-meta-row">
+        <button type="button" class="global-toggle-pill is-on" id="btn-global-toggle" title="点击开启或关闭全服排名">🌐 全服榜：开</button>
         <button type="button" class="text-link-btn hidden" id="btn-toggle-demo">预览示例曲线</button>
-        <span class="privacy-pill" id="privacy-pill">🔒 纯本地统计 · 输密码自动暂停</span>
+        <span class="privacy-pill" id="privacy-pill">🔒 仅同步脱敏数字 · 输密码自动暂停</span>
         <button type="button" class="text-link-btn" id="btn-open-source">查看开源代码 ↗</button>
       </div>
 

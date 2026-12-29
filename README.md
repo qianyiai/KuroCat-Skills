@@ -4,13 +4,13 @@
 > **客户端主仓库**：[https://github.com/qianyiai/KuroCat](https://github.com/qianyiai/KuroCat) · 国内镜像 [https://cnb.cool/kurocat/KuroCat](https://cnb.cool/kurocat/KuroCat)
 > **国内独立技能库（腾讯云 CNB）**：[https://cnb.cool/kurocat/KuroCat-Skills](https://cnb.cool/kurocat/KuroCat-Skills)
 
-这里是 **KuroCat 桌面小黑猫** 的官方开放技能仓库。所有上架技能均 **100% 源码公开、可审计、默认纯离线沙箱运行**。
+这里是 **KuroCat 桌面小黑猫** 的官方开放技能仓库。所有上架技能均 **100% 源码公开、可审计、运行在强沙箱隔离中**，同时支持本地离线玩法与经宿主安全桥接的联网功能（如全服榜单与双猫/四猫联机）。
 
 ## 安全与隐私承诺
 
 1. **强沙箱隔离**：技能运行在独立 `<iframe sandbox="allow-scripts">`（无 `allow-same-origin`）中，无法访问主程序上下文、Tauri IPC 或用户磁盘。
-2. **默认零外网**：宿主强制注入 `connect-src 'none'` CSP，且 CI 自动扫描拦截 `fetch`、`XMLHttpRequest`、`WebSocket`、`eval`、`new Function` 等危险调用。
-3. **零按键内容记录**：统计类技能只能读取 Rust 内核脱敏后的每小时数字聚合，**绝不接触任何按键字符、密码框或窗口标题**。
+2. **受控联网与安全审计**：支持通过 KuroCat 宿主安全桥接接入全服战绩榜、双猫/四猫联机等联网能力（不再强制“纯离线零联网”），同时 CI 仍自动扫描拦截绕过宿主私连未知外网以及 `eval`、`new Function` 等危险调用。
+3. **零按键内容记录**：统计类技能只能读取 Rust 内核脱敏后的每小时数字聚合与陪伴时长，**绝不接触任何按键字符、密码框或窗口标题**。
 4. **SHA-256 强校验 + 多源加速**：客户端安装技能码（如 `KCS-DAILY-STATS`）时自动按 `kurocat.org → 腾讯云 CNB 国内镜像 → GitHub Raw` 容灾拉取，并校验 `registry.json` 中的 SHA-256 哈希。
 
 ## 已收录技能（共 71 款）
@@ -33,7 +33,7 @@
 | ♔ 双猫国际象棋 (`dual-chess`) | `KCS-DUAL-CHESS` | v1.0.1 · API v3 | 社区 派小星共创：完整 FIDE 规则国际象棋（王车易位/过路兵/升变）+ 5 选 3 猫咪技能、Elo 五段位计时、真猫爪落子、盲盒直匹与单人 AI | 派小星 | [skills/dual-chess](skills/dual-chess) |
 | 🐱 猫猫 2048 (`cat-2048`) | `KCS-CAT-2048` | v1.0.0 · API v3 | 贴在桌宠旁边的透明 2048：委屈小猫一路合成戴王冠 2048，桌面猫伸爪帮拨、摸猫补撤销、点「先忙」变淡穿透 | 匿名小铲屎官 | [skills/cat-2048](skills/cat-2048) |
 | 🥐 喵语法语 (`meow-french`) | `KCS-MEOW-FRENCH` | v1.0.0 · API v3 | 贴在桌宠旁的法语听音拼写小课堂：内置 A1–B2 480 词、三级渐进提示、13 键法语重音快捷栏、可颂光标挂件、先忙穿透与 30 天打卡 | 电子芝士 (ZekeLin) | [skills/meow-french](skills/meow-french) |
-| 📊 今日打字战绩 (`daily-typing-report`) | `KCS-DAILY-STATS` | v1.0.6 · API v1 | 24 小时效率曲线 + 你的专属猫咪战绩图，支持个人榜与下班打卡 | 谦一 | [skills/daily-typing-report](skills/daily-typing-report) |
+| 📊 今日全服战绩 (`daily-typing-report`) | `KCS-DAILY-STATS` | v1.1.1 · API v1 | 默认全服打字与陪伴时长双榜 + 9 款每日专属称号 + 24 小时平滑曲线与实拍猫咪战绩图，支持下班打卡（断网自动降级本地榜） | 谦一 | [skills/daily-typing-report](skills/daily-typing-report) |
 | ☕ 猫猫咖啡厅 (`cat-cafe`) | `KCS-CAT-CAFE` | v1.0.2 · API v1 | 无缝切入 3D 透明木质吧台全自动手冲，全部 12 款特调皆配专属拉花可放大手绘，做好自动喝完继续冲 | 谦一 | [skills/cat-cafe](skills/cat-cafe) |
 | 🧩 俄罗斯方猫 (`cat-tetris`) | `KCS-CAT-TETRIS` | v1.0.0 · API v2 | 22 只官方与皮肤广场精选猫咪软体方块、活体分身重塑消行、SRS 踢墙旋转、真实 CC0 猫叫与呼噜音效、桌宠联动欢呼 | 谦一 | [skills/cat-tetris](skills/cat-tetris) |
 | 🧶 猫咪叠叠毯 (`cat-loaf-puzzle`) | `KCS-CAT-LOAF` | v1.0.1 · API v2 | 22 只官方与皮肤广场精选猫咪软体多联拼图、4 大主题 24 关异形猫毯、章节独立递进解锁、真实 CC0 猫叫与呼噜合唱、桌宠联动欢呼 | 谦一 | [skills/cat-loaf-puzzle](skills/cat-loaf-puzzle) |
@@ -107,7 +107,7 @@
 
 1. **开源与安全红线（一票否决）**：
    - 采用 MIT 等开源协议，禁止提交混淆、加密或压缩后的不可读代码，须包含清晰的 `README.md` 隐私说明；
-   - 严格纯离线零外网沙箱（`connect-src 'none'`），禁止 `fetch`、`XMLHttpRequest`、`WebSocket`、`EventSource`、`sendBeacon`、外链 `<script|link|iframe>`、`eval`、`new Function`、`__TAURI__`、`document.cookie`、`localStorage` / `sessionStorage`；
+   - 安全沙箱运行：支持经宿主安全桥接（`KuroSkill.leaderboard.*`、`visit.coop` 等）联网实现全服榜与实时联机，禁止绕过宿主直接调用 `fetch`、`XMLHttpRequest`、`WebSocket`、`EventSource`、`sendBeacon`、外链 `<script|link|iframe>`、`eval`、`new Function`、`__TAURI__`、`document.cookie`、`localStorage` / `sessionStorage`；
    - `icon.svg` 禁止包含 `<script>` 或 `on*` 事件属性；严禁记录按键内容、夹带广告或诱导打赏/付费。
 2. **目录结构、命名与体积限制**：
    - 目录 `skills/<skill-id>/` 必须与 `manifest.id` 一致（`^[a-z0-9][a-z0-9-]{2,48}$`），包含 `manifest.json`、`icon.svg`、`index.html`、`style.css`、`skill.js`、`README.md`（并支持在 `index.html` 内联同目录额外 `./*.js` 与 `./*.css` 模块）；

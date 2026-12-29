@@ -8,15 +8,20 @@
       bg1: '#fbf9ff',
       bg2: '#f4eefc',
       bg3: '#e1d3f5',
+      glowTop: 'rgba(180, 146, 245, 0.22)',
+      glowBottom: 'rgba(140, 110, 214, 0.20)',
       textMain: '#2a223a',
       textMuted: '#766c8c',
       accentPrimary: '#4e3b7a',
+      accentComp: '#c26a1b',
       lineKeys: '#5b4398',
-      lineKeysFillTop: 'rgba(91, 67, 152, 0.18)',
+      lineKeysFillTop: 'rgba(91, 67, 152, 0.20)',
       lineKeysFillBottom: 'rgba(91, 67, 152, 0.01)',
       lineClicks: '#2b9a92',
       pillBg: '#dfd3f6',
       pillText: '#563f8b',
+      titlePillBg: 'rgba(245, 158, 11, 0.18)',
+      titlePillText: '#9a5408',
       cardBg: 'rgba(255, 255, 255, 0.90)',
       cardBorder: 'rgba(169, 148, 214, 0.30)',
       chartBg: 'rgba(255, 255, 255, 0.78)',
@@ -29,15 +34,20 @@
       bg1: '#fffdf8',
       bg2: '#fcf5e8',
       bg3: '#f2e2c7',
+      glowTop: 'rgba(230, 180, 110, 0.22)',
+      glowBottom: 'rgba(210, 154, 90, 0.18)',
       textMain: '#35281c',
       textMuted: '#84705d',
       accentPrimary: '#6b4423',
+      accentComp: '#a15219',
       lineKeys: '#b86228',
-      lineKeysFillTop: 'rgba(184, 98, 40, 0.17)',
+      lineKeysFillTop: 'rgba(184, 98, 40, 0.18)',
       lineKeysFillBottom: 'rgba(184, 98, 40, 0.01)',
       lineClicks: '#2e8b82',
       pillBg: '#f2dec2',
       pillText: '#7e4b22',
+      titlePillBg: 'rgba(184, 98, 40, 0.16)',
+      titlePillText: '#8c4514',
       cardBg: 'rgba(255, 255, 255, 0.88)',
       cardBorder: 'rgba(201, 162, 112, 0.30)',
       chartBg: 'rgba(255, 255, 255, 0.78)',
@@ -50,15 +60,20 @@
       bg1: '#201e2f',
       bg2: '#171522',
       bg3: '#100f18',
+      glowTop: 'rgba(167, 139, 250, 0.20)',
+      glowBottom: 'rgba(69, 209, 198, 0.16)',
       textMain: '#f4f1fc',
       textMuted: '#9d94b8',
       accentPrimary: '#e4d8ff',
+      accentComp: '#fbbf24',
       lineKeys: '#a78bfa',
-      lineKeysFillTop: 'rgba(167, 139, 250, 0.24)',
+      lineKeysFillTop: 'rgba(167, 139, 250, 0.25)',
       lineKeysFillBottom: 'rgba(167, 139, 250, 0.01)',
       lineClicks: '#45d1c6',
       pillBg: 'rgba(167, 139, 250, 0.22)',
       pillText: '#dfd2ff',
+      titlePillBg: 'rgba(251, 191, 36, 0.20)',
+      titlePillText: '#fde68a',
       cardBg: 'rgba(255, 255, 255, 0.07)',
       cardBorder: 'rgba(188, 170, 240, 0.20)',
       chartBg: 'rgba(255, 255, 255, 0.06)',
@@ -66,20 +81,185 @@
       clockBg: 'rgba(69, 209, 198, 0.18)',
       clockText: '#6de6dc',
       brandFill: '#f4f1fc'
+    },
+    obsidian: {
+      bg1: '#151914',
+      bg2: '#0f120f',
+      bg3: '#090b09',
+      glowTop: 'rgba(198, 244, 50, 0.18)',
+      glowBottom: 'rgba(56, 189, 248, 0.15)',
+      textMain: '#f5f9f2',
+      textMuted: '#97a695',
+      accentPrimary: '#d8ff5e',
+      accentComp: '#fbbf24',
+      lineKeys: '#c6f432',
+      lineKeysFillTop: 'rgba(198, 244, 50, 0.22)',
+      lineKeysFillBottom: 'rgba(198, 244, 50, 0.01)',
+      lineClicks: '#38bdf8',
+      pillBg: 'rgba(198, 244, 50, 0.18)',
+      pillText: '#d8ff5e',
+      titlePillBg: 'rgba(56, 189, 248, 0.18)',
+      titlePillText: '#7dd3fc',
+      cardBg: 'rgba(255, 255, 255, 0.05)',
+      cardBorder: 'rgba(198, 244, 50, 0.20)',
+      chartBg: 'rgba(255, 255, 255, 0.04)',
+      gridLine: 'rgba(198, 244, 50, 0.13)',
+      clockBg: 'rgba(56, 189, 248, 0.18)',
+      clockText: '#7dd3fc',
+      brandFill: '#f5f9f2'
     }
   };
 
+  var DAILY_TITLES = [
+    {
+      id: 'keyboard_god',
+      emoji: '🔥',
+      zh: '键盘战神',
+      zhTw: '鍵盤戰神',
+      en: 'Keyboard God',
+      ja: 'キーボード戦神',
+      ko: '키보드 전신',
+      zhRule: '单日按键 ≥ 25,000，键盘火星四溅',
+      enRule: '25,000+ keystrokes in a single day'
+    },
+    {
+      id: 'night_owl',
+      emoji: '🌙',
+      zh: '午夜敲键侠',
+      zhTw: '午夜敲鍵俠',
+      en: 'Midnight Coder',
+      ja: '真夜中タイパー',
+      ko: '심야 타이퍼',
+      zhRule: '00:00–04:59 按键 ≥ 400 且占当日 ≥ 20%',
+      enRule: '400+ late-night keys (00:00–04:59, ≥20% of day)'
+    },
+    {
+      id: 'early_bird',
+      emoji: '🌅',
+      zh: '早八先遣猫',
+      zhTw: '早八先遣貓',
+      en: 'Early Bird Cat',
+      ja: '朝活にゃんこ',
+      ko: '얼리버드 냥이',
+      zhRule: '06:00–09:59 达到当日巅峰且按键 ≥ 1,200',
+      enRule: 'Peak hour in 06:00–09:59 with 1,200+ keys'
+    },
+    {
+      id: 'code_bulldozer',
+      emoji: '⚡',
+      zh: '代码推土机',
+      zhTw: '程式碼推土機',
+      en: 'Code Bulldozer',
+      ja: '爆速コーダー',
+      ko: '코드 불도저',
+      zhRule: '单日按键 ≥ 10,000 且按键/点击 ≥ 4',
+      enRule: '10,000+ keys with high keyboard-to-click ratio'
+    },
+    {
+      id: 'mouse_sniper',
+      emoji: '🎯',
+      zh: '精准点点侠',
+      zhTw: '精準點點俠',
+      en: 'Click Sniper',
+      ja: '精密クリッカー',
+      ko: '정밀 클릭 마스터',
+      zhRule: '单日鼠标点击 ≥ 2,000 且点击占比 ≥ 40%',
+      enRule: '2,000+ mouse clicks (≥40% of total actions)'
+    },
+    {
+      id: 'desk_guardian',
+      emoji: '🐾',
+      zh: '桌面铁杆搭子',
+      zhTw: '桌面鐵桿搭子',
+      en: 'Desk Guardian',
+      ja: 'デスク相棒',
+      ko: '데스크 단짝',
+      zhRule: '当日小猫陪伴时长 ≥ 6 小时',
+      enRule: '6+ hours of desktop cat companionship today'
+    },
+    {
+      id: 'steady_paw',
+      emoji: '✨',
+      zh: '稳健输出手',
+      zhTw: '穩健輸出手',
+      en: 'Steady Paws',
+      ja: '安定ワーカー',
+      ko: '꾸준한 워커',
+      zhRule: '单日按键 ≥ 3,000 或陪伴 ≥ 2 小时',
+      enRule: '3,000+ keys or 2+ hours accompanied today'
+    },
+    {
+      id: 'warm_companion',
+      emoji: '☕',
+      zh: '暖心陪护员',
+      zhTw: '暖心陪護員',
+      en: 'Cozy Companion',
+      ja: 'まったり同伴',
+      ko: '포근한 동반자',
+      zhRule: '当日小猫陪伴 ≥ 30 分钟，轻松自在',
+      enRule: '30+ minutes of calm companionship today'
+    },
+    {
+      id: 'zen_napper',
+      emoji: '🐟',
+      zh: '优雅摸鱼猫',
+      zhTw: '優雅摸魚貓',
+      en: 'Zen Napper',
+      ja: '優雅なお昼寝猫',
+      ko: '여유로운 냥이',
+      zhRule: '轻松蓄能中，猫咪陪你随时开机',
+      enRule: 'Warming up & enjoying peaceful desk vibes'
+    }
+  ];
+
   var I18N = {
     zh: {
-      title: '今日打字战绩',
-      titleHistory: '历史打字战绩',
+      title: '今日全服战绩',
+      titleHistory: '历史全服战绩',
+      titleLocal: '今日打字战绩',
+      titleHistoryLocal: '历史打字战绩',
+      titleNamed: '{cat} · 今日全服战绩',
+      titleHistoryNamed: '{cat} · 历史全服战绩',
+      titleLocalNamed: '{cat} · 今日打字战绩',
+      titleHistoryLocalNamed: '{cat} · 历史打字战绩',
       keys: '按键次数',
       clicks: '鼠标点击',
+      companion: '陪伴时间',
       curveTitle: '效率曲线 · 每小时',
-      rankFmt: '第 {n} 名',
-      rankNew: '第 1 名 · 历史新高',
-      rankSolo: '第 1 名',
-      rankTitle: '近 90 天个人榜（本地历史）',
+      globalSyncing: '🏆 全服同步中…',
+      globalRankBeat: '🏆 全服第 {n} 名 · 超越 {p}%',
+      globalRankTop1: '👑 全服第 1 名 · 登顶榜首',
+      globalRankSolo: '🏆 全服第 1 名 · 首发占榜',
+      globalRankOnly: '🏆 全服第 {n} 名',
+      globalUnranked: '🌐 全服 {total} 位猫友在榜',
+      localRankFmt: '个人第 {n} 名（离线）',
+      localRankUpgradeFmt: '个人第 {n} 名 · 升级解锁全服',
+      localRankPureFmt: '个人第 {n} 名',
+      localRankNew: '个人第 1 名 · 历史新高',
+      localRankSolo: '个人第 1 名',
+      tabGlobalKeys: '🏆 全服按键',
+      tabGlobalComp: '⏱️ 全服陪伴',
+      tabPersonal: '📅 个人历史',
+      lbSummaryGlobalKeys: '按今日按键降序 · 全服 {total} 位猫友 · 人均 {avgK} 键',
+      lbSummaryGlobalComp: '按今日陪伴降序 · 全服 {total} 位猫友 · 人均 {avgC}',
+      lbSummaryPersonal: '本地历史（按日按键降序，共 {total} 天，点日期切换）',
+      lbSummaryOffline: '当前离线或网络异常，已自动切换为本地个人榜',
+      lbSummaryUpgrade: '全服战绩榜需更新 KuroCat 客户端至 v5.3.0+，当前已自动显示本地个人榜',
+      lbSummaryDisabled: '全服排名已关闭，仅在本地统计个人历史（可随时在底部重新开启）',
+      lbEmptyGlobal: '今日暂无全服上榜记录，敲几个字成为今日首位榜首吧！',
+      lbEmptyPersonal: '暂无历史统计记录',
+      lbMeFmt: '我的全服排名：第 {n} 名（{extra}）',
+      lbMeBeat: '超越 {p}% 猫友',
+      titleDrawerHeading: '🏅 今日称号与全图鉴',
+      titleCurrentFmt: '当前称号：{emoji} {name} — {rule}',
+      subAvgKeys: '全服均 {v}',
+      subBestKeys: '最高 {v}',
+      subPeakHour: '巅峰 {h}:00',
+      subNoPeak: '等待起飞',
+      subActive: '活跃 {t}',
+      subCompRank: '陪伴第 {n} 名',
+      streakFmt: '🔥 连打 {n} 天',
+      cpmFmt: '⚡ {v} CPM',
       clockedOutFmt: '已下班 {t}',
       btnClockOut: '手动下班打卡',
       btnClockedOut: '已下班 {t} ✓（点此撤销）',
@@ -88,22 +268,33 @@
       lblEnable: '开启每日下班提醒',
       lblTime: '下班时间',
       lblAutoOpen: '到点自动弹出今日战绩',
+      lblGlobalEnable: '参与全服战绩排名（关闭仅本地）',
+      globalToggleOn: '🌐 全服榜：开',
+      globalToggleOff: '🔒 仅本地',
+      globalTurnedOn: '已开启全服战绩排名，正在同步最新名次…',
+      globalTurnedOff: '已关闭全服排名并撤下今日榜上记录，切换为纯本地统计',
       copyImg: '复制战绩图',
       saveImg: '保存高清 PNG',
       openSource: '查看开源代码 ↗',
-      privacy: '🔒 纯本地统计 · 输密码自动暂停',
+      privacy: '🔒 仅同步脱敏数字 · 输密码自动暂停',
+      privacyLocal: '🔒 纯本地统计 · 输密码自动暂停',
       pausedBanner: '统计开关已暂停，请在右键菜单「互动」中重新开启此技能。',
       poseExhausted: '累瘫',
       poseCurrent: '当前',
       poseHappy: '开心',
       demoOn: '示例预览',
-      demoBtnShow: '预览示例曲线',
+      demoBtnShow: '预览示例',
       demoBtnExit: '返回真实数据',
-      copiedOk: '战绩图已复制到剪贴板，可直接粘贴分享！',
+      copiedOk: '全服战绩图已复制到剪贴板，可直接粘贴分享！',
       savedOk: '高清战绩图已保存：{path}',
-      clockOutOk: '已打卡下班（{t}），辛苦啦！',
+      clockOutOk: '已打卡下班（{t}），全服战绩已更新！',
       clockOutUndo: '已撤销今日下班打卡',
+      refreshedOk: '全服战绩榜已刷新！',
+      offlineRefresh: '当前离线，显示本地数据',
       hourReadout: '{h}:00 · 按键 {k} · 点击 {c}',
+      unitKeys: '键',
+      unitMin: '{n} 分钟',
+      unitSec: '{n} 秒',
       quotes: {
         idle: [
           '今天也在认真摸鱼，猫咪先睡一觉。',
@@ -131,16 +322,143 @@
         ]
       }
     },
+    'zh-tw': {
+      title: '今日全服戰績',
+      titleHistory: '歷史全服戰績',
+      titleLocal: '今日打字戰績',
+      titleHistoryLocal: '歷史打字戰績',
+      titleNamed: '{cat} · 今日全服戰績',
+      titleHistoryNamed: '{cat} · 歷史全服戰績',
+      titleLocalNamed: '{cat} · 今日打字戰績',
+      titleHistoryLocalNamed: '{cat} · 歷史打字戰績',
+      keys: '按鍵次數',
+      clicks: '滑鼠點擊',
+      companion: '陪伴時間',
+      curveTitle: '效率曲線 · 每小時',
+      globalSyncing: '🏆 全服同步中…',
+      globalRankBeat: '🏆 全服第 {n} 名 · 超越 {p}%',
+      globalRankTop1: '👑 全服第 1 名 · 登頂榜首',
+      globalRankSolo: '🏆 全服第 1 名 · 首發占榜',
+      globalRankOnly: '🏆 全服第 {n} 名',
+      globalUnranked: '🌐 全服 {total} 位貓友在榜',
+      localRankFmt: '個人第 {n} 名（離線）',
+      localRankUpgradeFmt: '個人第 {n} 名 · 升級解鎖全服',
+      localRankPureFmt: '個人第 {n} 名',
+      localRankNew: '個人第 1 名 · 歷史新高',
+      localRankSolo: '個人第 1 名',
+      tabGlobalKeys: '🏆 全服按鍵',
+      tabGlobalComp: '⏱️ 全服陪伴',
+      tabPersonal: '📅 個人歷史',
+      lbSummaryGlobalKeys: '依今日按鍵降序 · 全服 {total} 位貓友 · 人均 {avgK} 鍵',
+      lbSummaryGlobalComp: '依今日陪伴降序 · 全服 {total} 位貓友 · 人均 {avgC}',
+      lbSummaryPersonal: '本機歷史（依日按鍵降序，共 {total} 天，點擊日期切換）',
+      lbSummaryOffline: '目前離線或網路異常，已自動切換為本機個人榜',
+      lbSummaryUpgrade: '全服戰績榜需更新 KuroCat 用戶端至 v5.3.0+，目前已自動顯示本機個人榜',
+      lbSummaryDisabled: '全服排名已關閉，僅在本機統計個人歷史（可隨時在底部重新開啟）',
+      lbEmptyGlobal: '今日尚無全服上榜紀錄，敲幾個字成為今日榜首吧！',
+      lbEmptyPersonal: '尚無歷史統計紀錄',
+      lbMeFmt: '我的全服排名：第 {n} 名（{extra}）',
+      lbMeBeat: '超越 {p}% 貓友',
+      titleDrawerHeading: '🏅 今日稱號與全圖鑑',
+      titleCurrentFmt: '目前稱號：{emoji} {name} — {rule}',
+      subAvgKeys: '全服均 {v}',
+      subBestKeys: '最高 {v}',
+      subPeakHour: '巔峰 {h}:00',
+      subNoPeak: '等待起飛',
+      subActive: '活躍 {t}',
+      subCompRank: '陪伴第 {n} 名',
+      streakFmt: '🔥 連打 {n} 天',
+      cpmFmt: '⚡ {v} CPM',
+      clockedOutFmt: '已下班 {t}',
+      btnClockOut: '手動下班打卡',
+      btnClockedOut: '已下班 {t} ✓（點此撤銷）',
+      scheduleOff: '下班提醒：關',
+      scheduleOn: '下班時間 {t}',
+      lblEnable: '開啟每日下班提醒',
+      lblTime: '下班時間',
+      lblAutoOpen: '到點自動彈出今日戰績',
+      lblGlobalEnable: '參與全服戰績排名（關閉僅本機）',
+      globalToggleOn: '🌐 全服榜：開',
+      globalToggleOff: '🔒 僅本機',
+      globalTurnedOn: '已開啟全服戰績排名，正在同步最新名次…',
+      globalTurnedOff: '已關閉全服排名並撤下今日榜上紀錄，切換為純本機統計',
+      copyImg: '複製戰績圖',
+      saveImg: '儲存高清 PNG',
+      openSource: '查看開源程式碼 ↗',
+      privacy: '🔒 僅同步去識別化數字 · 輸密碼自動暫停',
+      privacyLocal: '🔒 純本機統計 · 輸密碼自動暫停',
+      pausedBanner: '統計開關已暫停，請在右鍵選單「互動」中重新開啟此技能。',
+      poseExhausted: '累癱',
+      poseCurrent: '目前',
+      poseHappy: '開心',
+      demoOn: '範例預覽',
+      demoBtnShow: '預覽範例',
+      demoBtnExit: '返回真實資料',
+      copiedOk: '全服戰績圖已複製到剪貼簿！',
+      savedOk: '高清戰績圖已儲存：{path}',
+      clockOutOk: '已打卡下班（{t}），全服戰績已更新！',
+      clockOutUndo: '已撤銷今日下班打卡',
+      refreshedOk: '全服戰績榜已更新！',
+      offlineRefresh: '目前離線，顯示本機資料',
+      hourReadout: '{h}:00 · 按鍵 {k} · 點擊 {c}',
+      unitKeys: '鍵',
+      unitMin: '{n} 分鐘',
+      unitSec: '{n} 秒',
+      quotes: {
+        idle: ['今天也在認真摸魚，貓咪先睡一覺。', '鍵盤還涼著呢，貓貓等你開第一行字。'],
+        light: ['手感剛好，不急不躁，貓咪陪你慢慢敲。', '節奏穩穩的，貓貓給你點個讚。'],
+        heavy: ['鍵盤還撐得住，貓咪先累癱了。', '高效輸出的一天，記得犒勞自己！'],
+        extreme: ['鍵盤差點冒火星，貓咪已經徹底累癱了。', '今日手速封神，快給小貓加根貓條！'],
+        night: ['深夜還在敲？貓咪已經替你睏到閉眼了。']
+      }
+    },
     en: {
-      title: 'Daily Typing Report',
-      titleHistory: 'Typing History Report',
+      title: 'Global Daily Report',
+      titleHistory: 'Global History Report',
+      titleLocal: 'Daily Typing Report',
+      titleHistoryLocal: 'Typing History Report',
+      titleNamed: '{cat} · Global Daily Report',
+      titleHistoryNamed: '{cat} · History Report',
+      titleLocalNamed: '{cat} · Daily Typing Report',
+      titleHistoryLocalNamed: '{cat} · Typing History',
       keys: 'Keystrokes',
       clicks: 'Mouse Clicks',
+      companion: 'Companion',
       curveTitle: 'Efficiency Curve · Hourly',
-      rankFmt: 'Rank #{n}',
-      rankNew: 'Rank #1 · Personal Best',
-      rankSolo: 'Rank #1',
-      rankTitle: '90-Day Personal Leaderboard (Local)',
+      globalSyncing: '🏆 Syncing Global…',
+      globalRankBeat: '🏆 Global #{n} · Top {top}%',
+      globalRankTop1: '👑 Global #1 · Leading All',
+      globalRankSolo: '🏆 Global #1 · First Today',
+      globalRankOnly: '🏆 Global #{n}',
+      globalUnranked: '🌐 {total} Cats Online Today',
+      localRankFmt: 'Local #{n} (Offline)',
+      localRankUpgradeFmt: 'Local #{n} · Update for Global',
+      localRankPureFmt: 'Local #{n}',
+      localRankNew: 'Local #1 · Personal Best',
+      localRankSolo: 'Local #1',
+      tabGlobalKeys: '🏆 Global Keys',
+      tabGlobalComp: '⏱️ Companion',
+      tabPersonal: '📅 My History',
+      lbSummaryGlobalKeys: 'Ranked by daily keystrokes · {total} cats · Avg {avgK}',
+      lbSummaryGlobalComp: 'Ranked by companion time · {total} cats · Avg {avgC}',
+      lbSummaryPersonal: 'Local history by daily keys ({total} days, click a day)',
+      lbSummaryOffline: 'Offline — showing local personal rank',
+      lbSummaryUpgrade: 'Global leaderboard requires KuroCat v5.3.0+ — showing local personal rank',
+      lbSummaryDisabled: 'Global ranking is OFF — local-only stats (re-enable anytime below)',
+      lbEmptyGlobal: 'No global entries yet today. Type a few keys to claim #1!',
+      lbEmptyPersonal: 'No local history yet',
+      lbMeFmt: 'My Global Rank: #{n} ({extra})',
+      lbMeBeat: 'Beat {p}%',
+      titleDrawerHeading: '🏅 Daily Title & Gallery',
+      titleCurrentFmt: 'Earned: {emoji} {name} — {rule}',
+      subAvgKeys: 'Avg {v}',
+      subBestKeys: 'Best {v}',
+      subPeakHour: 'Peak {h}:00',
+      subNoPeak: 'Warming up',
+      subActive: 'Active {t}',
+      subCompRank: 'Comp #{n}',
+      streakFmt: '🔥 {n}d streak',
+      cpmFmt: '⚡ {v} CPM',
       clockedOutFmt: 'Off work {t}',
       btnClockOut: 'Clock Out Now',
       btnClockedOut: 'Clocked out {t} ✓ (Undo)',
@@ -149,10 +467,16 @@
       lblEnable: 'Daily clock-out reminder',
       lblTime: 'Clock-out time',
       lblAutoOpen: 'Auto-open report at clock-out',
+      lblGlobalEnable: 'Join global daily ranking (off = local only)',
+      globalToggleOn: '🌐 Global: ON',
+      globalToggleOff: '🔒 Local Only',
+      globalTurnedOn: 'Global ranking enabled — syncing rank…',
+      globalTurnedOff: 'Global ranking turned off & removed today’s entry (local-only mode)',
       copyImg: 'Copy Poster',
       saveImg: 'Save HD PNG',
       openSource: 'Source Code ↗',
-      privacy: '🔒 100% Local · Pauses on passwords',
+      privacy: '🔒 Syncs counts only · Pauses on passwords',
+      privacyLocal: '🔒 100% Local · Pauses on passwords',
       pausedBanner: 'Tracking is paused. Re-enable this skill under Interact menu.',
       poseExhausted: 'Tired',
       poseCurrent: 'Live',
@@ -160,32 +484,22 @@
       demoOn: 'Demo Preview',
       demoBtnShow: 'Preview Demo',
       demoBtnExit: 'Back to Real Data',
-      copiedOk: 'Report card copied to clipboard!',
+      copiedOk: 'Global report poster copied to clipboard!',
       savedOk: 'Saved HD poster: {path}',
-      clockOutOk: 'Clocked out at {t}. Great work today!',
+      clockOutOk: 'Clocked out at {t}. Global stats updated!',
       clockOutUndo: 'Clock-out mark cleared',
+      refreshedOk: 'Global leaderboard refreshed!',
+      offlineRefresh: 'Offline — showing local data',
       hourReadout: '{h}:00 · {k} keys · {c} clicks',
+      unitKeys: 'keys',
+      unitMin: '{n}m',
+      unitSec: '{n}s',
       quotes: {
-        idle: [
-          'Quiet keyboard today. The cat is enjoying a peaceful nap.',
-          'Waiting for your first burst of inspiration.'
-        ],
-        light: [
-          'Smooth and steady rhythm—your cat approves.',
-          'Calm focus, clean output, happy paws.'
-        ],
-        heavy: [
-          'The keyboard survived, but your cat is completely wiped out.',
-          'Solid hustle today. Time to stretch those paws!'
-        ],
-        extreme: [
-          'Sparks flew off the keyboard—your cat earned extra treats!',
-          'Peak keyboard warrior mode unlocked today.'
-        ],
-        night: [
-          'Late-night typing shift? Your cat is already half asleep.',
-          'Midnight grind detected—don’t forget to rest!'
-        ]
+        idle: ['Quiet keyboard today. The cat is enjoying a peaceful nap.', 'Waiting for your first burst of inspiration.'],
+        light: ['Smooth and steady rhythm—your cat approves.', 'Calm focus, clean output, happy paws.'],
+        heavy: ['The keyboard survived, but your cat is completely wiped out.', 'Solid hustle today. Time to stretch those paws!'],
+        extreme: ['Sparks flew off the keyboard—your cat earned extra treats!', 'Peak keyboard warrior mode unlocked today.'],
+        night: ['Late-night typing shift? Your cat is already half asleep.', 'Midnight grind detected—don’t forget to rest!']
       }
     }
   };
@@ -203,8 +517,99 @@
     bestKeys: 18091,
     isNewRecord: true,
     streakDays: 5,
-    trackingEnabled: true
+    trackingEnabled: true,
+    companionMins: 402,
+    activeMins: 255,
+    companionSecsToday: 24120,
+    totalCompanionMins: 4820
   };
+
+  var DEMO_GLOBAL_KEYS = {
+    ok: true,
+    metric: 'keys',
+    totalPlayers: 1428,
+    avgKeys: 8420,
+    avgClicks: 1840,
+    avgCompanionMins: 312,
+    entries: [
+      { rank: 1, playerId: 'demo_1', playerName: '深夜键盘猫', breed: 'black', totalKeys: 39420, totalClicks: 4210, companionMins: 585, titleId: 'keyboard_god', isMe: false },
+      { rank: 2, playerId: 'demo_2', playerName: '橘座大人', breed: 'orange', totalKeys: 31280, totalClicks: 3120, companionMins: 510, titleId: 'keyboard_god', isMe: false },
+      { rank: 3, playerId: 'demo_3', playerName: '奶牛咖啡师', breed: 'cow', totalKeys: 26540, totalClicks: 2890, companionMins: 472, titleId: 'keyboard_god', isMe: false },
+      { rank: 4, playerId: 'demo_me', playerName: '煤球（我）', breed: 'black', totalKeys: 18091, totalClicks: 2030, companionMins: 402, titleId: 'code_bulldozer', isMe: true },
+      { rank: 5, playerId: 'demo_5', playerName: '三花摸鱼中', breed: 'calico', totalKeys: 14220, totalClicks: 3650, companionMins: 368, titleId: 'desk_guardian', isMe: false }
+    ],
+    me: {
+      rank: 4,
+      totalPlayers: 1428,
+      beatPercent: 99.7,
+      keysRank: 4,
+      companionRank: 5,
+      playerName: '煤球（我）',
+      totalKeys: 18091,
+      totalClicks: 2030,
+      companionMins: 402,
+      titleId: 'code_bulldozer'
+    }
+  };
+
+  var DEMO_GLOBAL_COMP = {
+    ok: true,
+    metric: 'companion',
+    totalPlayers: 1428,
+    avgKeys: 8420,
+    avgClicks: 1840,
+    avgCompanionMins: 312,
+    entries: [
+      { rank: 1, playerId: 'demo_c1', playerName: '桌面守望橘', breed: 'orange', totalKeys: 12460, totalClicks: 2180, companionMins: 645, titleId: 'desk_guardian', isMe: false },
+      { rank: 2, playerId: 'demo_c2', playerName: '暖心布偶猫', breed: 'ragdoll', totalKeys: 9680, totalClicks: 1640, companionMins: 598, titleId: 'desk_guardian', isMe: false },
+      { rank: 3, playerId: 'demo_1', playerName: '深夜键盘猫', breed: 'black', totalKeys: 39420, totalClicks: 4210, companionMins: 585, titleId: 'keyboard_god', isMe: false },
+      { rank: 4, playerId: 'demo_2', playerName: '橘座大人', breed: 'orange', totalKeys: 31280, totalClicks: 3120, companionMins: 510, titleId: 'keyboard_god', isMe: false },
+      { rank: 5, playerId: 'demo_me', playerName: '煤球（我）', breed: 'black', totalKeys: 18091, totalClicks: 2030, companionMins: 402, titleId: 'code_bulldozer', isMe: true }
+    ],
+    me: {
+      rank: 5,
+      totalPlayers: 1428,
+      beatPercent: 99.6,
+      keysRank: 4,
+      companionRank: 5,
+      playerName: '煤球（我）',
+      totalKeys: 18091,
+      totalClicks: 2030,
+      companionMins: 402,
+      titleId: 'code_bulldozer'
+    }
+  };
+
+  var FALLBACK_CAT_SVG =
+    '<svg viewBox="0 0 280 210" width="236" height="176" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+    '<ellipse cx="42" cy="176" rx="18" ry="12" fill="#f3f2ee" stroke="#d5d3cc" stroke-width="2"/>' +
+    '<line x1="42" y1="164" x2="42" y2="175" stroke="#bcb9b0" stroke-width="1.6"/>' +
+    '<rect x="66" y="156" width="194" height="40" rx="10" fill="#23252c" stroke="#363945" stroke-width="2"/>' +
+    '<rect x="75" y="163" width="24" height="11" rx="3" fill="#e88a2a"/>' +
+    '<rect x="103" y="163" width="18" height="11" rx="3" fill="#f5f3ec"/>' +
+    '<rect x="125" y="163" width="18" height="11" rx="3" fill="#f5f3ec"/>' +
+    '<rect x="147" y="163" width="18" height="11" rx="3" fill="#f5f3ec"/>' +
+    '<rect x="169" y="163" width="18" height="11" rx="3" fill="#f5f3ec"/>' +
+    '<rect x="191" y="163" width="18" height="11" rx="3" fill="#f5f3ec"/>' +
+    '<rect x="213" y="163" width="18" height="11" rx="3" fill="#f5f3ec"/>' +
+    '<rect x="235" y="163" width="17" height="11" rx="3" fill="#e88a2a"/>' +
+    '<rect x="106" y="178" width="96" height="10" rx="3.5" fill="#f5f3ec"/>' +
+    '<path d="M196 132C225 129 246 116 257 98" stroke="#1b1c20" stroke-width="13" stroke-linecap="round"/>' +
+    '<path d="M98 62C98 34 114 26 146 26C178 26 194 34 194 62C202 88 206 112 200 138C194 156 176 162 146 162C116 162 98 156 92 138C86 112 90 88 98 62Z" fill="#1b1c20"/>' +
+    '<path d="M104 42L112 12C114 7 121 7 124 12L134 32Z" fill="#1b1c20"/>' +
+    '<path d="M188 42L180 12C178 7 171 7 168 12L158 32Z" fill="#1b1c20"/>' +
+    '<ellipse cx="129" cy="60" rx="13.5" ry="15" fill="#c8f538"/>' +
+    '<ellipse cx="163" cy="60" rx="13.5" ry="15" fill="#c8f538"/>' +
+    '<ellipse cx="129" cy="60" rx="6.5" ry="9.5" fill="#121316"/>' +
+    '<ellipse cx="163" cy="60" rx="6.5" ry="9.5" fill="#121316"/>' +
+    '<circle cx="132" cy="55" r="2.6" fill="#ffffff" opacity="0.9"/>' +
+    '<circle cx="166" cy="55" r="2.6" fill="#ffffff" opacity="0.9"/>' +
+    '<path d="M88 73H104M88 79H103M188 73H204M189 79H204" stroke="#858894" stroke-width="2" stroke-linecap="round"/>' +
+    '<path d="M100 84Q146 102 192 84" stroke="#d9382e" stroke-width="6" stroke-linecap="round"/>' +
+    '<circle cx="146" cy="98" r="6" fill="#f5c842" stroke="#d19a1c" stroke-width="1.5"/>' +
+    '<ellipse cx="116" cy="156" rx="14" ry="9" fill="#1b1c20"/>' +
+    '<ellipse cx="176" cy="156" rx="14" ry="9" fill="#1b1c20"/>' +
+    '</svg>';
 
   var state = {
     lang: 'zh',
@@ -213,6 +618,7 @@
     todayDate: '',
     selectedDate: '',
     day: null,
+    live: null,
     history: [],
     workday: { enabled: false, clockOutTime: '18:00', autoOpen: false },
     catSnapshotUrl: '',
@@ -221,7 +627,15 @@
     quoteIndex: 0,
     hoverHour: -1,
     toastTimer: null,
-    isLiveHost: false
+    isLiveHost: false,
+    globalEnabled: true,
+    lbTab: 'global_keys',
+    globalStatus: 'loading',
+    globalKeys: null,
+    globalComp: null,
+    globalDate: '',
+    lastGlobalSyncMs: 0,
+    bootMs: Date.now()
   };
 
   function $(id) {
@@ -229,7 +643,13 @@
   }
 
   function dict() {
-    return state.lang === 'zh' ? I18N.zh : I18N.en;
+    if (state.lang === 'zh-tw') return I18N['zh-tw'];
+    if (state.lang === 'zh') return I18N.zh;
+    return I18N.en;
+  }
+
+  function isZhLike() {
+    return state.lang === 'zh' || state.lang === 'zh-tw';
   }
 
   function fmt(tpl, map) {
@@ -245,6 +665,40 @@
   function formatNumber(n) {
     var num = Math.max(0, Math.round(Number(n) || 0));
     return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  function formatCompanion(mins, secs) {
+    var m = Math.max(0, Math.floor(Number(mins) || 0));
+    var s = Math.max(0, Math.floor(Number(secs) || 0));
+    if (m === 0 && s >= 60) {
+      m = Math.floor(s / 60);
+    }
+    if (m >= 60) {
+      var h = Math.floor(m / 60);
+      var rm = m % 60;
+      return rm > 0 ? (h + 'h ' + rm + 'm') : (h + 'h');
+    }
+    if (m >= 1) {
+      return fmt(dict().unitMin, { n: m });
+    }
+    if (s > 0) {
+      return fmt(dict().unitSec, { n: s });
+    }
+    return fmt(dict().unitMin, { n: 0 });
+  }
+
+  function formatCompanionShort(mins, secs) {
+    var m = Math.max(0, Math.floor(Number(mins) || 0));
+    var s = Math.max(0, Math.floor(Number(secs) || 0));
+    if (m === 0 && s >= 60) m = Math.floor(s / 60);
+    if (m >= 60) {
+      var h = Math.floor(m / 60);
+      var rm = m % 60;
+      return rm > 0 ? (h + 'h' + rm + 'm') : (h + 'h');
+    }
+    if (m >= 1) return m + 'm';
+    if (s > 0) return s + 's';
+    return '0m';
   }
 
   function todayIsoLocal() {
@@ -265,6 +719,46 @@
     return y + '-' + m + '-' + day;
   }
 
+  function titleName(t) {
+    if (!t) return '';
+    if (state.lang === 'zh-tw') return t.zhTw || t.zh;
+    if (state.lang === 'zh') return t.zh;
+    return t.en;
+  }
+
+  function titleRule(t) {
+    if (!t) return '';
+    return isZhLike() ? t.zhRule : t.enRule;
+  }
+
+  function findTitleById(id) {
+    if (!id) return null;
+    for (var i = 0; i < DAILY_TITLES.length; i++) {
+      if (DAILY_TITLES[i].id === id) return DAILY_TITLES[i];
+    }
+    return null;
+  }
+
+  function evaluateDailyTitle(day) {
+    var keys = Number(day.totalKeys || 0);
+    var clicks = Number(day.totalClicks || 0);
+    var comp = Number(day.companionMins || 0);
+    var hours = day.hourlyKeys || [];
+    var lateKeys = 0;
+    for (var h = 0; h <= 4; h++) lateKeys += Number(hours[h] || 0);
+    var peakH = Number(day.peakHour || 0);
+
+    if (keys >= 25000) return findTitleById('keyboard_god');
+    if (lateKeys >= 400 && keys > 0 && lateKeys >= keys * 0.2) return findTitleById('night_owl');
+    if (peakH >= 6 && peakH <= 9 && keys >= 1200) return findTitleById('early_bird');
+    if (keys >= 10000 && (clicks === 0 || keys / Math.max(1, clicks) >= 4)) return findTitleById('code_bulldozer');
+    if (clicks >= 2000 && clicks >= (keys + clicks) * 0.4) return findTitleById('mouse_sniper');
+    if (comp >= 360) return findTitleById('desk_guardian');
+    if (keys >= 3000 || comp >= 120) return findTitleById('steady_paw');
+    if (comp >= 30 || keys >= 300) return findTitleById('warm_companion');
+    return findTitleById('zen_napper');
+  }
+
   function activeDayData() {
     if (state.demoMode) {
       return {
@@ -280,10 +774,48 @@
         bestKeys: DEMO_DAY.bestKeys,
         isNewRecord: DEMO_DAY.isNewRecord,
         streakDays: DEMO_DAY.streakDays,
-        trackingEnabled: true
+        trackingEnabled: true,
+        companionMins: DEMO_DAY.companionMins,
+        activeMins: DEMO_DAY.activeMins,
+        companionSecsToday: DEMO_DAY.companionSecsToday,
+        totalCompanionMins: DEMO_DAY.totalCompanionMins
       };
     }
-    if (state.day) return state.day;
+    if (state.day) {
+      var d = state.day;
+      var compMins = Number(d.companionMins || 0);
+      var compSecs = Number(d.companionSecsToday || 0);
+      if (d.date === state.todayDate) {
+        if (state.live && typeof state.live.todayCompanionSecs === 'number') {
+          compSecs = Math.max(compSecs, state.live.todayCompanionSecs);
+        }
+        if (state.live && typeof state.live.todayCompanionMins === 'number') {
+          compMins = Math.max(compMins, state.live.todayCompanionMins);
+        }
+        if (compMins === 0 && compSecs === 0) {
+          compSecs = Math.max(1, Math.floor((Date.now() - state.bootMs) / 1000));
+        }
+      }
+      return {
+        date: d.date || state.selectedDate || todayIsoLocal(),
+        totalKeys: Number(d.totalKeys || 0),
+        totalClicks: Number(d.totalClicks || 0),
+        hourlyKeys: Array.isArray(d.hourlyKeys) ? d.hourlyKeys : new Array(24).fill(0),
+        hourlyClicks: Array.isArray(d.hourlyClicks) ? d.hourlyClicks : new Array(24).fill(0),
+        peakHour: Number(d.peakHour || 0),
+        clockOutAt: d.clockOutAt || null,
+        personalRank: Number(d.personalRank || 1),
+        personalRankTotalDays: Number(d.personalRankTotalDays || 1),
+        bestKeys: Number(d.bestKeys || 0),
+        isNewRecord: !!d.isNewRecord,
+        streakDays: Number(d.streakDays || 0),
+        trackingEnabled: d.trackingEnabled !== false,
+        companionMins: compMins,
+        activeMins: Number(d.activeMins || (state.live && d.date === state.todayDate ? state.live.todayActiveMins : 0) || 0),
+        companionSecsToday: compSecs || compMins * 60,
+        totalCompanionMins: Number(d.totalCompanionMins || compMins)
+      };
+    }
     return {
       date: state.selectedDate || todayIsoLocal(),
       totalKeys: 0,
@@ -297,8 +829,91 @@
       bestKeys: 0,
       isNewRecord: false,
       streakDays: 0,
-      trackingEnabled: true
+      trackingEnabled: true,
+      companionMins: 0,
+      activeMins: 0,
+      companionSecsToday: 0,
+      totalCompanionMins: 0
     };
+  }
+
+  function activeGlobalPayload(metric) {
+    if (!state.globalEnabled) return null;
+    if (state.demoMode) {
+      return metric === 'companion' ? DEMO_GLOBAL_COMP : DEMO_GLOBAL_KEYS;
+    }
+    if (state.globalDate !== (state.selectedDate || state.todayDate)) {
+      return null;
+    }
+    return metric === 'companion' ? state.globalComp : state.globalKeys;
+  }
+
+  function buildRankPillText(day) {
+    var d = dict();
+    if (!state.globalEnabled) {
+      if (day.personalRank === 1 && day.isNewRecord && day.personalRankTotalDays > 1) {
+        return d.localRankNew;
+      }
+      if (day.personalRankTotalDays <= 1) {
+        return d.localRankSolo;
+      }
+      return fmt(d.localRankPureFmt, { n: day.personalRank || 1 });
+    }
+    var g = activeGlobalPayload('keys');
+    if (g && g.ok) {
+      var me = g.me;
+      var total = Number(g.totalPlayers || 0);
+      if (me && typeof me.rank === 'number' && me.rank > 0) {
+        if (me.rank === 1 && total > 1) return d.globalRankTop1;
+        if (me.rank === 1 && total <= 1) return d.globalRankSolo;
+        if (typeof me.beatPercent === 'number' && total > 1) {
+          if (isZhLike()) {
+            return fmt(d.globalRankBeat, { n: me.rank, p: me.beatPercent.toFixed(1) });
+          }
+          var topPct = Math.max(0.1, 100 - me.beatPercent).toFixed(1);
+          return fmt(d.globalRankBeat, { n: me.rank, top: topPct });
+        }
+        return fmt(d.globalRankOnly, { n: me.rank });
+      }
+      if (total > 0) {
+        return fmt(d.globalUnranked, { total: formatNumber(total) });
+      }
+      return d.globalRankSolo;
+    }
+    if (state.globalStatus === 'loading' && !state.demoMode) {
+      return d.globalSyncing;
+    }
+    if (state.globalStatus === 'upgrade_required' && !state.demoMode) {
+      return fmt(d.localRankUpgradeFmt, { n: day.personalRank || 1 });
+    }
+    if (day.personalRank === 1 && day.isNewRecord && day.personalRankTotalDays > 1) {
+      return d.localRankNew;
+    }
+    if (day.personalRankTotalDays <= 1) {
+      return d.localRankSolo;
+    }
+    return fmt(d.localRankFmt, { n: day.personalRank || 1 });
+  }
+
+  function heroTitleText(day, includeCatName) {
+    var d = dict();
+    var isToday = day.date === state.todayDate;
+    var catName = state.catMeta && state.catMeta.name ? String(state.catMeta.name).trim() : '';
+    var isCustomName =
+      includeCatName &&
+      catName.length > 0 &&
+      catName.toLowerCase() !== 'kurocat' &&
+      catName !== '小黑猫';
+    if (!state.globalEnabled) {
+      if (isCustomName) {
+        return fmt(isToday ? d.titleLocalNamed : d.titleHistoryLocalNamed, { cat: catName });
+      }
+      return isToday ? d.titleLocal : d.titleHistoryLocal;
+    }
+    if (isCustomName) {
+      return fmt(isToday ? d.titleNamed : d.titleHistoryNamed, { cat: catName });
+    }
+    return isToday ? d.title : d.titleHistory;
   }
 
   function pickQuotePool(day) {
@@ -312,7 +927,7 @@
     }
     if (day.totalKeys >= 22000) return q.extreme;
     if (day.totalKeys >= 5000) return q.heavy;
-    if (day.totalKeys >= 300) return q.light;
+    if (day.totalKeys >= 300 || day.companionMins >= 30) return q.light;
     return q.idle;
   }
 
@@ -335,56 +950,38 @@
   function renderFallbackCatSvg() {
     var wrap = $('cat-fallback-art');
     if (!wrap) return;
-    wrap.innerHTML =
-      '<svg viewBox="0 0 280 210" width="236" height="176" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-      '<ellipse cx="42" cy="176" rx="18" ry="12" fill="#f3f2ee" stroke="#d5d3cc" stroke-width="2"/>' +
-      '<line x1="42" y1="164" x2="42" y2="175" stroke="#bcb9b0" stroke-width="1.6"/>' +
-      '<rect x="66" y="156" width="194" height="40" rx="10" fill="#23252c" stroke="#363945" stroke-width="2"/>' +
-      '<rect x="75" y="163" width="24" height="11" rx="3" fill="#e88a2a"/>' +
-      '<rect x="103" y="163" width="18" height="11" rx="3" fill="#f5f3ec"/>' +
-      '<rect x="125" y="163" width="18" height="11" rx="3" fill="#f5f3ec"/>' +
-      '<rect x="147" y="163" width="18" height="11" rx="3" fill="#f5f3ec"/>' +
-      '<rect x="169" y="163" width="18" height="11" rx="3" fill="#f5f3ec"/>' +
-      '<rect x="191" y="163" width="18" height="11" rx="3" fill="#f5f3ec"/>' +
-      '<rect x="213" y="163" width="18" height="11" rx="3" fill="#f5f3ec"/>' +
-      '<rect x="235" y="163" width="17" height="11" rx="3" fill="#e88a2a"/>' +
-      '<rect x="106" y="178" width="96" height="10" rx="3.5" fill="#f5f3ec"/>' +
-      '<path d="M196 132C225 129 246 116 257 98" stroke="#1b1c20" stroke-width="13" stroke-linecap="round"/>' +
-      '<path d="M98 62C98 34 114 26 146 26C178 26 194 34 194 62C202 88 206 112 200 138C194 156 176 162 146 162C116 162 98 156 92 138C86 112 90 88 98 62Z" fill="#1b1c20"/>' +
-      '<path d="M104 42L112 12C114 7 121 7 124 12L134 32Z" fill="#1b1c20"/>' +
-      '<path d="M188 42L180 12C178 7 171 7 168 12L158 32Z" fill="#1b1c20"/>' +
-      '<ellipse cx="129" cy="60" rx="13.5" ry="15" fill="#c8f538"/>' +
-      '<ellipse cx="163" cy="60" rx="13.5" ry="15" fill="#c8f538"/>' +
-      '<ellipse cx="129" cy="60" rx="6.5" ry="9.5" fill="#121316"/>' +
-      '<ellipse cx="163" cy="60" rx="6.5" ry="9.5" fill="#121316"/>' +
-      '<circle cx="132" cy="55" r="2.6" fill="#ffffff" opacity="0.9"/>' +
-      '<circle cx="166" cy="55" r="2.6" fill="#ffffff" opacity="0.9"/>' +
-      '<path d="M88 73H104M88 79H103M188 73H204M189 79H204" stroke="#858894" stroke-width="2" stroke-linecap="round"/>' +
-      '<path d="M100 84Q146 102 192 84" stroke="#d9382e" stroke-width="6" stroke-linecap="round"/>' +
-      '<circle cx="146" cy="98" r="6" fill="#f5c842" stroke="#d19a1c" stroke-width="1.5"/>' +
-      '<ellipse cx="116" cy="156" rx="14" ry="9" fill="#1b1c20"/>' +
-      '<ellipse cx="176" cy="156" rx="14" ry="9" fill="#1b1c20"/>' +
-      '</svg>';
+    wrap.innerHTML = FALLBACK_CAT_SVG;
   }
 
   function applyStaticLabels() {
     var d = dict();
     var day = activeDayData();
-    var isToday = (day.date === state.todayDate);
-    $('hero-title').textContent = isToday ? d.title : d.titleHistory;
+    $('hero-title').textContent = heroTitleText(day, false);
     $('label-keys').textContent = d.keys;
     $('label-clicks').textContent = d.clicks;
+    $('label-companion').textContent = d.companion;
     $('chart-title').textContent = d.curveTitle;
     $('legend-keys').textContent = d.keys;
     $('legend-clicks').textContent = d.clicks;
-    $('lb-title').textContent = d.rankTitle;
+    $('tab-lb-keys').textContent = d.tabGlobalKeys;
+    $('tab-lb-comp').textContent = d.tabGlobalComp;
+    $('tab-lb-personal').textContent = d.tabPersonal;
+    $('title-drawer-heading').textContent = d.titleDrawerHeading;
     $('lbl-workday-enable').textContent = d.lblEnable;
     $('lbl-workday-time').textContent = d.lblTime;
     $('lbl-workday-auto-open').textContent = d.lblAutoOpen;
+    $('lbl-global-enable').textContent = d.lblGlobalEnable;
     $('lbl-copy-img').textContent = d.copyImg;
     $('lbl-save-img').textContent = d.saveImg;
     $('btn-open-source').textContent = d.openSource;
-    $('privacy-pill').textContent = d.privacy;
+    $('privacy-pill').textContent = state.globalEnabled ? d.privacy : d.privacyLocal;
+    var gtBtn = $('btn-global-toggle');
+    if (gtBtn) {
+      gtBtn.textContent = state.globalEnabled ? d.globalToggleOn : d.globalToggleOff;
+      gtBtn.classList.toggle('is-on', !!state.globalEnabled);
+    }
+    var gtChk = $('chk-global-enabled');
+    if (gtChk) gtChk.checked = !!state.globalEnabled;
     $('tracking-paused-text').textContent = d.pausedBanner;
     $('pose-exhausted').textContent = d.poseExhausted;
     $('pose-current').textContent = d.poseCurrent;
@@ -403,12 +1000,33 @@
     return Math.ceil(maxVal / step) * step;
   }
 
+  function traceSmoothLine(ctx, pts, baselineY) {
+    if (pts.length === 0) return;
+    ctx.moveTo(pts[0].x, pts[0].y);
+    if (pts.length === 1) return;
+    for (var i = 0; i < pts.length - 1; i++) {
+      var p0 = pts[Math.max(0, i - 1)];
+      var p1 = pts[i];
+      var p2 = pts[i + 1];
+      var p3 = pts[Math.min(pts.length - 1, i + 2)];
+      var cp1x = p1.x + (p2.x - p0.x) / 6;
+      var cp1y = Math.min(baselineY, p1.y + (p2.y - p0.y) / 6);
+      var cp2x = p2.x - (p3.x - p1.x) / 6;
+      var cp2y = Math.min(baselineY, p2.y - (p3.y - p1.y) / 6);
+      if (p1.y >= baselineY - 0.5 && p2.y >= baselineY - 0.5) {
+        cp1y = baselineY;
+        cp2y = baselineY;
+      }
+      ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, p2.x, p2.y);
+    }
+  }
+
   function drawEfficiencyCurve(canvas, day, themeObj, hoverHour, scaleBoost) {
     var ctx = canvas.getContext('2d');
     if (!ctx) return;
     var dpr = scaleBoost || Math.min(window.devicePixelRatio || 1, 2);
     var cssW = canvas.clientWidth || 420;
-    var cssH = canvas.clientHeight || 116;
+    var cssH = canvas.clientHeight || 110;
     if (!scaleBoost) {
       var targetW = Math.round(cssW * dpr);
       var targetH = Math.round(cssH * dpr);
@@ -427,31 +1045,37 @@
 
     var padL = 42 * s;
     var padR = 14 * s;
-    var padT = 12 * s;
+    var padT = 18 * s;
     var padB = 22 * s;
     var plotW = W - padL - padR;
     var plotH = H - padT - padB;
+    var baselineY = padT + plotH;
 
     var keys = day.hourlyKeys || [];
     var clicks = day.hourlyClicks || [];
     var rawMax = 0;
+    var peakHr = -1;
+    var peakVal = 0;
     for (var i = 0; i < 24; i++) {
       var kv = Number(keys[i] || 0);
       var cv = Number(clicks[i] || 0);
       if (kv > rawMax) rawMax = kv;
       if (cv > rawMax) rawMax = cv;
+      if (kv > peakVal) {
+        peakVal = kv;
+        peakHr = i;
+      }
     }
     var yMax = niceMaxTick(rawMax);
     var yMid = Math.round(yMax / 2);
 
-    // Horizontal grid & Y-axis labels
     var yTicks = [0, yMid, yMax];
-    ctx.font = (600) + ' ' + (10 * s) + 'px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.font = '600 ' + (10 * s) + 'px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
     for (var t = 0; t < yTicks.length; t++) {
       var val = yTicks[t];
-      var y = padT + plotH - (val / yMax) * plotH;
+      var y = baselineY - (val / yMax) * plotH;
       ctx.strokeStyle = themeObj.gridLine;
       ctx.lineWidth = 1 * s;
       ctx.setLineDash([]);
@@ -464,9 +1088,7 @@
       ctx.fillText(formatNumber(val), padL - 6 * s, y);
     }
 
-    // X-axis labels: 00:00, 06:00, 12:00, 18:00, 24:00
     var xMarks = [0, 6, 12, 18, 24];
-    ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
     ctx.fillStyle = themeObj.textMuted;
     for (var xm = 0; xm < xMarks.length; xm++) {
@@ -476,10 +1098,9 @@
       if (hr === 24) ctx.textAlign = 'right';
       else if (hr === 0) ctx.textAlign = 'left';
       else ctx.textAlign = 'center';
-      ctx.fillText(lbl, x, padT + plotH + 6 * s);
+      ctx.fillText(lbl, x, baselineY + 6 * s);
     }
 
-    // Determine last meaningful hour to draw (for today stop at current hour unless later hours have data)
     var lastHour = 23;
     if (day.date === state.todayDate && !state.demoMode) {
       var nowH = new Date().getHours();
@@ -499,55 +1120,69 @@
       return padL + (hourIdx / 24) * plotW;
     }
     function ptY(v) {
-      return padT + plotH - (Math.max(0, v) / yMax) * plotH;
+      return baselineY - (Math.max(0, v) / yMax) * plotH;
     }
 
-    // Area gradient under keystroke line
     if (lastHour >= 0) {
-      var grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+      var keyPts = [];
+      var clickPts = [];
+      for (var h = 0; h <= lastHour; h++) {
+        keyPts.push({ x: ptX(h), y: ptY(Number(keys[h] || 0)) });
+        clickPts.push({ x: ptX(h), y: ptY(Number(clicks[h] || 0)) });
+      }
+
+      var grad = ctx.createLinearGradient(0, padT, 0, baselineY);
       grad.addColorStop(0, themeObj.lineKeysFillTop);
       grad.addColorStop(1, themeObj.lineKeysFillBottom);
       ctx.beginPath();
-      ctx.moveTo(ptX(0), padT + plotH);
-      for (var h = 0; h <= lastHour; h++) {
-        ctx.lineTo(ptX(h), ptY(Number(keys[h] || 0)));
-      }
-      ctx.lineTo(ptX(lastHour), padT + plotH);
+      ctx.moveTo(keyPts[0].x, baselineY);
+      ctx.lineTo(keyPts[0].x, keyPts[0].y);
+      traceSmoothLine(ctx, keyPts, baselineY);
+      ctx.lineTo(keyPts[keyPts.length - 1].x, baselineY);
       ctx.closePath();
       ctx.fillStyle = grad;
       ctx.fill();
 
-      // Solid keystroke polyline
       ctx.beginPath();
-      for (var h2 = 0; h2 <= lastHour; h2++) {
-        var kx = ptX(h2);
-        var ky = ptY(Number(keys[h2] || 0));
-        if (h2 === 0) ctx.moveTo(kx, ky);
-        else ctx.lineTo(kx, ky);
-      }
+      traceSmoothLine(ctx, keyPts, baselineY);
       ctx.strokeStyle = themeObj.lineKeys;
-      ctx.lineWidth = 2.2 * s;
+      ctx.lineWidth = 2.3 * s;
       ctx.lineJoin = 'round';
       ctx.lineCap = 'round';
       ctx.setLineDash([]);
       ctx.stroke();
 
-      // Dashed mouse click polyline
       ctx.beginPath();
-      for (var h3 = 0; h3 <= lastHour; h3++) {
-        var cx = ptX(h3);
-        var cy = ptY(Number(clicks[h3] || 0));
-        if (h3 === 0) ctx.moveTo(cx, cy);
-        else ctx.lineTo(cx, cy);
-      }
+      traceSmoothLine(ctx, clickPts, baselineY);
       ctx.strokeStyle = themeObj.lineClicks;
       ctx.lineWidth = 1.9 * s;
       ctx.setLineDash([4 * s, 3 * s]);
       ctx.stroke();
       ctx.setLineDash([]);
+
+      // Peak hour highlight dot + subtle label
+      if (peakHr >= 0 && peakHr <= lastHour && peakVal > 0) {
+        var px = ptX(peakHr);
+        var py = ptY(peakVal);
+        ctx.save();
+        ctx.fillStyle = themeObj.lineKeysFillTop;
+        ctx.beginPath();
+        ctx.arc(px, py, 6.2 * s, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = themeObj.lineKeys;
+        ctx.beginPath();
+        ctx.arc(px, py, 3.2 * s, 0, Math.PI * 2);
+        ctx.fill();
+        var peakTag = (peakHr < 10 ? '0' + peakHr : '' + peakHr) + ':00';
+        ctx.font = '700 ' + (9.5 * s) + 'px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.fillStyle = themeObj.accentPrimary;
+        ctx.textAlign = peakHr >= 19 ? 'right' : (peakHr <= 3 ? 'left' : 'center');
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('⚡' + peakTag, px, Math.max(12 * s, py - 7 * s));
+        ctx.restore();
+      }
     }
 
-    // Hover guide & dots (preview only)
     if (!scaleBoost && hoverHour >= 0 && hoverHour <= 23) {
       var hx = ptX(hoverHour);
       ctx.strokeStyle = themeObj.gridLine;
@@ -555,7 +1190,7 @@
       ctx.setLineDash([2, 2]);
       ctx.beginPath();
       ctx.moveTo(hx, padT);
-      ctx.lineTo(hx, padT + plotH);
+      ctx.lineTo(hx, baselineY);
       ctx.stroke();
       ctx.setLineDash([]);
 
@@ -564,7 +1199,7 @@
 
       ctx.fillStyle = themeObj.lineKeys;
       ctx.beginPath();
-      ctx.arc(hx, kDotY, 3.6, 0, Math.PI * 2);
+      ctx.arc(hx, kDotY, 3.8, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = themeObj.lineClicks;
@@ -574,43 +1209,193 @@
     }
   }
 
-  function renderLeaderboard() {
-    var list = $('leaderboard-list');
-    if (!list) return;
-    list.innerHTML = '';
-    var items = state.history.slice();
-    if (!items.length && state.day) {
-      items.push({
-        date: state.day.date,
-        totalKeys: state.day.totalKeys,
-        totalClicks: state.day.totalClicks,
-        clockOutAt: state.day.clockOutAt
-      });
+  function positionDrawerBelowHero(drawerEl) {
+    if (!drawerEl) return;
+    var hero = document.querySelector('.hero-head');
+    if (hero) {
+      drawerEl.style.top = (hero.offsetTop + hero.offsetHeight + 6) + 'px';
     }
-    items.sort(function (a, b) {
-      if ((b.totalKeys || 0) !== (a.totalKeys || 0)) {
-        return (b.totalKeys || 0) - (a.totalKeys || 0);
-      }
-      return String(b.date).localeCompare(String(a.date));
-    });
-    var top = items.slice(0, 10);
-    for (var i = 0; i < top.length; i++) {
-      (function (entry, idx) {
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'lb-item' + (entry.date === state.selectedDate ? ' is-selected' : '');
-        var medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : '#' + (idx + 1)));
-        btn.innerHTML =
-          '<span class="lb-left"><span class="lb-rank">' + medal + '</span>' +
-          '<span class="lb-date">' + entry.date + '</span></span>' +
-          '<span class="lb-val">' + formatNumber(entry.totalKeys) + '</span>';
-        btn.addEventListener('click', function () {
-          state.demoMode = false;
-          loadDay(entry.date);
-          $('leaderboard-drawer').classList.add('hidden');
+  }
+
+  function renderLeaderboard() {
+    var d = dict();
+    var list = $('leaderboard-list');
+    var summaryEl = $('lb-summary');
+    var meBar = $('lb-me-bar');
+    if (!list || !summaryEl || !meBar) return;
+
+    var tabBtns = document.querySelectorAll('.lb-tab');
+    for (var ti = 0; ti < tabBtns.length; ti++) {
+      tabBtns[ti].classList.toggle('active', tabBtns[ti].getAttribute('data-lb-tab') === state.lbTab);
+    }
+
+    list.innerHTML = '';
+    meBar.classList.add('hidden');
+
+    if (state.lbTab === 'personal') {
+      var items = state.history.slice();
+      if (!items.length && state.day) {
+        items.push({
+          date: state.day.date,
+          totalKeys: state.day.totalKeys,
+          totalClicks: state.day.totalClicks,
+          companionMins: state.day.companionMins || 0,
+          clockOutAt: state.day.clockOutAt
         });
-        list.appendChild(btn);
-      })(top[i], i);
+      }
+      summaryEl.textContent = fmt(d.lbSummaryPersonal, { total: items.length });
+      items.sort(function (a, b) {
+        if ((b.totalKeys || 0) !== (a.totalKeys || 0)) {
+          return (b.totalKeys || 0) - (a.totalKeys || 0);
+        }
+        return String(b.date).localeCompare(String(a.date));
+      });
+      var top = items.slice(0, 15);
+      if (!top.length) {
+        list.innerHTML = '<div class="lb-empty">' + d.lbEmptyPersonal + '</div>';
+        return;
+      }
+      for (var i = 0; i < top.length; i++) {
+        (function (entry, idx) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'lb-item' + (entry.date === state.selectedDate ? ' is-selected' : '');
+          var medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : '#' + (idx + 1)));
+          var compTxt = formatCompanionShort(entry.companionMins || 0, 0);
+          btn.innerHTML =
+            '<span class="lb-left"><span class="lb-rank">' + medal + '</span>' +
+            '<span class="lb-date">' + entry.date + '</span></span>' +
+            '<span class="lb-right"><span class="lb-val">' + formatNumber(entry.totalKeys) + ' ' + d.unitKeys + '</span>' +
+            '<span class="lb-sub">⏱️ ' + compTxt + '</span></span>';
+          btn.addEventListener('click', function () {
+            if (state.isLiveHost) {
+              state.demoMode = false;
+              loadDay(entry.date);
+            } else {
+              state.selectedDate = entry.date;
+              renderAll();
+            }
+            $('leaderboard-drawer').classList.add('hidden');
+          });
+          list.appendChild(btn);
+        })(top[i], i);
+      }
+      return;
+    }
+
+    var metric = state.lbTab === 'global_companion' ? 'companion' : 'keys';
+    if (!state.globalEnabled) {
+      summaryEl.textContent = d.lbSummaryDisabled;
+      list.innerHTML = '<div class="lb-empty">' + d.lbSummaryDisabled + '</div>';
+      return;
+    }
+    var payload = activeGlobalPayload(metric);
+    if (!payload || !payload.ok) {
+      var fallbackMsg = state.globalStatus === 'loading'
+        ? d.globalSyncing
+        : (state.globalStatus === 'upgrade_required' ? d.lbSummaryUpgrade : d.lbSummaryOffline);
+      summaryEl.textContent = fallbackMsg;
+      list.innerHTML = '<div class="lb-empty">' + fallbackMsg + '</div>';
+      return;
+    }
+
+    summaryEl.textContent = fmt(metric === 'companion' ? d.lbSummaryGlobalComp : d.lbSummaryGlobalKeys, {
+      total: formatNumber(payload.totalPlayers || 0),
+      avgK: formatNumber(payload.avgKeys || 0),
+      avgC: formatCompanionShort(payload.avgCompanionMins || 0, 0)
+    });
+
+    var entries = Array.isArray(payload.entries) ? payload.entries : [];
+    if (!entries.length) {
+      list.innerHTML = '<div class="lb-empty">' + d.lbEmptyGlobal + '</div>';
+      return;
+    }
+
+    for (var j = 0; j < entries.length; j++) {
+      var row = entries[j];
+      var el = document.createElement('div');
+      el.className = 'lb-item is-static' + (row.isMe ? ' is-selected' : '');
+      var rankNum = Number(row.rank || (j + 1));
+      var rBadge = rankNum === 1 ? '🥇' : (rankNum === 2 ? '🥈' : (rankNum === 3 ? '🥉' : '#' + rankNum));
+      var tObj = findTitleById(row.titleId);
+
+      var left = document.createElement('span');
+      left.className = 'lb-left';
+      var rk = document.createElement('span');
+      rk.className = 'lb-rank';
+      rk.textContent = rBadge;
+      var nm = document.createElement('span');
+      nm.className = 'lb-name';
+      nm.textContent = row.playerName || 'KuroCat';
+      left.append(rk, nm);
+      if (tObj) {
+        var tg = document.createElement('span');
+        tg.className = 'lb-title-tag';
+        tg.textContent = tObj.emoji + ' ' + titleName(tObj);
+        left.appendChild(tg);
+      }
+
+      var right = document.createElement('span');
+      right.className = 'lb-right';
+      var primaryVal = document.createElement('span');
+      primaryVal.className = 'lb-val';
+      var secondaryVal = document.createElement('span');
+      secondaryVal.className = 'lb-sub';
+      if (metric === 'companion') {
+        primaryVal.textContent = formatCompanionShort(row.companionMins || 0, 0);
+        secondaryVal.textContent = formatNumber(row.totalKeys || 0) + ' ' + d.unitKeys;
+      } else {
+        primaryVal.textContent = formatNumber(row.totalKeys || 0) + ' ' + d.unitKeys;
+        secondaryVal.textContent = '⏱️ ' + formatCompanionShort(row.companionMins || 0, 0);
+      }
+      right.append(primaryVal, secondaryVal);
+      el.append(left, right);
+      list.appendChild(el);
+    }
+
+    if (payload.me && typeof payload.me.rank === 'number') {
+      var me = payload.me;
+      var extraTxt = typeof me.beatPercent === 'number'
+        ? fmt(d.lbMeBeat, { p: me.beatPercent.toFixed(1) })
+        : (metric === 'companion' ? formatCompanionShort(me.companionMins || 0, 0) : (formatNumber(me.totalKeys || 0) + ' ' + d.unitKeys));
+      meBar.innerHTML = '';
+      var meLeft = document.createElement('span');
+      meLeft.textContent = fmt(d.lbMeFmt, { n: me.rank, extra: extraTxt });
+      var meRight = document.createElement('span');
+      meRight.textContent = metric === 'companion'
+        ? formatCompanionShort(me.companionMins || 0, 0)
+        : (formatNumber(me.totalKeys || 0) + ' ' + d.unitKeys);
+      meBar.append(meLeft, meRight);
+      meBar.classList.remove('hidden');
+    }
+  }
+
+  function renderTitleDrawer(day) {
+    var d = dict();
+    var earned = evaluateDailyTitle(day);
+    var descEl = $('title-current-desc');
+    var galEl = $('title-gallery');
+    if (!descEl || !galEl || !earned) return;
+
+    descEl.textContent = fmt(d.titleCurrentFmt, {
+      emoji: earned.emoji,
+      name: titleName(earned),
+      rule: titleRule(earned)
+    });
+
+    galEl.innerHTML = '';
+    for (var i = 0; i < DAILY_TITLES.length; i++) {
+      var item = DAILY_TITLES[i];
+      var card = document.createElement('div');
+      card.className = 'title-card' + (item.id === earned.id ? ' is-active' : '');
+      var nm = document.createElement('div');
+      nm.className = 'title-card-name';
+      nm.textContent = item.emoji + ' ' + titleName(item);
+      var rl = document.createElement('div');
+      rl.className = 'title-card-rule';
+      rl.textContent = titleRule(item);
+      card.append(nm, rl);
+      galEl.appendChild(card);
     }
   }
 
@@ -619,6 +1404,8 @@
     var d = dict();
     var day = activeDayData();
     var themeObj = THEMES[state.theme] || THEMES.lavender;
+    var earnedTitle = evaluateDailyTitle(day);
+    var gKeys = activeGlobalPayload('keys');
 
     document.body.setAttribute('data-theme', state.theme);
     $('report-date').textContent = day.date || todayIsoLocal();
@@ -626,17 +1413,54 @@
 
     $('val-keys').textContent = formatNumber(day.totalKeys);
     $('val-clicks').textContent = formatNumber(day.totalClicks);
+    $('val-companion').textContent = formatCompanion(day.companionMins, day.companionSecsToday);
 
-    // Personal rank badge
-    var rankText;
-    if (day.personalRank === 1 && day.isNewRecord && day.personalRankTotalDays > 1) {
-      rankText = d.rankNew;
-    } else if (day.personalRankTotalDays <= 1) {
-      rankText = d.rankSolo;
+    // Metric sub-captions
+    if (gKeys && gKeys.ok && gKeys.avgKeys > 0) {
+      $('sub-keys').textContent = fmt(d.subAvgKeys, { v: formatNumber(gKeys.avgKeys) });
+    } else if (day.bestKeys > 0) {
+      $('sub-keys').textContent = fmt(d.subBestKeys, { v: formatNumber(day.bestKeys) });
     } else {
-      rankText = fmt(d.rankFmt, { n: day.personalRank || 1 });
+      $('sub-keys').textContent = d.subNoPeak;
     }
-    $('rank-pill-text').textContent = rankText;
+
+    var peakVal = Number((day.hourlyKeys && day.hourlyKeys[day.peakHour]) || 0);
+    if (peakVal > 0) {
+      var phStr = day.peakHour < 10 ? '0' + day.peakHour : '' + day.peakHour;
+      $('sub-clicks').textContent = fmt(d.subPeakHour, { h: phStr });
+    } else {
+      $('sub-clicks').textContent = d.subNoPeak;
+    }
+
+    if (gKeys && gKeys.ok && gKeys.me && typeof gKeys.me.companionRank === 'number' && gKeys.totalPlayers > 1) {
+      $('sub-companion').textContent = fmt(d.subCompRank, { n: gKeys.me.companionRank });
+    } else {
+      $('sub-companion').textContent = fmt(d.subActive, { t: formatCompanionShort(day.activeMins || 0, 0) });
+    }
+
+    // Global Rank & Daily Title badges
+    $('rank-pill-text').textContent = buildRankPillText(day);
+    if (earnedTitle) {
+      $('title-pill-text').textContent = earnedTitle.emoji + ' ' + titleName(earnedTitle);
+    }
+
+    // Live telemetry pill (CPM + Streak)
+    var telEl = $('live-telemetry-pill');
+    if (telEl) {
+      var telParts = [];
+      if (state.live && state.live.cpm > 0 && day.date === state.todayDate && !state.demoMode) {
+        telParts.push(fmt(d.cpmFmt, { v: state.live.cpm }));
+      }
+      if (day.streakDays >= 2) {
+        telParts.push(fmt(d.streakFmt, { n: day.streakDays }));
+      }
+      if (telParts.length > 0) {
+        telEl.textContent = telParts.join(' · ');
+        telEl.classList.remove('hidden');
+      } else {
+        telEl.classList.add('hidden');
+      }
+    }
 
     // Clock-out badge & button
     var coPill = $('clockout-pill');
@@ -654,22 +1478,19 @@
     }
     coBtn.disabled = (day.date !== state.todayDate && !state.demoMode);
 
-    // Demo indicator & toggle button
     var hasZeroReal = !state.demoMode && state.day && state.day.totalKeys === 0 && state.day.totalClicks === 0;
     $('demo-pill').classList.toggle('hidden', !state.demoMode);
     var demoBtn = $('btn-toggle-demo');
-    if (state.demoMode || hasZeroReal) {
+    if (state.isLiveHost && (state.demoMode || hasZeroReal)) {
       demoBtn.classList.remove('hidden');
       demoBtn.textContent = state.demoMode ? d.demoBtnExit : d.demoBtnShow;
     } else {
       demoBtn.classList.add('hidden');
     }
 
-    // Tracking paused notice
     var paused = !state.demoMode && state.day && state.day.trackingEnabled === false;
     $('tracking-paused-banner').classList.toggle('hidden', !paused);
 
-    // Workday summary
     $('schedule-summary').textContent = state.workday.enabled
       ? fmt(d.scheduleOn, { t: state.workday.clockOutTime || '18:00' })
       : d.scheduleOff;
@@ -677,7 +1498,6 @@
     $('inp-clockout-time').value = state.workday.clockOutTime || '18:00';
     $('chk-workday-auto-open').checked = !!state.workday.autoOpen;
 
-    // Cat image
     var img = $('cat-snapshot-img');
     var fb = $('cat-fallback-art');
     if (state.catSnapshotUrl) {
@@ -689,14 +1509,12 @@
       fb.classList.remove('hidden');
     }
 
-    // Pose active states
     var poseBtns = document.querySelectorAll('.pose-chip[data-pose]');
     for (var p = 0; p < poseBtns.length; p++) {
       var pb = poseBtns[p];
       pb.classList.toggle('active', pb.getAttribute('data-pose') === state.pose);
     }
 
-    // Theme dots
     var dots = document.querySelectorAll('.theme-dot');
     for (var td = 0; td < dots.length; td++) {
       dots[td].classList.toggle('active', dots[td].getAttribute('data-theme-pick') === state.theme);
@@ -704,9 +1522,9 @@
 
     $('quote-text').textContent = currentQuoteText(day);
 
-    // Draw curve
     drawEfficiencyCurve($('curve-canvas'), day, themeObj, state.hoverHour, 0);
     renderLeaderboard();
+    renderTitleDrawer(day);
   }
 
   function roundedRectPath(ctx, x, y, w, h, r) {
@@ -737,6 +1555,8 @@
     var d = dict();
     var day = activeDayData();
     var themeObj = THEMES[state.theme] || THEMES.lavender;
+    var earnedTitle = evaluateDailyTitle(day);
+    var gKeys = activeGlobalPayload('keys');
     var W = 1080;
     var H = 1440;
     var canvas = document.createElement('canvas');
@@ -744,7 +1564,6 @@
     canvas.height = H;
     var ctx = canvas.getContext('2d');
 
-    // Background gradient
     var bg = ctx.createLinearGradient(0, 0, W * 0.4, H);
     bg.addColorStop(0, themeObj.bg1);
     bg.addColorStop(0.55, themeObj.bg2);
@@ -752,83 +1571,101 @@
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
-    // Subtle radial glows
     var g1 = ctx.createRadialGradient(140, 120, 10, 140, 120, 440);
-    g1.addColorStop(0, 'rgba(180, 146, 245, 0.22)');
-    g1.addColorStop(1, 'rgba(180, 146, 245, 0)');
+    g1.addColorStop(0, themeObj.glowTop);
+    g1.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = g1;
     ctx.fillRect(0, 0, W, H);
 
     var g2 = ctx.createRadialGradient(940, 1280, 20, 940, 1280, 500);
-    g2.addColorStop(0, 'rgba(140, 110, 214, 0.20)');
-    g2.addColorStop(1, 'rgba(140, 110, 214, 0)');
+    g2.addColorStop(0, themeObj.glowBottom);
+    g2.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = g2;
     ctx.fillRect(0, 0, W, H);
 
-    // Top-left brand mark (logo drawn once loaded below)
+    // Top bar
     ctx.fillStyle = themeObj.brandFill;
-    ctx.font = '800 46px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.font = '800 44px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText('KuroCat', 168, 92);
+    ctx.fillText('KuroCat', 164, 90);
 
-    // Top-right date
+    var dateTxt = day.date || todayIsoLocal();
+    if (day.streakDays >= 2) {
+      dateTxt = fmt(d.streakFmt, { n: day.streakDays }) + '  ·  ' + dateTxt;
+    }
     ctx.fillStyle = themeObj.textMuted;
-    ctx.font = '600 30px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.font = '600 28px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif';
     ctx.textAlign = 'right';
-    ctx.fillText(day.date || todayIsoLocal(), W - 68, 92);
+    ctx.fillText(dateTxt, W - 68, 90);
 
     // Main title
-    var isToday = day.date === state.todayDate;
     ctx.fillStyle = themeObj.textMain;
-    ctx.font = '800 58px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.font = '800 54px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(isToday ? d.title : d.titleHistory, W / 2, 186);
+    ctx.fillText(heroTitleText(day, true), W / 2, 180);
 
-    // Rank & Clock-out pills
-    var rankText = (day.personalRank === 1 && day.isNewRecord && day.personalRankTotalDays > 1)
-      ? d.rankNew
-      : (day.personalRankTotalDays <= 1 ? d.rankSolo : fmt(d.rankFmt, { n: day.personalRank || 1 }));
-
-    ctx.font = '700 28px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif';
-    var rankW = ctx.measureText(rankText).width + 58;
-    var hasClockOut = !!day.clockOutAt;
-    var coText = hasClockOut ? fmt(d.clockedOutFmt, { t: day.clockOutAt }) : '';
-    var coW = hasClockOut ? (ctx.measureText(coText).width + 48) : 0;
-    var totalPillW = rankW + (hasClockOut ? 18 + coW : 0);
-    var startPillX = (W - totalPillW) / 2;
-
-    roundedRectPath(ctx, startPillX, 232, rankW, 48, 24);
-    ctx.fillStyle = themeObj.pillBg;
-    ctx.fill();
-    ctx.fillStyle = themeObj.pillText;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(rankText, startPillX + rankW / 2, 256);
-
-    if (hasClockOut) {
-      var coX = startPillX + rankW + 18;
-      roundedRectPath(ctx, coX, 232, coW, 48, 24);
-      ctx.fillStyle = themeObj.clockBg;
-      ctx.fill();
-      ctx.fillStyle = themeObj.clockText;
-      ctx.fillText(coText, coX + coW / 2, 256);
+    // Badges row: Global Rank + Daily Title + optional Clock-out
+    var pills = [];
+    pills.push({ text: buildRankPillText(day), bg: themeObj.pillBg, fg: themeObj.pillText });
+    if (earnedTitle) {
+      pills.push({
+        text: earnedTitle.emoji + ' ' + titleName(earnedTitle),
+        bg: themeObj.titlePillBg,
+        fg: themeObj.titlePillText
+      });
+    }
+    if (day.clockOutAt) {
+      pills.push({
+        text: fmt(d.clockedOutFmt, { t: day.clockOutAt }),
+        bg: themeObj.clockBg,
+        fg: themeObj.clockText
+      });
     }
 
-    // Two metric cards
-    var cardY = 298;
-    var cardW = 454;
-    var cardH = 140;
-    var gap = 36;
-    var leftX = (W - cardW * 2 - gap) / 2;
-    var rightX = leftX + cardW + gap;
+    ctx.font = '700 25px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif';
+    var totalPillW = 0;
+    for (var pi = 0; pi < pills.length; pi++) {
+      pills[pi].w = ctx.measureText(pills[pi].text).width + 44;
+      totalPillW += pills[pi].w + (pi > 0 ? 14 : 0);
+    }
+    var curPillX = (W - totalPillW) / 2;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (var pj = 0; pj < pills.length; pj++) {
+      var pItem = pills[pj];
+      roundedRectPath(ctx, curPillX, 224, pItem.w, 46, 23);
+      ctx.fillStyle = pItem.bg;
+      ctx.fill();
+      ctx.fillStyle = pItem.fg;
+      ctx.fillText(pItem.text, curPillX + pItem.w / 2, 248);
+      curPillX += pItem.w + 14;
+    }
+
+    // 3 Metric Cards: Keys, Clicks, Companion Time
+    var cardY = 292;
+    var cardW = 300;
+    var cardH = 148;
+    var gap = 22;
+    var startCardX = (W - (cardW * 3 + gap * 2)) / 2;
+    var peakVal = Number((day.hourlyKeys && day.hourlyKeys[day.peakHour]) || 0);
+    var phStr = day.peakHour < 10 ? '0' + day.peakHour : '' + day.peakHour;
+    var keysSub = (gKeys && gKeys.ok && gKeys.avgKeys > 0)
+      ? fmt(d.subAvgKeys, { v: formatNumber(gKeys.avgKeys) })
+      : (day.bestKeys > 0 ? fmt(d.subBestKeys, { v: formatNumber(day.bestKeys) }) : d.subNoPeak);
+    var clicksSub = peakVal > 0 ? fmt(d.subPeakHour, { h: phStr }) : d.subNoPeak;
+    var compSub = (gKeys && gKeys.ok && gKeys.me && typeof gKeys.me.companionRank === 'number' && gKeys.totalPlayers > 1)
+      ? fmt(d.subCompRank, { n: gKeys.me.companionRank })
+      : fmt(d.subActive, { t: formatCompanionShort(day.activeMins || 0, 0) });
 
     var cards = [
-      { x: leftX, label: d.keys, val: formatNumber(day.totalKeys) },
-      { x: rightX, label: d.clicks, val: formatNumber(day.totalClicks) }
+      { x: startCardX, label: d.keys, val: formatNumber(day.totalKeys), sub: keysSub, color: themeObj.accentPrimary },
+      { x: startCardX + cardW + gap, label: d.clicks, val: formatNumber(day.totalClicks), sub: clicksSub, color: themeObj.accentPrimary },
+      { x: startCardX + (cardW + gap) * 2, label: d.companion, val: formatCompanion(day.companionMins, day.companionSecsToday), sub: compSub, color: themeObj.accentComp }
     ];
+
     for (var c = 0; c < cards.length; c++) {
-      roundedRectPath(ctx, cards[c].x, cardY, cardW, cardH, 28);
+      roundedRectPath(ctx, cards[c].x, cardY, cardW, cardH, 26);
       ctx.fillStyle = themeObj.cardBg;
       ctx.fill();
       ctx.strokeStyle = themeObj.cardBorder;
@@ -836,23 +1673,26 @@
       ctx.stroke();
 
       ctx.fillStyle = themeObj.textMuted;
-      ctx.font = '600 26px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.font = '700 24px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText(cards[c].label, cards[c].x + 34, cardY + 22);
+      ctx.fillText(cards[c].label, cards[c].x + 26, cardY + 20);
 
-      ctx.fillStyle = themeObj.accentPrimary;
-      ctx.font = '800 60px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-      ctx.fillText(cards[c].val, cards[c].x + 34, cardY + 60);
+      ctx.fillStyle = cards[c].color;
+      ctx.font = '800 46px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif';
+      ctx.fillText(cards[c].val, cards[c].x + 26, cardY + 54);
+
+      ctx.fillStyle = themeObj.textMuted;
+      ctx.font = '600 21px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif';
+      ctx.fillText(cards[c].sub, cards[c].x + 26, cardY + 110);
     }
 
-    // Cat center area — generously scaled hero showcase (Y: 454..952)
+    // Hero cat showcase
     var catBoxX = 50;
-    var catBoxY = 454;
+    var catBoxY = 458;
     var catBoxW = 980;
-    var catBoxH = 498;
+    var catBoxH = 486;
 
-    // Soft ground shadow under cat
     ctx.save();
     ctx.fillStyle = 'rgba(72, 52, 114, 0.16)';
     ctx.beginPath();
@@ -860,9 +1700,12 @@
     ctx.fill();
     ctx.restore();
 
+    var fallbackCatDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(FALLBACK_CAT_SVG);
+    var catSrc = state.catSnapshotUrl || fallbackCatDataUrl;
+
     return Promise.all([
       loadImageEl(APP_LOGO_DATA_URL),
-      loadImageEl(state.catSnapshotUrl)
+      loadImageEl(catSrc)
     ]).then(function (imgs) {
       var logoImg = imgs[0];
       var catImg = imgs[1];
@@ -871,7 +1714,7 @@
         ctx.shadowColor = 'rgba(45, 32, 72, 0.16)';
         ctx.shadowBlur = 16;
         ctx.shadowOffsetY = 5;
-        ctx.drawImage(logoImg, 62, 48, 88, 88);
+        ctx.drawImage(logoImg, 62, 46, 86, 86);
         ctx.restore();
       }
       if (catImg && catImg.naturalWidth > 0) {
@@ -883,11 +1726,10 @@
         ctx.drawImage(catImg, dx, dy, dw, dh);
       }
 
-      // Efficiency chart container
       var chX = 68;
-      var chY = 964;
+      var chY = 958;
       var chW = W - 136;
-      var chH = 362;
+      var chH = 368;
       roundedRectPath(ctx, chX, chY, chW, chH, 30);
       ctx.fillStyle = themeObj.chartBg;
       ctx.fill();
@@ -899,16 +1741,14 @@
       ctx.font = '700 30px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText(d.curveTitle, chX + 34, chY + 24);
+      ctx.fillText(d.curveTitle, chX + 34, chY + 22);
 
-      // Render high-res chart offscreen canvas
       var offChart = document.createElement('canvas');
       offChart.width = chW - 44;
-      offChart.height = 232;
+      offChart.height = 238;
       drawEfficiencyCurve(offChart, day, themeObj, -1, 2.15);
-      ctx.drawImage(offChart, chX + 22, chY + 68);
+      ctx.drawImage(offChart, chX + 22, chY + 66);
 
-      // Legend at bottom of chart box
       var legY = chY + chH - 34;
       ctx.font = '600 24px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif';
       ctx.textBaseline = 'middle';
@@ -940,35 +1780,149 @@
       ctx.setLineDash([]);
       ctx.fillText(d.clicks, legX2 + 46, legY);
 
-      // Footer quote
       ctx.fillStyle = themeObj.textMuted;
       ctx.font = '600 30px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(currentQuoteText(day), W / 2, 1380);
+      ctx.fillText(currentQuoteText(day), W / 2, 1384);
 
       return canvas.toDataURL('image/png');
     });
   }
 
-  function refreshCatSnapshot() {
-    if (!window.KuroSkill || !window.KuroSkill.pet) return Promise.resolve();
+  function refreshCatSnapshot(retryAttempt) {
+    var attempt = typeof retryAttempt === 'number' ? retryAttempt : 0;
+    if (!window.KuroSkill || !window.KuroSkill.pet || typeof window.KuroSkill.pet.captureSnapshot !== 'function') {
+      return Promise.resolve();
+    }
+    var reqPose = (attempt >= 2 && state.pose !== 'current') ? 'current' : state.pose;
     return window.KuroSkill.pet.captureSnapshot({
-      pose: state.pose,
+      pose: reqPose,
       width: 960,
       height: 640
     }).then(function (res) {
-      if (res && res.dataUrl) {
+      if (res && res.dataUrl && String(res.dataUrl).indexOf('data:image/') === 0) {
         state.catSnapshotUrl = res.dataUrl;
+        renderAll();
+        return;
+      }
+      if (attempt < 2) {
+        setTimeout(function () {
+          refreshCatSnapshot(attempt + 1);
+        }, attempt === 0 ? 650 : 1300);
+      } else {
+        renderAll();
+      }
+    }).catch(function () {
+      if (attempt < 2) {
+        setTimeout(function () {
+          refreshCatSnapshot(attempt + 1);
+        }, attempt === 0 ? 650 : 1300);
+      } else {
+        renderAll();
+      }
+    });
+  }
+
+  function syncGlobalLeaderboard(opts) {
+    opts = opts || {};
+    if (!state.globalEnabled) {
+      state.globalStatus = 'disabled';
+      return Promise.resolve(null);
+    }
+    var metric = opts.metric || (state.lbTab === 'global_companion' ? 'companion' : 'keys');
+    var force = !!opts.force;
+    var targetDate = state.selectedDate || state.todayDate || todayIsoLocal();
+
+    if (state.demoMode) {
+      state.globalStatus = 'online';
+      state.globalDate = targetDate;
+      state.globalKeys = DEMO_GLOBAL_KEYS;
+      state.globalComp = DEMO_GLOBAL_COMP;
+      renderAll();
+      return Promise.resolve(metric === 'companion' ? DEMO_GLOBAL_COMP : DEMO_GLOBAL_KEYS);
+    }
+
+    var lbApi = window.KuroSkill && window.KuroSkill.leaderboard;
+    if (!lbApi || typeof lbApi.dailySubmit !== 'function' || typeof lbApi.dailyGet !== 'function') {
+      state.globalStatus = 'upgrade_required';
+      renderAll();
+      return Promise.resolve(null);
+    }
+
+    var nowMs = Date.now();
+    if (!force && state.globalDate === targetDate && (nowMs - state.lastGlobalSyncMs) < 25000) {
+      if (metric === 'keys' && state.globalKeys) return Promise.resolve(state.globalKeys);
+      if (metric === 'companion' && state.globalComp) return Promise.resolve(state.globalComp);
+    }
+
+    var day = activeDayData();
+    var earned = evaluateDailyTitle(day);
+    var isToday = targetDate === state.todayDate;
+
+    var reqPromise;
+    if (isToday && !opts.readOnly) {
+      reqPromise = lbApi.dailySubmit({
+        date: targetDate,
+        metric: metric,
+        limit: 30,
+        title_id: earned ? earned.id : 'zen_napper',
+        total_keys: day.totalKeys,
+        total_clicks: day.totalClicks,
+        companion_mins: day.companionMins,
+        active_mins: day.activeMins,
+        peak_hour: day.peakHour,
+        streak_days: day.streakDays,
+        clock_out_at: day.clockOutAt || null
+      });
+    } else {
+      reqPromise = lbApi.dailyGet({
+        date: targetDate,
+        metric: metric,
+        limit: 30
+      });
+    }
+
+    return reqPromise.then(function (res) {
+      if (res && res.ok) {
+        state.globalStatus = 'online';
+        state.globalDate = targetDate;
+        state.lastGlobalSyncMs = Date.now();
+        if (metric === 'companion') {
+          state.globalComp = res;
+        } else {
+          state.globalKeys = res;
+        }
+      } else {
+        state.globalStatus = 'offline';
       }
       renderAll();
+      return res;
     }).catch(function () {
+      state.globalStatus = 'offline';
       renderAll();
+      return null;
     });
+  }
+
+  function refreshLiveState() {
+    if (!window.KuroSkill || !window.KuroSkill.activity || typeof window.KuroSkill.activity.getLiveState !== 'function') {
+      return Promise.resolve();
+    }
+    return window.KuroSkill.activity.getLiveState().then(function (live) {
+      if (live && typeof live === 'object') {
+        state.live = live;
+        if (!state.demoMode) renderAll();
+      }
+    }).catch(function () {});
   }
 
   function loadDay(dateStr) {
     state.selectedDate = dateStr || state.todayDate;
+    state.globalKeys = null;
+    state.globalComp = null;
+    state.globalDate = '';
+    state.globalStatus = 'loading';
     if (!window.KuroSkill || !window.KuroSkill.activity) {
       state.demoMode = true;
       renderAll();
@@ -977,6 +1931,7 @@
     return window.KuroSkill.activity.getDay(state.selectedDate).then(function (day) {
       state.day = day;
       renderAll();
+      return syncGlobalLeaderboard({ force: true, metric: 'keys' });
     }).catch(function () {
       renderAll();
     });
@@ -995,8 +1950,35 @@
     window.KuroSkill.storage.set('prefs', {
       theme: state.theme,
       pose: state.pose,
-      quoteIndex: state.quoteIndex
+      quoteIndex: state.quoteIndex,
+      globalEnabled: !!state.globalEnabled
     }).catch(function () {});
+  }
+
+  function setGlobalEnabled(nextVal) {
+    var enabled = !!nextVal;
+    if (state.globalEnabled === enabled) return;
+    state.globalEnabled = enabled;
+    persistLocalPrefs();
+    if (!enabled) {
+      state.globalKeys = null;
+      state.globalComp = null;
+      state.globalDate = '';
+      state.globalStatus = 'disabled';
+      state.lbTab = 'personal';
+      renderAll();
+      showToast(dict().globalTurnedOff);
+      var lbApi = window.KuroSkill && window.KuroSkill.leaderboard;
+      if (!state.demoMode && lbApi && typeof lbApi.dailyOptOut === 'function') {
+        lbApi.dailyOptOut({ date: state.todayDate || todayIsoLocal() }).catch(function () {});
+      }
+    } else {
+      state.lbTab = 'global_keys';
+      state.globalStatus = 'loading';
+      renderAll();
+      showToast(dict().globalTurnedOn);
+      syncGlobalLeaderboard({ force: true, metric: 'keys' });
+    }
   }
 
   function saveWorkdayFromInputs() {
@@ -1024,15 +2006,73 @@
     });
 
     $('rank-pill').addEventListener('click', function () {
+      $('title-drawer').classList.add('hidden');
       var drawer = $('leaderboard-drawer');
       drawer.classList.toggle('hidden');
       if (!drawer.classList.contains('hidden')) {
-        loadHistory();
+        positionDrawerBelowHero(drawer);
+        if (!state.globalEnabled) {
+          state.lbTab = 'personal';
+          renderLeaderboard();
+          loadHistory();
+        } else if (state.lbTab === 'personal') {
+          loadHistory();
+        } else {
+          syncGlobalLeaderboard({
+            force: true,
+            metric: state.lbTab === 'global_companion' ? 'companion' : 'keys'
+          });
+        }
       }
     });
 
     $('btn-lb-close').addEventListener('click', function () {
       $('leaderboard-drawer').classList.add('hidden');
+    });
+
+    $('btn-lb-refresh').addEventListener('click', function () {
+      if (state.lbTab === 'personal') {
+        loadHistory();
+        return;
+      }
+      syncGlobalLeaderboard({
+        force: true,
+        metric: state.lbTab === 'global_companion' ? 'companion' : 'keys'
+      }).then(function (res) {
+        showToast(res && res.ok ? dict().refreshedOk : dict().offlineRefresh);
+      });
+    });
+
+    var lbTabs = document.querySelectorAll('.lb-tab');
+    for (var ti = 0; ti < lbTabs.length; ti++) {
+      lbTabs[ti].addEventListener('click', function (ev) {
+        var nextTab = ev.currentTarget.getAttribute('data-lb-tab');
+        if (!nextTab) return;
+        state.lbTab = nextTab;
+        renderLeaderboard();
+        if (nextTab === 'personal') {
+          loadHistory();
+        } else {
+          syncGlobalLeaderboard({
+            force: true,
+            readOnly: nextTab === 'global_companion' && !!state.globalKeys,
+            metric: nextTab === 'global_companion' ? 'companion' : 'keys'
+          });
+        }
+      });
+    }
+
+    $('title-pill').addEventListener('click', function () {
+      $('leaderboard-drawer').classList.add('hidden');
+      var tDrawer = $('title-drawer');
+      tDrawer.classList.toggle('hidden');
+      if (!tDrawer.classList.contains('hidden')) {
+        positionDrawerBelowHero(tDrawer);
+      }
+    });
+
+    $('btn-title-close').addEventListener('click', function () {
+      $('title-drawer').classList.add('hidden');
     });
 
     var poseBtns = document.querySelectorAll('.pose-chip[data-pose]');
@@ -1069,6 +2109,7 @@
           state.day = updated;
           renderAll();
           loadHistory();
+          syncGlobalLeaderboard({ force: true, metric: 'keys' });
           showToast(d.clockOutUndo);
         }).catch(function () {});
       } else {
@@ -1076,6 +2117,7 @@
           state.day = updated;
           renderAll();
           loadHistory();
+          syncGlobalLeaderboard({ force: true, metric: 'keys' });
           showToast(fmt(d.clockOutOk, { t: updated.clockOutAt || '' }));
         }).catch(function () {});
       }
@@ -1090,6 +2132,12 @@
     $('chk-workday-enabled').addEventListener('change', saveWorkdayFromInputs);
     $('inp-clockout-time').addEventListener('change', saveWorkdayFromInputs);
     $('chk-workday-auto-open').addEventListener('change', saveWorkdayFromInputs);
+    $('chk-global-enabled').addEventListener('change', function () {
+      setGlobalEnabled($('chk-global-enabled').checked);
+    });
+    $('btn-global-toggle').addEventListener('click', function () {
+      setGlobalEnabled(!state.globalEnabled);
+    });
 
     var themeDots = document.querySelectorAll('.theme-dot');
     for (var t = 0; t < themeDots.length; t++) {
@@ -1121,7 +2169,7 @@
 
     $('btn-save-img').addEventListener('click', function () {
       var day = activeDayData();
-      var fname = 'KuroCat-Report-' + (day.date || todayIsoLocal()) + '.png';
+      var fname = 'KuroCat-Global-Report-' + (day.date || todayIsoLocal()) + '.png';
       renderPosterDataUrl().then(function (dataUrl) {
         if (window.KuroSkill && window.KuroSkill.image) {
           return window.KuroSkill.image.savePng(dataUrl, fname).then(function (res) {
@@ -1141,7 +2189,6 @@
       }
     });
 
-    // Hover readout on chart canvas
     var canvas = $('curve-canvas');
     canvas.addEventListener('mousemove', function (ev) {
       var rect = canvas.getBoundingClientRect();
@@ -1189,6 +2236,13 @@
 
     if (!window.KuroSkill) {
       state.demoMode = true;
+      state.history = [
+        { date: state.todayDate, totalKeys: 18091, totalClicks: 2030, companionMins: 402, clockOutAt: '18:00' },
+        { date: shiftIsoDate(state.todayDate, -1), totalKeys: 15420, totalClicks: 1890, companionMins: 375, clockOutAt: '18:30' },
+        { date: shiftIsoDate(state.todayDate, -2), totalKeys: 13280, totalClicks: 1640, companionMins: 340, clockOutAt: '18:10' },
+        { date: shiftIsoDate(state.todayDate, -3), totalKeys: 11850, totalClicks: 1420, companionMins: 295, clockOutAt: '17:55' },
+        { date: shiftIsoDate(state.todayDate, -4), totalKeys: 9410, totalClicks: 1210, companionMins: 260, clockOutAt: '18:05' }
+      ];
       renderAll();
       return;
     }
@@ -1196,7 +2250,13 @@
     state.isLiveHost = true;
     window.KuroSkill.ready().then(function (init) {
       var loc = (init && init.locale) ? String(init.locale).toLowerCase() : 'zh-cn';
-      state.lang = loc.indexOf('zh') === 0 ? 'zh' : 'en';
+      if (loc === 'zh-tw' || loc === 'zh-hk' || loc.indexOf('hant') >= 0) {
+        state.lang = 'zh-tw';
+      } else if (loc.indexOf('zh') === 0) {
+        state.lang = 'zh';
+      } else {
+        state.lang = 'en';
+      }
       if (init && init.petMeta) {
         state.catMeta = init.petMeta;
       }
@@ -1204,17 +2264,28 @@
         window.KuroSkill.storage.get('prefs').catch(function () { return null; }),
         window.KuroSkill.activity.getWorkdayConfig().catch(function () { return null; }),
         window.KuroSkill.activity.getDay(state.todayDate).catch(function () { return null; }),
-        window.KuroSkill.activity.getHistory(90).catch(function () { return []; })
+        window.KuroSkill.activity.getHistory(90).catch(function () { return []; }),
+        (typeof window.KuroSkill.activity.getLiveState === 'function'
+          ? window.KuroSkill.activity.getLiveState().catch(function () { return null; })
+          : Promise.resolve(null))
       ]);
     }).then(function (results) {
       var prefs = results[0];
       var workday = results[1];
       var day = results[2];
       var history = results[3];
+      var live = results[4];
       if (prefs && typeof prefs === 'object') {
         if (prefs.theme && THEMES[prefs.theme]) state.theme = prefs.theme;
         if (prefs.pose) state.pose = prefs.pose;
         if (typeof prefs.quoteIndex === 'number') state.quoteIndex = prefs.quoteIndex;
+        if (typeof prefs.globalEnabled === 'boolean') {
+          state.globalEnabled = prefs.globalEnabled;
+          if (!state.globalEnabled) {
+            state.lbTab = 'personal';
+            state.globalStatus = 'disabled';
+          }
+        }
       }
       if (workday && typeof workday === 'object') {
         state.workday = {
@@ -1233,22 +2304,47 @@
       if (Array.isArray(history)) {
         state.history = history;
       }
-      renderAll();
-      refreshCatSnapshot();
+      if (live) {
+        state.live = live;
+      }
+      try { renderAll(); } catch (e) {}
+      refreshCatSnapshot(0);
+      syncGlobalLeaderboard({ force: true, metric: 'keys' });
 
       if (window.KuroSkill.on) {
         window.KuroSkill.on('activity-tick', function (liveDay) {
           if (liveDay && liveDay.date === state.selectedDate) {
             state.day = liveDay;
-            if (!state.demoMode) renderAll();
+            if (!state.demoMode) {
+              renderAll();
+              syncGlobalLeaderboard({ force: false, metric: 'keys' });
+            }
           }
         });
         window.KuroSkill.on('pet-changed', function () {
-          refreshCatSnapshot();
+          if (window.KuroSkill.pet && typeof window.KuroSkill.pet.getMeta === 'function') {
+            window.KuroSkill.pet.getMeta().then(function (meta) {
+              if (meta) state.catMeta = meta;
+              refreshCatSnapshot(0);
+              syncGlobalLeaderboard({ force: true, metric: 'keys' });
+            }).catch(function () {
+              refreshCatSnapshot(0);
+            });
+          } else {
+            refreshCatSnapshot(0);
+          }
         });
       }
+
+      // Periodically refresh live CPM & companion time while report window stays open
+      setInterval(function () {
+        if (!state.demoMode && state.selectedDate === state.todayDate) {
+          refreshLiveState();
+        }
+      }, 15000);
     }).catch(function () {
-      renderAll();
+      try { renderAll(); } catch (e) {}
+      refreshCatSnapshot(0);
     });
   }
 
