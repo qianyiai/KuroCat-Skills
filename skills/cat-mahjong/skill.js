@@ -572,8 +572,21 @@
     lbLastSubmit: null,
     stateSeq: 0,
     handRoundNo: 0,
+    handRoundSeq: 0,
+    hostSessionToken: 'h' + Math.random().toString(36).slice(2, 8),
+    knownHostToken: '',
+    guestSyncedPub: false,
     guestPendingClaim: null, // { fromSeat, tile, isQiangGang, opts }
+    bufferedCopt: null,
     guestSelfActions: null,
+    turnBusy: false,
+    guestActionInFlight: null,
+    lastSentHands: [null, null, null, null],
+    wireRetryQueue: [],
+    wireRetryTimer: null,
+    wireBackoffUntil: 0,
+    wireSentTimestamps: [],
+    lastWireErrToastAt: 0,
 
     // Turn Countdown Clock & AFK Auto-Play (托管)
     autoPlayMode: false,
@@ -595,8 +608,18 @@
     hostFallbackTimer: null,
     hostFallbackKey: '',
 
-    // Timers
+    // Timers & Render Caches
     aiTimer: null,
+    healTimer: null,
+    guestHiTimer: null,
+    guestHiAttempts: 0,
+    _healingInvariant: false,
+    _tingMapCache: { key: '', map: null },
+    _tingWaitsCache: { key: '', waits: null },
+    _lastHandRenderKey: '',
+    _riverCache: [null, null, null, null],
+    _oppRackCache: [null, null, null, null],
+    _modeWidgetKey: '',
     flashTimer: null,
     toastTimer: null,
     bubbleTimers: [null, null, null, null]
@@ -607,6 +630,220 @@
       window.clearTimeout(S.aiTimer);
       S.aiTimer = null;
     }
+  }
+
+  function clearHealTimer() {
+    if (S.healTimer) {
+      window.clearTimeout(S.healTimer);
+      S.healTimer = null;
+    }
+  }
+
+  function clearGuestHiTimer() {
+    if (S.guestHiTimer) {
+      window.clearTimeout(S.guestHiTimer);
+      S.guestHiTimer = null;
+    }
+    S.guestHiAttempts = 0;
+  }
+
+  function clearGuestActionInFlight() {
+    if (S.guestActionInFlight && S.guestActionInFlight.timer) {
+      window.clearTimeout(S.guestActionInFlight.timer);
+    }
+    S.guestActionInFlight = null;
+  }
+
+  function clearWireRetryQueue() {
+    if (S.wireRetryTimer) {
+      window.clearTimeout(S.wireRetryTimer);
+      S.wireRetryTimer = null;
+    }
+    S.wireRetryQueue = [];
+    S.wireBackoffUntil = 0;
+    S.wireSentTimestamps = [];
+  }
+
+  function invalidateRenderCaches() {
+    S._tingMapCache = { key: '', map: null };
+    S._tingWaitsCache = { key: '', waits: null };
+    S._lastHandRenderKey = '';
+    S._riverCache = [null, null, null, null];
+    S._oppRackCache = [null, null, null, null];
+    S._modeWidgetKey = '';
+  }
+
+  function resetLocalSessionBeforeOnlineJoin() {
+    clearAiTimer();
+    clearHealTimer();
+    clearGuestHiTimer();
+    clearGuestActionInFlight();
+    clearWireRetryQueue();
+    resetTurnClockAndAutoPlay();
+    S.turnBusy = false;
+    S.pendingClaims = null;
+    S.guestPendingClaim = null;
+    S.bufferedCopt = null;
+    S.riichiSelecting = false;
+    S.chiPickerOpen = false;
+    S.selectedHandIdx = -1;
+    S.tingPopoverOpen = false;
+    S.emotePopoverOpen = false;
+    S.handRoundNo = 0;
+    S.handRoundSeq = 0;
+    S.guestSyncedPub = false;
+    S.knownHostToken = '';
+    S.stateSeq = 0;
+    S.lastSentHands = [null, null, null, null];
+    invalidateRenderCaches();
+  }
+
+  function expectedTurnHandLen(st) {
+    var mLen = st && Array.isArray(st.melds) ? st.melds.length : 0;
+    return (4 - mLen) * 3 + 2;
+  }
+
+  function canExecuteActiveTurnAction(seatIdx) {
+    if (S.online && !S.isHost) return false;
+    if (S.phase !== 'play' || S.turnBusy || S.turnSeat !== seatIdx) return false;
+    if (S.seats.length !== 4 || seatIdx < 0 || seatIdx >= 4) return false;
+    var st = S.seats[seatIdx];
+    if (!st || seatLeftTable(st)) return false;
+    return st.hand.length === expectedTurnHandLen(st);
+  }
+
+  function buildSelfTurnCtx(seatIdx) {
+    var st = S.seats[seatIdx];
+    var meldsLen = st && Array.isArray(st.melds) ? st.melds.length : 0;
+    var firstTurn = S.isHost
+      ? Boolean(S.firstTurnFlags[seatIdx])
+      : Boolean(st && st.discards.length === 0 && meldsLen === 0);
+    var isTianhu = Boolean(st && seatIdx === S.dealerSeat && firstTurn && meldsLen === 0);
+    var isDihu = Boolean(
+      st && seatIdx !== S.dealerSeat && firstTurn && meldsLen === 0 &&
+      S.seats[S.dealerSeat] && S.seats[S.dealerSeat].discards.length <= 1
+    );
+    return buildModeCtx(seatIdx, {
+      isGangShangHua: S.afterGangDraw,
+      isTianhu: isTianhu,
+      isDihu: isDihu
+    });
+  }
+
+  function healHostPlayInvariant() {
+    if (!S.isHost || S._healingInvariant || S.seats.length !== 4) return;
+    if (S.phase === 'idle' || S.phase === 'end' || S.phase === 'dingque') return;
+
+    S._healingInvariant = true;
+    try {
+      if (S.mode === 'sichuan' && (S.winners.length >= 3 || getActiveSeats().length <= 1)) {
+        concludeRound(S.winners.length > 0 ? S.winners[0].seat : (S.dealerSeat + 1) % 4);
+        return;
+      }
+
+      // Orphaned transition with no pending timer -> advance turn safely
+      if (S.phase === 'transition') {
+        if (!S.aiTimer) {
+          S.turnBusy = false;
+          beginTurnDraw(nextActiveSeat(S.turnSeat), false);
+        }
+        return;
+      }
+
+      // Stuck claim/bugang_claim with null pendingClaims -> recover out of claim safely
+      if ((S.phase === 'claim' || S.phase === 'bugang_claim') && !S.pendingClaims) {
+        S.turnBusy = false;
+        var fromSeat = S.lastDiscard && typeof S.lastDiscard.seat === 'number' ? S.lastDiscard.seat : S.turnSeat;
+        beginTurnDraw(nextActiveSeat(fromSeat), false);
+        return;
+      }
+
+      if (S.phase !== 'play' || S.turnBusy) return;
+
+      var seatIdx = S.turnSeat;
+      var st = S.seats[seatIdx];
+      if (!st || seatLeftTable(st)) {
+        if (getActiveSeats().length === 0) {
+          finishWallExhaustion();
+        } else {
+          beginTurnDraw(nextActiveSeat(seatIdx), false);
+        }
+        return;
+      }
+
+      var exp = expectedTurnHandLen(st);
+      if (st.hand.length !== exp) {
+        if (st.hand.length < exp) {
+          var needed = exp - st.hand.length;
+          if (S.wall.length === 0) {
+            finishWallExhaustion();
+            return;
+          }
+          // Top up any extra missing tiles beyond 1, then run beginTurnDraw cleanly
+          while (needed > 1 && S.wall.length > 1) {
+            st.hand.push(S.wall.pop());
+            needed--;
+          }
+          st.hand = R.sortHand(st.hand, S.mode, st.voidSuit);
+          st.handCount = st.hand.length;
+          S.wallCount = S.wall.length;
+          beginTurnDraw(seatIdx, false);
+          return;
+        }
+        // st.hand.length > exp -> trim surplus tile safely
+        while (st.hand.length > exp) {
+          st.hand.pop();
+        }
+        st.handCount = st.hand.length;
+        S.lastSentHands[seatIdx] = null;
+        hostSyncPrivateHands(seatIdx);
+        hostSyncPublicState();
+        renderAll();
+      }
+
+      // If an AI seat somehow lost its scheduled timer in play phase, re-trigger AI turn
+      if (!st.isHuman && !S.aiTimer && st.hand.length === expectedTurnHandLen(st)) {
+        var selfOpts = R.getSelfTurnActions(st.hand, st.melds, buildSelfTurnCtx(seatIdx));
+        S.aiTimer = window.setTimeout(function () {
+          runAiSelfTurn(seatIdx, selfOpts);
+        }, getAiDelay());
+      }
+    } finally {
+      S._healingInvariant = false;
+    }
+  }
+
+  function scheduleHostInvariantCheck() {
+    if (!S.isHost || S.seats.length !== 4) {
+      clearHealTimer();
+      return;
+    }
+    if (S.phase === 'idle' || S.phase === 'end' || S.phase === 'dingque') {
+      clearHealTimer();
+      return;
+    }
+    var needsCheck = false;
+    if (S.phase === 'transition' && !S.aiTimer) {
+      needsCheck = true;
+    } else if ((S.phase === 'claim' || S.phase === 'bugang_claim') && !S.pendingClaims) {
+      needsCheck = true;
+    } else if (S.phase === 'play' && !S.turnBusy) {
+      var st = S.seats[S.turnSeat];
+      if (!st || seatLeftTable(st) || st.hand.length !== expectedTurnHandLen(st)) {
+        needsCheck = true;
+      } else if (!st.isHuman && !S.aiTimer) {
+        needsCheck = true;
+      }
+    }
+    if (!needsCheck) {
+      clearHealTimer();
+      return;
+    }
+    if (S.healTimer) return;
+    S.healTimer = window.setTimeout(function () {
+      S.healTimer = null;
+      healHostPlayInvariant();
+    }, 120);
   }
 
   // ========================================================================= Turn Countdown Clock, Timeout Auto-Play & AFK 托管
@@ -694,7 +931,7 @@
   }
 
   function getDesiredClockSpec() {
-    if (S.phase === 'idle' || S.phase === 'end' || S.seats.length !== 4) return null;
+    if (S.phase === 'idle' || S.phase === 'end' || S.phase === 'transition' || S.seats.length !== 4) return null;
 
     if (S.phase === 'dingque') {
       var dqMySt = !S.isStandby && S.mySeat >= 0 ? S.seats[S.mySeat] : null;
@@ -765,17 +1002,16 @@
     }
 
     if (S.phase === 'play') {
+      if (S.turnBusy) return null;
       var turnSt = S.seats[S.turnSeat];
       if (!turnSt || seatLeftTable(turnSt) || !turnSt.isHuman) return null;
 
       if (!S.isStandby && S.mySeat >= 0 && S.turnSeat === S.mySeat) {
-        var expectedLen = (4 - turnSt.melds.length) * 3 + 2;
+        var expectedLen = expectedTurnHandLen(turnSt);
         if (turnSt.hand.length !== expectedLen) return null;
         // Skip countdown when Riichi auto-tsumogiri will immediately discard in 560ms
         if (S.mode === 'riichi' && turnSt.riichi) {
-          var rOpts = R.getSelfTurnActions(turnSt.hand, turnSt.melds, buildModeCtx(S.mySeat, {
-            isGangShangHua: S.afterGangDraw
-          }));
+          var rOpts = R.getSelfTurnActions(turnSt.hand, turnSt.melds, buildSelfTurnCtx(S.mySeat));
           if (!rOpts.zimo && rOpts.angang.length === 0) return null;
         }
         return {
@@ -788,6 +1024,10 @@
       }
 
       if (S.online && S.turnSeat !== S.mySeat && turnSt.isHuman) {
+        if (S.isHost && S.mode === 'riichi' && turnSt.riichi && turnSt.hand.length === expectedTurnHandLen(turnSt)) {
+          var rrOpts = R.getSelfTurnActions(turnSt.hand, turnSt.melds, buildSelfTurnCtx(S.turnSeat));
+          if (!rrOpts.zimo && rrOpts.angang.length === 0) return null;
+        }
         return {
           key: 'rpl:' + getPlayTurnSignature(S.turnSeat),
           kind: 'remote_play',
@@ -864,7 +1104,8 @@
     if (!S.autoPlayMode || !expectedKey || expectedKey === S.lastAutoActedKey) return;
     S.autoPlayTimer = window.setTimeout(function () {
       S.autoPlayTimer = null;
-      if (!S.autoPlayMode) return;
+      if (!S.autoPlayMode || S.turnBusy) return;
+      if (S.online && !S.isHost && S.guestActionInFlight) return;
       var spec = getDesiredClockSpec();
       if (!spec || !spec.isLocal || spec.key !== expectedKey) return;
       var mySt = !S.isStandby && S.mySeat >= 0 ? S.seats[S.mySeat] : null;
@@ -891,14 +1132,8 @@
       }
 
       if (spec.kind === 'play') {
-        var isTianhu = S.mySeat === S.dealerSeat && S.firstTurnFlags[S.mySeat] && mySt.melds.length === 0;
-        var isDihu = S.mySeat !== S.dealerSeat && S.firstTurnFlags[S.mySeat] && mySt.melds.length === 0 &&
-          S.seats[S.dealerSeat] && S.seats[S.dealerSeat].discards.length <= 1;
-        var selfOpts = R.getSelfTurnActions(mySt.hand, mySt.melds, buildModeCtx(S.mySeat, {
-          isGangShangHua: S.afterGangDraw,
-          isTianhu: isTianhu,
-          isDihu: isDihu
-        }));
+        if (mySt.hand.length !== expectedTurnHandLen(mySt)) return;
+        var selfOpts = R.getSelfTurnActions(mySt.hand, mySt.melds, buildSelfTurnCtx(S.mySeat));
         if (selfOpts.zimo) {
           dispatchMyAction({ a: 'zimo' }, { isAuto: true });
           return;
@@ -913,7 +1148,8 @@
   }
 
   function handleLocalTimeout() {
-    if (S.turnClockTimedOut) return;
+    if (S.turnClockTimedOut || S.turnBusy) return;
+    if (S.online && !S.isHost && S.guestActionInFlight) return;
     S.turnClockTimedOut = true;
     var spec = getDesiredClockSpec();
     stopTurnClock();
@@ -954,6 +1190,7 @@
     }
 
     if (spec.kind === 'play') {
+      if (mySt.hand.length !== expectedTurnHandLen(mySt)) return;
       S.riichiSelecting = false;
       var tileId = pickAutoDiscardTile(S.mySeat);
       if (tileId >= 0) {
@@ -981,13 +1218,14 @@
       Sfx.tick(rem);
     }
 
-    if (S.turnClockIsLocal && Date.now() >= S.turnClockDeadline) {
+    if (S.turnClockIsLocal && !S.turnBusy && !(S.online && !S.isHost && S.guestActionInFlight) && Date.now() >= S.turnClockDeadline) {
       handleLocalTimeout();
     }
   }
 
   function syncHostFallbackTimer() {
-    if (!S.online || !S.isHost || S.seats.length !== 4 || S.phase === 'idle' || S.phase === 'end') {
+    if (!S.online || !S.isHost || S.seats.length !== 4 ||
+        S.phase === 'idle' || S.phase === 'end' || S.phase === 'transition' || S.turnBusy) {
       clearHostFallbackTimer();
       return;
     }
@@ -1028,7 +1266,7 @@
       var ts = S.turnSeat;
       var tSt = S.seats[ts];
       if (ts !== S.mySeat && tSt && tSt.isHuman && !seatLeftTable(tSt)) {
-        var expLen = (4 - tSt.melds.length) * 3 + 2;
+        var expLen = expectedTurnHandLen(tSt);
         if (tSt.hand.length === expLen) {
           fbKey = 'hfb:pl:' + getPlayTurnSignature(ts);
           fbDelayMs = (TURN_SEC_DISCARD + HOST_FALLBACK_GRACE_SEC) * 1000;
@@ -1087,7 +1325,7 @@
         return;
       }
 
-      if (fbKind === 'play' && S.phase === 'play' && S.turnSeat === fbSeat) {
+      if (fbKind === 'play' && canExecuteActiveTurnAction(fbSeat)) {
         var stalledSt = S.seats[fbSeat];
         if (!stalledSt || !stalledSt.isHuman || seatLeftTable(stalledSt)) return;
         var tileId = pickAutoDiscardTile(fbSeat);
@@ -1102,6 +1340,7 @@
 
   function syncTurnClock() {
     syncHostFallbackTimer();
+    scheduleHostInvariantCheck();
     var spec = getDesiredClockSpec();
     if (!spec) {
       if (S.turnClockKey) stopTurnClock();
@@ -1499,7 +1738,8 @@
 
   function isActiveMultiplayerRound() {
     if (!S.online || !S.room || S.seats.length !== 4) return false;
-    return S.phase === 'dingque' || S.phase === 'play' || S.phase === 'claim' || S.phase === 'bugang_claim';
+    return S.phase === 'dingque' || S.phase === 'play' || S.phase === 'claim' ||
+      S.phase === 'bugang_claim' || S.phase === 'transition';
   }
 
   function petReact(action, durationMs) {
@@ -1632,6 +1872,15 @@
     var oldScores = preserveScores && S.seats.length === 4
       ? S.seats.map(function (st) { return st.score; })
       : [25000, 25000, 25000, 25000];
+    var oldScoreByUid = Object.create(null);
+    if (preserveScores && S.seats.length === 4) {
+      for (var os = 0; os < 4; os++) {
+        var oSt = S.seats[os];
+        if (!oSt) continue;
+        if (oSt.origUid) oldScoreByUid[oSt.origUid] = oSt.score;
+        if (oSt.uid) oldScoreByUid[oSt.uid] = oSt.score;
+      }
+    }
 
     S.standbyMembers = [];
     S.isStandby = false;
@@ -1656,7 +1905,7 @@
         origName: S.selfMeta.name || '小黑猫',
         breed: S.selfMeta.breed || 'black',
         avatar: S.selfMeta.avatarDataUrl || '',
-        score: oldScores[0]
+        score: typeof oldScoreByUid.self === 'number' ? oldScoreByUid.self : oldScores[0]
       });
       for (var i = 1; i < 4; i++) {
         var prof = AI_PROFILES[aiCursor++];
@@ -1682,18 +1931,20 @@
           var isMe = Boolean(mem.isSelf) || (selfUid && mem.uid === selfUid);
           if (isMe) S.mySeat = m;
           var nm = mem.nick || mem.name || (isMe ? S.selfMeta.name : '好友猫' + (m + 1));
+          var memUid = mem.uid || ('u_' + m);
+          var keptScore = typeof oldScoreByUid[memUid] === 'number' ? oldScoreByUid[memUid] : oldScores[m];
           nextSeats.push({
             idx: m,
             isHuman: true,
             wasHuman: true,
             aiTakeover: false,
-            uid: mem.uid || ('u_' + m),
-            origUid: mem.uid || ('u_' + m),
+            uid: memUid,
+            origUid: memUid,
             name: nm,
             origName: nm,
             breed: mem.breed || (isMe ? S.selfMeta.breed : 'orange'),
             avatar: mem.avatarDataUrl || (isMe ? S.selfMeta.avatarDataUrl : '') || '',
-            score: oldScores[m]
+            score: keptScore
           });
         } else {
           var aiProf = AI_PROFILES[aiCursor++];
@@ -1732,6 +1983,7 @@
       nextSeats[k].roundDelta = 0;
     }
     S.seats = nextSeats;
+    invalidateRenderCaches();
     updateRoomHud();
   }
 
@@ -1856,15 +2108,6 @@
 
     var isHost = S.room.role !== 'guest';
     var hasAnyAi = aiSeated > 0;
-    var chkAiFallback = $('chk-ai-fallback');
-    if (chkAiFallback) {
-      chkAiFallback.addEventListener('change', function () {
-        if (S.matching || S.room) return;
-        S.aiFallbackEnabled = Boolean(this.checked);
-        saveStorage();
-        updateRoomHud();
-      });
-    }
 
     var btnRedealNew = $('btn-redeal-new');
     if (btnRedealNew) {
@@ -1925,8 +2168,46 @@
   }
 
   function reconcileActiveRoundMembers(nextRoom) {
+    if (!nextRoom) return;
+    if (S.seats.length !== 4) buildSeats(false);
     var members = extractRoomMembers(nextRoom);
+    var wasHost = S.isHost;
     S.isHost = nextRoom.role !== 'guest';
+    var migratedToHost = !wasHost && S.isHost;
+
+    // Guest -> Host migration (or promoted host lacking authoritative wall/hands):
+    // cleanly restart round preserving scores/coins/round counter instead of deadlocking!
+    var lacksHostState = S.isHost && isActiveMultiplayerRound() && (
+      (S.wall.length === 0 && S.wallCount > 0) ||
+      S.seats.some(function (st, idx) {
+        return idx !== S.mySeat && st && !seatLeftTable(st) && st.hand.length === 0 && st.handCount > 0;
+      })
+    );
+    if (migratedToHost || lacksHostState) {
+      clearAiTimer();
+      clearHealTimer();
+      clearGuestHiTimer();
+      clearGuestActionInFlight();
+      clearHostFallbackTimer();
+      S.turnBusy = false;
+      S.pendingClaims = null;
+      S.guestPendingClaim = null;
+      S.bufferedCopt = null;
+      S.hostSessionToken = 'h' + Math.random().toString(36).slice(2, 8);
+      startNewRound(S.mode, true, { keepRoundNo: true });
+      showToast('房主已切换，已为你无损重开本局（保留积分）', 3200);
+      return;
+    }
+
+    // Demoted Host -> Guest mid-round: drop local host timers and sync from new host
+    if (wasHost && !S.isHost) {
+      resetLocalSessionBeforeOnlineJoin();
+      updateRoomHud();
+      renderAll();
+      startGuestHiWatchdog();
+      return;
+    }
+
     var byUid = Object.create(null);
     for (var i = 0; i < members.length; i++) {
       byUid[members[i].uid] = members[i];
@@ -2013,11 +2294,17 @@
 
     if (S.isHost) {
       for (var rc = 0; rc < reconnected.length; rc++) {
-        var rSt = S.seats[reconnected[rc].seat];
+        var rcSeat = reconnected[rc].seat;
+        var rSt = S.seats[rcSeat];
+        S.lastSentHands[rcSeat] = null;
+        if (S.phase === 'play' && S.turnSeat === rcSeat && !S.turnBusy) {
+          clearAiTimer();
+        }
         sendWire({
           k: 'hand',
           r: S.roundNo,
-          s: reconnected[rc].seat,
+          rsq: S.roomRoundSeq,
+          s: rcSeat,
           h: rSt.hand.map(R.idToCode),
           d: rSt.drawnTile !== null ? R.idToCode(rSt.drawnTile) : ''
         }, { toUid: reconnected[rc].uid });
@@ -2084,7 +2371,7 @@
   }
 
   function unblockTakeoverSeatOnHost(seatIdx) {
-    if (!S.isHost) return;
+    if (!S.isHost || S.turnBusy || S.seats.length !== 4) return;
     var st = S.seats[seatIdx];
     if (!st || st.isHuman || seatLeftTable(st)) return;
 
@@ -2109,9 +2396,9 @@
     }
 
     if (S.phase === 'play' && S.turnSeat === seatIdx) {
-      var expectedDiscardLen = (4 - st.melds.length) * 3 + 2;
+      var expectedDiscardLen = expectedTurnHandLen(st);
       if (st.hand.length === expectedDiscardLen) {
-        var selfOpts = R.getSelfTurnActions(st.hand, st.melds, buildModeCtx(seatIdx));
+        var selfOpts = R.getSelfTurnActions(st.hand, st.melds, buildSelfTurnCtx(seatIdx));
         clearAiTimer();
         S.aiTimer = window.setTimeout(function () {
           runAiSelfTurn(seatIdx, selfOpts);
@@ -2122,17 +2409,236 @@
 
   // ========================================================================= Co-op Wire Protocol (100% ASCII Stranger-Safe)
 
-  function sendWire(payload, opts) {
+  var WIRE_MAX_PER_SEC = 16; // Safe margin below 20 msg/s PLUGIN_RATE_LIMIT
+
+  function isRateLimitError(err) {
+    if (!err) return false;
+    var txt = typeof err === 'string'
+      ? err
+      : ((err.code || '') + ' ' + (err.error || '') + ' ' + (err.message || ''));
+    return /RATE_LIMIT|429/i.test(txt);
+  }
+
+  function pruneWireTimestamps(now) {
+    var cutoff = now - 1000;
+    while (S.wireSentTimestamps.length > 0 && S.wireSentTimestamps[0] <= cutoff) {
+      S.wireSentTimestamps.shift();
+    }
+  }
+
+  function nextWireSlotDelayMs() {
+    var now = Date.now();
+    pruneWireTimestamps(now);
+    var wait = 0;
+    if (now < S.wireBackoffUntil) {
+      wait = Math.max(wait, S.wireBackoffUntil - now + 15);
+    }
+    if (S.wireSentTimestamps.length >= WIRE_MAX_PER_SEC) {
+      var slotFreeAt = S.wireSentTimestamps[0] + 1015;
+      wait = Math.max(wait, slotFreeAt - now);
+    }
+    return wait;
+  }
+
+  function enqueueWireRetry(payload, opts, attempts) {
+    if (!S.online || !payload) return;
+    var toUid = opts && opts.toUid ? String(opts.toUid) : '';
+    var nextAttempts = attempts || 0;
+    if (nextAttempts > 4) return;
+
+    // Deduplicate stale queued broadcast `pub` or same-target `hand` packets
+    if (payload.k === 'pub' && !toUid) {
+      for (var i = S.wireRetryQueue.length - 1; i >= 0; i--) {
+        if (S.wireRetryQueue[i].payload.k === 'pub' && !S.wireRetryQueue[i].toUid) {
+          S.wireRetryQueue.splice(i, 1);
+        }
+      }
+    } else if (payload.k === 'hand' && toUid) {
+      for (var j = S.wireRetryQueue.length - 1; j >= 0; j--) {
+        if (S.wireRetryQueue[j].payload.k === 'hand' && S.wireRetryQueue[j].toUid === toUid) {
+          S.wireRetryQueue.splice(j, 1);
+        }
+      }
+    }
+
+    if (S.wireRetryQueue.length >= 32) {
+      S.wireRetryQueue.shift();
+    }
+    S.wireRetryQueue.push({
+      payload: payload,
+      opts: toUid ? { toUid: toUid } : undefined,
+      toUid: toUid,
+      attempts: nextAttempts
+    });
+
+    var retryDelay = nextAttempts > 0 ? Math.min(800, 120 * Math.pow(2, nextAttempts - 1)) : 65;
+    var waitMs = Math.max(retryDelay, nextWireSlotDelayMs());
+    scheduleWireRetryDrain(waitMs);
+  }
+
+  function scheduleWireRetryDrain(delayMs) {
+    if (S.wireRetryTimer) return;
+    S.wireRetryTimer = window.setTimeout(function () {
+      S.wireRetryTimer = null;
+      drainWireRetryQueue();
+    }, Math.max(40, delayMs || 65));
+  }
+
+  function drainWireRetryQueue() {
+    if (!S.online || !SDK || !SDK.visit || typeof SDK.visit.send !== 'function') {
+      clearWireRetryQueue();
+      return;
+    }
+    if (S.wireRetryQueue.length === 0) return;
+    var wait = nextWireSlotDelayMs();
+    if (wait > 0) {
+      scheduleWireRetryDrain(wait);
+      return;
+    }
+    var item = S.wireRetryQueue.shift();
+    S.wireSentTimestamps.push(Date.now());
+    dispatchWireNow(item.payload, item.opts, item.attempts);
+    if (S.wireRetryQueue.length > 0) {
+      scheduleWireRetryDrain(Math.max(65, nextWireSlotDelayMs()));
+    }
+  }
+
+  function dispatchWireNow(payload, opts, attempts) {
     if (!S.online || !SDK || !SDK.visit || typeof SDK.visit.send !== 'function') return;
     try {
-      if (opts && opts.toUid) {
-        Promise.resolve(SDK.visit.send(payload, { toUid: opts.toUid })).catch(function () {});
-      } else {
-        Promise.resolve(SDK.visit.send(payload)).catch(function () {});
-      }
+      var p = opts && opts.toUid
+        ? Promise.resolve(SDK.visit.send(payload, { toUid: opts.toUid }))
+        : Promise.resolve(SDK.visit.send(payload));
+      p.catch(function (err) {
+        if (isRateLimitError(err)) {
+          S.wireBackoffUntil = Math.max(S.wireBackoffUntil, Date.now() + 140 * Math.pow(2, attempts || 0));
+          enqueueWireRetry(payload, opts, (attempts || 0) + 1);
+        } else if (err && (attempts || 0) < 1 && (payload.k === 'act' || payload.k === 'pub' || payload.k === 'hand' || payload.k === 'win' || payload.k === 'draw')) {
+          enqueueWireRetry(payload, opts, (attempts || 0) + 1);
+        }
+      });
     } catch (e) {
-      // Ignore wire send errors in offline preview
+      if (isRateLimitError(e)) {
+        S.wireBackoffUntil = Math.max(S.wireBackoffUntil, Date.now() + 180);
+        enqueueWireRetry(payload, opts, (attempts || 0) + 1);
+      }
     }
+  }
+
+  function sendWire(payload, opts) {
+    if (!S.online || !SDK || !SDK.visit || typeof SDK.visit.send !== 'function') return;
+    if (S.wireRetryQueue.length > 0 || nextWireSlotDelayMs() > 0) {
+      enqueueWireRetry(payload, opts, 0);
+      return;
+    }
+    S.wireSentTimestamps.push(Date.now());
+    dispatchWireNow(payload, opts, 0);
+  }
+
+  function startGuestHiWatchdog() {
+    clearGuestHiTimer();
+    if (!S.online || S.isHost) return;
+    S.guestSyncedPub = false;
+    S.guestHiAttempts = 0;
+    function sendHiAttempt() {
+      if (!S.online || S.isHost || S.guestSyncedPub) {
+        clearGuestHiTimer();
+        return;
+      }
+      S.guestHiAttempts++;
+      sendWire({ k: 'hi', r: S.roundNo, s: S.mySeat });
+      if (S.guestHiAttempts < 6) {
+        S.guestHiTimer = window.setTimeout(sendHiAttempt, 2500);
+      } else {
+        S.guestHiTimer = null;
+      }
+    }
+    sendHiAttempt();
+  }
+
+  function applyHostSeatMap(suList, aiFlags) {
+    if (!Array.isArray(suList) || suList.length !== 4) return;
+    if (S.seats.length !== 4) buildSeats(false);
+    var members = S.room ? extractRoomMembers(S.room) : [];
+    var memByUid = Object.create(null);
+    for (var m = 0; m < members.length; m++) {
+      var mu = String(members[m].uid || '');
+      if (mu) {
+        memByUid[mu] = members[m];
+        memByUid[mu.slice(0, 32)] = members[m];
+      }
+    }
+    var selfUid = S.room && S.room.self && S.room.self.uid ? String(S.room.self.uid) : '';
+    var selfUidShort = selfUid.slice(0, 32);
+    var foundMySeat = -1;
+    var aiCur = 0;
+    for (var i = 0; i < 4; i++) {
+      var st = S.seats[i];
+      var uidStr = typeof suList[i] === 'string' ? suList[i] : '';
+      var isAi = Array.isArray(aiFlags) ? Boolean(aiFlags[i]) : (uidStr.indexOf('ai_') === 0 || !uidStr);
+      var mem = uidStr ? memByUid[uidStr] : null;
+      if (selfUid && (uidStr === selfUid || uidStr === selfUidShort)) {
+        foundMySeat = i;
+      }
+      if (mem) {
+        st.uid = mem.uid;
+        st.origUid = mem.uid;
+        st.wasHuman = true;
+        st.name = mem.nick || st.name;
+        st.origName = st.name;
+        st.breed = mem.breed || st.breed;
+        if (mem.avatarDataUrl) st.avatar = mem.avatarDataUrl;
+      } else if (uidStr && uidStr.indexOf('ai_') !== 0) {
+        st.uid = uidStr;
+        st.origUid = uidStr;
+        st.wasHuman = true;
+      } else if (isAi) {
+        var prof = AI_PROFILES[aiCur % AI_PROFILES.length];
+        aiCur++;
+        st.uid = uidStr || ('ai_' + i);
+        st.origUid = '';
+        st.wasHuman = false;
+        st.name = prof.name;
+        st.origName = prof.name;
+        st.breed = prof.breed;
+        st.avatar = '';
+      }
+    }
+    if (foundMySeat >= 0) {
+      S.mySeat = foundMySeat;
+      S.isStandby = false;
+      S.standbyReplaceSeat = -1;
+    }
+  }
+
+  function applyGuestCopt(payload) {
+    if (!payload || S.isStandby || payload.s !== S.mySeat || payload.r !== S.roundNo) return false;
+    if (typeof payload.rsq === 'number' && payload.rsq > 0 && S.roomRoundSeq > 0 && payload.rsq !== S.roomRoundSeq) {
+      return false;
+    }
+    var chiList = (payload.ch || []).map(function (p) {
+      return [R.codeToId(p[0]), R.codeToId(p[1])];
+    });
+    var incomingClaimTile = R.codeToId(payload.t);
+    var incomingQg = Boolean(payload.qg);
+    var prevClaim = S.guestPendingClaim;
+    if (!prevClaim || prevClaim.roundNo !== payload.r || prevClaim.fromSeat !== payload.fr ||
+        prevClaim.tile !== incomingClaimTile || prevClaim.isQiangGang !== incomingQg) {
+      S.claimSeq++;
+    }
+    S.guestPendingClaim = {
+      roundNo: payload.r,
+      fromSeat: payload.fr,
+      tile: incomingClaimTile,
+      isQiangGang: incomingQg,
+      opts: {
+        hu: Boolean(payload.hu),
+        gang: Boolean(payload.gn),
+        peng: Boolean(payload.pg),
+        chi: chiList
+      }
+    };
+    return true;
   }
 
   function encodeMeld(m) {
@@ -2155,14 +2661,20 @@
     return { type: type, tiles: tiles };
   }
 
-  function hostSyncPrivateHands() {
-    if (!S.online || !S.isHost) return;
-    for (var s = 0; s < 4; s++) {
+  function hostSyncPrivateHands(onlySeatIdx, force) {
+    if (!S.online || !S.isHost || S.seats.length !== 4) return;
+    var start = typeof onlySeatIdx === 'number' ? onlySeatIdx : 0;
+    var end = typeof onlySeatIdx === 'number' ? onlySeatIdx : 3;
+    for (var s = start; s <= end; s++) {
       var st = S.seats[s];
-      if (!st.isHuman || s === S.mySeat) continue;
+      if (!st || !st.isHuman || s === S.mySeat) continue;
+      var sig = S.roundNo + '|' + S.roomRoundSeq + '|' + st.hand.join(',') + '|' + (st.drawnTile !== null ? st.drawnTile : '');
+      if (!force && S.lastSentHands[s] === sig) continue;
+      S.lastSentHands[s] = sig;
       var payload = {
         k: 'hand',
         r: S.roundNo,
+        rsq: S.roomRoundSeq,
         s: s,
         h: st.hand.map(R.idToCode),
         d: st.drawnTile !== null ? R.idToCode(st.drawnTile) : ''
@@ -2172,11 +2684,12 @@
   }
 
   function hostSyncPublicState(toUid) {
-    if (!S.online || !S.isHost) return;
+    if (!S.online || !S.isHost || S.seats.length !== 4) return;
     S.stateSeq++;
     var phaseCode = S.phase === 'dingque' ? 'dq'
       : S.phase === 'claim' ? 'cl'
       : S.phase === 'bugang_claim' ? 'bg'
+      : S.phase === 'transition' ? 'tr'
       : S.phase === 'end' ? 'end' : 'pl';
 
     var pub = {
@@ -2184,15 +2697,18 @@
       r: S.roundNo,
       rsq: S.roomRoundSeq,
       seq: S.stateSeq,
+      ht: S.hostSessionToken,
       m: S.mode,
       ph: phaseCode,
       dl: S.dealerSeat,
       tn: S.turnSeat,
       wl: S.wall.length,
+      ag: S.afterGangDraw ? 1 : 0,
       di: S.doraIndicators.map(R.idToCode),
       rs: S.riichiSticks,
       ls: S.lastDiscard ? S.lastDiscard.seat : -1,
       lt: S.lastDiscard ? R.idToCode(S.lastDiscard.tile) : '',
+      su: S.seats.map(function (st) { return String(st.origUid || st.uid || '').slice(0, 32); }),
       sc: S.seats.map(function (st) { return st.score; }),
       dq: S.seats.map(function (st) { return st.voidSuit || ''; }),
       wn: S.seats.map(function (st) { return st.won ? 1 : 0; }),
@@ -2212,13 +2728,14 @@
     if (S.pendingClaims) {
       for (var s = 0; s < 4; s++) {
         var st = S.seats[s];
-        if (!st.isHuman || s === S.mySeat) continue;
+        if (!st || !st.isHuman || s === S.mySeat) continue;
         if (toUid && st.uid !== toUid) continue;
         var opt = S.pendingClaims.optionsBySeat[s];
         if (opt && !S.pendingClaims.decisionsBySeat[s]) {
           sendWire({
             k: 'copt',
             r: S.roundNo,
+            rsq: S.roomRoundSeq,
             s: s,
             fr: S.pendingClaims.fromSeat,
             t: R.idToCode(S.pendingClaims.tile),
@@ -2288,6 +2805,7 @@
     var k = payload.k;
 
     if (!S.online && S.room && !S.userChoseSolo && (k === 'pub' || k === 'hand' || k === 'sb')) {
+      resetLocalSessionBeforeOnlineJoin();
       S.online = true;
       $('invite-banner').classList.add('hidden');
       buildSeats(false);
@@ -2304,25 +2822,45 @@
     }
 
     if (k === 'hi' && S.isHost) {
+      if (S.seats.length !== 4) return;
       var fromUid = meta && typeof meta.fromUid === 'string' ? meta.fromUid : '';
       if (fromUid) {
         var seatedIdx = -1;
         for (var hs = 0; hs < 4; hs++) {
-          if (S.seats[hs] && S.seats[hs].wasHuman && S.seats[hs].origUid === fromUid && S.seats[hs].isHuman) {
+          if (S.seats[hs] && S.seats[hs].wasHuman && S.seats[hs].origUid === fromUid) {
             seatedIdx = hs;
             break;
           }
         }
         if (seatedIdx >= 0) {
           var hSt = S.seats[seatedIdx];
+          var reclaimedFromTakeover = Boolean(hSt.aiTakeover || !hSt.isHuman);
+          if (reclaimedFromTakeover) {
+            hSt.aiTakeover = false;
+            hSt.isHuman = true;
+            // Remove from standby list if mistakenly queued
+            S.standbyMembers = S.standbyMembers.filter(function (x) { return x.uid !== fromUid; });
+            if (S.phase === 'play' && S.turnSeat === seatedIdx && !S.turnBusy) {
+              clearAiTimer();
+            }
+            showSeatBubble(seatedIdx, '🎉 ' + hSt.name + ' 重连归位！', 2400);
+          }
+          S.lastSentHands[seatedIdx] = null;
           sendWire({
             k: 'hand',
             r: S.roundNo,
+            rsq: S.roomRoundSeq,
             s: seatedIdx,
             h: hSt.hand.map(R.idToCode),
             d: hSt.drawnTile !== null ? R.idToCode(hSt.drawnTile) : ''
           }, { toUid: fromUid });
-          hostSyncPublicState(fromUid);
+          if (reclaimedFromTakeover) {
+            hostSyncPublicState();
+            updateRoomHud();
+            renderAll();
+          } else {
+            hostSyncPublicState(fromUid);
+          }
         } else {
           var repIdx = -1;
           for (var si = 0; si < S.standbyMembers.length; si++) {
@@ -2335,7 +2873,7 @@
           hostSyncPublicState(fromUid);
         }
       } else {
-        hostSyncPrivateHands();
+        hostSyncPrivateHands(undefined, true);
         for (var sj = 0; sj < S.standbyMembers.length; sj++) {
           hostUnicastStandby(S.standbyMembers[sj].uid, S.standbyMembers[sj].replaceSeat);
         }
@@ -2346,7 +2884,7 @@
 
     // Host validates guest actions
     if (k === 'act' && S.isHost) {
-      if (payload.r !== S.roundNo) return;
+      if (S.seats.length !== 4 || payload.r !== S.roundNo) return;
       var actSeat = typeof payload.s === 'number' ? payload.s : -1;
       if (actSeat < 0 || actSeat >= 4) return;
       var seatObj = S.seats[actSeat];
@@ -2360,6 +2898,13 @@
 
     // Guest receives standby role notice (unicast from Host)
     if (k === 'sb' && !S.isHost) {
+      clearAiTimer();
+      clearGuestActionInFlight();
+      clearGuestHiTimer();
+      S.guestSyncedPub = true;
+      S.pendingClaims = null;
+      S.turnBusy = false;
+      S.bufferedCopt = null;
       resetTurnClockAndAutoPlay();
       S.isStandby = true;
       S.standbyReplaceSeat = typeof payload.ai === 'number' ? payload.ai : -1;
@@ -2379,6 +2924,7 @@
       S.standbyReplaceSeat = -1;
       S.mySeat = payload.s;
       S.handRoundNo = payload.r || S.roundNo;
+      S.handRoundSeq = typeof payload.rsq === 'number' && payload.rsq > 0 ? Math.floor(payload.rsq) : 0;
       var mySt = S.seats[S.mySeat];
       if (!mySt) return;
       mySt.hand = (payload.h || []).map(R.codeToId).filter(function (id) { return id >= 0; });
@@ -2391,50 +2937,59 @@
       return;
     }
 
-    // Guest receives tailored claim options
+    // Guest receives tailored claim options (buffer if arriving slightly ahead of matching pub!)
     if (k === 'copt' && !S.isHost) {
-      if (S.isStandby || payload.s !== S.mySeat || payload.r !== S.roundNo) return;
-      var chiList = (payload.ch || []).map(function (p) {
-        return [R.codeToId(p[0]), R.codeToId(p[1])];
-      });
-      var incomingClaimTile = R.codeToId(payload.t);
-      var incomingQg = Boolean(payload.qg);
-      var prevClaim = S.guestPendingClaim;
-      if (!prevClaim || prevClaim.roundNo !== payload.r || prevClaim.fromSeat !== payload.fr ||
-          prevClaim.tile !== incomingClaimTile || prevClaim.isQiangGang !== incomingQg) {
-        S.claimSeq++;
+      var coptRsq = typeof payload.rsq === 'number' && payload.rsq > 0 ? Math.floor(payload.rsq) : 0;
+      var isAheadOfPub =
+        S.seats.length !== 4 ||
+        S.mySeat < 0 ||
+        (coptRsq > 0 && coptRsq > S.roomRoundSeq) ||
+        (typeof payload.r === 'number' && payload.r > S.roundNo) ||
+        (S.phase !== 'claim' && S.phase !== 'bugang_claim');
+      if (isAheadOfPub) {
+        S.bufferedCopt = { payload: payload, receivedAt: Date.now() };
+        return;
       }
-      S.guestPendingClaim = {
-        roundNo: payload.r,
-        fromSeat: payload.fr,
-        tile: incomingClaimTile,
-        isQiangGang: incomingQg,
-        opts: {
-          hu: Boolean(payload.hu),
-          gang: Boolean(payload.gn),
-          peng: Boolean(payload.pg),
-          chi: chiList
-        }
-      };
-      renderAll();
+      if (applyGuestCopt(payload)) {
+        renderAll();
+      }
       return;
     }
 
     // Guest receives public table sync
     if (k === 'pub' && !S.isHost) {
+      // Ensure no leftover solo host timers/state can ever fire on Guest
+      clearAiTimer();
+      clearHealTimer();
+      S.pendingClaims = null;
+      S.turnBusy = false;
+      S.guestSyncedPub = true;
+      clearGuestHiTimer();
+
+      var incomingToken = typeof payload.ht === 'string' ? payload.ht : '';
+      var hostReloaded = Boolean(incomingToken && S.knownHostToken && incomingToken !== S.knownHostToken);
+      if (incomingToken) S.knownHostToken = incomingToken;
+
+      var incomingRsq = typeof payload.rsq === 'number' && payload.rsq > 0 ? Math.floor(payload.rsq) : 0;
       if (
+        !hostReloaded &&
         typeof payload.seq === 'number' &&
         payload.r === S.roundNo &&
-        (typeof payload.rsq !== 'number' || payload.rsq === S.roomRoundSeq) &&
+        (incomingRsq === 0 || incomingRsq === S.roomRoundSeq) &&
         payload.seq < S.stateSeq
       ) {
         return;
       }
-      var incomingRsq = typeof payload.rsq === 'number' && payload.rsq > 0 ? Math.floor(payload.rsq) : 0;
+
+      var prevMode = S.mode;
+      var nextMode = R.normalizeMode(payload.m);
+      var prevSeq = S.stateSeq;
       var isNewRound =
+        hostReloaded ||
         (incomingRsq > 0 && incomingRsq !== S.roomRoundSeq) ||
         payload.r !== S.roundNo ||
-        R.normalizeMode(payload.m) !== S.mode;
+        nextMode !== prevMode;
+
       S.roundNo = payload.r;
       if (incomingRsq > 0) {
         S.roomRoundSeq = incomingRsq;
@@ -2442,10 +2997,14 @@
         S.roomRoundSeq = payload.r || 1;
       }
       S.stateSeq = payload.seq || 0;
-      S.mode = R.normalizeMode(payload.m);
+      if (isNewRound || S.stateSeq !== prevSeq) {
+        clearGuestActionInFlight();
+      }
+      S.mode = nextMode;
       S.dealerSeat = payload.dl || 0;
       S.turnSeat = payload.tn || 0;
       S.wallCount = payload.wl || 0;
+      S.afterGangDraw = Boolean(payload.ag);
       S.doraIndicators = Array.isArray(payload.di)
         ? payload.di.map(R.codeToId).filter(function (id) { return id >= 0; })
         : [];
@@ -2453,17 +3012,31 @@
       S.phase = payload.ph === 'dq' ? 'dingque'
         : payload.ph === 'cl' ? 'claim'
         : payload.ph === 'bg' ? 'bugang_claim'
+        : payload.ph === 'tr' ? 'transition'
         : payload.ph === 'end' ? 'end' : 'play';
       S.lastDiscard = payload.ls >= 0 && payload.lt
         ? { seat: payload.ls, tile: R.codeToId(payload.lt) }
         : null;
+
+      if (S.seats.length !== 4) buildSeats(false);
+
       if (isNewRound) {
         resetTurnClockAndAutoPlay();
-        var hasFreshHand = S.handRoundNo === payload.r && !S.isStandby && S.mySeat >= 0 && S.seats[S.mySeat];
+        var hasFreshHand = !S.isStandby && S.mySeat >= 0 && S.seats[S.mySeat] && (
+          incomingRsq > 0
+            ? (S.handRoundSeq === incomingRsq)
+            : (S.handRoundNo === payload.r && nextMode === prevMode)
+        );
         var savedHand = hasFreshHand ? S.seats[S.mySeat].hand.slice() : [];
         var savedDrawn = hasFreshHand ? S.seats[S.mySeat].drawnTile : null;
+        var savedSeat = S.mySeat;
         buildSeats(true);
-        if (savedHand.length > 0 && S.seats[S.mySeat]) {
+        if (Array.isArray(payload.su) && payload.su.length === 4) {
+          applyHostSeatMap(payload.su, payload.ai);
+        } else if (hasFreshHand && savedSeat >= 0 && savedSeat < 4) {
+          S.mySeat = savedSeat;
+        }
+        if (hasFreshHand && savedHand.length > 0 && S.mySeat >= 0 && S.seats[S.mySeat]) {
           S.seats[S.mySeat].hand = savedHand;
           S.seats[S.mySeat].drawnTile = savedDrawn;
         }
@@ -2476,27 +3049,51 @@
         S.lbSubmittedRoundToken = '';
         S.lbLastSubmit = null;
         hideModal('settle-modal');
-      } else if (S.phase === 'end') {
-        resetTurnClockAndAutoPlay();
+      } else {
+        if (Array.isArray(payload.su) && payload.su.length === 4) {
+          applyHostSeatMap(payload.su, payload.ai);
+        }
+        if (S.phase === 'end') {
+          resetTurnClockAndAutoPlay();
+        }
       }
+
       if (S.phase !== 'claim' && S.phase !== 'bugang_claim') {
         S.guestPendingClaim = null;
       }
+
       for (var i = 0; i < 4; i++) {
         var st = S.seats[i];
-        st.score = payload.sc[i];
-        st.voidSuit = payload.dq[i] || null;
-        st.won = Boolean(payload.wn[i]);
+        if (!st) continue;
+        var prevVoid = st.voidSuit;
+        if (Array.isArray(payload.sc)) st.score = payload.sc[i];
+        if (Array.isArray(payload.dq)) st.voidSuit = payload.dq[i] || null;
+        if (i === S.mySeat && st.voidSuit && st.voidSuit !== prevVoid && st.hand.length > 0) {
+          st.hand = R.sortHand(st.hand, S.mode, st.voidSuit);
+        }
+        if (Array.isArray(payload.wn)) st.won = Boolean(payload.wn[i]);
         if (Array.isArray(payload.hu)) st.huCount = payload.hu[i] || 0;
         if (Array.isArray(payload.lk)) st.lockedHu = Boolean(payload.lk[i]);
         if (Array.isArray(payload.rc)) st.riichi = Boolean(payload.rc[i]);
         if (Array.isArray(payload.ip)) st.ippatsu = Boolean(payload.ip[i]);
         if (Array.isArray(payload.tk)) st.aiTakeover = Boolean(payload.tk[i]);
         if (Array.isArray(payload.ai)) st.isHuman = !payload.ai[i];
-        st.handCount = payload.hc[i];
-        st.melds = (payload.ml[i] || []).map(decodeMeld);
-        st.discards = (payload.rv[i] || []).map(R.codeToId).filter(function (id) { return id >= 0; });
+        if (Array.isArray(payload.hc)) st.handCount = payload.hc[i];
+        if (Array.isArray(payload.ml)) st.melds = (payload.ml[i] || []).map(decodeMeld);
+        if (Array.isArray(payload.rv)) st.discards = (payload.rv[i] || []).map(R.codeToId).filter(function (id) { return id >= 0; });
       }
+
+      // Apply buffered copt if it arrived right before this pub!
+      if ((S.phase === 'claim' || S.phase === 'bugang_claim') && S.bufferedCopt) {
+        var bufAge = Date.now() - S.bufferedCopt.receivedAt;
+        if (bufAge < 15000 && applyGuestCopt(S.bufferedCopt.payload)) {
+          S.bufferedCopt = null;
+        } else if (bufAge >= 15000 || S.bufferedCopt.payload.r < S.roundNo ||
+            (S.bufferedCopt.payload.rsq && S.bufferedCopt.payload.rsq < S.roomRoundSeq)) {
+          S.bufferedCopt = null;
+        }
+      }
+
       updateRoomHud();
       syncModeTabsUi();
       renderAll();
@@ -2505,7 +3102,10 @@
 
     // Guest receives win reveal
     if (k === 'win' && !S.isHost) {
+      clearGuestActionInFlight();
+      if (S.seats.length !== 4) return;
       var ws = payload.s;
+      if (typeof ws !== 'number' || ws < 0 || ws >= 4 || !S.seats[ws]) return;
       var wTile = R.codeToId(payload.wt);
       var fans = (payload.fk || []).map(function (fk) {
         return { key: fk, label: R.FAN_LABELS[fk] || fk, fan: 1 };
@@ -2540,8 +3140,8 @@
       }
       S.seats[ws].winInfo = info;
       for (var j = 0; j < 4; j++) {
-        S.seats[j].roundDelta = payload.dt[j];
-        S.seats[j].score = payload.sc[j];
+        if (Array.isArray(payload.dt)) S.seats[j].roundDelta = payload.dt[j];
+        if (Array.isArray(payload.sc)) S.seats[j].score = payload.sc[j];
       }
       S.winners.push(info);
       Sfx.hu();
@@ -2563,14 +3163,16 @@
     }
 
     if (k === 'draw' && !S.isHost) {
+      clearGuestActionInFlight();
+      if (S.seats.length !== 4) return;
       if (typeof payload.rsq === 'number' && payload.rsq > 0) {
         S.roomRoundSeq = Math.floor(payload.rsq);
       }
       S.phase = 'end';
       resetTurnClockAndAutoPlay();
       for (var d = 0; d < 4; d++) {
-        S.seats[d].roundDelta = payload.dt[d];
-        S.seats[d].score = payload.sc[d];
+        if (Array.isArray(payload.dt)) S.seats[d].roundDelta = payload.dt[d];
+        if (Array.isArray(payload.sc)) S.seats[d].score = payload.sc[d];
       }
       if (R.isSichuanFamily(S.mode)) {
         S.chaDaJiao = { tingSeats: payload.ts || [], deltas: payload.dt, details: [] };
@@ -2642,13 +3244,23 @@
     return anyHumanActive ? 540 : 240;
   }
 
-  function startNewRound(nextMode, keepScores) {
+  function startNewRound(nextMode, keepScores, opts) {
     clearAiTimer();
+    clearHealTimer();
+    clearGuestActionInFlight();
+    clearGuestHiTimer();
     resetTurnClockAndAutoPlay();
+    S.turnBusy = false;
+    S.bufferedCopt = null;
+    S.lastSentHands = [null, null, null, null];
+
     var prevMode = S.mode;
     if (nextMode) S.mode = R.normalizeMode(nextMode);
     var modeChanged = prevMode !== S.mode;
-    S.roundNo = (keepScores && !modeChanged) ? S.roundNo + 1 : 1;
+    var keepRoundNo = Boolean(opts && opts.keepRoundNo && !modeChanged);
+    if (!keepRoundNo) {
+      S.roundNo = (keepScores && !modeChanged) ? S.roundNo + 1 : 1;
+    }
     S.roomRoundSeq = (Number(S.roomRoundSeq) || 0) + 1;
     if (!keepScores || modeChanged) {
       S.dealerSeat = 0;
@@ -2709,24 +3321,26 @@
           S.seats[a].hand = R.sortHand(S.seats[a].hand, S.mode, S.seats[a].voidSuit);
         }
       }
-      hostSyncPrivateHands();
+      hostSyncPrivateHands(undefined, true);
       hostSyncPublicState();
       renderAll();
     } else {
+      // Coalesce initial deal + dealer draw into a single private-hand + pub sync!
       S.phase = 'play';
-      hostSyncPrivateHands();
-      hostSyncPublicState();
       beginTurnDraw(S.dealerSeat, false);
     }
   }
 
   function applyDingque(seatIdx, suit) {
-    if (S.phase !== 'dingque') return;
+    if (S.online && !S.isHost) return;
+    if (S.phase !== 'dingque' || S.seats.length !== 4) return;
     if (suit !== 'w' && suit !== 't' && suit !== 'b') return;
     var st = S.seats[seatIdx];
     if (!st || st.voidSuit) return;
     st.voidSuit = suit;
     st.hand = R.sortHand(st.hand, S.mode, suit);
+    // Guest sorts its own hand locally upon receiving pub.dq, so avoid resending unchanged 13 tiles!
+    S.lastSentHands[seatIdx] = S.roundNo + '|' + S.roomRoundSeq + '|' + st.hand.join(',') + '|' + (st.drawnTile !== null ? st.drawnTile : '');
     Sfx.clack();
     showSeatBubble(seatIdx, '定缺 ' + SUIT_FULL[suit] + '！', 1800);
 
@@ -2734,27 +3348,36 @@
     for (var i = 0; i < 4; i++) {
       if (!S.seats[i].voidSuit) allDone = false;
     }
-    hostSyncPrivateHands();
-    hostSyncPublicState();
-    renderAll();
 
     if (allDone) {
+      // Coalesce final dingque + dealer turn draw into ONE sync burst!
       S.phase = 'play';
+      S.turnBusy = false;
       beginTurnDraw(S.dealerSeat, false);
+    } else {
+      hostSyncPublicState();
+      renderAll();
     }
   }
 
   function beginTurnDraw(seatIdx, isGangReplacement) {
     if (!S.isHost) return;
-    if (S.phase === 'end') return;
+    if (S.phase === 'end' || S.seats.length !== 4) return;
+    clearHealTimer();
+    S.turnBusy = false;
 
-    if (S.wall.length === 0) {
+    if (S.mode === 'sichuan' && (S.winners.length >= 3 || getActiveSeats().length <= 1)) {
+      concludeRound(S.winners.length > 0 ? S.winners[0].seat : (S.dealerSeat + 1) % 4);
+      return;
+    }
+
+    if (getActiveSeats().length === 0 || S.wall.length === 0) {
       finishWallExhaustion();
       return;
     }
 
     var st = S.seats[seatIdx];
-    if (seatLeftTable(st)) {
+    if (!st || seatLeftTable(st)) {
       beginTurnDraw(nextActiveSeat(seatIdx), false);
       return;
     }
@@ -2779,32 +3402,31 @@
     hostSyncPublicState();
     renderAll();
 
-    var isTianhu = seatIdx === S.dealerSeat && S.firstTurnFlags[seatIdx] && st.melds.length === 0;
-    var isDihu = seatIdx !== S.dealerSeat && S.firstTurnFlags[seatIdx] && st.melds.length === 0 && S.seats[S.dealerSeat].discards.length <= 1;
-    var selfOpts = R.getSelfTurnActions(st.hand, st.melds, buildModeCtx(seatIdx, {
-      isGangShangHua: S.afterGangDraw,
-      isTianhu: isTianhu,
-      isDihu: isDihu
-    }));
+    var selfOpts = R.getSelfTurnActions(st.hand, st.melds, buildSelfTurnCtx(seatIdx));
 
     if (!st.isHuman) {
       clearAiTimer();
       S.aiTimer = window.setTimeout(function () {
         runAiSelfTurn(seatIdx, selfOpts);
       }, getAiDelay());
-    } else if (seatIdx === S.mySeat) {
-      if (selfOpts.zimo || selfOpts.canRiichi) {
+    } else {
+      if (seatIdx === S.mySeat && (selfOpts.zimo || selfOpts.canRiichi)) {
         Sfx.ting();
       }
-      // In Riichi: if human player already declared Riichi and drew a non-winning tile with no legal Ankan, auto-tsumogiri smoothly!
+      // In Riichi: if ANY human player (Host OR Guest!) already declared Riichi and drew a non-winning tile
+      // with no legal Ankan, Host auto-tsumogiris smoothly in 560ms instead of stalling Guest for 23s!
       if (S.mode === 'riichi' && st.riichi && !selfOpts.zimo && selfOpts.angang.length === 0) {
         clearAiTimer();
+        var autoSeat = seatIdx;
+        var autoTile = drawn;
         S.aiTimer = window.setTimeout(function () {
-          if (S.phase === 'play' && S.turnSeat === seatIdx && st.riichi && st.drawnTile !== null) {
-            executeDiscard(seatIdx, st.drawnTile);
+          if (canExecuteActiveTurnAction(autoSeat) &&
+              S.seats[autoSeat] && S.seats[autoSeat].riichi &&
+              S.seats[autoSeat].drawnTile === autoTile) {
+            executeDiscard(autoSeat, autoTile);
           }
         }, 560);
-      } else if (S.mode === 'xueliu' && st.lockedHu && !selfOpts.zimo && selfOpts.angang.length === 0 && selfOpts.bugang.length === 0) {
+      } else if (seatIdx === S.mySeat && S.mode === 'xueliu' && st.lockedHu && !selfOpts.zimo && selfOpts.angang.length === 0 && selfOpts.bugang.length === 0) {
         // Pre-select the newly drawn tile for quick 1-click discard in locked Xueliu
         S.selectedHandIdx = st.hand.length - 1;
         renderSelfHandAndControls();
@@ -2813,7 +3435,7 @@
   }
 
   function runAiSelfTurn(seatIdx, selfOpts) {
-    if (S.phase !== 'play' || S.turnSeat !== seatIdx) return;
+    if (!canExecuteActiveTurnAction(seatIdx)) return;
     var st = S.seats[seatIdx];
     var ctx = buildModeCtx(seatIdx, {
       visibleCounts: computeVisibleCounts(seatIdx),
@@ -2857,7 +3479,7 @@
   }
 
   function executeRiichi(seatIdx, tileId) {
-    if (S.mode !== 'riichi' || S.phase !== 'play' || S.turnSeat !== seatIdx) return;
+    if (S.mode !== 'riichi' || !canExecuteActiveTurnAction(seatIdx)) return;
     var st = S.seats[seatIdx];
     if (!st || st.riichi || st.score < 1000 || S.wall.length < 4) return;
     var validDiscards = R.getRiichiDiscardOptions(st.hand, st.melds, buildModeCtx(seatIdx));
@@ -2880,7 +3502,7 @@
   }
 
   function executeDiscard(seatIdx, tileId, opts) {
-    if (S.phase !== 'play' || S.turnSeat !== seatIdx) return;
+    if (!canExecuteActiveTurnAction(seatIdx)) return;
     var st = S.seats[seatIdx];
     // Enforce locked-hand discard rule in Xueliu & Riichi
     if ((S.mode === 'xueliu' && st.lockedHu) || (S.mode === 'riichi' && st.riichi && !(opts && opts.keepIppatsu))) {
@@ -2893,6 +3515,10 @@
     }
     var idx = st.hand.lastIndexOf(tileId);
     if (idx < 0) return;
+
+    // Lock turn immediately before any mutations or delayed transitions
+    S.turnBusy = true;
+    clearAiTimer();
 
     st.hand.splice(idx, 1);
     st.drawnTile = null;
@@ -2943,7 +3569,8 @@
     }
 
     if (!anyClaim) {
-      hostSyncPrivateHands();
+      S.phase = 'transition';
+      hostSyncPrivateHands(seatIdx);
       hostSyncPublicState();
       renderAll();
       clearAiTimer();
@@ -2955,6 +3582,7 @@
 
     // Enter Claim phase
     S.phase = 'claim';
+    S.turnBusy = false;
     S.claimSeq++;
     S.pendingClaims = {
       fromSeat: seatIdx,
@@ -2989,7 +3617,7 @@
       }
     }
 
-    hostSyncPrivateHands();
+    hostSyncPrivateHands(seatIdx);
     hostSyncPublicState();
     renderAll();
 
@@ -3001,10 +3629,53 @@
     }
   }
 
+  function recoverFromFailedClaim(fromSeat) {
+    S.pendingClaims = null;
+    S.phase = 'transition';
+    S.turnBusy = true;
+    hostSyncPublicState();
+    renderAll();
+    clearAiTimer();
+    S.aiTimer = window.setTimeout(function () {
+      beginTurnDraw(nextActiveSeat(fromSeat), false);
+    }, 180);
+  }
+
   function submitClaimDecision(seatIdx, decision) {
+    if (S.online && !S.isHost) return;
+    if (S.phase !== 'claim' && S.phase !== 'bugang_claim') return;
+    if (typeof seatIdx !== 'number' || seatIdx < 0 || seatIdx >= 4) return;
     if (!S.pendingClaims || !S.pendingClaims.optionsBySeat[seatIdx]) return;
     if (S.pendingClaims.decisionsBySeat[seatIdx]) return;
-    S.pendingClaims.decisionsBySeat[seatIdx] = decision;
+
+    // Strictly validate decision against legal optionsBySeat[seatIdx]; fallback to 'pass' if invalid/spoofed
+    var opt = S.pendingClaims.optionsBySeat[seatIdx];
+    var isQg = Boolean(S.pendingClaims.isQiangGang);
+    var act = decision && typeof decision.action === 'string' ? decision.action : 'pass';
+    var validated = { action: 'pass' };
+
+    if (act === 'hu' && opt.hu) {
+      validated = { action: 'hu' };
+    } else if (!isQg && act === 'gang' && opt.gang) {
+      validated = { action: 'gang' };
+    } else if (!isQg && act === 'peng' && opt.peng) {
+      validated = { action: 'peng' };
+    } else if (!isQg && act === 'chi' && Array.isArray(opt.chi) && opt.chi.length > 0) {
+      var rawCombo = decision && Array.isArray(decision.combo) && decision.combo.length === 2 ? decision.combo : null;
+      if (rawCombo) {
+        var r0 = Number(rawCombo[0]);
+        var r1 = Number(rawCombo[1]);
+        for (var ci = 0; ci < opt.chi.length; ci++) {
+          var pair = opt.chi[ci];
+          if ((pair[0] === r0 && pair[1] === r1) || (pair[0] === r1 && pair[1] === r0)) {
+            validated = { action: 'chi', combo: [pair[0], pair[1]] };
+            break;
+          }
+        }
+      }
+    }
+
+    S.pendingClaims.decisionsBySeat[seatIdx] = validated;
     S.chiPickerOpen = false;
 
     var allDecided = true;
@@ -3022,9 +3693,11 @@
   }
 
   function resolvePendingClaims() {
+    if (S.online && !S.isHost) return;
     var pc = S.pendingClaims;
     if (!pc) return;
     S.pendingClaims = null;
+    clearAiTimer();
 
     var fromSeat = pc.fromSeat;
     var tileId = pc.tile;
@@ -3042,16 +3715,6 @@
     if (huWinners.length > 0) {
       // Sichuan & Xueliu: 一炮多响! Other modes: 截胡 (closest seat wins).
       var finalWinners = R.isSichuanFamily(S.mode) ? huWinners : [huWinners[0]];
-      if (!isQiangGang) {
-        var disArr = S.seats[fromSeat].discards;
-        if (disArr.length > 0 && disArr[disArr.length - 1] === tileId) {
-          disArr.pop();
-        }
-      } else {
-        var fHand = S.seats[fromSeat].hand;
-        var ri = fHand.indexOf(tileId);
-        if (ri >= 0) fHand.splice(ri, 1);
-      }
       executeDiscardHu(finalWinners, fromSeat, tileId, isQiangGang, pc.wasDealerFirst);
       return;
     }
@@ -3091,7 +3754,8 @@
       return;
     }
 
-    S.phase = 'play';
+    S.phase = 'transition';
+    S.turnBusy = true;
     hostSyncPublicState();
     renderAll();
     clearAiTimer();
@@ -3109,7 +3773,21 @@
   }
 
   function executePeng(seatIdx, fromSeat, tileId) {
+    if (S.online && !S.isHost) return;
     var st = S.seats[seatIdx];
+    if (!st || seatLeftTable(st)) {
+      recoverFromFailedClaim(fromSeat);
+      return;
+    }
+    // Pre-validate 2 copies exist BEFORE mutating hand/melds
+    var avail = 0;
+    for (var p = 0; p < st.hand.length; p++) {
+      if (st.hand[p] === tileId) avail++;
+    }
+    if (avail < 2) {
+      recoverFromFailedClaim(fromSeat);
+      return;
+    }
     var removed = 0;
     for (var i = st.hand.length - 1; i >= 0 && removed < 2; i--) {
       if (st.hand[i] === tileId) {
@@ -3127,6 +3805,7 @@
     clearAllIppatsu();
 
     S.phase = 'play';
+    S.turnBusy = false;
     S.turnSeat = seatIdx;
     S.playTurnSeq++;
     Sfx.call();
@@ -3134,13 +3813,14 @@
     showSeatBubble(seatIdx, '碰！' + R.getTileShort(tileId), 1600);
     if (seatIdx === S.mySeat) petReact('wave', 1500);
 
-    hostSyncPrivateHands();
+    hostSyncPrivateHands(seatIdx);
     hostSyncPublicState();
     renderAll();
 
     if (!st.isHuman) {
       clearAiTimer();
       S.aiTimer = window.setTimeout(function () {
+        if (!canExecuteActiveTurnAction(seatIdx)) return;
         var disTile = R.chooseAiDiscard(st.hand, st.melds, buildModeCtx(seatIdx, {
           visibleCounts: computeVisibleCounts(seatIdx),
           safeTiles: computeSafeTiles(),
@@ -3152,16 +3832,26 @@
   }
 
   function executeChi(seatIdx, fromSeat, tileId, combo) {
+    if (S.online && !S.isHost) return;
     var st = S.seats[seatIdx];
-    var i0 = st.hand.indexOf(combo[0]);
-    if (i0 < 0) return;
-    st.hand.splice(i0, 1);
-    var i1 = st.hand.indexOf(combo[1]);
-    if (i1 < 0) return;
-    st.hand.splice(i1, 1);
+    if (!st || seatLeftTable(st) || !Array.isArray(combo) || combo.length !== 2) {
+      recoverFromFailedClaim(fromSeat);
+      return;
+    }
+    // Pre-validate both tiles exist in hand BEFORE mutating hand/melds
+    var c0 = combo[0];
+    var c1 = combo[1];
+    var idx0 = st.hand.indexOf(c0);
+    var idx1 = c0 === c1 ? st.hand.indexOf(c1, idx0 + 1) : st.hand.indexOf(c1);
+    if (idx0 < 0 || idx1 < 0) {
+      recoverFromFailedClaim(fromSeat);
+      return;
+    }
+    st.hand.splice(Math.max(idx0, idx1), 1);
+    st.hand.splice(Math.min(idx0, idx1), 1);
 
     popLastDiscard(fromSeat, tileId);
-    var seq = [combo[0], combo[1], tileId].sort(function (a, b) { return a - b; });
+    var seq = [c0, c1, tileId].sort(function (a, b) { return a - b; });
     st.melds.push({ type: 'chi', tiles: seq, fromSeat: fromSeat });
     st.hand = R.sortHand(st.hand, S.mode, st.voidSuit);
     st.handCount = st.hand.length;
@@ -3171,19 +3861,21 @@
     clearAllIppatsu();
 
     S.phase = 'play';
+    S.turnBusy = false;
     S.turnSeat = seatIdx;
     S.playTurnSeq++;
     Sfx.call();
     showActionFlash('吃!', st.name + ' · ' + seq.map(R.getTileShort).join(''));
     showSeatBubble(seatIdx, '吃！', 1500);
 
-    hostSyncPrivateHands();
+    hostSyncPrivateHands(seatIdx);
     hostSyncPublicState();
     renderAll();
 
     if (!st.isHuman) {
       clearAiTimer();
       S.aiTimer = window.setTimeout(function () {
+        if (!canExecuteActiveTurnAction(seatIdx)) return;
         var disTile = R.chooseAiDiscard(st.hand, st.melds, buildModeCtx(seatIdx, {
           visibleCounts: computeVisibleCounts(seatIdx),
           safeTiles: computeSafeTiles(),
@@ -3217,7 +3909,20 @@
   }
 
   function executeMingGang(seatIdx, fromSeat, tileId) {
+    if (S.online && !S.isHost) return;
     var st = S.seats[seatIdx];
+    if (!st || seatLeftTable(st) || S.wall.length === 0) {
+      recoverFromFailedClaim(fromSeat);
+      return;
+    }
+    var avail = 0;
+    for (var p = 0; p < st.hand.length; p++) {
+      if (st.hand[p] === tileId) avail++;
+    }
+    if (avail < 3) {
+      recoverFromFailedClaim(fromSeat);
+      return;
+    }
     var removed = 0;
     for (var i = st.hand.length - 1; i >= 0 && removed < 3; i--) {
       if (st.hand[i] === tileId) {
@@ -3235,13 +3940,17 @@
     clearAllIppatsu();
     maybeFlipKanDora();
 
+    S.phase = 'transition';
+    S.turnBusy = true;
+    S.turnSeat = seatIdx;
+
     Sfx.call();
     var title = R.isSichuanFamily(S.mode) ? '刮风!' : '明杠!';
     showActionFlash(title, st.name + ' · ' + R.getTileLabel(tileId));
     applySichuanGangTransfer(seatIdx, fromSeat, 100, '刮风(点杠)');
     if (seatIdx === S.mySeat) petReact('cheer', 1800);
 
-    hostSyncPrivateHands();
+    hostSyncPrivateHands(seatIdx);
     hostSyncPublicState();
     renderAll();
 
@@ -3252,8 +3961,20 @@
   }
 
   function executeAnGang(seatIdx, tileId) {
-    if (S.phase !== 'play' || S.turnSeat !== seatIdx) return;
+    if (!canExecuteActiveTurnAction(seatIdx)) return;
+    if (S.wall.length === 0 || R.isWildcardTile(tileId, S.mode)) return;
     var st = S.seats[seatIdx];
+    // Pre-validate 4 copies exist BEFORE mutating st.hand!
+    var avail = 0;
+    for (var c = 0; c < st.hand.length; c++) {
+      if (st.hand[c] === tileId) avail++;
+    }
+    if (avail < 4) return;
+
+    S.phase = 'transition';
+    S.turnBusy = true;
+    clearAiTimer();
+
     var removed = 0;
     for (var i = st.hand.length - 1; i >= 0 && removed < 4; i--) {
       if (st.hand[i] === tileId) {
@@ -3261,7 +3982,6 @@
         removed++;
       }
     }
-    if (removed < 4) return;
 
     st.melds.push({ type: 'angang', tiles: [tileId, tileId, tileId, tileId], fromSeat: seatIdx });
     st.hand = R.sortHand(st.hand, S.mode, st.voidSuit);
@@ -3277,7 +3997,7 @@
     applySichuanGangTransfer(seatIdx, -1, 200, '下雨(暗杠)');
     if (seatIdx === S.mySeat) petReact('cheer', 1800);
 
-    hostSyncPrivateHands();
+    hostSyncPrivateHands(seatIdx);
     hostSyncPublicState();
     renderAll();
 
@@ -3288,9 +4008,21 @@
   }
 
   function executeBuGang(seatIdx, tileId) {
-    if (S.phase !== 'play' || S.turnSeat !== seatIdx) return;
+    if (!canExecuteActiveTurnAction(seatIdx)) return;
+    if (S.wall.length === 0 || R.isWildcardTile(tileId, S.mode)) return;
     var st = S.seats[seatIdx];
+    if (R.isVoidTile(tileId, S.mode, st.voidSuit)) return;
     if (st.hand.indexOf(tileId) < 0) return;
+
+    // Pre-validate matching 'peng' meld exists BEFORE entering bugang_claim
+    var hasPengMeld = false;
+    for (var m = 0; m < st.melds.length; m++) {
+      if (st.melds[m].type === 'peng' && st.melds[m].tiles && st.melds[m].tiles[0] === tileId) {
+        hasPengMeld = true;
+        break;
+      }
+    }
+    if (!hasPengMeld) return;
 
     // Check 抢杠胡 (Robbing the Kong) from other active seats
     var optionsBySeat = Object.create(null);
@@ -3315,7 +4047,9 @@
     }
 
     if (anyRob) {
+      clearAiTimer();
       S.phase = 'bugang_claim';
+      S.turnBusy = false;
       S.claimSeq++;
       S.pendingClaims = {
         fromSeat: seatIdx,
@@ -3347,17 +4081,42 @@
   }
 
   function completeBuGangAfterNoRob(seatIdx, tileId) {
+    if (S.online && !S.isHost) return;
     var st = S.seats[seatIdx];
+    if (!st || seatLeftTable(st)) {
+      recoverFromFailedClaim(seatIdx);
+      return;
+    }
     var idx = st.hand.indexOf(tileId);
-    if (idx < 0) return;
-    st.hand.splice(idx, 1);
+    var pengIdx = -1;
     for (var m = 0; m < st.melds.length; m++) {
-      if (st.melds[m].type === 'peng' && st.melds[m].tiles[0] === tileId) {
-        st.melds[m].type = 'bugang';
-        st.melds[m].tiles.push(tileId);
+      if (st.melds[m].type === 'peng' && st.melds[m].tiles && st.melds[m].tiles[0] === tileId) {
+        pengIdx = m;
         break;
       }
     }
+    if (idx < 0 || pengIdx < 0 || st.hand.length !== expectedTurnHandLen(st)) {
+      // Never stay stuck in 'bugang_claim'! Recover safely.
+      if (st.hand.length === expectedTurnHandLen(st)) {
+        S.phase = 'play';
+        S.turnBusy = false;
+        S.turnSeat = seatIdx;
+        hostSyncPublicState();
+        renderAll();
+      } else {
+        recoverFromFailedClaim(seatIdx);
+      }
+      return;
+    }
+
+    S.phase = 'transition';
+    S.turnBusy = true;
+    S.turnSeat = seatIdx;
+    clearAiTimer();
+
+    st.hand.splice(idx, 1);
+    st.melds[pengIdx].type = 'bugang';
+    st.melds[pengIdx].tiles.push(tileId);
     st.hand = R.sortHand(st.hand, S.mode, st.voidSuit);
     st.handCount = st.hand.length;
     st.drawnTile = null;
@@ -3369,7 +4128,7 @@
     showActionFlash(title, st.name + ' · ' + R.getTileLabel(tileId));
     applySichuanGangTransfer(seatIdx, -1, 100, '刮风(补杠)');
 
-    hostSyncPrivateHands();
+    hostSyncPrivateHands(seatIdx);
     hostSyncPublicState();
     renderAll();
 
@@ -3382,20 +4141,19 @@
   // ========================================================================= Hu & Settlement (All 6 Modes!)
 
   function executeSelfHu(seatIdx) {
+    if (!canExecuteActiveTurnAction(seatIdx)) return;
     var st = S.seats[seatIdx];
     var winTile = st.drawnTile !== null ? st.drawnTile : st.hand[st.hand.length - 1];
-    var isTianhu = seatIdx === S.dealerSeat && S.firstTurnFlags[seatIdx] && st.melds.length === 0;
-    var isDihu = seatIdx !== S.dealerSeat && S.firstTurnFlags[seatIdx] && st.melds.length === 0 && S.seats[S.dealerSeat].discards.length <= 1;
+    var selfCtx = buildSelfTurnCtx(seatIdx);
+    selfCtx.isZimo = true;
+    selfCtx.isHaidi = S.wall.length === 0;
+    selfCtx.winTile = winTile;
 
-    var fanRes = R.calcFan(st.hand, st.melds, buildModeCtx(seatIdx, {
-      isZimo: true,
-      isGangShangHua: S.afterGangDraw,
-      isHaidi: S.wall.length === 0,
-      isTianhu: isTianhu,
-      isDihu: isDihu,
-      winTile: winTile
-    }));
-    if (!fanRes.valid) return;
+    var fanRes = R.calcFan(st.hand, st.melds, selfCtx);
+    if (!fanRes || !fanRes.valid) return;
+
+    S.turnBusy = true;
+    clearAiTimer();
 
     // 抓鸟 (hongzhong) / 买马 (guangdong) bonus tile flip!
     var bonus = null;
@@ -3489,21 +4247,26 @@
       shouldEnd = true;
     }
 
-    hostBroadcastWinEvent(seatIdx, winInfo, shouldEnd);
+    // In Xueliu wall-0 finish, finishWallExhaustion() will broadcast the authoritative 'draw' end packet
+    // (including ChaDaJiao for non-winners), so do NOT also send end:1 on 'win' (prevents double-ending!).
+    var xueliuWallZeroEnd = shouldEnd && S.mode === 'xueliu' && S.wall.length === 0;
+    hostBroadcastWinEvent(seatIdx, winInfo, shouldEnd && !xueliuWallZeroEnd);
 
     if (shouldEnd) {
-      if (S.mode === 'xueliu' && S.wall.length === 0) {
+      if (xueliuWallZeroEnd) {
         finishWallExhaustion();
       } else {
         concludeRound(seatIdx);
       }
     } else {
+      S.phase = 'transition';
+      S.turnBusy = true;
       if (S.mode === 'xueliu') {
         showToast('🌊 ' + st.name + ' 第 ' + st.huCount + ' 次胡牌 (+' + gained + ')！血流继续，牌墙余 ' + S.wall.length + ' 张', 2600);
       } else {
         showToast(st.name + ' 自摸胡牌！血战继续 (' + S.winners.length + '/3)', 2600);
       }
-      hostSyncPrivateHands();
+      hostSyncPrivateHands(seatIdx);
       hostSyncPublicState();
       renderAll();
       clearAiTimer();
@@ -3514,8 +4277,55 @@
   }
 
   function executeDiscardHu(winnerSeats, fromSeat, tileId, isQiangGang, wasDealerFirst) {
+    if (S.online && !S.isHost) return;
+    // Pass 1: strictly pre-validate all winning entries before mutating table state or dereferencing fanRes!
+    var validEntries = [];
+    for (var vi = 0; vi < winnerSeats.length; vi++) {
+      var candSeat = winnerSeats[vi];
+      var candSt = S.seats[candSeat];
+      if (!candSt || seatLeftTable(candSt)) continue;
+      var fullHand = candSt.hand.concat([tileId]);
+      var isDihu = wasDealerFirst && S.firstTurnFlags[candSeat] && candSt.melds.length === 0;
+      var candFanRes = R.calcFan(fullHand, candSt.melds, buildModeCtx(candSeat, {
+        isZimo: false,
+        isHaidi: S.wall.length === 0,
+        isQiangGang: Boolean(isQiangGang),
+        isDihu: isDihu,
+        winTile: tileId
+      }));
+      if (candFanRes && candFanRes.valid) {
+        validEntries.push({ seat: candSeat, st: candSt, fanRes: candFanRes });
+      }
+    }
+
+    if (validEntries.length === 0) {
+      if (isQiangGang) {
+        completeBuGangAfterNoRob(fromSeat, tileId);
+      } else {
+        recoverFromFailedClaim(fromSeat);
+      }
+      return;
+    }
+
+    S.turnBusy = true;
+    clearAiTimer();
+
+    // Remove claimed tile from discarder/robbed player AFTER confirming at least one valid winner
+    if (!isQiangGang) {
+      popLastDiscard(fromSeat, tileId);
+    } else {
+      var fromSt = S.seats[fromSeat];
+      if (fromSt) {
+        var ri = fromSt.hand.lastIndexOf(tileId);
+        if (ri >= 0) fromSt.hand.splice(ri, 1);
+        fromSt.drawnTile = null;
+        fromSt.hand = R.sortHand(fromSt.hand, S.mode, fromSt.voidSuit);
+        fromSt.handCount = fromSt.hand.length;
+      }
+    }
+
     var shouldEnd = false;
-    var firstWinner = winnerSeats[0];
+    var firstWinner = validEntries[0].seat;
     var sharedBonus = null;
     var bonusMult = 1;
     if (S.mode === 'hongzhong' || S.mode === 'guangdong') {
@@ -3524,19 +4334,12 @@
       bonusMult = 1 + sharedBonus.hitCount;
     }
 
-    for (var i = 0; i < winnerSeats.length; i++) {
-      var ws = winnerSeats[i];
-      var st = S.seats[ws];
-      var fullHand = st.hand.concat([tileId]);
-      var isDihu = wasDealerFirst && S.firstTurnFlags[ws] && st.melds.length === 0;
-      var fanRes = R.calcFan(fullHand, st.melds, buildModeCtx(ws, {
-        isZimo: false,
-        isHaidi: S.wall.length === 0,
-        isQiangGang: Boolean(isQiangGang),
-        isDihu: isDihu,
-        winTile: tileId
-      }));
-      if (!fanRes.valid) continue;
+    var processed = [];
+    for (var i = 0; i < validEntries.length; i++) {
+      var entry = validEntries[i];
+      var ws = entry.seat;
+      var st = entry.st;
+      var fanRes = entry.fanRes;
 
       var pay;
       var riichiPot = 0;
@@ -3578,6 +4381,7 @@
       };
       st.winInfo = winInfo;
       S.winners.push(winInfo);
+      processed.push({ seat: ws, st: st, winInfo: winInfo });
 
       if (S.mode === 'xueliu') {
         shouldEnd = S.wall.length === 0;
@@ -3586,54 +4390,69 @@
       } else {
         shouldEnd = true;
       }
-      hostBroadcastWinEvent(ws, winInfo, shouldEnd && i === winnerSeats.length - 1);
+    }
+
+    var xueliuWallZeroEnd = shouldEnd && S.mode === 'xueliu' && S.wall.length === 0;
+    for (var pi = 0; pi < processed.length; pi++) {
+      hostBroadcastWinEvent(
+        processed[pi].seat,
+        processed[pi].winInfo,
+        shouldEnd && !xueliuWallZeroEnd && pi === processed.length - 1
+      );
     }
 
     Sfx.hu();
-    var multiTitle = winnerSeats.length > 1
-      ? '一炮' + (winnerSeats.length === 2 ? '双响!' : '三响!')
+    var multiTitle = processed.length > 1
+      ? '一炮' + (processed.length === 2 ? '双响!' : '三响!')
       : (isQiangGang ? '抢杠胡!' : (S.mode === 'riichi' ? '荣和!' : (S.mode === 'xueliu' ? '胡×' + S.seats[firstWinner].huCount + '!' : '胡!')));
     var bonusNote = sharedBonus
       ? (S.mode === 'hongzhong'
         ? ' · 中' + sharedBonus.hitCount + '鸟(×' + bonusMult + ')'
         : ' · 中' + sharedBonus.hitCount + '马(×' + bonusMult + ')')
       : '';
-    var subDesc = winnerSeats.map(function (ws) {
-      return S.seats[ws].name + ' ' + S.seats[ws].winInfo.fanRes.totalFan + '番';
+    var subDesc = processed.map(function (p) {
+      return p.st.name + ' ' + p.winInfo.fanRes.totalFan + '番';
     }).join(' / ') + bonusNote;
     showActionFlash(multiTitle, subDesc);
 
-    if (winnerSeats.indexOf(S.mySeat) >= 0) {
+    var myWonHere = processed.some(function (p) { return p.seat === S.mySeat; });
+    if (myWonHere) {
       petReact('cheer', 3000);
     } else if (fromSeat === S.mySeat) {
       petReact('curious', 2200);
     }
 
     if (shouldEnd) {
-      if (S.mode === 'xueliu' && S.wall.length === 0) {
+      if (xueliuWallZeroEnd) {
         finishWallExhaustion();
       } else {
         concludeRound(firstWinner);
       }
     } else {
+      S.phase = 'transition';
+      S.turnBusy = true;
       if (S.mode === 'xueliu') {
         showToast('🌊 ' + subDesc + ' · 血流连胡继续，牌墙余 ' + S.wall.length + ' 张', 2600);
       } else {
         showToast(subDesc + ' · 血战继续 (' + S.winners.length + '/3)', 2600);
       }
-      hostSyncPrivateHands();
+      hostSyncPrivateHands(isQiangGang ? fromSeat : undefined);
       hostSyncPublicState();
       renderAll();
       clearAiTimer();
+      var lastWinnerSeat = processed[processed.length - 1].seat;
       S.aiTimer = window.setTimeout(function () {
-        beginTurnDraw(nextActiveSeat(winnerSeats[winnerSeats.length - 1]), false);
+        beginTurnDraw(nextActiveSeat(lastWinnerSeat), false);
       }, 1000);
     }
   }
 
   function finishWallExhaustion() {
+    if (S.online && !S.isHost) return;
     stopTurnClock();
     clearHostFallbackTimer();
+    clearHealTimer();
+    S.turnBusy = false;
     S.phase = 'end';
     S.pendingClaims = null;
     if (R.isSichuanFamily(S.mode)) {
@@ -3660,8 +4479,11 @@
   }
 
   function concludeRound(nextDealer) {
+    if (S.online && !S.isHost) return;
     clearAiTimer();
+    clearHealTimer();
     resetTurnClockAndAutoPlay();
+    S.turnBusy = false;
     S.phase = 'end';
     S.pendingClaims = null;
     S.guestPendingClaim = null;
@@ -4012,27 +4834,65 @@
   // ========================================================================= Unified Action Router (Human Local or Guest Wire)
 
   function dispatchMyAction(payload, opts) {
-    if (S.isStandby || S.mySeat < 0) return;
+    if (S.isStandby || S.mySeat < 0 || S.seats.length !== 4) return;
     if (!(opts && opts.isAuto)) {
       onManualPlayerAction();
     }
+    var act = payload && payload.a;
+    var isPlayAct = act === 'dis' || act === 'riichi' || act === 'zimo' || act === 'angang' || act === 'bugang';
     if (S.online && !S.isHost) {
-      if (S.turnClockIsLocal && S.turnClockKey) {
-        S.lastTimedOutKey = S.turnClockKey;
-        stopTurnClock();
+      var actionKey = S.turnClockKey || (S.phase + ':' + S.roundNo + ':' + S.roomRoundSeq + ':' + S.stateSeq + ':' + (act || ''));
+      if (S.guestActionInFlight && S.guestActionInFlight.key === actionKey && (Date.now() - S.guestActionInFlight.sentAt) < 2500) {
+        return; // Prevent duplicate clicks / Enter spam during in-flight turn action!
       }
+      if (isPlayAct) {
+        var mySt = S.seats[S.mySeat];
+        if (S.phase !== 'play' || S.turnSeat !== S.mySeat || !mySt || mySt.hand.length !== expectedTurnHandLen(mySt)) {
+          return;
+        }
+      }
+      clearGuestActionInFlight();
+      var sentSeq = S.stateSeq;
+      var sentRound = S.roundNo;
+      var sentRsq = S.roomRoundSeq;
+      var inFlight = {
+        key: actionKey,
+        act: act,
+        isClaim: act === 'hu' || act === 'gang' || act === 'peng' || act === 'chi' || act === 'pass',
+        seq: sentSeq,
+        roundNo: sentRound,
+        rsq: sentRsq,
+        sentAt: Date.now(),
+        timer: null
+      };
+      S.guestActionInFlight = inFlight;
+      inFlight.timer = window.setTimeout(function () {
+        if (S.guestActionInFlight !== inFlight) return;
+        S.guestActionInFlight = null;
+        if (!S.online || S.isHost) return;
+        if (S.roundNo === sentRound && S.roomRoundSeq === sentRsq && S.stateSeq === sentSeq && S.phase !== 'end') {
+          if (S.lastTimedOutKey === actionKey) S.lastTimedOutKey = '';
+          sendWire({ k: 'hi', r: S.roundNo, s: S.mySeat });
+          showToast('⚠️ 操作同步超时，已恢复控制可重试', 2000);
+          renderAll();
+        }
+      }, 2500);
+
+      S.chiPickerOpen = false;
       sendWire(Object.assign({ k: 'act', r: S.roundNo, s: S.mySeat }, payload));
-      if (payload.a !== 'dis' && payload.a !== 'riichi') {
-        S.guestPendingClaim = null;
-        S.chiPickerOpen = false;
-        renderAll();
-      }
+      renderSelfHandAndControls();
+      return;
+    }
+
+    if (isPlayAct && !canExecuteActiveTurnAction(S.mySeat)) {
       return;
     }
     processPlayerAction(S.mySeat, payload);
   }
 
   function processPlayerAction(seatIdx, payload) {
+    if (S.online && !S.isHost) return;
+    if (S.seats.length !== 4 || seatIdx < 0 || seatIdx >= 4) return;
     var act = payload.a;
     if (act === 'dq') {
       applyDingque(seatIdx, payload.t);
@@ -4049,7 +4909,7 @@
       return;
     }
     if (act === 'zimo') {
-      if (S.phase === 'play' && S.turnSeat === seatIdx) executeSelfHu(seatIdx);
+      if (canExecuteActiveTurnAction(seatIdx)) executeSelfHu(seatIdx);
       return;
     }
     if (act === 'angang') {
@@ -4077,8 +4937,13 @@
   // ========================================================================= Rendering Engine
 
   function getActiveClaimForMe() {
-    if (S.isStandby || S.mySeat < 0) return null;
-    if (S.online && !S.isHost) return S.guestPendingClaim;
+    if (S.isStandby || S.mySeat < 0 || S.seats.length !== 4) return null;
+    if (S.online && !S.isHost) {
+      if (S.guestActionInFlight && S.guestActionInFlight.isClaim && (Date.now() - S.guestActionInFlight.sentAt) < 2500) {
+        return null;
+      }
+      return S.guestPendingClaim;
+    }
     if (!S.pendingClaims) return null;
     if (!S.pendingClaims.optionsBySeat[S.mySeat]) return null;
     if (S.pendingClaims.decisionsBySeat[S.mySeat]) return null;
@@ -4090,7 +4955,76 @@
     };
   }
 
+  function ensureSeatCardDom(card) {
+    if (card._seatRefs) return card._seatRefs;
+    card.innerHTML = '';
+    var shell = el('div', 'cat-avatar-shell');
+    var earSlot = el('div', 'cat-ear-slot');
+    var windChip = el('span', 'seat-wind-chip');
+    var avWrap = el('div', 'cat-avatar-wrap');
+    var imgEl = document.createElement('img');
+    imgEl.alt = '';
+    imgEl.draggable = false;
+    imgEl.className = 'hidden';
+    var svgWrap = el('div', 'cat-avatar-svg');
+    avWrap.appendChild(imgEl);
+    avWrap.appendChild(svgWrap);
+    shell.appendChild(earSlot);
+    shell.appendChild(windChip);
+    shell.appendChild(avWrap);
+
+    var info = el('div', 'cat-info');
+    var nameRow = el('div', 'cat-name-row');
+    var nameEl = el('span', 'cat-name');
+    nameRow.appendChild(nameEl);
+    var scoreRow = el('div', 'cat-score-row');
+    var scoreEl = el('span', 'cat-score');
+    var tagsWrap = el('span', 'cat-tags-wrap');
+    scoreRow.appendChild(scoreEl);
+    scoreRow.appendChild(tagsWrap);
+    info.appendChild(nameRow);
+    info.appendChild(scoreRow);
+
+    card.appendChild(shell);
+    card.appendChild(info);
+
+    // Single delegated listener bound once per seat card (zero leak across renders!)
+    card.addEventListener('click', function (ev) {
+      var target = ev && ev.target;
+      while (target && target !== card) {
+        if (target.getAttribute && target.getAttribute('data-ai-toggle') === '1') {
+          if (!S.online || S.isHost) {
+            if (ev.stopPropagation) ev.stopPropagation();
+            toggleAiStyle();
+          }
+          return;
+        }
+        target = target.parentNode;
+      }
+    });
+
+    card._seatRefs = {
+      earSlot: earSlot,
+      windChip: windChip,
+      imgEl: imgEl,
+      svgWrap: svgWrap,
+      nameEl: nameEl,
+      scoreEl: scoreEl,
+      tagsWrap: tagsWrap,
+      lastEarKey: null,
+      lastWind: null,
+      lastHasPhoto: null,
+      lastAvatarSrc: '',
+      lastPortraitKey: '',
+      lastName: null,
+      lastScore: null,
+      lastTags: null
+    };
+    return card._seatRefs;
+  }
+
   function renderSeatCard(rel) {
+    if (S.seats.length !== 4) return;
     var logicalSeat = (viewSeat() + rel) % 4;
     var st = S.seats[logicalSeat];
     var card = $('seat-card-' + rel);
@@ -4125,7 +5059,12 @@
       tags += '<span class="tag-pill tag-ai' + (canToggleAi ? ' is-clickable' : '') + '" data-ai-toggle="1" title="' + (canToggleAi ? '点击切换 精明 AI / 休闲 AI' : 'AI 猫补位') + '">' + aiLabel + '</span>';
     }
 
-    card.setAttribute('data-rel', String(rel));
+    var relStr = String(rel);
+    if (card.getAttribute('data-rel') !== relStr) {
+      card.setAttribute('data-rel', relStr);
+    }
+    card.classList.toggle('is-photo', hasPhoto);
+
     var bLower = String(st.breed || 'black').toLowerCase();
     var earFill = '#2B2F3A';
     var earInner = '#F8A9BC';
@@ -4146,40 +5085,65 @@
       earInner = '#F9B3C4';
     }
 
-    card.classList.toggle('is-photo', hasPhoto);
-    card.innerHTML =
-      '<div class="cat-avatar-shell">' +
-        (hasPhoto
-          ? ''
-          : '<svg class="cat-ear-ears" viewBox="0 0 64 26" aria-hidden="true">' +
-              '<path d="M6 25 Q4 6 11 4 Q19 5 27 18 Z" fill="' + earFill + '" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"/>' +
-              '<path d="M58 25 Q60 6 53 4 Q45 5 37 18 Z" fill="' + earFill + '" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"/>' +
-              '<path d="M10 21 Q9.5 10.5 13 9.5 Q18 10.5 22 18 Z" fill="' + earInner + '"/>' +
-              '<path d="M54 21 Q54.5 10.5 51 9.5 Q46 10.5 42 18 Z" fill="' + earInner + '"/>' +
-            '</svg>') +
-        '<span class="seat-wind-chip">' + windChar + '</span>' +
-        '<div class="cat-avatar-wrap">' + (hasPhoto ? '<img alt="" draggable="false" />' : getCatPortraitSvg(st.breed, rel)) + '</div>' +
-      '</div>' +
-      '<div class="cat-info">' +
-        '<div class="cat-name-row"><span class="cat-name"></span></div>' +
-        '<div class="cat-score-row"><span class="cat-score">' + st.score + '</span>' + tags + '</div>' +
-      '</div>';
-    if (hasPhoto) {
-      var imgEl = card.querySelector('.cat-avatar-wrap img');
-      if (imgEl) imgEl.src = st.avatar;
+    var refs = ensureSeatCardDom(card);
+    var earKey = hasPhoto ? 'photo' : (earFill + '|' + earInner);
+    if (refs.lastEarKey !== earKey) {
+      refs.lastEarKey = earKey;
+      refs.earSlot.innerHTML = hasPhoto
+        ? ''
+        : '<svg class="cat-ear-ears" viewBox="0 0 64 26" aria-hidden="true">' +
+            '<path d="M6 25 Q4 6 11 4 Q19 5 27 18 Z" fill="' + earFill + '" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"/>' +
+            '<path d="M58 25 Q60 6 53 4 Q45 5 37 18 Z" fill="' + earFill + '" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"/>' +
+            '<path d="M10 21 Q9.5 10.5 13 9.5 Q18 10.5 22 18 Z" fill="' + earInner + '"/>' +
+            '<path d="M54 21 Q54.5 10.5 51 9.5 Q46 10.5 42 18 Z" fill="' + earInner + '"/>' +
+          '</svg>';
     }
-    card.querySelector('.cat-name').textContent = st.name;
 
-    var toggleEl = card.querySelector('[data-ai-toggle="1"]');
-    if (toggleEl && canToggleAi) {
-      toggleEl.addEventListener('click', function (ev) {
-        ev.stopPropagation();
-        toggleAiStyle();
-      });
+    if (refs.lastWind !== windChar) {
+      refs.lastWind = windChar;
+      refs.windChip.textContent = windChar;
+    }
+
+    if (hasPhoto) {
+      if (refs.lastHasPhoto !== true) {
+        refs.lastHasPhoto = true;
+        refs.imgEl.classList.remove('hidden');
+        refs.svgWrap.classList.add('hidden');
+      }
+      // Only update base64 data URI when avatar actually changed!
+      if (refs.lastAvatarSrc !== st.avatar) {
+        refs.lastAvatarSrc = st.avatar;
+        refs.imgEl.src = st.avatar;
+      }
+    } else {
+      if (refs.lastHasPhoto !== false) {
+        refs.lastHasPhoto = false;
+        refs.imgEl.classList.add('hidden');
+        refs.svgWrap.classList.remove('hidden');
+      }
+      var portraitKey = bLower + '|' + rel;
+      if (refs.lastPortraitKey !== portraitKey) {
+        refs.lastPortraitKey = portraitKey;
+        refs.svgWrap.innerHTML = getCatPortraitSvg(st.breed, rel);
+      }
+    }
+
+    if (refs.lastName !== st.name) {
+      refs.lastName = st.name;
+      refs.nameEl.textContent = st.name;
+    }
+    if (refs.lastScore !== st.score) {
+      refs.lastScore = st.score;
+      refs.scoreEl.textContent = String(st.score);
+    }
+    if (refs.lastTags !== tags) {
+      refs.lastTags = tags;
+      refs.tagsWrap.innerHTML = tags;
     }
   }
 
   function renderOpponentRacks() {
+    if (S.seats.length !== 4) return;
     for (var rel = 1; rel <= 3; rel++) {
       var logicalSeat = (viewSeat() + rel) % 4;
       var st = S.seats[logicalSeat];
@@ -4187,32 +5151,45 @@
       var meldsEl = $('opp-melds-' + rel);
       if (!handEl || !meldsEl || !st) continue;
 
-      handEl.innerHTML = '';
       var count = Math.min(14, st.handCount || st.hand.length);
-      var cls = rel === 2 ? 'tile-back-top' : 'tile-back-side';
-      for (var i = 0; i < count; i++) {
-        handEl.appendChild(el('div', cls));
+      var meldsSig = st.melds.map(function (m) { return m.type + ':' + m.tiles.join('.'); }).join(';');
+      var prevCache = S._oppRackCache[rel];
+
+      if (!prevCache || prevCache.count !== count) {
+        handEl.innerHTML = '';
+        var cls = rel === 2 ? 'tile-back-top' : 'tile-back-side';
+        for (var i = 0; i < count; i++) {
+          handEl.appendChild(el('div', cls));
+        }
       }
 
-      meldsEl.innerHTML = '';
-      for (var m = 0; m < st.melds.length; m++) {
-        var meld = st.melds[m];
-        var grp = el('div', 'meld-group');
-        for (var j = 0; j < meld.tiles.length; j++) {
-          if (meld.type === 'angang' && (j === 0 || j === 3)) {
-            grp.appendChild(el('div', 'mj-tile mj-tile-opp-meld mj-tile-concealed-back'));
-          } else {
-            grp.appendChild(createTileNode(meld.tiles[j], 'mj-tile-opp-meld'));
+      if (!prevCache || prevCache.meldsSig !== meldsSig) {
+        meldsEl.innerHTML = '';
+        for (var m = 0; m < st.melds.length; m++) {
+          var meld = st.melds[m];
+          var grp = el('div', 'meld-group');
+          for (var j = 0; j < meld.tiles.length; j++) {
+            if (meld.type === 'angang' && (j === 0 || j === 3)) {
+              grp.appendChild(el('div', 'mj-tile mj-tile-opp-meld mj-tile-concealed-back'));
+            } else {
+              grp.appendChild(createTileNode(meld.tiles[j], 'mj-tile-opp-meld'));
+            }
           }
+          meldsEl.appendChild(grp);
         }
-        meldsEl.appendChild(grp);
       }
+
+      S._oppRackCache[rel] = { count: count, meldsSig: meldsSig };
     }
   }
 
   function renderModeTableWidget() {
     var box = $('mode-table-widget');
     if (!box) return;
+    var wKey = S.mode + '|' + S.doraIndicators.join(',') + '|' + S.riichiSticks;
+    if (S._modeWidgetKey === wKey && box.childNodes && box.childNodes.length > 0) return;
+    S._modeWidgetKey = wKey;
+
     var meta = R.getModeMeta(S.mode);
     box.innerHTML = '';
     box.classList.remove('hidden');
@@ -4242,6 +5219,7 @@
   }
 
   function renderRiversAndCompass() {
+    if (S.seats.length !== 4) return;
     var meta = R.getModeMeta(S.mode);
     $('compass-round').textContent = '第' + S.roundNo + '局 · ' + meta.compassLabel;
     $('wall-count').textContent = String(S.isHost ? S.wall.length : S.wallCount);
@@ -4251,6 +5229,7 @@
     if (S.phase === 'dingque') hint = '选择定缺中';
     else if (S.phase === 'end') hint = '本局已结束';
     else if (S.phase === 'claim' || S.phase === 'bugang_claim') hint = '等待吃碰杠胡';
+    else if (S.phase === 'transition') hint = '牌局流转中';
     else if (!S.isStandby && S.turnSeat === S.mySeat) {
       if (S.riichiSelecting) hint = '选牌宣言立直';
       else hint = '轮到你出牌';
@@ -4270,25 +5249,109 @@
 
       var riverEl = $('river-' + rel);
       if (!riverEl) continue;
-      riverEl.innerHTML = '';
       var dis = S.seats[logicalSeat].discards;
+      var latestIdx = (S.lastDiscard && S.lastDiscard.seat === logicalSeat && dis.length > 0)
+        ? (dis.length - 1)
+        : -1;
+      var prev = S._riverCache[rel];
+      var children = riverEl.children || riverEl.childNodes;
+
+      // Fast path 1: identical river tiles -> only toggle .is-latest class!
+      if (prev && prev.tiles.length === dis.length && children && children.length === dis.length) {
+        var sameAll = true;
+        for (var si = 0; si < dis.length; si++) {
+          if (prev.tiles[si] !== dis[si]) { sameAll = false; break; }
+        }
+        if (sameAll) {
+          if (prev.latestIdx !== latestIdx) {
+            if (prev.latestIdx >= 0 && children[prev.latestIdx]) {
+              children[prev.latestIdx].classList.remove('is-latest');
+            }
+            if (latestIdx >= 0 && children[latestIdx]) {
+              children[latestIdx].classList.add('is-latest');
+            }
+            prev.latestIdx = latestIdx;
+          }
+          continue;
+        }
+      }
+
+      // Fast path 2: 1 tile appended (standard discard) -> append single tile node!
+      if (prev && dis.length === prev.tiles.length + 1 && children && children.length === prev.tiles.length) {
+        var prefixOk = true;
+        for (var ai = 0; ai < prev.tiles.length; ai++) {
+          if (prev.tiles[ai] !== dis[ai]) { prefixOk = false; break; }
+        }
+        if (prefixOk) {
+          if (prev.latestIdx >= 0 && children[prev.latestIdx]) {
+            children[prev.latestIdx].classList.remove('is-latest');
+          }
+          var newNode = createTileNode(dis[dis.length - 1], 'mj-tile-river' + (latestIdx === dis.length - 1 ? ' is-latest' : ''));
+          riverEl.appendChild(newNode);
+          S._riverCache[rel] = { tiles: dis.slice(), latestIdx: latestIdx };
+          continue;
+        }
+      }
+
+      // Fast path 3: last tile popped (claimed by Peng/Chi/Gang/Hu) -> remove last node!
+      if (prev && dis.length === prev.tiles.length - 1 && children && children.length === prev.tiles.length && riverEl.lastChild) {
+        var popPrefixOk = true;
+        for (var pi = 0; pi < dis.length; pi++) {
+          if (prev.tiles[pi] !== dis[pi]) { popPrefixOk = false; break; }
+        }
+        if (popPrefixOk) {
+          riverEl.removeChild(riverEl.lastChild);
+          if (latestIdx >= 0 && children[latestIdx]) {
+            children[latestIdx].classList.add('is-latest');
+          }
+          S._riverCache[rel] = { tiles: dis.slice(), latestIdx: latestIdx };
+          continue;
+        }
+      }
+
+      // Fallback: full rebuild (e.g. new round / reconnect jump)
+      riverEl.innerHTML = '';
       for (var i = 0; i < dis.length; i++) {
-        var isLatest = S.lastDiscard &&
-          S.lastDiscard.seat === logicalSeat &&
-          i === dis.length - 1;
+        var isLatest = i === latestIdx;
         var tileNode = createTileNode(dis[i], 'mj-tile-river' + (isLatest ? ' is-latest' : ''));
         riverEl.appendChild(tileNode);
       }
+      S._riverCache[rel] = { tiles: dis.slice(), latestIdx: latestIdx };
     }
+  }
+
+  function getMemoizedDiscardTingMap(mySt, myCtx) {
+    var key = 'm|' + S.mode + '|' + (mySt.voidSuit || '') + '|' + (mySt.riichi ? 1 : 0) + '|' +
+      (mySt.lockedHu ? 1 : 0) + '|' + seatWindOf(S.mySeat) + '|' + S.doraIndicators.join(',') + '|' +
+      mySt.hand.join(',') + '|' + mySt.melds.map(function (m) { return m.type + ':' + m.tiles.join('.'); }).join(';');
+    if (S._tingMapCache && S._tingMapCache.key === key && S._tingMapCache.map) {
+      return S._tingMapCache.map;
+    }
+    var map = R.getDiscardTingMap(mySt.hand, mySt.melds, myCtx);
+    S._tingMapCache = { key: key, map: map };
+    return map;
+  }
+
+  function getMemoizedTingWaits(mySt, myCtx) {
+    var key = 'w|' + S.mode + '|' + (mySt.voidSuit || '') + '|' + (mySt.riichi ? 1 : 0) + '|' +
+      (mySt.lockedHu ? 1 : 0) + '|' + seatWindOf(S.mySeat) + '|' + S.doraIndicators.join(',') + '|' +
+      mySt.hand.join(',') + '|' + mySt.melds.map(function (m) { return m.type + ':' + m.tiles.join('.'); }).join(';');
+    if (S._tingWaitsCache && S._tingWaitsCache.key === key && S._tingWaitsCache.waits) {
+      return S._tingWaitsCache.waits;
+    }
+    var waits = R.getTingTiles(mySt.hand, mySt.melds, myCtx);
+    S._tingWaitsCache = { key: key, waits: waits };
+    return waits;
   }
 
   function renderSelfHandAndControls() {
     var handEl = $('self-hand');
     var meldsEl = $('self-melds');
-    handEl.innerHTML = '';
-    meldsEl.innerHTML = '';
 
-    if (S.isStandby || S.mySeat < 0) {
+    if (S.isStandby || S.mySeat < 0 || S.seats.length !== 4) {
+      S._lastHandRenderKey = '';
+      handEl.innerHTML = '';
+      meldsEl.innerHTML = '';
       var repAi = S.seats[S.standbyReplaceSeat];
       handEl.appendChild(el(
         'div',
@@ -4308,100 +5371,129 @@
       var stPill = $('turn-status-pill');
       stPill.classList.remove('hidden');
       stPill.textContent = '👀 实时候补观战中 · 下一局自动上桌';
-      syncTurnClock();
       return;
     }
 
     var mySt = S.seats[S.mySeat];
     if (!mySt) return;
 
-    // Open melds
-    for (var m = 0; m < mySt.melds.length; m++) {
-      var meld = mySt.melds[m];
-      var grp = el('div', 'meld-group');
-      for (var j = 0; j < meld.tiles.length; j++) {
-        if (meld.type === 'angang' && (j === 0 || j === 3)) {
-          grp.appendChild(el('div', 'mj-tile mj-tile-meld mj-tile-concealed-back'));
-        } else {
-          grp.appendChild(createTileNode(meld.tiles[j], 'mj-tile-meld'));
-        }
-      }
-      meldsEl.appendChild(grp);
-    }
-
     var myCtx = buildModeCtx(S.mySeat);
-    var canDiscard = S.phase === 'play' && S.turnSeat === S.mySeat && !seatLeftTable(mySt) &&
-      mySt.hand.length === (4 - mySt.melds.length) * 3 + 2;
+    var isGuestInFlight = Boolean(S.online && !S.isHost && S.guestActionInFlight && (Date.now() - S.guestActionInFlight.sentAt) < 2500);
+    var canDiscard = S.phase === 'play' && !S.turnBusy && !isGuestInFlight &&
+      S.turnSeat === S.mySeat && !seatLeftTable(mySt) &&
+      mySt.hand.length === expectedTurnHandLen(mySt);
     var isHandLocked = (S.mode === 'xueliu' && mySt.lockedHu) || (S.mode === 'riichi' && mySt.riichi);
 
-    var riichiDiscardSet = Object.create(null);
-    if (canDiscard && S.riichiSelecting && S.mode === 'riichi') {
-      var rList = R.getRiichiDiscardOptions(mySt.hand, mySt.melds, myCtx);
-      for (var rl = 0; rl < rList.length; rl++) riichiDiscardSet[rList[rl]] = true;
-    }
-
-    // Compute Ting hints
+    // Memoized Ting hints (avoids recomputing 14x34 solver on tile clicks!)
     var discardTingMap = canDiscard && !isHandLocked
-      ? R.getDiscardTingMap(mySt.hand, mySt.melds, myCtx)
+      ? getMemoizedDiscardTingMap(mySt, myCtx)
       : Object.create(null);
     var currentWaits = !canDiscard && !seatLeftTable(mySt) && mySt.hand.length === (4 - mySt.melds.length) * 3 + 1
-      ? R.getTingTiles(mySt.hand, mySt.melds, myCtx)
+      ? getMemoizedTingWaits(mySt, myCtx)
       : [];
 
-    // Separate newly drawn tile to right edge with gap
-    var displayList = [];
-    var drawnPlaced = false;
-    var drawnVal = mySt.drawnTile;
-    for (var i = 0; i < mySt.hand.length; i++) {
-      if (!drawnPlaced && drawnVal !== null && i === mySt.hand.length - 1 && mySt.hand[i] === drawnVal) {
-        drawnPlaced = true;
-        displayList.push({ id: mySt.hand[i], idx: i, isDrawn: true });
-      } else {
-        displayList.push({ id: mySt.hand[i], idx: i, isDrawn: false });
+    var meldsKey = mySt.melds.map(function (m) { return m.type + ':' + m.tiles.join('.'); }).join(';');
+    var handRenderKey = [
+      S.mySeat,
+      S.mode,
+      mySt.voidSuit || '',
+      mySt.hand.join(','),
+      mySt.drawnTile !== null ? mySt.drawnTile : '',
+      meldsKey,
+      canDiscard ? 1 : 0,
+      isHandLocked ? 1 : 0,
+      S.riichiSelecting ? 1 : 0
+    ].join('|');
+
+    var handChildren = handEl.children || handEl.childNodes;
+    if (S._lastHandRenderKey === handRenderKey && handChildren && handChildren.length === mySt.hand.length) {
+      // Fast path: ONLY toggle .is-selected in-place without rebuilding 14 SVGs!
+      for (var si = 0; si < handChildren.length; si++) {
+        var cNode = handChildren[si];
+        var itemIdx = typeof cNode._handIdx === 'number' ? cNode._handIdx : si;
+        cNode.classList.toggle('is-selected', S.selectedHandIdx === itemIdx);
       }
-    }
+    } else {
+      S._lastHandRenderKey = handRenderKey;
+      handEl.innerHTML = '';
+      meldsEl.innerHTML = '';
 
-    for (var k = 0; k < displayList.length; k++) {
-      (function (item) {
-        var isVoid = R.isVoidTile(item.id, S.mode, mySt.voidSuit);
-        var isWild = R.isWildcardTile(item.id, S.mode);
-        var lockedStanding = isHandLocked && !item.isDrawn;
-        var riichiBlocked = S.riichiSelecting && !riichiDiscardSet[item.id];
-        var cls = 'mj-tile-hand';
-        if (item.isDrawn) cls += ' is-drawn';
-        if (isVoid) cls += ' is-void';
-        if (isWild) cls += ' is-wildcard';
-        if (lockedStanding) cls += ' is-locked-standing';
-        if (riichiBlocked) cls += ' is-riichi-blocked';
-        if (!canDiscard) cls += ' is-disabled';
-        if (S.selectedHandIdx === item.idx) cls += ' is-selected';
-
-        var tileNode = createTileNode(item.id, cls);
-        if (isVoid) {
-          tileNode.appendChild(el('span', 'tile-void-dot', '缺'));
-        }
-        if (isWild) {
-          tileNode.appendChild(el('span', 'tile-wild-tag', '赖'));
-        }
-        if (canDiscard && S.riichiSelecting && riichiDiscardSet[item.id]) {
-          tileNode.appendChild(el('span', 'tile-riichi-flag', '立直'));
-        } else if (canDiscard && !isHandLocked && !isWild && discardTingMap[item.id]) {
-          tileNode.appendChild(el('span', 'tile-ting-flag', '听'));
-        }
-
-        tileNode.addEventListener('click', function () {
-          onSelfTileClick(item.idx, item.id, canDiscard, discardTingMap, lockedStanding, riichiBlocked);
-        });
-        tileNode.addEventListener('dblclick', function () {
-          if (!canDiscard || lockedStanding || riichiBlocked) return;
-          if (S.riichiSelecting) {
-            dispatchMyAction({ a: 'riichi', t: R.idToCode(item.id) });
+      // Open melds
+      for (var m = 0; m < mySt.melds.length; m++) {
+        var meld = mySt.melds[m];
+        var grp = el('div', 'meld-group');
+        for (var j = 0; j < meld.tiles.length; j++) {
+          if (meld.type === 'angang' && (j === 0 || j === 3)) {
+            grp.appendChild(el('div', 'mj-tile mj-tile-meld mj-tile-concealed-back'));
           } else {
-            dispatchMyAction({ a: 'dis', t: R.idToCode(item.id) });
+            grp.appendChild(createTileNode(meld.tiles[j], 'mj-tile-meld'));
           }
-        });
-        handEl.appendChild(tileNode);
-      })(displayList[k]);
+        }
+        meldsEl.appendChild(grp);
+      }
+
+      var riichiDiscardSet = Object.create(null);
+      if (canDiscard && S.riichiSelecting && S.mode === 'riichi') {
+        var rList = R.getRiichiDiscardOptions(mySt.hand, mySt.melds, myCtx);
+        for (var rl = 0; rl < rList.length; rl++) riichiDiscardSet[rList[rl]] = true;
+      }
+
+      // Separate newly drawn tile to right edge with gap
+      var displayList = [];
+      var drawnPlaced = false;
+      var drawnVal = mySt.drawnTile;
+      for (var i = 0; i < mySt.hand.length; i++) {
+        if (!drawnPlaced && drawnVal !== null && i === mySt.hand.length - 1 && mySt.hand[i] === drawnVal) {
+          drawnPlaced = true;
+          displayList.push({ id: mySt.hand[i], idx: i, isDrawn: true });
+        } else {
+          displayList.push({ id: mySt.hand[i], idx: i, isDrawn: false });
+        }
+      }
+
+      for (var k = 0; k < displayList.length; k++) {
+        (function (item) {
+          var isVoid = R.isVoidTile(item.id, S.mode, mySt.voidSuit);
+          var isWild = R.isWildcardTile(item.id, S.mode);
+          var lockedStanding = isHandLocked && !item.isDrawn;
+          var riichiBlocked = S.riichiSelecting && !riichiDiscardSet[item.id];
+          var cls = 'mj-tile-hand';
+          if (item.isDrawn) cls += ' is-drawn';
+          if (isVoid) cls += ' is-void';
+          if (isWild) cls += ' is-wildcard';
+          if (lockedStanding) cls += ' is-locked-standing';
+          if (riichiBlocked) cls += ' is-riichi-blocked';
+          if (!canDiscard) cls += ' is-disabled';
+          if (S.selectedHandIdx === item.idx) cls += ' is-selected';
+
+          var tileNode = createTileNode(item.id, cls);
+          tileNode._handIdx = item.idx;
+          if (isVoid) {
+            tileNode.appendChild(el('span', 'tile-void-dot', '缺'));
+          }
+          if (isWild) {
+            tileNode.appendChild(el('span', 'tile-wild-tag', '赖'));
+          }
+          if (canDiscard && S.riichiSelecting && riichiDiscardSet[item.id]) {
+            tileNode.appendChild(el('span', 'tile-riichi-flag', '立直'));
+          } else if (canDiscard && !isHandLocked && !isWild && discardTingMap[item.id]) {
+            tileNode.appendChild(el('span', 'tile-ting-flag', '听'));
+          }
+
+          tileNode.addEventListener('click', function () {
+            onSelfTileClick(item.idx, item.id, canDiscard, discardTingMap, lockedStanding, riichiBlocked);
+          });
+          tileNode.addEventListener('dblclick', function () {
+            if (!canDiscard || lockedStanding || riichiBlocked) return;
+            if (S.riichiSelecting) {
+              dispatchMyAction({ a: 'riichi', t: R.idToCode(item.id) });
+            } else {
+              dispatchMyAction({ a: 'dis', t: R.idToCode(item.id) });
+            }
+          });
+          handEl.appendChild(tileNode);
+        })(displayList[k]);
+      }
     }
 
     // Update Ting pill, Furiten chip & popover
@@ -4449,7 +5541,6 @@
     }
 
     renderCallBar(mySt, canDiscard);
-    syncTurnClock();
   }
 
   function onSelfTileClick(idx, tileId, canDiscard, discardTingMap, lockedStanding, riichiBlocked) {
@@ -4608,9 +5699,7 @@
 
     // Case 2: Self-turn actions (Zimo / Riichi / AnGang / BuGang)
     if (canDiscard) {
-      var selfOpts = R.getSelfTurnActions(mySt.hand, mySt.melds, buildModeCtx(S.mySeat, {
-        isGangShangHua: S.afterGangDraw
-      }));
+      var selfOpts = R.getSelfTurnActions(mySt.hand, mySt.melds, buildSelfTurnCtx(S.mySeat));
       var hasSpecial = selfOpts.zimo || selfOpts.canRiichi || S.riichiSelecting ||
         selfOpts.angang.length > 0 || selfOpts.bugang.length > 0;
       if (hasSpecial) {
@@ -4685,6 +5774,8 @@
       statusPill.textContent = mySt.voidSuit ? '已定缺，等待其他猫猫...' : '请在牌桌中央选择定缺花色';
     } else if (S.phase === 'end') {
       statusPill.textContent = '本局已结束，可随时开启新一局';
+    } else if (S.online && !S.isHost && S.guestActionInFlight) {
+      statusPill.textContent = '操作同步中...';
     } else if (canDiscard) {
       if (S.mode === 'xueliu' && mySt.lockedHu) {
         statusPill.textContent = '🔥 血流已胡×' + mySt.huCount + '！点击右侧摸牌打出，继续连胡';
@@ -5546,6 +6637,7 @@
 
   function handleRoomChanged(nextRoom) {
     var wasMatching = S.matching;
+    var wasHost = S.isHost;
     S.room = nextRoom || null;
     if (S.room) {
       S.matching = false;
@@ -5567,17 +6659,22 @@
     }
 
     if (!S.room) {
+      clearGuestHiTimer();
+      clearGuestActionInFlight();
+      clearWireRetryQueue();
+      clearHealTimer();
       resetTurnClockAndAutoPlay();
       S.standbyMembers = [];
       S.isStandby = false;
       S.standbyReplaceSeat = -1;
+      S.bufferedCopt = null;
       $('invite-banner').classList.add('hidden');
       if (S.online) {
         var hostMidRound = S.isHost && isActiveMultiplayerRound();
         S.online = false;
         if (hostMidRound) {
           for (var i = 0; i < 4; i++) {
-            if (i !== S.mySeat && S.seats[i].isHuman) {
+            if (i !== S.mySeat && S.seats[i] && S.seats[i].isHuman) {
               S.seats[i].isHuman = false;
               S.seats[i].aiTakeover = true;
             }
@@ -5598,7 +6695,7 @@
       return;
     }
 
-    // Active multiplayer round in progress -> NEVER abort! Handle mid-round join (standby) & disconnect (AI takeover)!
+    // Active multiplayer round in progress -> NEVER abort! Handle mid-round join (standby), disconnect (AI takeover), and Host Migration!
     if (S.online && isActiveMultiplayerRound()) {
       reconcileActiveRoundMembers(S.room);
       return;
@@ -5606,7 +6703,7 @@
 
     // Smoothly transition into multiplayer table on match success / autoJoined / 8s aiBackfill / loopback
     if ((S.room.autoJoined || S.room.aiBackfill || wasMatching || (S.room.loopback && !S.userChoseSolo)) && !S.online) {
-      resetTurnClockAndAutoPlay();
+      resetLocalSessionBeforeOnlineJoin();
       S.online = true;
       S.userChoseSolo = false;
       buildSeats(false);
@@ -5620,7 +6717,7 @@
         }
       } else {
         renderAll();
-        sendWire({ k: 'hi', r: S.roundNo, s: S.mySeat });
+        startGuestHiWatchdog();
         if (wasMatching) showToast('🎉 匹配成功！正在同步牌桌…', 2200);
       }
       return;
@@ -5628,7 +6725,26 @@
 
     updateRoomHud();
     if (S.online) {
+      var nextIsHost = S.room.role !== 'guest';
+      if (!wasHost && nextIsHost) {
+        clearGuestHiTimer();
+        clearGuestActionInFlight();
+        S.hostSessionToken = 'h' + Math.random().toString(36).slice(2, 8);
+      } else if (wasHost && !nextIsHost) {
+        resetLocalSessionBeforeOnlineJoin();
+      }
       buildSeats(true);
+      if (!nextIsHost && S.phase !== 'end') {
+        startGuestHiWatchdog();
+      }
+      if (S.phase === 'end' && !wasHost && S.isHost) {
+        var nextBtn = $('btn-settle-next');
+        if (nextBtn) {
+          nextBtn.disabled = false;
+          nextBtn.textContent = '再来一局';
+        }
+        showToast('房主已切换，你现在可以点击「再来一局」开牌', 2600);
+      }
       renderAll();
     }
   }
@@ -5963,12 +7079,15 @@
       $('invite-banner').classList.add('hidden');
       if (SDK && SDK.visit && typeof SDK.visit.acceptInvite === 'function') {
         Promise.resolve(SDK.visit.acceptInvite()).then(function () {
+          resetLocalSessionBeforeOnlineJoin();
           S.online = true;
+          S.userChoseSolo = false;
           buildSeats(false);
           if (S.isHost) {
             startNewRound(S.mode, false);
           } else {
-            sendWire({ k: 'hi', r: S.roundNo, s: S.mySeat });
+            renderAll();
+            startGuestHiWatchdog();
             showToast('已上桌！等待房主发牌喵~');
           }
         }).catch(function () {});
@@ -6019,18 +7138,20 @@
         return;
       }
 
-      var canDiscard = S.phase === 'play' && S.turnSeat === S.mySeat && !seatLeftTable(mySt) &&
-        mySt.hand.length === (4 - mySt.melds.length) * 3 + 2;
+      var isGuestBusy = Boolean(S.online && !S.isHost && S.guestActionInFlight && (Date.now() - S.guestActionInFlight.sentAt) < 2500);
+      var canDiscard = S.phase === 'play' && !S.turnBusy && !isGuestBusy &&
+        S.turnSeat === S.mySeat && !seatLeftTable(mySt) &&
+        mySt.hand.length === expectedTurnHandLen(mySt);
       if (!canDiscard) return;
 
       if (ev.key === 'h' || ev.key === 'H') {
-        var selfOpts = R.getSelfTurnActions(mySt.hand, mySt.melds, buildModeCtx(S.mySeat));
+        var selfOpts = R.getSelfTurnActions(mySt.hand, mySt.melds, buildSelfTurnCtx(S.mySeat));
         if (selfOpts.zimo) {
           ev.preventDefault();
           dispatchMyAction({ a: 'zimo' });
         }
       } else if ((ev.key === 'r' || ev.key === 'R') && S.mode === 'riichi') {
-        var rOpts = R.getSelfTurnActions(mySt.hand, mySt.melds, buildModeCtx(S.mySeat));
+        var rOpts = R.getSelfTurnActions(mySt.hand, mySt.melds, buildSelfTurnCtx(S.mySeat));
         if (rOpts.canRiichi) {
           ev.preventDefault();
           onManualPlayerAction();
@@ -6104,6 +7225,31 @@
       });
 
       SDK.visit.on('msg', handleWireMessage);
+
+      SDK.visit.on('error', function (err) {
+        if (!S.online) return;
+        if (isRateLimitError(err)) {
+          S.wireBackoffUntil = Math.max(S.wireBackoffUntil, Date.now() + 260);
+          if (S.wireRetryQueue.length > 0) {
+            scheduleWireRetryDrain(280);
+          } else if (S.isHost && isActiveMultiplayerRound()) {
+            // Schedule gentle state resync after rate-limit cooldown
+            scheduleWireRetryDrain(320);
+          }
+          var now = Date.now();
+          if (now - S.lastWireErrToastAt > 5000) {
+            S.lastWireErrToastAt = now;
+            showToast('⏳ 联机消息较频繁，已自动限流重试同步…', 1800);
+          }
+        } else if (err && !S.isHost && isActiveMultiplayerRound()) {
+          var now2 = Date.now();
+          if (now2 - S.lastWireErrToastAt > 5000) {
+            S.lastWireErrToastAt = now2;
+            showToast('⚠️ 联机通道波动，正在自动重同步牌桌…', 2000);
+          }
+          sendWire({ k: 'hi', r: S.roundNo, s: S.mySeat });
+        }
+      });
 
       SDK.visit.on('exit', function () {
         if (S.online) {
@@ -6242,12 +7388,13 @@
       }
 
       if (S.online) {
+        resetLocalSessionBeforeOnlineJoin();
         buildSeats(false);
         if (S.isHost) {
           startNewRound(S.mode, false);
         } else {
           renderAll();
-          sendWire({ k: 'hi', r: S.roundNo, s: S.mySeat });
+          startGuestHiWatchdog();
         }
       } else {
         startNewRound(S.mode, false);
@@ -6262,7 +7409,9 @@
       return {
         mode: S.mode,
         roundNo: S.roundNo,
+        roomRoundSeq: S.roomRoundSeq,
         phase: S.phase,
+        turnBusy: S.turnBusy,
         turnSeat: S.turnSeat,
         mySeat: S.mySeat,
         wallCount: S.isHost ? S.wall.length : S.wallCount,
@@ -6287,6 +7436,22 @@
     renderClock: renderTurnClockUi,
     handleTimeout: handleLocalTimeout,
     pickAutoDiscard: pickAutoDiscardTile,
+    dispatchAction: dispatchMyAction,
+    handleRoomChanged: handleRoomChanged,
+    handleWireMessage: handleWireMessage,
+    submitClaimDecision: submitClaimDecision,
+    executeDiscardHu: executeDiscardHu,
+    executeDiscard: executeDiscard,
+    executePeng: executePeng,
+    executeChi: executeChi,
+    executeMingGang: executeMingGang,
+    executeAnGang: executeAnGang,
+    executeBuGang: executeBuGang,
+    completeBuGangAfterNoRob: completeBuGangAfterNoRob,
+    beginTurnDraw: beginTurnDraw,
+    renderRoomStrip: renderRoomStrip,
+    healHostPlayInvariant: healHostPlayInvariant,
+    resetLocalSessionBeforeOnlineJoin: resetLocalSessionBeforeOnlineJoin,
     switchMode: function (modeId) {
       if (S.online && !S.isHost) return false;
       if (!R.MODES[modeId]) return false;

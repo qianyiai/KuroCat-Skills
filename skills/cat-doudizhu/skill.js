@@ -434,6 +434,10 @@
     aiFallbackEnabled: true,
     recruitOpen: false,
     roomCode: '',
+    syncRetryTimer: null,
+    syncRetryCount: 0,
+    actionInFlight: false,
+    actionInFlightTimer: null,
   };
 
   var seatProfiles = [
@@ -1649,10 +1653,91 @@
     );
   }
 
+  function clearSyncRetry() {
+    if (net.syncRetryTimer) {
+      clearTimeout(net.syncRetryTimer);
+      net.syncRetryTimer = null;
+    }
+    net.syncRetryCount = 0;
+  }
+
+  function requestGuestSyncWithRetry() {
+    clearSyncRetry();
+    if (!net.live || net.isHost || !net.room) return;
+    sendVisitPayload({ t: 'v_ddz_syn', s: net.mySeat });
+    var scheduleNext = function () {
+      if (!net.live || net.isHost || !net.room) {
+        clearSyncRetry();
+        return;
+      }
+      if (net.syncRetryCount >= 6) {
+        clearSyncRetry();
+        return;
+      }
+      net.syncRetryTimer = setTimeout(function () {
+        net.syncRetryTimer = null;
+        if (!net.live || net.isHost || !net.room) {
+          clearSyncRetry();
+          return;
+        }
+        net.syncRetryCount += 1;
+        sendVisitPayload({ t: 'v_ddz_syn', s: net.mySeat });
+        scheduleNext();
+      }, 2500);
+    };
+    scheduleNext();
+  }
+
+  function clearActionInFlight() {
+    if (net.actionInFlightTimer) {
+      clearTimeout(net.actionInFlightTimer);
+      net.actionInFlightTimer = null;
+    }
+    net.actionInFlight = false;
+  }
+
+  function beginActionInFlight() {
+    net.actionInFlight = true;
+    if (net.actionInFlightTimer) {
+      clearTimeout(net.actionInFlightTimer);
+    }
+    net.actionInFlightTimer = setTimeout(function () {
+      net.actionInFlightTimer = null;
+      if (net.actionInFlight) {
+        net.actionInFlight = false;
+        renderCenterHub();
+        renderActionButtons();
+      }
+    }, 2500);
+    renderCenterHub();
+    renderActionButtons();
+  }
+
   function reconcileActiveRoundMembers(nextRoom) {
     var members = normalizeRoomMembers(nextRoom);
+    var wasHost = net.isHost;
+    var nowHost = nextRoom.role !== 'guest';
     net.members = members;
-    net.isHost = nextRoom.role !== 'guest';
+    net.isHost = nowHost;
+
+    // P0 Host Migration recovery: a Guest promoted to Host never held other seats' private hands.
+    // Cleanly restart the round preserving existing match scores, coins, and round counter.
+    var otherSeatsHaveEmptyHands = false;
+    for (var hs = 0; hs < 3; hs++) {
+      if (hs === net.mySeat) continue;
+      if (!Array.isArray(game.hands[hs]) || game.hands[hs].length === 0) {
+        otherSeatsHaveEmptyHands = true;
+        break;
+      }
+    }
+    if (nowHost && (!wasHost || otherSeatsHaveEmptyHands)) {
+      clearSyncRetry();
+      clearActionInFlight();
+      startNewRound(false);
+      showToast('房主已切换，已为你无损重开本局（保留积分）', 3200);
+      showVfx('🔄', '房主已切换，已为你无损重开本局（保留积分）', 'combo', 3000);
+      return;
+    }
 
     var byUid = {};
     for (var i = 0; i < members.length; i++) {
@@ -1768,7 +1853,10 @@
         sendVisitPayload(buildHostStatePacket(), rItem.uid);
       }
       if (needTkSync) broadcastHostTakeoverFlags();
-      if (needAiUnblock) scheduleAiIfNeeded();
+      var curTurnProf = game.turn >= 0 && game.turn <= 2 ? seatProfiles[game.turn] : null;
+      if (needAiUnblock || (curTurnProf && !curTurnProf.isHuman)) {
+        scheduleAiIfNeeded();
+      }
     }
   }
 
@@ -1776,8 +1864,18 @@
     if (!net.live || !net.room || !SDK || !SDK.visit || typeof SDK.visit.send !== 'function') return;
     try {
       var p = toUid ? SDK.visit.send(payload, { toUid: toUid }) : SDK.visit.send(payload);
-      Promise.resolve(p).catch(function () {});
-    } catch (_e) {}
+      Promise.resolve(p).catch(function (err) {
+        clearActionInFlight();
+        var detail = (err && (err.msg || err.message || err.code)) || '';
+        if (detail && (!payload || payload.t !== 'v_ddz_syn')) {
+          showToast('⚠️ 同步受限：' + detail, 2600);
+        }
+        renderCenterHub();
+        renderActionButtons();
+      });
+    } catch (_e) {
+      clearActionInFlight();
+    }
   }
 
   function unicastHandsFromHost() {
@@ -1858,6 +1956,7 @@
 
   function startNewRound(incrementRound) {
     clearAiTimer();
+    clearActionInFlight();
     stopTurnClock();
     resetAfkState();
     dom.settlementModal.classList.add('hidden');
@@ -1867,6 +1966,8 @@
       sendVisitPayload({ t: 'v_ddz_nr' });
       return;
     }
+
+    clearSyncRetry();
 
     // Re-seat from latest room members on new round so standby real cats automatically take over AI seats!
     assignSeatsFromRoom();
@@ -1938,6 +2039,8 @@
     if (bid > 0 && bid <= game.maxBid) return;
 
     if (net.live && !net.isHost) {
+      if (net.actionInFlight) return;
+      beginActionInFlight();
       sendVisitPayload({ t: 'v_ddz_breq', r: game.roundNo, s: seat, b: bid });
       return;
     }
@@ -2024,6 +2127,8 @@
     if (!play) return;
 
     if (net.live && !net.isHost) {
+      if (net.actionInFlight) return;
+      beginActionInFlight();
       sendVisitPayload({ t: 'v_ddz_preq', r: game.roundNo, s: seat, a: 'play', c: cardIds.slice() });
       return;
     }
@@ -2082,6 +2187,8 @@
     if (!game.lastPlay || game.lastPlaySeat === seat) return;
 
     if (net.live && !net.isHost) {
+      if (net.actionInFlight) return;
+      beginActionInFlight();
       sendVisitPayload({ t: 'v_ddz_preq', r: game.roundNo, s: seat, a: 'pass' });
       return;
     }
@@ -2288,6 +2395,8 @@
         renderAll();
         scheduleAiIfNeeded();
       } else if (net.live && !net.isHost) {
+        clearSyncRetry();
+        clearActionInFlight();
         net.live = false;
         assignSeatsFromRoom();
         showSeatSpeech(viewBaseSeat(), '🚪 房主离开牌桌，已切回单人练习', 2600);
@@ -2348,6 +2457,8 @@
 
     // Guest receives standby / spectator role notice (unicast from Host)
     if (msg.t === 'v_ddz_sb') {
+      clearSyncRetry();
+      clearActionInFlight();
       var rep = typeof msg.ai === 'number' ? msg.ai : -1;
       net.isSpectator = true;
       net.isStandby = rep >= 0;
@@ -2390,6 +2501,8 @@
 
     // Guest receives authoritative round start / sync
     if (msg.t === 'v_ddz_st') {
+      clearSyncRetry();
+      clearActionInFlight();
       clearAiTimer();
       dom.settlementModal.classList.add('hidden');
       var isFreshRound = msg.r !== game.roundNo || game.phase === 'settlement';
@@ -2472,6 +2585,7 @@
 
     // Guest receives authoritative bid
     if (msg.t === 'v_ddz_bid' && msg.r === game.roundNo) {
+      clearActionInFlight();
       var bSeat = msg.s;
       var bVal = msg.b || 0;
       game.bids[bSeat] = bVal;
@@ -2506,6 +2620,7 @@
 
     // Guest receives authoritative play/pass
     if (msg.t === 'v_ddz_act' && msg.r === game.roundNo) {
+      clearActionInFlight();
       var aSeat = msg.s;
       if (Array.isArray(msg.hc)) game.remoteCounts = msg.hc.slice();
       game.multiplier = msg.bm || game.multiplier;
@@ -2985,10 +3100,11 @@
         : '📣 等待 ' + curProf.nick + ' 叫地主…';
       dom.bidBar.classList.toggle('hidden', !isMyTurn);
       if (isMyTurn) {
-        dom.bidBtns[0].disabled = false;
-        dom.bidBtns[1].disabled = game.maxBid >= 1;
-        dom.bidBtns[2].disabled = game.maxBid >= 2;
-        dom.bidBtns[3].disabled = game.maxBid >= 3;
+        var bidBusy = Boolean(net.actionInFlight);
+        dom.bidBtns[0].disabled = bidBusy;
+        dom.bidBtns[1].disabled = bidBusy || game.maxBid >= 1;
+        dom.bidBtns[2].disabled = bidBusy || game.maxBid >= 2;
+        dom.bidBtns[3].disabled = bidBusy || game.maxBid >= 3;
       }
     } else if (game.phase === 'playing') {
       dom.bidBar.classList.add('hidden');
@@ -3014,7 +3130,7 @@
     var sel = getSelectedCardIds();
     dom.btnClear.classList.toggle('hidden', sel.length === 0);
 
-    var canAct = !net.isSpectator && game.phase === 'playing' && game.turn === net.mySeat;
+    var canAct = !net.isSpectator && !net.actionInFlight && game.phase === 'playing' && game.turn === net.mySeat;
     var prevPlay = game.lastPlaySeat === net.mySeat ? null : game.lastPlay;
     var resolved = canAct && sel.length > 0 ? R.resolvePlayAgainst(sel, prevPlay) : null;
 
@@ -3695,7 +3811,7 @@
   }
 
   function handlePlayClick() {
-    if (net.isSpectator || game.phase !== 'playing' || game.turn !== net.mySeat) return;
+    if (net.isSpectator || net.actionInFlight || game.phase !== 'playing' || game.turn !== net.mySeat) return;
     var sel = getSelectedCardIds();
     if (sel.length === 0) return;
     onManualPlayerAction(false);
@@ -3703,7 +3819,7 @@
   }
 
   function handlePassClick() {
-    if (net.isSpectator || game.phase !== 'playing' || game.turn !== net.mySeat) return;
+    if (net.isSpectator || net.actionInFlight || game.phase !== 'playing' || game.turn !== net.mySeat) return;
     onManualPlayerAction(false);
     executePass(net.mySeat);
   }
@@ -3778,7 +3894,7 @@
   for (var bi = 0; bi < dom.bidBtns.length; bi++) {
     dom.bidBtns[bi].addEventListener('click', function () {
       var val = Number(this.dataset.bid);
-      if (!net.isSpectator) {
+      if (!net.isSpectator && !net.actionInFlight) {
         onManualPlayerAction(false);
         executeBid(net.mySeat, val);
       }
@@ -4123,6 +4239,8 @@
   });
 
   dom.btnSolo.addEventListener('click', function () {
+    clearSyncRetry();
+    clearActionInFlight();
     net.userChoseSolo = true;
     if (net.live) {
       sendVisitPayload({ t: 'v_ddz_ex', s: net.mySeat });
@@ -4148,7 +4266,7 @@
         assignSeatsFromRoom();
         if (net.isHost) startNewRound(true);
         else {
-          sendVisitPayload({ t: 'v_ddz_syn', s: net.mySeat });
+          requestGuestSyncWithRetry();
           renderAll();
         }
       })
@@ -4207,6 +4325,7 @@
   }
 
   function handleRoomUpdate(nextRoom) {
+    var prevWasHost = net.isHost;
     var wasMatching = net.matching;
     net.room = nextRoom || null;
     var nextRoomKey = getCurrentRoomKey();
@@ -4235,6 +4354,8 @@
     }
 
     if (!net.room) {
+      clearSyncRetry();
+      clearActionInFlight();
       net.waitingInvite = false;
       net.standbyMembers = [];
       net.isStandby = false;
@@ -4271,6 +4392,16 @@
       return;
     }
 
+    // Guest promoted to Host while waiting for initial deal before any cards arrived
+    if (net.live && !prevWasHost && net.room.role !== 'guest' && game.phase !== 'settlement') {
+      clearSyncRetry();
+      clearActionInFlight();
+      net.isHost = true;
+      startNewRound(false);
+      showToast('房主已切换，已为你无损重开本局（保留积分）', 3200);
+      return;
+    }
+
     if ((net.room.autoJoined || net.room.aiBackfill || wasMatching || (net.room.loopback && !net.userChoseSolo)) && !net.live) {
       net.live = true;
       net.waitingInvite = false;
@@ -4285,7 +4416,7 @@
           showSeatSpeech(viewBaseSeat(), '🎉 匹配成功！已入桌发牌', 2400);
         }
       } else {
-        sendVisitPayload({ t: 'v_ddz_syn', s: net.mySeat });
+        requestGuestSyncWithRetry();
         renderAll();
       }
       return;
@@ -4359,6 +4490,7 @@
               showSeatSpeech(net.mySeat, '🎉 猫友已上桌，发牌开打！', 2400);
               startNewRound(true);
             } else {
+              requestGuestSyncWithRetry();
               renderAll();
             }
           } else if (isActiveMultiplayerRound()) {
@@ -4379,8 +4511,22 @@
         dom.inviteBanner.classList.add('hidden');
       });
       SDK.visit.on('msg', handleRemoteMessage);
+      SDK.visit.on('error', function (err) {
+        clearActionInFlight();
+        var code = err && err.code ? String(err.code) : '';
+        var detail = (err && (err.msg || err.message || err.code)) || '联机发送受限，请稍后重试';
+        if (code === 'MATCH_TOO_FAST' || code === 'CLIENT_UPDATE_REQUIRED') {
+          net.matching = false;
+          renderTopBar();
+        }
+        showToast('⚠️ ' + detail, 2800);
+        renderCenterHub();
+        renderActionButtons();
+      });
       SDK.visit.on('exit', function () {
         if (net.live && !net.isHost) {
+          clearSyncRetry();
+          clearActionInFlight();
           net.live = false;
           assignSeatsFromRoom();
           showSeatSpeech(0, '🚪 牌局已切换为单人 AI 接管', 2400);

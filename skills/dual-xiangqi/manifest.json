@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "dual-xiangqi",
   "code": "KCS-DUAL-XIANGQI",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "apiVersion": 3,
   "minClientVersion": "5.2.7",
   "author": "鹿台阁",

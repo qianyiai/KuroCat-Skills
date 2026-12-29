@@ -1694,6 +1694,16 @@
 
   function getSelfTurnActions(hand14, melds, opts) {
     var safeMelds = Array.isArray(melds) ? melds : [];
+    var expectedLen = (4 - safeMelds.length) * 3 + 2;
+    if (!Array.isArray(hand14) || hand14.length !== expectedLen) {
+      return {
+        zimo: false,
+        angang: [],
+        bugang: [],
+        riichiDiscards: [],
+        canRiichi: false
+      };
+    }
     var options = opts || {};
     var mode = normalizeMode(options.mode);
     var voidSuit = options.voidSuit || null;

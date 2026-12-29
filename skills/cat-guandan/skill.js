@@ -415,6 +415,8 @@
     aiFallbackEnabled: true,
     recruitOpen: false,
     roomCode: '',
+    syncRetryTimer: null,
+    syncRetryCount: 0,
   };
 
   var seatProfiles = [
@@ -868,10 +870,69 @@
     );
   }
 
+  function clearSyncRetry() {
+    if (net.syncRetryTimer) {
+      clearTimeout(net.syncRetryTimer);
+      net.syncRetryTimer = null;
+    }
+    net.syncRetryCount = 0;
+  }
+
+  function requestGuestSyncWithRetry() {
+    clearSyncRetry();
+    if (!net.live || net.isHost || !net.room) return;
+    sendVisitPayload({ t: 'v_gd_syn' });
+    var scheduleNext = function () {
+      if (!net.live || net.isHost || !net.room) {
+        clearSyncRetry();
+        return;
+      }
+      if (net.syncRetryCount >= 6) {
+        clearSyncRetry();
+        return;
+      }
+      net.syncRetryTimer = setTimeout(function () {
+        net.syncRetryTimer = null;
+        if (!net.live || net.isHost || !net.room) {
+          clearSyncRetry();
+          return;
+        }
+        net.syncRetryCount += 1;
+        sendVisitPayload({ t: 'v_gd_syn' });
+        scheduleNext();
+      }, 2500);
+    };
+    scheduleNext();
+  }
+
   function reconcileActiveRoundMembers(nextRoom) {
     var members = normalizeRoomMembers(nextRoom);
+    var wasHost = net.isHost;
+    var nowHost = nextRoom.role !== 'guest';
     net.members = members;
-    net.isHost = nextRoom.role !== 'guest';
+    net.isHost = nowHost;
+
+    // P0 Host Migration recovery: a Guest promoted to Host never held remote seats' private hands.
+    // Cleanly deal a fresh round preserving current team levels, aceFails, scores, and coins.
+    var otherSeatsHaveEmptyHands = false;
+    if (match.round && Array.isArray(match.round.hands)) {
+      var finishOrder = Array.isArray(match.round.finishOrder) ? match.round.finishOrder : [];
+      for (var hs = 0; hs < 4; hs++) {
+        if (hs === net.mySeat) continue;
+        if (finishOrder.indexOf(hs) >= 0) continue;
+        if (!Array.isArray(match.round.hands[hs]) || match.round.hands[hs].length === 0) {
+          otherSeatsHaveEmptyHands = true;
+          break;
+        }
+      }
+    }
+    if (nowHost && (!wasHost || otherSeatsHaveEmptyHands)) {
+      clearSyncRetry();
+      startRound();
+      showToast('房主已切换，已为你无损重开本局（保留级数与积分）', 3200);
+      showVfx('🔄', '房主已切换，已为你无损重开本局（保留级数与积分）', 'wind', 3000);
+      return;
+    }
 
     var byUid = {};
     for (var i = 0; i < members.length; i++) byUid[members[i].uid] = members[i];
@@ -969,7 +1030,26 @@
         sendVisitPayload(buildHostStatePacket(), rItem.uid);
       }
       if (needTkSync) broadcastHostTakeoverFlags();
-      if (needAiUnblock) scheduleAiIfNeeded();
+      var curTurnSeat = match.round.turn;
+      var curTurnIsAi =
+        (match.phase === 'play' &&
+          curTurnSeat >= 0 &&
+          curTurnSeat < 4 &&
+          seatProfiles[curTurnSeat] &&
+          !seatProfiles[curTurnSeat].isHuman) ||
+        (match.phase === 'tribute_pay' &&
+          match.tributeState &&
+          Array.isArray(match.tributeState.pendingPay) &&
+          match.tributeState.pendingPay.some(function (ps) {
+            return seatProfiles[ps] && !seatProfiles[ps].isHuman;
+          })) ||
+        (match.phase === 'tribute_return' &&
+          match.tributeState &&
+          Array.isArray(match.tributeState.pendingReturn) &&
+          match.tributeState.pendingReturn.some(function (rs) {
+            return seatProfiles[rs] && !seatProfiles[rs].isHuman;
+          }));
+      if (needAiUnblock || curTurnIsAi) scheduleAiIfNeeded();
       syncTurnTimer();
     }
   }
@@ -980,7 +1060,12 @@
     }
     try {
       var promise = toUid ? SDK.visit.send(payload, { toUid: toUid }) : SDK.visit.send(payload);
-      Promise.resolve(promise).catch(function () {});
+      Promise.resolve(promise).catch(function (err) {
+        var detail = (err && (err.msg || err.message || err.code)) || '';
+        if (detail && (!payload || payload.t !== 'v_gd_syn')) {
+          showToast('⚠️ 同步受限：' + detail, 2600);
+        }
+      });
     } catch (_e) {
       // ignore relay error
     }
@@ -1102,6 +1187,7 @@
         scheduleAiIfNeeded();
         syncTurnTimer();
       } else if (net.live && !net.isHost) {
+        clearSyncRetry();
         net.live = false;
         clearTurnTimer(false);
         resetAutoPlayState();
@@ -1169,6 +1255,7 @@
 
     // Guest receives standby notice (unicast from Host)
     if (msg.t === 'v_gd_sb') {
+      clearSyncRetry();
       net.isStandby = true;
       net.standbyReplaceSeat = typeof msg.ai === 'number' ? msg.ai : -1;
       net.mySeat = -1;
@@ -1216,6 +1303,7 @@
 
     // Guest receives authoritative round start / sync from Host
     if (msg.t === 'v_gd_st') {
+      clearSyncRetry();
       clearAiTimer();
       dom.settlementModal.classList.add('hidden');
       var incomingSeason = typeof msg.sn === 'number' && msg.sn >= 1 ? Math.floor(msg.sn) : 1;
@@ -1857,6 +1945,7 @@
   }
 
   function startRound() {
+    clearSyncRetry();
     clearAiTimer();
     clearTurnTimer(false);
     resetAutoPlayState();
@@ -4470,6 +4559,7 @@
   });
 
   dom.btnSolo.addEventListener('click', function () {
+    clearSyncRetry();
     net.userChoseSolo = true;
     clearTurnTimer(false);
     resetAutoPlayState();
@@ -4498,7 +4588,7 @@
         assignSeatsFromRoom();
         if (net.isHost) startNewSeason();
         else {
-          sendVisitPayload({ t: 'v_gd_syn' });
+          requestGuestSyncWithRetry();
           renderAll();
         }
       })
@@ -4551,6 +4641,7 @@
   }
 
   function handleRoomUpdate(nextRoom) {
+    var prevWasHost = net.isHost;
     var prevRoomKey = net.room ? String(net.room.roomId || net.room.roomCode || 'room') : '';
     var nextRoomKey = nextRoom ? String(nextRoom.roomId || nextRoom.roomCode || 'room') : '';
     var roomChangedIdentity = prevRoomKey !== nextRoomKey;
@@ -4573,6 +4664,7 @@
     }
 
     if (!net.room) {
+      clearSyncRetry();
       net.waitingInvite = false;
       net.standbyMembers = [];
       net.isStandby = false;
@@ -4618,6 +4710,15 @@
       return;
     }
 
+    // Guest promoted to Host while waiting for initial deal before Host state arrived
+    if (net.live && !prevWasHost && net.room.role !== 'guest' && match.phase !== 'settlement') {
+      clearSyncRetry();
+      net.isHost = true;
+      startRound();
+      showToast('房主已切换，已为你无损重开本局（保留级数与积分）', 3200);
+      return;
+    }
+
     if ((net.room.autoJoined || net.room.aiBackfill || wasMatching || (net.room.loopback && !net.userChoseSolo)) && !net.live) {
       net.live = true;
       net.waitingInvite = false;
@@ -4637,7 +4738,7 @@
           showSeatSpeech(viewBaseSeat(), '🎉 匹配成功！已入桌开牌', 2400);
         }
       } else {
-        sendVisitPayload({ t: 'v_gd_syn' });
+        requestGuestSyncWithRetry();
         renderAll();
       }
       return;
@@ -4710,7 +4811,7 @@
             showSeatSpeech(viewBaseSeat(), '🎉 猫友已上桌，正式开打！', 2400);
             if (net.isHost) startNewSeason();
             else {
-              sendVisitPayload({ t: 'v_gd_syn' });
+              requestGuestSyncWithRetry();
               renderAll();
             }
           }
@@ -4723,6 +4824,15 @@
         dom.inviteBanner.classList.add('hidden');
       });
       SDK.visit.on('msg', handleRemoteMessage);
+      SDK.visit.on('error', function (err) {
+        var code = err && err.code ? String(err.code) : '';
+        var detail = (err && (err.msg || err.message || err.code)) || '联机发送受限，请稍后重试';
+        if (code === 'MATCH_TOO_FAST' || code === 'CLIENT_UPDATE_REQUIRED') {
+          net.matching = false;
+          renderRoomControls();
+        }
+        showToast('⚠️ ' + detail, 2800);
+      });
       SDK.visit.on('exit', function () {
         if (net.live) {
           if (net.isHost && isActiveMultiplayerRound() && net.room) {
@@ -4731,6 +4841,7 @@
             syncTurnTimer();
             return;
           }
+          clearSyncRetry();
           net.live = false;
           clearTurnTimer(false);
           resetAutoPlayState();
@@ -4815,7 +4926,7 @@
 
     if (room) {
       handleRoomUpdate(room);
-      if (!match.round) startNewSeason();
+      if (!match.round && (!net.live || net.isHost)) startNewSeason();
     } else {
       startNewSeason();
     }
@@ -4833,6 +4944,7 @@
         aceFails: match.aceFails.slice(),
         turn: match.round ? match.round.turn : -1,
         mySeat: net.mySeat,
+        isHost: net.isHost,
         live: net.live,
         matching: net.matching,
         recruitOpen: net.recruitOpen,

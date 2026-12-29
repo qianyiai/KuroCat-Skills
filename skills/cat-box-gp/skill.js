@@ -503,6 +503,7 @@
     lastNetSendMs: 0,
     lastCpmPollMs: 0,
     lastBoardMs: 0,
+    hudBoardCache: null,
     lastScrapeMs: 0,
     lastMissileWarnMs: 0,
     resetFlashTimer: 0,
@@ -3854,7 +3855,7 @@
     ctx.restore();
   }
 
-  function renderRosterPips(racer, isLocal) {
+  function computeRosterPipsState(racer, isLocal) {
     var filled = 0;
     var pipClass = 'is-green';
     var boosting = racer.n2oTimer > 0 || racer.boostTimer > 0 || (racer.padTimer || 0) > 0;
@@ -3873,13 +3874,184 @@
       filled = clamp(Math.round(spdFrac * 4) + (racer.drifting ? 1 : 0), 1, 5);
       pipClass = racer.rank === 1 ? 'is-green' : 'is-red';
     }
+    return { filled: filled, pipClass: pipClass };
+  }
 
+  function renderRosterPips(racer, isLocal) {
+    var st = computeRosterPipsState(racer, isLocal);
     var out = '<span class="roster-pips">';
     for (var p = 0; p < 5; p++) {
-      out += '<i class="r-pip' + (p < filled ? ' ' + pipClass : '') + '"></i>';
+      out += '<i class="r-pip' + (p < st.filled ? ' ' + st.pipClass : '') + '"></i>';
     }
     out += '</span>';
     return out;
+  }
+
+  function syncRosterAvatarSlot(slotEl, driverObj, breedFallback, size, avatarFallback) {
+    if (!slotEl) return;
+    var sz = size || 20;
+    var imgUrl =
+      validAvatarUrl(driverObj && driverObj.avatarDataUrl) ||
+      validAvatarUrl(avatarFallback) ||
+      (driverObj === S.driver && (!S.hasCustomDriver || driverObj.mode === 'avatar3d' || driverObj.mode === 'glb3d')
+        ? getSelfPortraitUrl(null)
+        : null);
+    if (imgUrl && (!driverObj || driverObj.mode !== 'human3d')) {
+      if (slotEl._avaKind === 'img' && slotEl._avaImg && slotEl._avaImg.parentNode === slotEl) {
+        if (slotEl._avaSrc !== imgUrl) {
+          slotEl._avaImg.src = imgUrl;
+          slotEl._avaSrc = imgUrl;
+        }
+        return;
+      }
+      var img = document.createElement('img');
+      img.alt = '';
+      img.src = imgUrl;
+      slotEl.textContent = '';
+      slotEl.appendChild(img);
+      slotEl._avaKind = 'img';
+      slotEl._avaSrc = imgUrl;
+      slotEl._avaKey = '';
+      slotEl._avaImg = img;
+      return;
+    }
+    var svgKey;
+    var svgHtml;
+    if (driverObj && driverObj.mode === 'human3d') {
+      svgKey = 'h:' + sz + ':' + (driverObj.humanStyle || '') + ':' + (driverObj.hairHex || '') + ':' + (driverObj.scarfHex || '');
+      if (slotEl._avaKind === 'svg' && slotEl._avaKey === svgKey) return;
+      svgHtml = buildMiniHumanSvg(driverObj.humanStyle, sz, driverObj.hairHex, driverObj.scarfHex);
+    } else {
+      var breed = (driverObj && driverObj.breed) || breedFallback || 'black';
+      var furHex = driverObj ? driverObj.furHex || '' : '';
+      var scarfHex = driverObj ? driverObj.scarfHex || '' : '';
+      svgKey = 'c:' + sz + ':' + breed + ':' + furHex + ':' + scarfHex;
+      if (slotEl._avaKind === 'svg' && slotEl._avaKey === svgKey) return;
+      svgHtml = buildMiniCatSvg(breed, sz, furHex, scarfHex);
+    }
+    slotEl.innerHTML = svgHtml;
+    slotEl._avaKind = 'svg';
+    slotEl._avaKey = svgKey;
+    slotEl._avaSrc = '';
+    slotEl._avaImg = null;
+  }
+
+  function updateHudBoardDom(local, kmh) {
+    var boardEl = $('hud-board');
+    if (!boardEl || !S.race || !Array.isArray(S.race.racers) || S.race.racers.length === 0) return;
+
+    var cache = S.hudBoardCache;
+    if (!cache || cache.el !== boardEl || boardEl.firstElementChild !== cache.heroEl) {
+      var heroEl = document.createElement('div');
+      heroEl.className = 'roster-hero';
+      var heroAva = document.createElement('span');
+      heroAva.className = 'roster-hero-ava';
+      var heroMeta = document.createElement('div');
+      heroMeta.className = 'roster-hero-meta';
+      var heroName = document.createElement('span');
+      heroName.className = 'roster-hero-name';
+      var heroTag = document.createElement('span');
+      heroTag.className = 'roster-hero-tag';
+      heroMeta.appendChild(heroName);
+      heroMeta.appendChild(heroTag);
+      heroEl.appendChild(heroAva);
+      heroEl.appendChild(heroMeta);
+
+      boardEl.textContent = '';
+      boardEl.appendChild(heroEl);
+
+      cache = {
+        el: boardEl,
+        heroEl: heroEl,
+        heroAva: heroAva,
+        heroName: heroName,
+        heroTag: heroTag,
+        rowsByKey: Object.create(null),
+      };
+      S.hudBoardCache = cache;
+    }
+
+    var selKart = E.KART_BY_ID[local.kartId] || E.KARTS[0];
+    syncRosterAvatarSlot(cache.heroAva, local.driver, local.breed, 30, local.avatarDataUrl);
+    var localName = String(local.name || '');
+    if (cache.heroName.textContent !== localName) cache.heroName.textContent = localName;
+    var tagText = selKart.grade + ' · ' + kmh + ' KM/H';
+    if (cache.heroTag.textContent !== tagText) cache.heroTag.textContent = tagText;
+
+    var sorted = S.race.racers.slice().sort(function (a, b) { return a.rank - b.rank; });
+    var leaderDist = sorted[0].totalDist;
+    var activeKeys = Object.create(null);
+
+    for (var i = 0; i < sorted.length; i++) {
+      var r = sorted[i];
+      var key = String(r.uid || ('seat_' + r.seat)) + ':' + String(r.seat);
+      activeKeys[key] = true;
+
+      var entry = cache.rowsByKey[key];
+      if (!entry) {
+        var rowEl = document.createElement('div');
+        rowEl.className = 'roster-row';
+        var avaEl = document.createElement('span');
+        avaEl.className = 'roster-ava';
+        var nameEl = document.createElement('span');
+        nameEl.className = 'roster-name';
+        var pipsWrap = document.createElement('span');
+        pipsWrap.className = 'roster-pips';
+        var pips = [];
+        for (var pInit = 0; pInit < 5; pInit++) {
+          var pipEl = document.createElement('i');
+          pipEl.className = 'r-pip';
+          pipsWrap.appendChild(pipEl);
+          pips.push(pipEl);
+        }
+        var gapEl = document.createElement('span');
+        gapEl.className = 'roster-gap';
+        rowEl.appendChild(avaEl);
+        rowEl.appendChild(nameEl);
+        rowEl.appendChild(pipsWrap);
+        rowEl.appendChild(gapEl);
+        entry = {
+          rowEl: rowEl,
+          avaEl: avaEl,
+          nameEl: nameEl,
+          pips: pips,
+          gapEl: gapEl,
+        };
+        cache.rowsByKey[key] = entry;
+      }
+
+      entry.rowEl.classList.toggle('is-local', Boolean(r.isLocal));
+      syncRosterAvatarSlot(entry.avaEl, r.driver, r.breed, 17, r.avatarDataUrl);
+      var rName = String(r.name || '');
+      if (entry.nameEl.textContent !== rName) entry.nameEl.textContent = rName;
+
+      var pipState = computeRosterPipsState(r, r.isLocal);
+      for (var p = 0; p < 5; p++) {
+        var pipCls = p < pipState.filled ? 'r-pip ' + pipState.pipClass : 'r-pip';
+        if (entry.pips[p].className !== pipCls) entry.pips[p].className = pipCls;
+      }
+
+      var gapM = Math.max(0, Math.round(leaderDist - r.totalDist));
+      var gapText = i === 0 ? '1ST' : '-' + gapM + 'm';
+      if (entry.gapEl.textContent !== gapText) entry.gapEl.textContent = gapText;
+
+      var expectedChild = boardEl.children[i + 1] || null;
+      if (expectedChild !== entry.rowEl) {
+        boardEl.insertBefore(entry.rowEl, expectedChild);
+      }
+    }
+
+    var existingKeys = Object.keys(cache.rowsByKey);
+    for (var ek = 0; ek < existingKeys.length; ek++) {
+      var k = existingKeys[ek];
+      if (!activeKeys[k]) {
+        var stale = cache.rowsByKey[k];
+        if (stale && stale.rowEl && stale.rowEl.parentNode === boardEl) {
+          boardEl.removeChild(stale.rowEl);
+        }
+        delete cache.rowsByKey[k];
+      }
+    }
   }
 
   function updateHudDom(nowMs) {
@@ -4033,46 +4205,10 @@
       comboEl.hidden = true;
     }
 
-    // Top-Left Translucent Dark-Glass Roster refresh every 150ms
+    // Top-Left Translucent Dark-Glass Roster refresh every 150ms (in-place keyed DOM updates, zero <img> thrash)
     if (nowMs - S.lastBoardMs > 150) {
       S.lastBoardMs = nowMs;
-      var sorted = S.race.racers.slice().sort(function (a, b) { return a.rank - b.rank; });
-      var leaderDist = sorted[0].totalDist;
-      var selKart = E.KART_BY_ID[local.kartId] || E.KARTS[0];
-      var html =
-        '<div class="roster-hero">' +
-        '<span class="roster-hero-ava">' +
-        renderDriverAvatarHtml(local.driver, local.breed, 30) +
-        '</span>' +
-        '<div class="roster-hero-meta">' +
-        '<span class="roster-hero-name">' +
-        escapeHtml(local.name) +
-        '</span>' +
-        '<span class="roster-hero-tag">' +
-        escapeHtml(selKart.grade) +
-        ' · ' +
-        kmh +
-        ' KM/H</span>' +
-        '</div>' +
-        '</div>';
-
-      for (var i = 0; i < sorted.length; i++) {
-        var r = sorted[i];
-        var gapM = Math.max(0, Math.round(leaderDist - r.totalDist));
-        html +=
-          '<div class="roster-row' +
-          (r.isLocal ? ' is-local' : '') +
-          '"><span class="roster-ava">' +
-          renderDriverAvatarHtml(r.driver, r.breed, 17) +
-          '</span><span class="roster-name">' +
-          escapeHtml(r.name) +
-          '</span>' +
-          renderRosterPips(r, r.isLocal) +
-          '<span class="roster-gap">' +
-          (i === 0 ? '1ST' : '-' + gapM + 'm') +
-          '</span></div>';
-      }
-      $('hud-board').innerHTML = html;
+      updateHudBoardDom(local, kmh);
     }
   }
 
@@ -4336,7 +4472,7 @@
           S.selectedMapId
         );
 
-        if (S.online && isRacing && local && ts - S.lastNetSendMs >= 65) {
+        if (S.online && isRacing && local && ts - S.lastNetSendMs >= 90) {
           S.lastNetSendMs = ts;
           sendNet(E.makeStatePacket(local));
         }

@@ -96,7 +96,7 @@
     room: null,
     inviting: false,
     hostSide: RED,
-    seatId: '', // 本机稳定随机座位号（12 位数字，持久化于隔离存储）
+    seatId: '', // 本机稳定随机座位号（陌生人房安全短令牌，持久化于隔离存储）
     peerSeatId: '', // 对手座位号，用于名字相同时的兜底比较
     gotSync: false, // 本局是否已收到对手的定局同步
     yielded: false, // 是否已主动让位给对手（抑制"升格"兜底，避免 host/guest 来回抖）
@@ -1464,19 +1464,28 @@
     }
   }
 
+  function encodeBoardRows(board) {
+    var full = E.boardKey(board);
+    var rows = [];
+    for (var i = 0; i < full.length; i += 9) {
+      rows.push(full.slice(i, i + 9));
+    }
+    return rows;
+  }
+
   function sendSync() {
     if (G.mode !== 'live') return;
     var flat = [];
     for (var i = 0; i < G.history.length; i++) {
       flat.push(G.history[i].from, G.history[i].to);
     }
-    if (flat.length <= 480) {
+    if (flat.length <= 240) {
       sendRelay({ t: 'xq_sync', s: G.hostSide, m: flat, n: absPlies() });
     } else {
       sendRelay({
         t: 'xq_sync',
         s: G.hostSide,
-        k: E.boardKey(G.board),
+        r: encodeBoardRows(G.board),
         u: G.turn,
         n: absPlies(),
       });
@@ -1484,11 +1493,11 @@
   }
 
   // --------------------------------------------------- 座位协商（防"两边都当黑方"）
-  // 不依赖 room.role 判定谁坐庄：双方各发一次 xq_seat，座位号（12 位定长随机数）
+  // 不依赖 room.role 判定谁坐庄：双方各发一次 xq_seat，座位号（陌生人房安全短令牌，<=12字符且<6位数字）
   // 字典序大的一方当 host（发 xq_sync 定先手色），小的一方当 guest，双方算出的结果必然一致。
 
   function advertiseSeat() {
-    if (!G.seatId) G.seatId = newSeatId();
+    if (!isSafeSeatId(G.seatId)) G.seatId = newSeatId();
     sendRelay({ t: 'xq_seat', id: G.seatId, v: 1 });
   }
 
@@ -1545,13 +1554,22 @@
     }, 1800);
   }
 
+  function seatJitterBucket(id) {
+    var s = String(id || '');
+    var h = 0;
+    for (var i = 0; i < s.length; i++) {
+      h = (h * 31 + s.charCodeAt(i)) % 997;
+    }
+    return h % 9;
+  }
+
   // 兜底 B：我是 guest 却一直等不到对手定局（对面也是 guest 的死锁）——
   // 升为 host 自行开局；升格时间按座位号错开，避免双方同时升格。
   function scheduleSyncFallback() {
     if (syncTimer) window.clearTimeout(syncTimer);
     syncTimer = 0;
     if (G.mode !== 'live') return;
-    var delay = (G.yielded ? 6000 : 2400) + (Number(G.seatId || 0) % 9) * 260;
+    var delay = (G.yielded ? 6000 : 2400) + seatJitterBucket(G.seatId) * 260;
     syncTimer = window.setTimeout(function () {
       syncTimer = 0;
       if (G.mode !== 'live' || G.role !== 'guest' || G.gotSync || absPlies() > 0) return;
@@ -1575,6 +1593,8 @@
     }
 
     var flat = Array.isArray(msg.m) ? msg.m : null;
+    var rowTokens = Array.isArray(msg.r) ? msg.r : null;
+    var boardNums = Array.isArray(msg.b) && msg.b.length === 90 ? msg.b : null;
     var key = typeof msg.k === 'string' ? msg.k : '';
 
     G.board = E.initialBoard();
@@ -1609,6 +1629,25 @@
         G.repeats[pkey] = (G.repeats[pkey] || 0) + 1;
         G.lastMove = { from: from, to: to };
       }
+    } else if (rowTokens && rowTokens.length > 0) {
+      var joined = '';
+      for (var ri = 0; ri < rowTokens.length; ri++) {
+        if (typeof rowTokens[ri] === 'string') joined += rowTokens[ri];
+      }
+      G.board = E.parseBoardKey(joined);
+      G.turn = num(msg.u, RED) === BLACK ? BLACK : RED;
+      G.basePly = Math.max(0, num(msg.n, 0));
+      G.repeats[E.positionKey(G.board, G.turn)] = 1;
+    } else if (boardNums) {
+      var nextBoard = E.emptyBoard();
+      for (var bi = 0; bi < 90; bi++) {
+        var pv = Math.trunc(num(boardNums[bi], 0));
+        nextBoard[bi] = pv >= -7 && pv <= 7 ? pv : 0;
+      }
+      G.board = nextBoard;
+      G.turn = num(msg.u, RED) === BLACK ? BLACK : RED;
+      G.basePly = Math.max(0, num(msg.n, 0));
+      G.repeats[E.positionKey(G.board, G.turn)] = 1;
     } else if (key) {
       G.board = E.parseBoardKey(key);
       G.turn = num(msg.u, RED) === BLACK ? BLACK : RED;
@@ -1679,7 +1718,8 @@
       return;
     }
     if (type === 'xq_seat') {
-      var seat = typeof payload.id === 'string' && /^\d{12}$/.test(payload.id) ? payload.id : '';
+      var rawId = typeof payload.id === 'string' ? payload.id.trim() : '';
+      var seat = isSafeSeatId(rawId) || isLegacySeatId(rawId) ? rawId : '';
       if (seat) {
         G.peerSeatId = seat;
         if (reconcileSeat(true)) {
@@ -2048,7 +2088,7 @@
           if (isFinite(saved.losses)) G.stats.losses = Math.max(0, saved.losses | 0);
           if (isFinite(saved.draws)) G.stats.draws = Math.max(0, saved.draws | 0);
           if (typeof saved.muted === 'boolean') G.muted = saved.muted;
-          if (typeof saved.seatId === 'string' && /^\d{12}$/.test(saved.seatId)) {
+          if (isSafeSeatId(saved.seatId)) {
             G.seatId = saved.seatId;
           }
           refreshChrome();
@@ -2059,26 +2099,57 @@
     }
   }
 
+  // 陌生人房安全短令牌字母表（不含数字、不含 h/w，天然杜绝 >=6 位数字与 http/www. 误判）
+  var SAFE_SEAT_ALPHA = 'abcdefgjkmnopqrstuvxyz';
+
+  function isSafeSeatId(raw) {
+    if (typeof raw !== 'string') return false;
+    var s = raw.trim();
+    if (s.length < 4 || s.length > 24) return false;
+    if (!/^[a-zA-Z0-9_.-]+$/.test(s)) return false;
+    var lower = s.toLowerCase();
+    if (lower.indexOf('http') >= 0 || lower.indexOf('www.') >= 0) return false;
+    var digits = 0;
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      if (c >= 48 && c <= 57) digits++;
+    }
+    return digits < 6;
+  }
+
+  function isLegacySeatId(raw) {
+    return typeof raw === 'string' && /^\d{12}$/.test(raw);
+  }
+
   function newSeatId() {
-    var r = Math.floor(Math.random() * 1000000000000);
-    return String(r).padStart(12, '0');
+    var out = 's_';
+    for (var i = 0; i < 8; i++) {
+      out += SAFE_SEAT_ALPHA.charAt(Math.floor(Math.random() * SAFE_SEAT_ALPHA.length));
+    }
+    var n = Math.floor(Math.random() * 100);
+    return out + (n < 10 ? '0' + n : String(n));
   }
 
   function ensureSeatId() {
-    if (G.seatId) return Promise.resolve(G.seatId);
+    if (isSafeSeatId(G.seatId)) return Promise.resolve(G.seatId);
     if (!SDK || !SDK.storage || typeof SDK.storage.get !== 'function') {
       G.seatId = newSeatId();
       return Promise.resolve(G.seatId);
     }
     return Promise.resolve(SDK.storage.get(STORE_KEY))
       .then(function (saved) {
-        if (G.seatId) return G.seatId;
+        if (isSafeSeatId(G.seatId)) return G.seatId;
         var id = saved && typeof saved.seatId === 'string' ? saved.seatId : '';
-        G.seatId = /^\d{12}$/.test(id) ? id : newSeatId();
+        if (isSafeSeatId(id)) {
+          G.seatId = id;
+        } else {
+          G.seatId = newSeatId();
+          saveStats();
+        }
         return G.seatId;
       })
       .catch(function () {
-        if (!G.seatId) G.seatId = newSeatId();
+        if (!isSafeSeatId(G.seatId)) G.seatId = newSeatId();
         return G.seatId;
       });
   }
