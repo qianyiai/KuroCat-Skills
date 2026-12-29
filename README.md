@@ -17,12 +17,12 @@
 
 | 技能 | 技能码 | 版本 / API | 说明 | 作者 | 源码 |
 | --- | --- | --- | --- | --- | --- |
-| 📓 喵喵手账待办 (`cat-todo`) | `KCS-CAT-TODO` | v1.1.0 · API v4 | 官方出品日式点阵手账待办：实时 3D 本命猫（含皮肤广场自定义猫与 3D 配饰）扒边跟鼠标眨眼拍爪，支持周期习惯、关窗到点小猫气泡催办 + 猫旁 Dock 进度胶囊、全清掉落真实猫条、拖拽排序/星标置顶、月度肉垫打卡日历与手账长图/Markdown 日报导出 | KuroCat | [skills/cat-todo](skills/cat-todo) |
-| 🏎️ 四猫飞车 (`cat-box-gp`) | `KCS-CAT-BOX-GP` | v1.0.1 · API v3 | 官方出品真 3D WebGL 漂移竞速大作：5 大经典喵化赛道 + Blender 3D 三阶战车库 + 道具赛 + 460 km/h CWW 四喷 + 5 首原创人声车载电台与本地歌单，支持 1+3 智能 AI 与 2–4 猫联机飙车 | KuroCat | [skills/cat-box-gp](skills/cat-box-gp) |
-| 🃏 三猫斗地主 (`cat-doudizhu`) | `KCS-CAT-DOUDIZHU` | v1.0.0 · API v3 | 官方出品 3 猫同桌经典斗地主（1 人练牌 / 2 猫补 AI / 3 猫全真人 / 4 猫观战），标准竞技牌型校验、春天炸弹翻倍、三游互通猫猫币钱包（初始 10,000 / <1,000 领救济金）与全服猫猫币排行 | KuroCat | [skills/cat-doudizhu](skills/cat-doudizhu) |
-| 🀄 四猫麻将 (`cat-mahjong`) | `KCS-CAT-MAHJONG` | v1.0.0 · API v3 | 官方出品 4 猫同桌 6 模式麻将（川麻血战/血流成河/红中赖子/广东推倒胡/日本立直/国标大众），支持 1–4 猫串门自动补 AI、听牌算番提示、互通猫猫币钱包与 6 模式/全服排行 | KuroCat | [skills/cat-mahjong](skills/cat-mahjong) |
-| ♠️ 四猫掼蛋 (`cat-guandan`) | `KCS-CAT-GUANDAN` | v1.0.0 · API v3 | 官方出品正宗两副牌 108 张 2v2 掼蛋（红桃逢人配、同花顺压五炸、接风进贡抗贡、过 A 必带队友与竖列理牌），支持 1–4 猫串门联机、互通猫猫币钱包与全服排行 | KuroCat | [skills/cat-guandan](skills/cat-guandan) |
-| 🦆 烤鸭猫 · 雅思贴猫词屋 (`ielts-cat`) | `KCS-IELTS-CAT` | v1.0.1 · API v3 | 贴在桌面小猫身旁的纯离线雅思词汇伴学屋（支持顶部栏/摸鱼条自由拖拽移动与双击贴回猫旁）：内置 7,298 雅思分级词库（CC BY 4.0）、FSRS v4.5 间隔重复、全库随机/A→Z 顺序切换、跟打/听写/同义替换/语境四种题型、单行摸鱼轮播词条、19 话题星图、离线雨声白噪音与实拍猫咪烤鸭日签海报 | KuroCat | [skills/ielts-cat](skills/ielts-cat) |
+| 📓 喵喵手账待办 (`cat-todo`) | `KCS-CAT-TODO` | v1.1.0 · API v4 | 官方出品日式点阵手账待办：实时 3D 本命猫（含皮肤广场自定义猫与 3D 配饰）扒边跟鼠标眨眼拍爪，支持周期习惯、关窗到点小猫气泡催办 + 猫旁 Dock 进度胶囊、全清掉落真实猫条、拖拽排序/星标置顶、月度肉垫打卡日历与手账长图/Markdown 日报导出 | 谦一 | [skills/cat-todo](skills/cat-todo) |
+| 🏎️ 四猫飞车 (`cat-box-gp`) | `KCS-CAT-BOX-GP` | v1.0.1 · API v3 | 官方出品真 3D WebGL 漂移竞速大作：5 大经典喵化赛道 + Blender 3D 三阶战车库 + 道具赛 + 460 km/h CWW 四喷 + 5 首原创人声车载电台与本地歌单，支持 1+3 智能 AI 与 2–4 猫联机飙车 | 谦一 | [skills/cat-box-gp](skills/cat-box-gp) |
+| 🃏 三猫斗地主 (`cat-doudizhu`) | `KCS-CAT-DOUDIZHU` | v1.0.0 · API v3 | 官方出品 3 猫同桌经典斗地主（1 人练牌 / 2 猫补 AI / 3 猫全真人 / 4 猫观战），标准竞技牌型校验、春天炸弹翻倍、三游互通猫猫币钱包（初始 10,000 / <1,000 领救济金）与全服猫猫币排行 | 谦一 | [skills/cat-doudizhu](skills/cat-doudizhu) |
+| 🀄 四猫麻将 (`cat-mahjong`) | `KCS-CAT-MAHJONG` | v1.0.0 · API v3 | 官方出品 4 猫同桌 6 模式麻将（川麻血战/血流成河/红中赖子/广东推倒胡/日本立直/国标大众），支持 1–4 猫串门自动补 AI、听牌算番提示、互通猫猫币钱包与 6 模式/全服排行 | 谦一 | [skills/cat-mahjong](skills/cat-mahjong) |
+| ♠️ 四猫掼蛋 (`cat-guandan`) | `KCS-CAT-GUANDAN` | v1.0.0 · API v3 | 官方出品正宗两副牌 108 张 2v2 掼蛋（红桃逢人配、同花顺压五炸、接风进贡抗贡、过 A 必带队友与竖列理牌），支持 1–4 猫串门联机、互通猫猫币钱包与全服排行 | 谦一 | [skills/cat-guandan](skills/cat-guandan) |
+| 🦆 烤鸭猫 · 雅思贴猫词屋 (`ielts-cat`) | `KCS-IELTS-CAT` | v1.0.1 · API v3 | 贴在桌面小猫身旁的纯离线雅思词汇伴学屋（支持顶部栏/摸鱼条自由拖拽移动与双击贴回猫旁）：内置 7,298 雅思分级词库（CC BY 4.0）、FSRS v4.5 间隔重复、全库随机/A→Z 顺序切换、跟打/听写/同义替换/语境四种题型、单行摸鱼轮播词条、19 话题星图、离线雨声白噪音与实拍猫咪烤鸭日签海报 | 谦一 | [skills/ielts-cat](skills/ielts-cat) |
 | ✈️ 奶油云岛飞行棋 (`cream-flight`) | `KCS-CREAM-FLIGHT` | v1.0.1 · API v3 | 社区 书香共创：手绘风 `stage-overlay` 透明双人飞行棋（外圈 12 气泡格、双格背包、9 件道具、移动缩放、便签模式与气泡音量控制），兼容 1.0.0 同桌与单人 AI | 书香 | [skills/cream-flight](skills/cream-flight) |
 | ❄️ 雪境双猫·雪人保卫战 (`snowman-guard`) | `KCS-SNOWMAN-GUARD` | v1.0.0 · API v3 | 社区 小曲共创：雪原双猫雪仗三局两胜，双方阵地各站三只雪人，真实猫爪蓄力抛雪球砸耐久、裂痕塌陷、支持盲盒直匹与雪境 AI 陪练 | 小曲 | [skills/snowman-guard](skills/snowman-guard) |
 | 🦁 双猫斗兽棋 (`dual-jungle-chess`) | `KCS-DUAL-JUNGLE` | v1.0.2 · API v3 | 社区 百里共创：经典 7×9 河流斗兽棋（鼠克象、同级可互吃、鼠游泳、狮虎跳河、陷阱与兽穴），双方真实猫爪落子、支持悔棋换先、盲盒直匹与三档单人 AI（简单/中等/地狱） | 百里 | [skills/dual-jungle-chess](skills/dual-jungle-chess) |

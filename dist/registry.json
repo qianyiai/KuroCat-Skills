@@ -419,7 +419,7 @@
       "version": "1.0.2",
       "apiVersion": 3,
       "minClientVersion": "5.2.8",
-      "author": "KuroCat Team",
+      "author": "谦一",
       "license": "MIT",
       "official": true,
       "featured": true,
@@ -500,8 +500,8 @@
       },
       "sourcePath": "skills/cat-box-gp",
       "packFile": "packs/cat-box-gp@1.0.2.kcskill.json",
-      "packSha256": "bd4b0614a1bacdf77d33bacd20f3d700a9caa3131fea235e166bf5a1a41e0a72",
-      "packBytes": 2704752,
+      "packSha256": "ca16830af32ee9f31de062982fbf3d9e60b12f2e21dd7c91c840aaa3b7c23d74",
+      "packBytes": 2704746,
       "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\" width=\"128\" height=\"128\">\n  <defs>\n    <linearGradient id=\"bg\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n      <stop offset=\"0%\" stop-color=\"#13193c\"/>\n      <stop offset=\"55%\" stop-color=\"#2c1d5c\"/>\n      <stop offset=\"100%\" stop-color=\"#ff6b6b\"/>\n    </linearGradient>\n    <linearGradient id=\"road\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n      <stop offset=\"0%\" stop-color=\"#3b4363\"/>\n      <stop offset=\"100%\" stop-color=\"#1c2138\"/>\n    </linearGradient>\n    <linearGradient id=\"flameL\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n      <stop offset=\"0%\" stop-color=\"#ffffff\"/>\n      <stop offset=\"45%\" stop-color=\"#38f0ff\"/>\n      <stop offset=\"100%\" stop-color=\"#5e6bff\" stop-opacity=\"0\"/>\n    </linearGradient>\n    <linearGradient id=\"box\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n      <stop offset=\"0%\" stop-color=\"#f2be83\"/>\n      <stop offset=\"100%\" stop-color=\"#b9783e\"/>\n    </linearGradient>\n  </defs>\n  <rect width=\"128\" height=\"128\" rx=\"28\" fill=\"url(#bg)\"/>\n  <circle cx=\"94\" cy=\"30\" r=\"16\" fill=\"#ffd87a\" opacity=\"0.88\"/>\n  <!-- 3D Road Perspective -->\n  <polygon points=\"50,52 78,52 122,128 6,128\" fill=\"url(#road)\"/>\n  <polygon points=\"48,52 52,52 14,128 6,128\" fill=\"#ff4d6d\"/>\n  <polygon points=\"76,52 80,52 122,128 114,128\" fill=\"#38f0ff\"/>\n  <polygon points=\"62,56 66,56 69,76 59,76\" fill=\"#fff2b2\" opacity=\"0.8\"/>\n  <!-- N2O Jet Flames -->\n  <polygon points=\"42,96 54,96 47,124\" fill=\"url(#flameL)\"/>\n  <polygon points=\"74,96 86,96 81,124\" fill=\"url(#flameL)\"/>\n  <!-- Cardboard Super Kart Rear -->\n  <ellipse cx=\"64\" cy=\"100\" rx=\"34\" ry=\"8\" fill=\"#090b18\" opacity=\"0.55\"/>\n  <rect x=\"26\" y=\"76\" width=\"13\" height=\"22\" rx=\"5\" fill=\"#171b2b\" stroke=\"#38f0ff\" stroke-width=\"2\"/>\n  <rect x=\"89\" y=\"76\" width=\"13\" height=\"22\" rx=\"5\" fill=\"#171b2b\" stroke=\"#38f0ff\" stroke-width=\"2\"/>\n  <rect x=\"35\" y=\"64\" width=\"58\" height=\"32\" rx=\"9\" fill=\"url(#box)\" stroke=\"#7c4b22\" stroke-width=\"2.5\"/>\n  <rect x=\"36\" y=\"77\" width=\"56\" height=\"8\" fill=\"#ff4268\"/>\n  <rect x=\"31\" y=\"57\" width=\"66\" height=\"9\" rx=\"4\" fill=\"#ff4268\" stroke=\"#ffd87a\" stroke-width=\"2\"/>\n  <circle cx=\"48\" cy=\"92\" r=\"5.5\" fill=\"#1b2238\" stroke=\"#38f0ff\" stroke-width=\"2\"/>\n  <circle cx=\"80\" cy=\"92\" r=\"5.5\" fill=\"#1b2238\" stroke=\"#38f0ff\" stroke-width=\"2\"/>\n  <!-- Cat Driver Helmet / Head -->\n  <polygon points=\"47,50 43,32 58,42\" fill=\"#1c2030\"/>\n  <polygon points=\"81,50 85,32 70,42\" fill=\"#1c2030\"/>\n  <ellipse cx=\"64\" cy=\"52\" rx=\"18\" ry=\"15\" fill=\"#1c2030\"/>\n  <!-- Goggles & Scarf -->\n  <rect x=\"49\" y=\"46\" width=\"13\" height=\"9\" rx=\"4\" fill=\"#38f0ff\" stroke=\"#ffffff\" stroke-width=\"1.5\"/>\n  <rect x=\"66\" y=\"46\" width=\"13\" height=\"9\" rx=\"4\" fill=\"#38f0ff\" stroke=\"#ffffff\" stroke-width=\"1.5\"/>\n  <path d=\"M80 56 Q102 52 108 60 Q98 65 82 62 Z\" fill=\"#ff4d6d\"/>\n</svg>"
     },
     {
@@ -975,7 +975,7 @@
       "version": "1.0.1",
       "apiVersion": 3,
       "minClientVersion": "5.2.8",
-      "author": "KuroCat Official",
+      "author": "谦一",
       "license": "MIT",
       "official": true,
       "featured": true,
@@ -1054,8 +1054,8 @@
       },
       "sourcePath": "skills/cat-doudizhu",
       "packFile": "packs/cat-doudizhu@1.0.1.kcskill.json",
-      "packSha256": "1504474be4c5a7944853bf6dfea7a958371b5be691a0f10b1f4d1e84f2efb037",
-      "packBytes": 337071,
+      "packSha256": "023ef2f926a011ecb13dde6624bd19a21a28ed267973257249b82b283984e9a8",
+      "packBytes": 337061,
       "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\">\n  <defs>\n    <linearGradient id=\"bg\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n      <stop offset=\"0%\" stop-color=\"#0f4c3a\"/>\n      <stop offset=\"100%\" stop-color=\"#072820\"/>\n    </linearGradient>\n    <linearGradient id=\"gold\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n      <stop offset=\"0%\" stop-color=\"#fde68a\"/>\n      <stop offset=\"55%\" stop-color=\"#f59e0b\"/>\n      <stop offset=\"100%\" stop-color=\"#b45309\"/>\n    </linearGradient>\n  </defs>\n  <rect width=\"128\" height=\"128\" rx=\"28\" fill=\"url(#bg)\"/>\n  <rect x=\"6\" y=\"6\" width=\"116\" height=\"116\" rx=\"23\" fill=\"none\" stroke=\"rgba(253,230,138,0.35)\" stroke-width=\"2.5\"/>\n  <!-- Left fanned card (Spade A) -->\n  <g transform=\"translate(22 30) rotate(-14)\">\n    <rect width=\"46\" height=\"64\" rx=\"8\" fill=\"#fcfaf5\" stroke=\"#cbd5e1\" stroke-width=\"2\"/>\n    <text x=\"9\" y=\"21\" font-family=\"Segoe UI, sans-serif\" font-weight=\"900\" font-size=\"16\" fill=\"#1e293b\">A</text>\n    <text x=\"16\" y=\"47\" font-family=\"Segoe UI, sans-serif\" font-size=\"24\" fill=\"#1e293b\">♠</text>\n  </g>\n  <!-- Right fanned card (Red Joker) -->\n  <g transform=\"translate(62 24) rotate(13)\">\n    <rect width=\"46\" height=\"64\" rx=\"8\" fill=\"#fffaf0\" stroke=\"#f59e0b\" stroke-width=\"2.4\"/>\n    <text x=\"8\" y=\"21\" font-family=\"Segoe UI, sans-serif\" font-weight=\"900\" font-size=\"13\" fill=\"#dc2626\">王</text>\n    <text x=\"14\" y=\"48\" font-family=\"Segoe UI, sans-serif\" font-size=\"24\" fill=\"#dc2626\">♥</text>\n  </g>\n  <!-- Cute Landlord Black Cat Head + Crown -->\n  <g transform=\"translate(64 82)\">\n    <!-- Crown -->\n    <path d=\"M-16 -24 L-12 -39 L-4 -29 L0 -42 L4 -29 L12 -39 L16 -24 Z\" fill=\"url(#gold)\" stroke=\"#78350f\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/>\n    <!-- Cat Ears & Head -->\n    <path d=\"M-24 -6 L-26 -25 L-11 -16 Q0 -20 11 -16 L26 -25 L24 -6 Q25 18 0 20 Q-25 18 -24 -6 Z\" fill=\"#18181f\" stroke=\"#52525b\" stroke-width=\"2\"/>\n    <path d=\"M-21 -19 L-14 -15 L-20 -11 Z\" fill=\"#f472b6\" opacity=\"0.72\"/>\n    <path d=\"M21 -19 L14 -15 L20 -11 Z\" fill=\"#f472b6\" opacity=\"0.72\"/>\n    <!-- Eyes -->\n    <ellipse cx=\"-9\" cy=\"-2\" rx=\"4.2\" ry=\"4.8\" fill=\"#d8f85a\"/>\n    <ellipse cx=\"9\" cy=\"-2\" rx=\"4.2\" ry=\"4.8\" fill=\"#d8f85a\"/>\n    <ellipse cx=\"-9\" cy=\"-1.6\" rx=\"1.7\" ry=\"3.3\" fill=\"#111116\"/>\n    <ellipse cx=\"9\" cy=\"-1.6\" rx=\"1.7\" ry=\"3.3\" fill=\"#111116\"/>\n    <circle cx=\"-10.3\" cy=\"-3.4\" r=\"1.2\" fill=\"#ffffff\"/>\n    <circle cx=\"7.7\" cy=\"-3.4\" r=\"1.2\" fill=\"#ffffff\"/>\n    <!-- Nose & Smile -->\n    <polygon points=\"0,4 -3,7.5 3,7.5\" fill=\"#f472b6\"/>\n    <path d=\"M-5 10 Q0 14 5 10\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.8\" stroke-linecap=\"round\"/>\n  </g>\n</svg>"
     },
     {
@@ -1234,7 +1234,7 @@
       "version": "1.0.1",
       "apiVersion": 3,
       "minClientVersion": "5.2.8",
-      "author": "KuroCat Official",
+      "author": "谦一",
       "license": "MIT",
       "official": true,
       "featured": true,
@@ -1313,8 +1313,8 @@
       },
       "sourcePath": "skills/cat-guandan",
       "packFile": "packs/cat-guandan@1.0.1.kcskill.json",
-      "packSha256": "47bc840ae6e4aff4ef58884878d8aed2eb32f72e779c51dbffad26f4ec5876a5",
-      "packBytes": 392224,
+      "packSha256": "d6dee840def03cbf80e5ac6d9a7ece74eab6fc43e2bb7eb9f89cf48f244e6d3b",
+      "packBytes": 392214,
       "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\" width=\"128\" height=\"128\">\n  <defs>\n    <linearGradient id=\"feltBg\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\">\n      <stop offset=\"0%\" stop-color=\"#13524c\"/>\n      <stop offset=\"55%\" stop-color=\"#0b3634\"/>\n      <stop offset=\"100%\" stop-color=\"#061f20\"/>\n    </linearGradient>\n    <linearGradient id=\"goldTrim\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\">\n      <stop offset=\"0%\" stop-color=\"#f6d88b\"/>\n      <stop offset=\"50%\" stop-color=\"#d4a146\"/>\n      <stop offset=\"100%\" stop-color=\"#9e6d24\"/>\n    </linearGradient>\n    <linearGradient id=\"wildCard\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\">\n      <stop offset=\"0%\" stop-color=\"#fffdf7\"/>\n      <stop offset=\"100%\" stop-color=\"#f8e6bd\"/>\n    </linearGradient>\n  </defs>\n  <rect x=\"4\" y=\"4\" width=\"120\" height=\"120\" rx=\"26\" fill=\"url(#feltBg)\" stroke=\"url(#goldTrim)\" stroke-width=\"3.5\"/>\n  <rect x=\"10\" y=\"10\" width=\"108\" height=\"108\" rx=\"21\" fill=\"none\" stroke=\"#f6d88b\" stroke-opacity=\"0.22\" stroke-width=\"1.2\"/>\n  <g transform=\"translate(64 46)\">\n    <path d=\"M-25 8 L-28 -16 L-12 -5 Q0 -10 12 -5 L28 -16 L25 8 Q24 24 0 25 Q-24 24 -25 8 Z\" fill=\"#17171b\" stroke=\"#3c3a44\" stroke-width=\"1.6\"/>\n    <path d=\"M-22 -11 L-15 -5 L-21 -1 Z\" fill=\"#6b4b59\"/>\n    <path d=\"M22 -11 L15 -5 L21 -1 Z\" fill=\"#6b4b59\"/>\n    <ellipse cx=\"-10\" cy=\"4\" rx=\"4.2\" ry=\"4.8\" fill=\"#d9f24a\"/>\n    <ellipse cx=\"10\" cy=\"4\" rx=\"4.2\" ry=\"4.8\" fill=\"#d9f24a\"/>\n    <ellipse cx=\"-10\" cy=\"4.2\" rx=\"1.6\" ry=\"3.4\" fill=\"#111114\"/>\n    <ellipse cx=\"10\" cy=\"4.2\" rx=\"1.6\" ry=\"3.4\" fill=\"#111114\"/>\n    <circle cx=\"-11.3\" cy=\"2.6\" r=\"1.1\" fill=\"#ffffff\"/>\n    <circle cx=\"8.7\" cy=\"2.6\" r=\"1.1\" fill=\"#ffffff\"/>\n    <polygon points=\"0,9 -2.8,12 2.8,12\" fill=\"#f472b6\"/>\n  </g>\n  <g transform=\"translate(46 84) rotate(-13)\">\n    <rect x=\"-20\" y=\"-26\" width=\"40\" height=\"54\" rx=\"6\" fill=\"#fcfaf3\" stroke=\"#cbbd9f\" stroke-width=\"1.5\"/>\n    <text x=\"-14\" y=\"-11\" font-family=\"Georgia, serif\" font-size=\"14\" font-weight=\"700\" fill=\"#191c24\">A</text>\n    <text x=\"-13\" y=\"2\" font-family=\"Georgia, serif\" font-size=\"12\" fill=\"#191c24\">♠</text>\n    <text x=\"0\" y=\"16\" text-anchor=\"middle\" font-family=\"Georgia, serif\" font-size=\"22\" fill=\"#191c24\">♠</text>\n  </g>\n  <g transform=\"translate(79 84) rotate(11)\">\n    <rect x=\"-21\" y=\"-27\" width=\"42\" height=\"56\" rx=\"6\" fill=\"url(#wildCard)\" stroke=\"url(#goldTrim)\" stroke-width=\"2.2\"/>\n    <text x=\"-14\" y=\"-11\" font-family=\"Georgia, serif\" font-size=\"14\" font-weight=\"700\" fill=\"#cf2032\">2</text>\n    <text x=\"-14\" y=\"2\" font-family=\"Georgia, serif\" font-size=\"12\" fill=\"#cf2032\">♥</text>\n    <text x=\"0\" y=\"17\" text-anchor=\"middle\" font-family=\"Georgia, serif\" font-size=\"23\" fill=\"#cf2032\">♥</text>\n    <rect x=\"2\" y=\"-23\" width=\"16\" height=\"14\" rx=\"4\" fill=\"#cf2032\"/>\n    <text x=\"10\" y=\"-12.5\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"9.5\" font-weight=\"700\" fill=\"#fff6d1\">配</text>\n  </g>\n</svg>"
     },
     {
@@ -1475,7 +1475,7 @@
       "version": "1.0.1",
       "apiVersion": 3,
       "minClientVersion": "5.2.8",
-      "author": "KuroCat Official",
+      "author": "谦一",
       "license": "MIT",
       "official": true,
       "featured": true,
@@ -1554,8 +1554,8 @@
       },
       "sourcePath": "skills/cat-mahjong",
       "packFile": "packs/cat-mahjong@1.0.1.kcskill.json",
-      "packSha256": "e396084ef31d94aaca877343f9038cdfedb48de4d151ca9cacce6c47bba0910c",
-      "packBytes": 511080,
+      "packSha256": "b26920afa5d134a29547f74c6b682834af9b163122e478e445e4071b358d1e23",
+      "packBytes": 511070,
       "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\" width=\"128\" height=\"128\">\n  <defs>\n    <linearGradient id=\"bg-felt\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n      <stop offset=\"0%\" stop-color=\"#145842\"/>\n      <stop offset=\"100%\" stop-color=\"#092c20\"/>\n    </linearGradient>\n    <linearGradient id=\"tile-ivory\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n      <stop offset=\"0%\" stop-color=\"#fffdf7\"/>\n      <stop offset=\"100%\" stop-color=\"#efe4cc\"/>\n    </linearGradient>\n    <linearGradient id=\"tile-jade\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n      <stop offset=\"0%\" stop-color=\"#22996e\"/>\n      <stop offset=\"100%\" stop-color=\"#125c41\"/>\n    </linearGradient>\n    <linearGradient id=\"gold-rim\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n      <stop offset=\"0%\" stop-color=\"#f6d57a\"/>\n      <stop offset=\"100%\" stop-color=\"#b6812c\"/>\n    </linearGradient>\n  </defs>\n  <rect x=\"4\" y=\"4\" width=\"120\" height=\"120\" rx=\"26\" fill=\"url(#bg-felt)\" stroke=\"url(#gold-rim)\" stroke-width=\"4\"/>\n  <rect x=\"12\" y=\"12\" width=\"104\" height=\"104\" rx=\"20\" fill=\"none\" stroke=\"#f6d57a\" stroke-opacity=\"0.22\" stroke-width=\"1.5\"/>\n  <!-- Peeking KuroCat silhouette behind tiles -->\n  <g transform=\"translate(64, 34)\">\n    <path d=\"M-24 10 L-29 -12 L-10 -2 Q0 -7 10 -2 L29 -12 L24 10 Z\" fill=\"#181a20\"/>\n    <path d=\"M-22 3 L-25 -7 L-14 -1 Z\" fill=\"#e89bb0\" opacity=\"0.72\"/>\n    <path d=\"M22 3 L25 -7 L14 -1 Z\" fill=\"#e89bb0\" opacity=\"0.72\"/>\n    <ellipse cx=\"-10\" cy=\"4\" rx=\"4.2\" ry=\"3.8\" fill=\"#fbbf24\"/>\n    <ellipse cx=\"10\" cy=\"4\" rx=\"4.2\" ry=\"3.8\" fill=\"#fbbf24\"/>\n    <circle cx=\"-9.5\" cy=\"4\" r=\"1.9\" fill=\"#111318\"/>\n    <circle cx=\"10.5\" cy=\"4\" r=\"1.9\" fill=\"#111318\"/>\n    <circle cx=\"-10.8\" cy=\"2.6\" r=\"0.9\" fill=\"#ffffff\"/>\n    <circle cx=\"9.2\" cy=\"2.6\" r=\"0.9\" fill=\"#ffffff\"/>\n  </g>\n  <!-- Back tilted mahjong tile (left) -->\n  <g transform=\"translate(36, 77) rotate(-11)\">\n    <rect x=\"-22\" y=\"-30\" width=\"44\" height=\"60\" rx=\"8\" fill=\"url(#tile-jade)\"/>\n    <rect x=\"-22\" y=\"-34\" width=\"44\" height=\"56\" rx=\"8\" fill=\"url(#tile-ivory)\" stroke=\"#d6c5a3\" stroke-width=\"1.5\"/>\n    <circle cx=\"0\" cy=\"-6\" r=\"14\" fill=\"none\" stroke=\"#c92a2a\" stroke-width=\"3.2\"/>\n    <circle cx=\"0\" cy=\"-6\" r=\"8.5\" fill=\"none\" stroke=\"#187756\" stroke-width=\"2.4\"/>\n    <circle cx=\"0\" cy=\"-6\" r=\"3.5\" fill=\"#d97706\"/>\n  </g>\n  <!-- Front focal mahjong tile (right - Vermilion Zhong / 中) -->\n  <g transform=\"translate(76, 75) rotate(7)\">\n    <rect x=\"-24\" y=\"-29\" width=\"48\" height=\"62\" rx=\"9\" fill=\"#0d4a34\"/>\n    <rect x=\"-24\" y=\"-35\" width=\"48\" height=\"58\" rx=\"9\" fill=\"url(#tile-ivory)\" stroke=\"#d6c5a3\" stroke-width=\"1.6\"/>\n    <rect x=\"-15\" y=\"-17\" width=\"30\" height=\"16\" rx=\"3\" fill=\"none\" stroke=\"#c92a2a\" stroke-width=\"4.2\"/>\n    <line x1=\"0\" y1=\"-26\" x2=\"0\" y2=\"13\" stroke=\"#c92a2a\" stroke-width=\"4.5\" stroke-linecap=\"round\"/>\n  </g>\n  <!-- Subtle sparkle -->\n  <path d=\"M104 26 L106 31 L111 33 L106 35 L104 40 L102 35 L97 33 L102 31 Z\" fill=\"#f6d57a\"/>\n</svg>"
     },
     {
@@ -1993,7 +1993,7 @@
       "version": "1.1.0",
       "apiVersion": 4,
       "minClientVersion": "5.2.8",
-      "author": "KuroCat Official",
+      "author": "谦一",
       "license": "MIT",
       "official": true,
       "featured": true,
@@ -2071,8 +2071,8 @@
       },
       "sourcePath": "skills/cat-todo",
       "packFile": "packs/cat-todo@1.1.0.kcskill.json",
-      "packSha256": "fb77df682b9860b77799f2ef2772d42297f816d5a33b77a04cc4b6fd7460bca2",
-      "packBytes": 874431,
+      "packSha256": "71055f75487065641caf7872f3a39b41cb6f815597443e5f7b70d786dfd9ccaa",
+      "packBytes": 874421,
       "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\" width=\"128\" height=\"128\">\n  <defs>\n    <linearGradient id=\"bg-oat\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n      <stop offset=\"0%\" stop-color=\"#f7f1e6\"/>\n      <stop offset=\"100%\" stop-color=\"#e8dcc8\"/>\n    </linearGradient>\n    <linearGradient id=\"card-paper\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n      <stop offset=\"0%\" stop-color=\"#fffdf7\"/>\n      <stop offset=\"100%\" stop-color=\"#f9f2e5\"/>\n    </linearGradient>\n    <radialGradient id=\"kuro-plush\" cx=\"44%\" cy=\"32%\" r=\"65%\">\n      <stop offset=\"0%\" stop-color=\"#27272f\"/>\n      <stop offset=\"55%\" stop-color=\"#18181d\"/>\n      <stop offset=\"100%\" stop-color=\"#121216\"/>\n    </radialGradient>\n  </defs>\n  <!-- Warm oat linen tile -->\n  <rect x=\"4\" y=\"4\" width=\"120\" height=\"120\" rx=\"28\" fill=\"url(#bg-oat)\" stroke=\"#dfd0ba\" stroke-width=\"3\"/>\n\n  <!-- Iconic KuroCat peeking over the top edge (plush black, huge chartreuse eyes, red collar & gold bell) -->\n  <g transform=\"translate(64, 34)\">\n    <!-- Ears with subtle dark charcoal inner shade (NO pink triangles) -->\n    <path d=\"M-21 6 Q-24 -12 -18 -15 Q-14 -16 -6 -6 Z\" fill=\"#16161a\"/>\n    <path d=\"M21 6 Q24 -12 18 -15 Q14 -16 6 -6 Z\" fill=\"#16161a\"/>\n    <path d=\"M-18 1 Q-19 -9 -16 -11 Q-13 -11 -9 -5 Z\" fill=\"#26262f\"/>\n    <path d=\"M18 1 Q19 -9 16 -11 Q13 -11 9 -5 Z\" fill=\"#26262f\"/>\n    <!-- Chubby matte plush black head -->\n    <path d=\"M-23 11 C-24 -3 -16 -11 0 -11 C16 -11 24 -3 23 11 Z\" fill=\"url(#kuro-plush)\"/>\n    <!-- Huge iconic slightly-tilted oval chartreuse-yellow eyes + large vertical oval black pupils -->\n    <g transform=\"translate(-9.2, 0.2) rotate(-9)\">\n      <ellipse cx=\"0\" cy=\"0\" rx=\"6.5\" ry=\"5.5\" fill=\"#d9f026\"/>\n      <ellipse cx=\"0.6\" cy=\"0.2\" rx=\"2.9\" ry=\"4.3\" fill=\"#0d0e11\"/>\n    </g>\n    <g transform=\"translate(9.2, 0.2) rotate(9)\">\n      <ellipse cx=\"0\" cy=\"0\" rx=\"6.5\" ry=\"5.5\" fill=\"#d9f026\"/>\n      <ellipse cx=\"-0.6\" cy=\"0.2\" rx=\"2.9\" ry=\"4.3\" fill=\"#0d0e11\"/>\n    </g>\n    <!-- Delicate fine whiskers -->\n    <path d=\"M-19 4.5 L-28 3.6 M-19.5 6.8 L-28.5 6.8 M-19 9 L-27.5 10\" stroke=\"#8e919a\" stroke-width=\"0.95\" stroke-linecap=\"round\"/>\n    <path d=\"M19 4.5 L28 3.6 M19.5 6.8 L28.5 6.8 M19 9 L27.5 10\" stroke=\"#8e919a\" stroke-width=\"0.95\" stroke-linecap=\"round\"/>\n    <!-- Signature red collar + tiny gold bell -->\n    <path d=\"M-21 8.5 Q0 14.5 21 8.5\" fill=\"none\" stroke=\"#df4538\" stroke-width=\"3.2\" stroke-linecap=\"round\"/>\n    <circle cx=\"5.5\" cy=\"12.6\" r=\"2.5\" fill=\"#f5c53b\" stroke=\"#c89422\" stroke-width=\"0.6\"/>\n  </g>\n\n  <!-- Hobonichi dot-grid notebook card -->\n  <rect x=\"20\" y=\"42\" width=\"88\" height=\"72\" rx=\"14\" fill=\"url(#card-paper)\" stroke=\"#dfc9ad\" stroke-width=\"2.5\"/>\n  <g fill=\"#dfd1bc\">\n    <circle cx=\"32\" cy=\"51\" r=\"1.2\"/><circle cx=\"44\" cy=\"51\" r=\"1.2\"/><circle cx=\"56\" cy=\"51\" r=\"1.2\"/>\n    <circle cx=\"68\" cy=\"51\" r=\"1.2\"/><circle cx=\"80\" cy=\"51\" r=\"1.2\"/><circle cx=\"92\" cy=\"51\" r=\"1.2\"/>\n  </g>\n\n  <!-- Sleek matte black velvet paws gripping top edge -->\n  <ellipse cx=\"45\" cy=\"43.5\" rx=\"7.2\" ry=\"4.5\" fill=\"#18181c\"/>\n  <ellipse cx=\"83\" cy=\"43.5\" rx=\"7.2\" ry=\"4.5\" fill=\"#18181c\"/>\n\n  <!-- Pastel washi-tape sticky note rows -->\n  <rect x=\"29\" y=\"57\" width=\"70\" height=\"14\" rx=\"5\" fill=\"#e6f2dc\"/>\n  <rect x=\"26\" y=\"59\" width=\"5.5\" height=\"10\" rx=\"1.2\" fill=\"#b7d2a0\"/>\n  <circle cx=\"38\" cy=\"64\" r=\"3.2\" fill=\"none\" stroke=\"#9ab285\" stroke-width=\"1.5\"/>\n  <rect x=\"46\" y=\"62.2\" width=\"38\" height=\"3.6\" rx=\"1.8\" fill=\"#6b7f5a\" opacity=\"0.65\"/>\n\n  <rect x=\"29\" y=\"75\" width=\"70\" height=\"14\" rx=\"5\" fill=\"#fef0d6\"/>\n  <rect x=\"26\" y=\"77\" width=\"5.5\" height=\"10\" rx=\"1.2\" fill=\"#efc98d\"/>\n  <circle cx=\"38\" cy=\"82\" r=\"3.2\" fill=\"none\" stroke=\"#cfa976\" stroke-width=\"1.5\"/>\n  <rect x=\"46\" y=\"80.2\" width=\"32\" height=\"3.6\" rx=\"1.8\" fill=\"#9a7545\" opacity=\"0.6\"/>\n\n  <rect x=\"29\" y=\"93\" width=\"70\" height=\"14\" rx=\"5\" fill=\"#e2eff9\"/>\n  <rect x=\"26\" y=\"95\" width=\"5.5\" height=\"10\" rx=\"1.2\" fill=\"#adcce6\"/>\n  <circle cx=\"38\" cy=\"100\" r=\"4.1\" fill=\"#c7955e\"/>\n  <circle cx=\"36.6\" cy=\"98.8\" r=\"0.88\" fill=\"#fffdf7\"/>\n  <circle cx=\"39.4\" cy=\"98.8\" r=\"0.88\" fill=\"#fffdf7\"/>\n  <ellipse cx=\"38\" cy=\"101\" rx=\"1.65\" ry=\"1.25\" fill=\"#fffdf7\"/>\n  <rect x=\"46\" y=\"98.2\" width=\"35\" height=\"3.4\" rx=\"1.7\" fill=\"#6a8197\" opacity=\"0.52\"/>\n</svg>"
     },
     {
@@ -3376,7 +3376,7 @@
       "version": "1.0.1",
       "apiVersion": 3,
       "minClientVersion": "5.2.7",
-      "author": "KuroCat",
+      "author": "谦一",
       "license": "MIT",
       "official": true,
       "featured": true,
@@ -3452,8 +3452,8 @@
       },
       "sourcePath": "skills/ielts-cat",
       "packFile": "packs/ielts-cat@1.0.1.kcskill.json",
-      "packSha256": "07e60a98c17fb46a2efb494b46b07ff50b09fac0b1f2e94bf83bf63fe1be9211",
-      "packBytes": 1904738,
+      "packSha256": "57ed5f2a4d6d4f56e7b8867286ea0b9d0dd54bc61239534f24a34f92b595e2f9",
+      "packBytes": 1904737,
       "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\">\n  <defs>\n    <linearGradient id=\"bg\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n      <stop offset=\"0%\" stop-color=\"#141826\"/>\n      <stop offset=\"100%\" stop-color=\"#222a40\"/>\n    </linearGradient>\n    <linearGradient id=\"gold\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n      <stop offset=\"0%\" stop-color=\"#fde68a\"/>\n      <stop offset=\"55%\" stop-color=\"#f5c451\"/>\n      <stop offset=\"100%\" stop-color=\"#d97706\"/>\n    </linearGradient>\n    <linearGradient id=\"lime\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n      <stop offset=\"0%\" stop-color=\"#bef264\"/>\n      <stop offset=\"100%\" stop-color=\"#65a30d\"/>\n    </linearGradient>\n  </defs>\n  <rect x=\"6\" y=\"6\" width=\"116\" height=\"116\" rx=\"28\" fill=\"url(#bg)\" stroke=\"#f5c451\" stroke-opacity=\"0.35\" stroke-width=\"2.5\"/>\n  <!-- Star dust -->\n  <circle cx=\"28\" cy=\"30\" r=\"2.2\" fill=\"#fde68a\" opacity=\"0.85\"/>\n  <circle cx=\"101\" cy=\"28\" r=\"2.8\" fill=\"#a3e635\" opacity=\"0.9\"/>\n  <circle cx=\"96\" cy=\"96\" r=\"1.8\" fill=\"#93c5fd\" opacity=\"0.75\"/>\n  <path d=\"M26 88l2.5 5 5 2.5-5 2.5-2.5 5-2.5-5-5-2.5 5-2.5z\" fill=\"#fde68a\" opacity=\"0.7\"/>\n  <!-- Graduation mortarboard cap -->\n  <polygon points=\"64,18 98,30 64,42 30,30\" fill=\"url(#gold)\"/>\n  <path d=\"M44 35v10c0 5 9 9 20 9s20-4 20-9V35\" fill=\"#b45309\" opacity=\"0.88\"/>\n  <path d=\"M96 31v18\" stroke=\"#fde68a\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>\n  <circle cx=\"96\" cy=\"51\" r=\"3.4\" fill=\"#a3e635\"/>\n  <!-- Cute duck-cat head -->\n  <path d=\"M38 56 L42 42 L54 50 Q64 47 74 50 L86 42 L90 56 C94 65 92 84 82 93 C75 99 53 99 46 93 C36 84 34 65 38 56 Z\" fill=\"#1e2436\" stroke=\"#fde68a\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/>\n  <!-- Glowing eyes -->\n  <circle cx=\"52\" cy=\"69\" r=\"5\" fill=\"#fde68a\"/>\n  <circle cx=\"76\" cy=\"69\" r=\"5\" fill=\"#fde68a\"/>\n  <circle cx=\"53.5\" cy=\"67.8\" r=\"1.8\" fill=\"#141826\"/>\n  <circle cx=\"77.5\" cy=\"67.8\" r=\"1.8\" fill=\"#141826\"/>\n  <!-- Little duck bill / cat blush -->\n  <ellipse cx=\"64\" cy=\"79\" rx=\"8.5\" ry=\"5\" fill=\"url(#gold)\"/>\n  <path d=\"M58 79.5q6 3 12 0\" fill=\"none\" stroke=\"#78350f\" stroke-width=\"1.8\" stroke-linecap=\"round\"/>\n  <!-- IELTS pill -->\n  <rect x=\"33\" y=\"99\" width=\"62\" height=\"17\" rx=\"8.5\" fill=\"url(#lime)\"/>\n  <text x=\"64\" y=\"111.5\" text-anchor=\"middle\" font-family=\"system-ui,-apple-system,sans-serif\" font-size=\"11.5\" font-weight=\"800\" letter-spacing=\"1.2\" fill=\"#141826\">IELTS 8+</text>\n</svg>"
     },
     {
