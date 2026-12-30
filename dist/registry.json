@@ -2358,7 +2358,7 @@
       "schemaVersion": 1,
       "id": "daily-typing-report",
       "code": "KCS-DAILY-STATS",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "apiVersion": 1,
       "minClientVersion": "5.2.3",
       "author": "谦一",
@@ -2435,9 +2435,9 @@
         "de-DE": "Datenschutz: Synchronisiert nur aggregierte Tageszahlen, Titel, Katzenname und ein kompaktes Katzen-Vorschaubild. Beim Deaktivieren werden Eintrag und Vorschau gelöscht. Pausiert bei Passwörtern und speichert niemals Tasteninhalte."
       },
       "sourcePath": "skills/daily-typing-report",
-      "packFile": "packs/daily-typing-report@1.2.0.kcskill.json",
-      "packSha256": "2c10232a896b275e13a77c22abc06f246baeeeb2977f6c02761e4df19b46d0f6",
-      "packBytes": 242073,
+      "packFile": "packs/daily-typing-report@1.2.1.kcskill.json",
+      "packSha256": "cc2ed0b1b1c426e778d5165c454468dc7abbe1c7d3d45d5e6e085b551786641b",
+      "packBytes": 242273,
       "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\" />\n  <path d=\"M7 15.5l3-3.5 2.8 2.2L17 9.5\" />\n  <circle cx=\"17\" cy=\"9.5\" r=\"1.2\" fill=\"currentColor\" stroke=\"none\" />\n</svg>"
     },
     {

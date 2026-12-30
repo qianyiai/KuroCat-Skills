@@ -1917,7 +1917,9 @@
     var cacheKey = targetDate + ':' + String(baseEntry.playerId || '');
     var cached = state.peerProfileCache[cacheKey];
     var detail = (cached && cached.data) ? cached.data : null;
-    var entry = detail ? Object.assign({}, baseEntry, detail) : baseEntry;
+    // IMPORTANT: `dailyGet({ player_id: target, limit: 1 })` returns `me.isMe = true`
+    // relative to the queried target ID, so ALWAYS preserve `baseEntry.isMe`!
+    var entry = detail ? Object.assign({}, baseEntry, detail, { isMe: !!baseEntry.isMe }) : baseEntry;
 
     var rankNum = Number(entry.rank || (idx + 1));
     var rBadge = rankNum === 1 ? '🥇 #1' : (rankNum === 2 ? '🥈 #2' : (rankNum === 3 ? '🥉 #3' : '#' + rankNum));
