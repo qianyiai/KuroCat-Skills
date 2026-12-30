@@ -3965,6 +3965,97 @@
     },
     {
       "schemaVersion": 1,
+      "id": "meow-jinhua",
+      "code": "KCS-MEOW-JINHUA",
+      "version": "1.0.0",
+      "apiVersion": 3,
+      "minClientVersion": "5.2.8",
+      "author": "YuanXia",
+      "authorUrl": "https://github.com/YuanXia119",
+      "license": "MIT",
+      "official": false,
+      "featured": false,
+      "category": "coop",
+      "coopPlayers": {
+        "min": 2,
+        "max": 4,
+        "aiFill": false,
+        "spectator": false
+      },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux",
+        "android"
+      ],
+      "offlineOnly": false,
+      "permissions": [
+        "visit.coop",
+        "pet.meta",
+        "pet.react",
+        "storage.local"
+      ],
+      "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/meow-jinhua",
+      "window": {
+        "mode": "panel",
+        "width": 760,
+        "height": 560,
+        "minWidth": 460,
+        "minHeight": 380,
+        "resizable": true
+      },
+      "name": {
+        "zh-CN": "喵金花",
+        "zh-TW": "喵金花",
+        "en-US": "Meow Jinhua",
+        "ja-JP": "にゃん金花",
+        "ko-KR": "냥진화",
+        "es-ES": "Meow Jinhua",
+        "pt-BR": "Meow Jinhua",
+        "ru-RU": "Мяу Цзиньхуа",
+        "de-DE": "Meow Jinhua"
+      },
+      "tagline": {
+        "zh-CN": "2–4猫串门联机经典炸金花：猫咖暖金牌桌、抽牌定底注、闷牌看牌比牌、全押火拼与单播防偷看",
+        "zh-TW": "2–4貓串門連線經典炸金花：貓咖暖金牌桌、抽牌定底注、悶牌看牌比牌、全押火拚與單播防偷看",
+        "en-US": "2–4 cat classic 3-card Jinhua poker in a warm cat-cafe lounge with ante draw, blind/seen bets, private compare & host-unicast anti-peek",
+        "ja-JP": "2〜4匹の串門対戦で楽しむ定番3枚ポーカー（炸金花）：親決めドロー、ブラインド/オープンベット、ビッド対決・オールイン搭載",
+        "ko-KR": "2~4고양이 방문 멀티 정통 3장 포커(진화): 선 뽑기, 블라인드/오픈 베팅, 패 비교, 올인 대결 및 방장 유니캐스트 배패 지원",
+        "es-ES": "Póker Jinhua de 3 cartas para 2–4 gatos: mesa de café cálida, sorteo de apuesta inicial, apuestas ciegas/vistas y comparación privada",
+        "pt-BR": "Pôquer Jinhua de 3 cartas para 2–4 gatos: mesa aconchegante, sorteio de ante, apostas às cegas/vistas e comparação privada",
+        "ru-RU": "Классический 3-карточный покер Цзиньхуа на 2–4 котов: жеребьёвка анте, слепые/открытые ставки, приватное сравнение и олл-ин",
+        "de-DE": "Klassisches 3-Karten-Jinhua-Poker für 2–4 Katzen: Ante-Ziehung, Blind/Offen-Einsätze, privater Vergleich und All-In-Showdown"
+      },
+      "description": {
+        "zh-CN": "专为 KuroCat 2–4 猫串门联机打造的猫咖暖金风经典炸金花！单场 5 局、初始 1000 筹码：开局全员同步抽牌比点争夺定注权（10/20/60/80/100 五档固定底注），支持闷牌 1× / 看牌 2× 倍率、智能三档加注、主动比牌（平局后开者胜，比牌双方私密亮牌）、双人全押火拼差额退还、残筹全押与 10 圈封顶强制开牌。采用房主权威状态机与点对点单播发牌防偷看，全链路纯 ASCII 协议令牌，好友房与陌生人盲盒匹配房均可直接开局，同步展示真实猫咪头像与桌面猫表情联动。",
+        "zh-TW": "專為 KuroCat 2–4 貓串門連線打造的貓咖暖金風經典炸金花！單場 5 局、初始 1000 籌碼：開局全員同步抽牌比點爭奪定注權，支援悶牌 1× / 看牌 2×、智慧三檔加注、主動比牌私密亮牌、全押火拚與 10 圈封頂攤牌。房主權威點對點單播發牌防偷看，純 ASCII 協議令牌，好友房與陌生人匹配房皆可暢玩。",
+        "en-US": "A warm cat-cafe 2–4 player classic 3-card Jinhua poker table built for KuroCat Visit multiplayer! Each 5-round match starts with 1,000 chips: draw high card to win ante selection (10/20/60/80/100), play blind (1×) or peeked (2×), smart raise tiers, private 1v1 hand comparisons (ties favor defender), heads-up All-In challenges with excess refunds, and a 10-cycle showdown cap. Host-authoritative with unicast private hands and 100% pure-ASCII stranger-safe wire tokens so both friend rooms and public match rooms work seamlessly.",
+        "ja-JP": "KuroCat 2〜4匹串門対戦向けの猫カフェ風クラシック3枚ポーカー（炸金花）。5局勝負・初期1000チップ、ハイカードでアンテ決定、ブラインド1倍／オープン2倍、1対1の非公開比牌、オールイン対決、10巡上限ショーダウンを完全収録。ホスト単播配牌と純ASCII通信で友達部屋・ランダムマッチ両対応。",
+        "ko-KR": "KuroCat 2~4고양이 방문 멀티 전용 3장 포커(진화)! 5라운드·초기 1000칩으로 선 뽑기, 블라인드 1배/오픈 2배, 1:1 비공개 패 비교, 올인 대결, 10순 상한 쇼다운을 지원합니다. 방장 유니캐스트 배패와 순수 ASCII 프로토콜로 친구 방과 공개 매칭 방 모두 안전하게 즐길 수 있습니다.",
+        "es-ES": "Mesa de póker Jinhua de 3 cartas para 2–4 gatos en KuroCat: 5 rondas con 1000 fichas, sorteo de ante, apuestas ciegas 1× / vistas 2×, comparación privada 1v1, All-In con devolución de excedente y límite de 10 ciclos. Protocolo ASCII seguro con reparto unicast del anfitrión.",
+        "pt-BR": "Mesa de pôquer Jinhua de 3 cartas para 2–4 gatos no KuroCat: 5 rodadas com 1000 fichas, sorteio de ante, apostas às cegas 1× / vistas 2×, comparação privada 1v1, All-In com reembolso de excedente e limite de 10 ciclos. Protocolo ASCII seguro com distribuição unicast.",
+        "ru-RU": "Классический 3-карточный покер Цзиньхуа на 2–4 котов для KuroCat: 5 раундов, 1000 фишек, выбор анте, ставки втёмную 1× / в открытую 2×, приватное сравнение 1 на 1 и олл-ин. Безопасный ASCII-протокол и юникаст-раздача от хоста.",
+        "de-DE": "Klassisches 3-Karten-Jinhua-Poker für 2–4 Katzen in KuroCat: 5 Runden mit 1000 Chips, Ante-Ziehung, Blind 1× / Offen 2×, privater 1v1-Vergleich und All-In-Showdown. Reines ASCII-Protokoll mit Host-Unicast gegen Spicken."
+      },
+      "privacyNote": {
+        "zh-CN": "沙箱内完全离线，零外网直连，不读取任何按键内容、剪贴板或磁盘路径。权限说明：visit.coop 仅通过宿主安全中继传输纯 ASCII 短令牌与牌面编号（房主点对点单播发牌防偷看，陌生人房间全程零自由文本与零昵称明文）；pet.meta 仅读取猫咪昵称、品种与头像用于牌桌展示；pet.react 仅在赢局/夺冠时触发桌宠庆祝动画与音效；storage.local 仅保存窗口大小偏好与个人战绩统计。",
+        "zh-TW": "沙箱內完全離線，零外網直連，不讀取按鍵內容、剪貼簿或磁碟路徑。visit.coop 僅透過宿主安全中繼傳輸純 ASCII 短令牌與牌面編號（房主單播發牌防偷看，陌生人房間零自由文字）；pet.meta 僅讀取貓咪暱稱、品種與頭像；pet.react 僅於贏局觸發桌寵慶祝；storage.local 僅保存視窗尺寸偏好與本地戰績。",
+        "en-US": "100% offline inside the sandbox with zero direct network access and no keystroke, clipboard, or disk reads. Permissions: visit.coop only transmits compact pure-ASCII tokens and integer card IDs via the host relay (host unicasts private hands to prevent peeking; zero free text in stranger rooms); pet.meta only reads cat name, breed, and avatar for table display; pet.react only triggers pet celebration reactions/SFX; storage.local only stores window size preference and local match stats.",
+        "ja-JP": "サンドボックス内は完全オフラインで外部通信・キー入力・ディスクアクセス一切なし。visit.coop は純ASCIIトークンと数値カードIDのみをホスト経由で送受信（手札はホスト単播で覗き見防止、見知らぬルームは自由文字ゼロ）。pet.meta は座席表示のみ、pet.react は勝利演出のみ、storage.local はウィンドウサイズ設定と戦績のみ保存します。",
+        "ko-KR": "샌드박스 내 완전 오프라인으로 외부 접속·키 입력·디스크 접근이 전혀 없습니다. visit.coop은 순수 ASCII 토큰과 숫자 카드 ID만 호스트 중계로 전송하며(방장 유니캐스트 배패, 낯선 방 자유 텍스트 0), pet.meta는 좌석 표시, pet.react는 승리 반응, storage.local은 창 크기 설정과 전적만 저장합니다.",
+        "es-ES": "100% sin conexión en el sandbox, sin acceso a red, teclas ni archivos. visit.coop solo envía tokens ASCII cortos e IDs numéricos de cartas mediante el relé del host (reparto unicast seguro, cero texto libre); pet.meta lee nombre/raza/avatar; pet.react anima victorias; storage.local guarda solo tamaño de ventana y estadísticas.",
+        "pt-BR": "100% offline no sandbox, sem rede direta, leitura de teclas ou disco. visit.coop transmite apenas tokens ASCII curtos e IDs numéricos via relé do host (distribuição unicast segura, zero texto livre); pet.meta lê nome/raça/avatar; pet.react anima vitórias; storage.local salva tamanho da janela e estatísticas.",
+        "ru-RU": "Полностью офлайн в песочнице, без выхода в сеть и доступа к клавишам или диску. visit.coop передаёт только короткие ASCII-токены и числовые ID карт через ретранслятор хоста (юникаст-раздача, без свободного текста); pet.meta читает имя/породу/аватар; pet.react запускает реакции победы; storage.local хранит размер окна и статистику.",
+        "de-DE": "100% offline in der Sandbox ohne Netzwerk-, Tasten- oder Festplattenzugriff. visit.coop überträgt nur kurze ASCII-Tokens und numerische Karten-IDs über das Host-Relay (Unicast-Verteilung, kein Freitext); pet.meta liest Name/Rasse/Avatar; pet.react löst Sieges-Animationen aus; storage.local speichert nur Fenstergröße und Statistik."
+      },
+      "sourcePath": "skills/meow-jinhua",
+      "packFile": "packs/meow-jinhua@1.0.0.kcskill.json",
+      "packSha256": "1b2ab158b10b6c8743a0b93582213b822fc7f223793a4caf5485abf555737d15",
+      "packBytes": 182640,
+      "iconSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"64\" height=\"64\" role=\"img\" aria-label=\"喵金花\">\n  <defs>\n    <radialGradient id=\"mjBg\" cx=\"50%\" cy=\"32%\" r=\"72%\">\n      <stop offset=\"0%\" stop-color=\"#33231b\" />\n      <stop offset=\"62%\" stop-color=\"#1e1612\" />\n      <stop offset=\"100%\" stop-color=\"#140f0d\" />\n    </radialGradient>\n    <linearGradient id=\"mjRim\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\">\n      <stop offset=\"0%\" stop-color=\"#ffe2b0\" />\n      <stop offset=\"48%\" stop-color=\"#f0b86e\" />\n      <stop offset=\"100%\" stop-color=\"#a66f2f\" />\n    </linearGradient>\n    <radialGradient id=\"mjFelt\" cx=\"50%\" cy=\"55%\" r=\"55%\">\n      <stop offset=\"0%\" stop-color=\"#214a39\" />\n      <stop offset=\"100%\" stop-color=\"#122920\" />\n    </radialGradient>\n    <linearGradient id=\"mjCard\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\">\n      <stop offset=\"0%\" stop-color=\"#fffaf0\" />\n      <stop offset=\"100%\" stop-color=\"#efe2cb\" />\n    </linearGradient>\n    <linearGradient id=\"mjBack\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\">\n      <stop offset=\"0%\" stop-color=\"#7c282b\" />\n      <stop offset=\"100%\" stop-color=\"#471618\" />\n    </linearGradient>\n  </defs>\n\n  <!-- Rounded espresso badge with caramel gold rim -->\n  <rect x=\"2.5\" y=\"2.5\" width=\"59\" height=\"59\" rx=\"14.5\" fill=\"url(#mjBg)\" stroke=\"url(#mjRim)\" stroke-width=\"2.6\" />\n  <rect x=\"6\" y=\"6\" width=\"52\" height=\"52\" rx=\"11.2\" fill=\"none\" stroke=\"#f0b86e\" stroke-opacity=\"0.22\" stroke-width=\"1\" />\n\n  <!-- Subtle vintage felt oval anchor -->\n  <ellipse cx=\"32\" cy=\"44\" rx=\"22\" ry=\"12\" fill=\"url(#mjFelt)\" stroke=\"#f0b86e\" stroke-opacity=\"0.34\" stroke-width=\"1\" />\n\n  <!-- Tiny warm ambient sparkle accents -->\n  <circle cx=\"13\" cy=\"14\" r=\"1.2\" fill=\"#ffd89b\" fill-opacity=\"0.65\" />\n  <circle cx=\"51\" cy=\"14\" r=\"1.2\" fill=\"#ffd89b\" fill-opacity=\"0.65\" />\n  <circle cx=\"53.5\" cy=\"21\" r=\"0.8\" fill=\"#f0b86e\" fill-opacity=\"0.45\" />\n  <circle cx=\"10.5\" cy=\"21\" r=\"0.8\" fill=\"#f0b86e\" fill-opacity=\"0.45\" />\n\n  <!-- Cute peeking cat-ear silhouette crown behind cards -->\n  <path d=\"M22.5 18.5 L20.8 10.6 C20.6 9.5 21.8 8.9 22.6 9.6 L28.4 14.5 L35.6 14.5 L41.4 9.6 C42.2 8.9 43.4 9.5 43.2 10.6 L41.5 18.5 Z\"\n        fill=\"#f0b86e\" fill-opacity=\"0.92\" stroke=\"#171210\" stroke-width=\"1\" stroke-linejoin=\"round\" />\n  <path d=\"M23.5 16.4 L22.6 11.7 L26.5 14.9 Z\" fill=\"#d94a4a\" fill-opacity=\"0.68\" />\n  <path d=\"M40.5 16.4 L41.4 11.7 L37.5 14.9 Z\" fill=\"#d94a4a\" fill-opacity=\"0.68\" />\n\n  <!-- Left fanned card (burgundy-gold back) -->\n  <g transform=\"rotate(-19 24 38)\">\n    <rect x=\"11\" y=\"21\" width=\"18\" height=\"27\" rx=\"3\" fill=\"url(#mjBack)\" stroke=\"#f0b86e\" stroke-width=\"1.25\" />\n    <rect x=\"13.5\" y=\"23.5\" width=\"13\" height=\"22\" rx=\"1.6\" fill=\"none\" stroke=\"#ffd89b\" stroke-opacity=\"0.55\" stroke-width=\"0.9\" stroke-dasharray=\"2 1.6\" />\n    <circle cx=\"20\" cy=\"34.5\" r=\"2.2\" fill=\"#f0b86e\" fill-opacity=\"0.82\" />\n  </g>\n\n  <!-- Right fanned card (cream with crimson accent) -->\n  <g transform=\"rotate(19 40 38)\">\n    <rect x=\"35\" y=\"21\" width=\"18\" height=\"27\" rx=\"3\" fill=\"url(#mjCard)\" stroke=\"#d9b98c\" stroke-width=\"1.1\" />\n    <path d=\"M44 29.8 C42.7 27.6 39.6 28.4 39.6 31.1 C39.6 33.4 42.3 35.1 44 36.8 C45.7 35.1 48.4 33.4 48.4 31.1 C48.4 28.4 45.3 27.6 44 29.8 Z\"\n          fill=\"#d94a4a\" />\n    <circle cx=\"48.5\" cy=\"43.5\" r=\"1.3\" fill=\"#d94a4a\" />\n  </g>\n\n  <!-- Center hero card with cat-paw spade emblem -->\n  <g>\n    <rect x=\"21.5\" y=\"17.5\" width=\"21\" height=\"31\" rx=\"3.4\" fill=\"url(#mjCard)\" stroke=\"#f0b86e\" stroke-width=\"1.45\" />\n    <rect x=\"23.7\" y=\"19.7\" width=\"16.6\" height=\"26.6\" rx=\"2\" fill=\"none\" stroke=\"#c79554\" stroke-opacity=\"0.35\" stroke-width=\"0.8\" />\n    <!-- Top-left corner pip -->\n    <text x=\"25.2\" y=\"26.2\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"6.4\" font-weight=\"800\" fill=\"#1b1411\">A</text>\n    <!-- Cat paw + spade hybrid emblem -->\n    <g transform=\"translate(32 34)\">\n      <!-- Three cute toe pads -->\n      <ellipse cx=\"-4.3\" cy=\"-3.6\" rx=\"1.65\" ry=\"2.1\" transform=\"rotate(-18 -4.3 -3.6)\" fill=\"#1b1411\" />\n      <ellipse cx=\"0\" cy=\"-5.2\" rx=\"1.75\" ry=\"2.25\" fill=\"#1b1411\" />\n      <ellipse cx=\"4.3\" cy=\"-3.6\" rx=\"1.65\" ry=\"2.1\" transform=\"rotate(18 4.3 -3.6)\" fill=\"#1b1411\" />\n      <!-- Spade-shaped main palm pad -->\n      <path d=\"M0 -1.2 C2.8 1.2 4.8 2.4 4.8 4.2 C4.8 5.8 3.5 6.8 2.1 6.8 C1.2 6.8 0.5 6.3 0.35 5.6 L1.35 8.2 L-1.35 8.2 L-0.35 5.6 C-0.5 6.3 -1.2 6.8 -2.1 6.8 C-3.5 6.8 -4.8 5.8 -4.8 4.2 C-4.8 2.4 -2.8 1.2 0 -1.2 Z\"\n            fill=\"#1b1411\" />\n      <!-- Subtle gold center heart-dot highlight -->\n      <circle cx=\"0\" cy=\"3.5\" r=\"1\" fill=\"#f0b86e\" />\n    </g>\n    <!-- Bottom-right inverted pip -->\n    <text x=\"38.8\" y=\"40.8\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"5.6\" font-weight=\"800\" fill=\"#1b1411\" text-anchor=\"middle\" transform=\"rotate(180 38.8 39.8)\">A</text>\n  </g>\n\n  <!-- Subtle bottom gold chip rim glint -->\n  <path d=\"M23 53.2 Q32 55.2 41 53.2\" fill=\"none\" stroke=\"#ffd89b\" stroke-opacity=\"0.58\" stroke-width=\"1.35\" stroke-linecap=\"round\" />\n</svg>"
+    },
+    {
+      "schemaVersion": 1,
       "id": "mimi-garden",
       "code": "KCS-MIMI-GARDEN",
       "version": "1.0.0",
