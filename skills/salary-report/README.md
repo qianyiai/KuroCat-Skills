@@ -1,45 +1,59 @@
-# KCS-SALARY · 今日工资（纯插件版 v2.6.1）
+# KCS-SALARY · 今日工资（纯插件版 v2.7.0）
 
 > 不改动 KuroCat 客户端本体，只作为技能安装：`KCS-SALARY`。
-> 通过官方技能 API（`window.KuroSkill`）读写本机数据。建议 KuroCat **v5.2.6+**（`dock.liveRate` + `pet.reminder`）；v5.2.5 会自动降级为每秒推送的旧模式。
+> 全部逻辑跑在技能自己的窗口里，通过官方技能 API（`window.KuroSkill`，API v2）读写本机数据。需要 KuroCat **v5.2.5+**（推荐 v5.2.6+，以启用 `dock.liveRate` 关窗后台计薪）。
 
 ## 功能
 
 - **按秒计薪**：日薪 / 月薪，自定义上下班时间、午休不计薪、加班倍率、发薪日、工作日。
-- **工资面板**：实时金额、状态、下班倒计时、上班进度条、时薪、本月累计、距发薪日、今日日薪、心愿进度、轮换毒鸡汤，顶部实时拍下你正在养的猫。
-- **关窗后继续算工资（v2.6.0+）**：铭牌改用宿主托管的 `dock.liveRate`——即使**关闭技能窗口**，宿主仍按秒推进金额与进度条；上班 → 午休（暂停计时）→ 下午 → 加班/下班 → 次日 各阶段由 `onFinishNext` 自动切换，不需要窗口常开。
-- **关窗后正确弹气泡（v2.6.0+）**：定时提醒（关闭 / 每 30 分钟 / 每小时 / 每 2 小时）和「心愿礼物达成」提醒通过 `pet.reminder` 注册到宿主，关闭技能窗口后到点仍会在猫头上弹出气泡。
-- **铭牌进度条**：键盘下方显示「¥金额 + 状态」+ 宿主原生 2px 进度条；**v2.6.1 起进度条带 20% 最小可见长度**（真实 0% → 显示 20%，真实 100% → 100%，中间线性映射），上班刚开始进度很小时也能看到条并随时间增长。条的高度/圆角/位置由宿主样式决定，插件只控制进度值。
+- **工资面板**：实时金额、状态、下班倒计时、**上班进度条（按 5% 一档跳动）**、时薪、本月累计、距发薪日、今日日薪、心愿进度、轮换毒鸡汤，顶部实时拍下你正在养的猫。
+- **关窗后也能算工资（v5.2.6+ `dock.liveRate`）**：推送一条宿主托管的“金额/进度线性速率”阶段链。即使**关闭技能窗口**，宿主仍按秒累加金额，并在到点时自动切换 待上班 → 上午上班 → 午休 → 下午上班 → 下班/加班 → 次日……。
+  - 阶段链覆盖**今天剩余 + 后续多天**（受宿主 `MAX_DOCK_CHAIN_DEPTH = 6` 限制，最多 7 个槽位；跨夜、跨周末都尽量覆盖）。
+  - 午休到点、下班到点、开工到点还会用 `onFinishBubble` 弹一次性气泡；每日心愿定时与“每 N 分钟提醒”则交给 **`pet.reminder`** 后台提醒（关闭窗口后依然生效）。
+  - 需要 KuroCat **v5.2.6+**；v5.2.5 上会退回“仅窗口存活时刷新”的静态推送。
+- **铭牌 / 悬浮状态栏**：`dock.set({ value, unit, progress, accent, tooltip })` → 键盘下方铭牌显示「¥金额 + 状态」，底部 **原生 2px 进度条**（由宿主按 liveRate 连续推进）。切主题即时换色。
+- **气泡提醒**：设置里可选「关闭 / 每 30 分钟 / 每小时 / 每 2 小时」；心愿礼物达成时也会弹气泡（可单独开关）。
 - **主题**：lime / sunset / violet 三套配色，点面板里的色点即可切换并持久化。
 - **纯离线**：不联网，配置只写在本机技能存储里。
 
 ## 安装 / 打开
 
-1. KuroCat 里：右键小猫 → 插件中心 → 技能 → 今日工资（首次可「+ 添加技能」或粘贴技能码 `KCS-SALARY`）。
+1. KuroCat 里：右键小猫 → 互动 → 技能 → 今日工资（首次可「+ 添加技能」或粘贴技能码 `KCS-SALARY`）。
 2. 面板里点「设置」改工资参数，改完立即生效。
 3. 铭牌：技能运行过一次后，菜单里会出现「底部铭牌常驻」，打开即可在键盘下方常驻显示。
+4. 不想要窗口时最小化或关闭都行：
+   - **最小化**：技能页面仍在运行，提醒/面板仍刷新；
+   - **关闭**：技能页面销毁，但宿主已接管的 `liveRate` 铭牌仍会继续按秒算钱、走进度条、自动切阶段；`pet.reminder` 后台气泡也会继续按时弹。
+
+## 2.7.0 更新
+
+- **修复跨夜/休息日后铭牌停滞**：重建 `liveRate` 阶段链，从“只覆盖当前状态到下一中断”改为“今天剩余 + 后续多天”的最远覆盖方案（在宿主最多 7 个槽位的限制内贪心选择，跨周末/跨夜尽量不断）。
+- **进度条 5% 步进**：面板进度条与百分比严格按 `0 / 5% / 10% … 100%` 档跳动；铭牌由新阶段链的线性 `progressRatePerSec` 在宿主侧连续推进（这样关窗后进度条也不会停）。移除了 2.6.1 的 20% 最小可见长度补丁（初始进度按真实值显示）。
+- **关闭窗口兜底**：卸载时尝试用线性进度阶段链替换（兼容宿主关闭前触发 unload 的版本）；否则依赖常驻的线性 liveRate 阶段链持续更新金额与进度。
+- 同步上游 2.6.0 的 `pet.reminder` 后台气泡与午休/下班/心愿提醒。
 
 ## 与原版客户端的能力边界
 
-本技能**只使用**官方公开 API：`pet.getMeta/captureSnapshot`、`storage.*`、`image.copyPng`、`window.openSource`、`dock.set/clear`（`progress` / `liveRate` / `onFinishNext` / `countdownTo`）、`bubble.show/dismiss`、`pet.reminder.set/list/remove/clear`。
+本技能**只使用**官方公开 API：`activity.*`、`pet.getMeta/captureSnapshot`、`storage.*`、`image.copyPng`、`window.openSource`、`dock.set/clear`（含 `liveRate` / `progress` / `onFinishNext` / `onFinishBubble`，5.2.6+）、`bubble.show/dismiss`、`reminder.set/clear`（5.2.6+）。
 
 因此：
 
-- ✅ 工资面板、铭牌金额 + 状态 + 原生进度条、关窗后宿主托管计薪与自动切态、气泡提醒、主题、参数设置；
+- ✅ 工资面板、铭牌金额 + 状态 + 原生进度条、关窗后宿主托管计薪与自动切态、后台气泡提醒、主题、参数设置；
 - ❌ **不能**创建独立浮窗 / 自由拖动气泡；
 - ❌ **不能**往右键菜单里添加自定义开关；
-- ⚠️ 进度条的高度、位置、圆角由宿主样式决定；5.2.5 上关窗后只能依赖倒计时文本/气泡，没有 `liveRate` 实时计薪。
+- ⚠️ 宿主最多 7 个阶段槽位：跨天链只能覆盖有限天数，超过后停在末尾静态状态（如“上班中/已下班”），再次打开技能会重新续链；
+- ⚠️ 进度条的高度、位置、圆角由宿主样式决定，插件只能控制数值与步进时机；铭牌进度条插件的 `progressRatePerSec` 被宿主按线性插值，无法在宿主侧做成 5% 跳档（5% 档只在技能窗口存活时由面板/推送实现）。
 
 需要以上能力，必须修改 KuroCat 宿主（`src-tauri` + `src/skillHostMain.ts` 等），那就不是“纯插件”了。
 
 ## 数据
 
 - 技能存储：`%APPDATA%\kuro-cat-pet\skills\storage\salary-report.json`
-- 技能包：`dist/packs/salary-report@2.6.1.kcskill.json`（由仓库 `scripts/build-skills.mjs` 生成）
+- 技能包：`skills/packs/salary-report.kcskill.json`（由 `scripts/build-skill-pack.mjs` 生成）
 
 ## 开发
 
 ```bash
-node scripts/build-skills.mjs --check   # 校验技能与打包产物
-node scripts/build-skills.mjs           # 重建 dist/packs 与 dist/registry.json
+node scripts/build-skill-pack.mjs      # 把 skills/salary-report 打包成 .kcskill.json
+node scripts/deploy-skill.mjs          # 安装到本机 %APPDATA%\kuro-cat-pet\skills
 ```

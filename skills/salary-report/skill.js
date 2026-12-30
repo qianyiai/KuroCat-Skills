@@ -43,6 +43,7 @@
     wished: {},
     dockAt: 0,
     lastDockState: '',
+    lastProgressBucket: -1,
     lastRemindersKey: '',
     bgRemindersActive: false
   };
@@ -319,7 +320,8 @@
     else if (snap.state === 'overtime') cd.textContent = '已加班 ' + formatCountdown(snap.overtimeSeconds);
     else cd.textContent = snap.state === 'restDay' ? '今天不用搬砖' : '今天已收工';
 
-    var pct = Math.min(100, Math.max(0, snap.progress * 100));
+    // 面板进度条：按 5% 一档跳动（不再有 20% 最小可见长度的线性放大）
+    var pct = Math.round(stepProgress(snap.progress) * 100);
     // 让窗口标题栏也显示实时工资：拖动标题栏时它就是一张“工资条”
     try {
       document.title =
@@ -330,9 +332,9 @@
     } catch (e) {
       /* 标题不可写就忽略 */
     }
-    $('progress').style.width = pct.toFixed(2) + '%';
+    $('progress').style.width = pct + '%';
     var pctEl = $('progress-pct');
-    if (pctEl) pctEl.textContent = Math.round(pct) + '%';
+    if (pctEl) pctEl.textContent = pct + '%';
 
     $('hourly').textContent = formatMoney(snap.hourlyPay, cfg.currency, 2);
     $('month').textContent = formatMoney(snap.monthEarned, cfg.currency, 2);
@@ -367,267 +369,360 @@
     return 'lime';
   }
 
-  // 铭牌进度条最小可见长度：宿主画的是 2px 细条、贴在圆角胶囊底部，
-  // 上班刚开始时真实进度只有几个百分点，条宽只有几像素、还会被圆角裁掉，
-  // 看起来就像“没有进度条”。这里把真实进度线性映射到 [0.2, 1]，
-  // 任何时候都保留一段可见的进度条，实际百分比在窗口面板里看。
-  var MIN_VISIBLE_PROGRESS = 0.2;
-  function visibleProgress(p) {
-    var clamped = Math.max(0, Math.min(1, Number(p) || 0));
-    return MIN_VISIBLE_PROGRESS + (1 - MIN_VISIBLE_PROGRESS) * clamped;
+  // 进度条：5% 一档（20 格），不再使用“最小 20% 可见长度”的线性放大
+  var PROGRESS_STEPS = 20;
+  var DAY_MS = DAY_SECONDS * 1000;
+  var MAX_DOCK_STAGES = 7; // 宿主允许：根槽位 + 最多 6 层 onFinishNext
+  function clamp01(n) {
+    var v = Number(n);
+    if (!isFinite(v)) return 0;
+    return Math.max(0, Math.min(1, v));
   }
-  function visibleProgressRate(ratePerSec) {
-    return (1 - MIN_VISIBLE_PROGRESS) * (Number(ratePerSec) || 0);
+  function stepProgress(p) {
+    return Math.floor(clamp01(p) * PROGRESS_STEPS + 1e-9) / PROGRESS_STEPS;
+  }
+  function dayStartOf(ms) {
+    var d = new Date(ms);
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   }
 
-  function buildLiveDockChain(cfg, nowDate, snap) {
+  // 把某一天拆成按时间连续、互不重叠的计薪/状态阶段
+  function buildDayPlan(cfg, dayStartMs, currency, dailyPay, paidSeconds, rate) {
     var sc = getSchedule(cfg);
-    var currency = cfg.currency || '¥';
-    var dailyPay = dailyPayOf(cfg);
-    var paidSeconds = paidUntil(sc, DAY_SECONDS);
-    var rate = paidSeconds > 0 ? dailyPay / paidSeconds : 0;
-    var progRate = paidSeconds > 0 ? 1 / paidSeconds : 0;
-
-    var nowMs = nowDate.getTime();
-    var midnightMs = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate()).getTime();
-    var nextMidnightMs = midnightMs + DAY_SECONDS * 1000;
-    var atSec = function (sec) {
-      return midnightMs + Math.round(sec * 1000);
+    var plan = {
+      work: false,
+      startMs: dayStartMs,
+      endMs: dayStartMs + DAY_MS,
+      segments: [],
     };
-    var t =
-      nowDate.getHours() * 3600 +
-      nowDate.getMinutes() * 60 +
-      nowDate.getSeconds() +
-      nowDate.getMilliseconds() / 1000;
-
-    var tomorrowIsWork = isWorkDay(cfg, new Date(nextMidnightMs + 3600000));
-    var nextDayStage = tomorrowIsWork
+    if (!isWorkDay(cfg, new Date(dayStartMs + 12 * 3600 * 1000)) || paidSeconds <= 0) return plan;
+    plan.work = true;
+    var at = function (sec) {
+      return dayStartMs + Math.round(sec * 1000);
+    };
+    var progRate = paidSeconds > 0 ? 1 / paidSeconds : 0;
+    var lunchPaid = sc.hasLunch ? paidUntil(sc, sc.lunchStart) : 0;
+    var lunchEarned = rate * lunchPaid;
+    var lunchProg = paidSeconds > 0 ? lunchPaid / paidSeconds : 0;
+    var endBubble = cfg.overtime
       ? {
-          value: currency + '0.00',
-          unit: '待上班',
-          accent: dockAccentFor(cfg, 'beforeWork'),
-          progress: 0,
-          tooltip: '今日工资 · 新的一天待上班（点击同步）',
-          onFinish: 'keep',
+          icon: '🌙',
+          title: '已到下班时间 · 加班计薪开启',
+          sub: '今日底薪 ' + currency + dailyPay.toFixed(2) + ' 到手，按 ' + cfg.overtimeRate + 'x 续计',
+          accent: 'amber',
+          ttlMs: 10000,
         }
       : {
-          value: '休息',
-          unit: '',
-          accent: dockAccentFor(cfg, 'restDay'),
-          progress: 0,
-          tooltip: '今日工资 · 休息日',
-          onFinish: 'keep',
+          icon: '🎉',
+          title: '下班啦！今日到手 ' + currency + dailyPay.toFixed(2),
+          sub: '辛苦一整天，准点收工！',
+          accent: 'lime',
+          ttlMs: 12000,
         };
 
-    if (!isWorkDay(cfg, nowDate) || paidSeconds <= 0) {
+    plan.segments.push({
+      kind: 'beforeWork',
+      startMs: dayStartMs,
+      endMs: at(sc.start),
+      rate: 0,
+      baseValue: 0,
+      baseProgress: 0,
+      progRate: 0,
+      unit: '待上班',
+      accent: dockAccentFor(cfg, 'beforeWork'),
+      tooltip: '今日工资 · 待上班 · ' + cfg.startTime + ' 开工计薪',
+      bubble: {
+        icon: '💼',
+        title: '开工啦！今日工资开始计费',
+        sub: '今日目标 ' + currency + dailyPay.toFixed(2) + ' · 冲呀',
+        accent: 'lime',
+        ttlMs: 8000,
+      },
+    });
+
+    var firstEndSec = sc.hasLunch ? sc.lunchStart : sc.end;
+    plan.segments.push({
+      kind: 'working',
+      startMs: at(sc.start),
+      endMs: at(firstEndSec),
+      rate: rate,
+      baseValue: 0,
+      baseProgress: 0,
+      progRate: progRate,
+      unit: '上班中',
+      accent: dockAccentFor(cfg, 'working'),
+      tooltip: '今日工资 · 上班中 · 下班 ' + cfg.endTime,
+      bubble: sc.hasLunch
+        ? {
+            icon: '🍱',
+            title: '午休时间到！',
+            sub: '上午已赚 ' + currency + lunchEarned.toFixed(2) + '，先好好干饭歇会',
+            accent: 'amber',
+            ttlMs: 8000,
+          }
+        : endBubble,
+    });
+
+    if (sc.hasLunch) {
+      plan.segments.push({
+        kind: 'lunch',
+        startMs: at(sc.lunchStart),
+        endMs: at(sc.lunchEnd),
+        rate: 0,
+        baseValue: lunchEarned,
+        baseProgress: lunchProg,
+        progRate: 0,
+        unit: '午休中',
+        accent: 'amber',
+        tooltip: '今日工资 · 午休中 · ' + cfg.lunchEnd + ' 继续计薪',
+        bubble: null,
+      });
+      plan.segments.push({
+        kind: 'working',
+        startMs: at(sc.lunchEnd),
+        endMs: at(sc.end),
+        rate: rate,
+        baseValue: lunchEarned,
+        baseProgress: lunchProg,
+        progRate: progRate,
+        unit: '上班中',
+        accent: dockAccentFor(cfg, 'working'),
+        tooltip: '今日工资 · 上班中 · 下班 ' + cfg.endTime,
+        bubble: endBubble,
+      });
+    }
+
+    if (cfg.overtime) {
+      var otSpeed = rate * (cfg.overtimeRate || 1.5);
+      plan.segments.push({
+        kind: 'post',
+        startMs: at(sc.end),
+        endMs: dayStartMs + DAY_MS,
+        rate: otSpeed,
+        baseValue: dailyPay,
+        baseProgress: 1,
+        progRate: 0,
+        unit: '加班中',
+        accent: 'amber',
+        tooltip: '今日工资 · 加班中（' + (cfg.overtimeRate || 1.5) + 'x 计薪）',
+        bubble: null,
+      });
+    } else {
+      plan.segments.push({
+        kind: 'post',
+        startMs: at(sc.end),
+        endMs: dayStartMs + DAY_MS,
+        rate: 0,
+        baseValue: dailyPay,
+        baseProgress: 1,
+        progRate: 0,
+        unit: '已下班',
+        accent: dockAccentFor(cfg, 'afterWork'),
+        tooltip: '今日工资 · 已下班 · 今日到手 ' + currency + dailyPay.toFixed(2),
+        bubble: null,
+      });
+    }
+    return plan;
+  }
+
+  function buildStageFromSeg(seg, startRefMs, mode, currency, dailyPay, snap) {
+    var elapsed = Math.max(0, (startRefMs - seg.startMs) / 1000);
+    var baseValue = seg.baseValue + seg.rate * elapsed;
+    var actualProgress = clamp01(seg.baseProgress + seg.progRate * elapsed);
+    var linear = mode === 'linear';
+    var liveRate = {
+      baseValue: baseValue,
+      ratePerSec: seg.rate,
+      startedAt: startRefMs,
+      endAt: seg.endMs,
+      prefix: currency,
+      decimals: 2,
+      minValue: 0,
+      progressBase: linear ? actualProgress : stepProgress(actualProgress),
+      progressRatePerSec: linear ? seg.progRate : 0,
+    };
+    if (seg.kind !== 'post' || !seg.rate) liveRate.maxValue = dailyPay;
+    if (seg.kind === 'post' && seg.rate) liveRate.minValue = dailyPay;
+    var stage = {
+      value:
+        seg.kind === 'post' && !seg.rate
+          ? currency + baseValue.toFixed(2)
+          : currency + baseValue.toFixed(2),
+      unit: seg.unit,
+      accent: seg.accent,
+      progress: stepProgress(actualProgress),
+      tooltip: seg.tooltip,
+      liveRate: liveRate,
+    };
+    if (seg.bubble) stage.onFinishBubble = seg.bubble;
+    return stage;
+  }
+
+  function restLiveStage(cfg, dayStartMs, nowMs, currency) {
+    var endMs = dayStartMs + DAY_MS;
+    return {
+      value: currency + '0.00',
+      unit: '休息',
+      accent: dockAccentFor(cfg, 'restDay'),
+      progress: 0,
+      tooltip: '今日工资 · 休息日',
+      liveRate: {
+        baseValue: 0,
+        ratePerSec: 0,
+        startedAt: Math.max(nowMs, dayStartMs),
+        endAt: endMs,
+        prefix: currency,
+        decimals: 2,
+        minValue: 0,
+        maxValue: 0,
+        progressBase: 0,
+        progressRatePerSec: 0,
+      },
+    };
+  }
+
+  // 构造宿主托管的 liveRate 阶段链：今天剩余 + 后续若干天（最多 7 个槽位）
+  // 关窗后宿主会按秒累加金额、自动跨阶段；5% 步进的进度条在窗口存活时由主动推送步进，
+  // 窗口关闭/卸载时切换为连续 progressRate 兜底，保证关窗后进度条也继续走。
+  function buildLiveDockChain(cfg, nowDate, snap, mode) {
+    var currency = cfg.currency || '¥';
+    var dailyPay = dailyPayOf(cfg);
+    var sc = getSchedule(cfg);
+    var paidSeconds = paidUntil(sc, DAY_SECONDS);
+    var rate = paidSeconds > 0 ? dailyPay / paidSeconds : 0;
+    var nowMs = nowDate.getTime();
+    var todayStart = dayStartOf(nowMs);
+    var linear = mode === 'linear';
+
+    function stagesForRemaining(segments) {
+      var out = [];
+      for (var i = 0; i < segments.length; i++) {
+        var seg = segments[i];
+        if (seg.endMs <= nowMs) continue;
+        var ref = seg.startMs <= nowMs ? nowMs : seg.startMs;
+        out.push(buildStageFromSeg(seg, ref, mode, currency, dailyPay, snap));
+      }
+      return out;
+    }
+    function stagesForWholeDay(segments, filter) {
+      var out = [];
+      for (var i = 0; i < segments.length; i++) {
+        var seg = segments[i];
+        if (filter && !filter(seg)) continue;
+        out.push(buildStageFromSeg(seg, seg.startMs, mode, currency, dailyPay, snap));
+      }
+      return out;
+    }
+    function appendFutureDays(stages) {
+      var used = stages.length;
+      var last = stages.length ? stages[stages.length - 1] : null;
+      var coveredUntil = last && last.liveRate ? last.liveRate.endAt : nowMs;
+      for (var d = 1; d <= 14 && used < MAX_DOCK_STAGES; d++) {
+        var dayStart = todayStart + d * DAY_MS;
+        var day = buildDayPlan(cfg, dayStart, currency, dailyPay, paidSeconds, rate);
+        if (!day.work) {
+          if (used + 1 > MAX_DOCK_STAGES) break;
+          stages.push(restLiveStage(cfg, dayStart, nowMs, currency));
+          used++;
+          coveredUntil = dayStart + DAY_MS;
+          continue;
+        }
+        var full = stagesForWholeDay(day.segments, null);
+        var compact = stagesForWholeDay(day.segments, function (s) {
+          return s.kind !== 'beforeWork';
+        });
+        var trim = stagesForWholeDay(day.segments, function (s) {
+          return s.kind !== 'beforeWork' && s.kind !== 'post';
+        });
+        var pick = null;
+        if (used + full.length <= MAX_DOCK_STAGES) pick = full;
+        else if (used + compact.length <= MAX_DOCK_STAGES) pick = compact;
+        else if (used + trim.length <= MAX_DOCK_STAGES) pick = trim;
+        if (!pick) break;
+        stages = stages.concat(pick);
+        used += pick.length;
+        coveredUntil = pick[pick.length - 1].liveRate.endAt;
+      }
+      return { stages: stages, coveredUntil: coveredUntil };
+    }
+    function linkChain(stages) {
+      for (var i = 0; i < stages.length; i++) {
+        delete stages[i].onFinishNext;
+        delete stages[i].onFinish;
+      }
+      for (var j = 0; j < stages.length - 1; j++) stages[j].onFinishNext = stages[j + 1];
+      if (stages.length) stages[stages.length - 1].onFinish = 'keep';
+      return stages[0];
+    }
+
+    var todayPlan = buildDayPlan(cfg, todayStart, currency, dailyPay, paidSeconds, rate);
+    var plans = [];
+    if (todayPlan.work) {
+      var remaining = [];
+      for (var r = 0; r < todayPlan.segments.length; r++) {
+        if (todayPlan.segments[r].endMs > nowMs) remaining.push(todayPlan.segments[r]);
+      }
+      var accStages = stagesForRemaining(remaining);
+      var compactSegs = [];
+      for (var c = 0; c < remaining.length; c++) {
+        if (remaining[c].kind !== 'beforeWork') compactSegs.push(remaining[c]);
+      }
+      var compactStages = stagesForRemaining(compactSegs);
+      if (accStages.length) plans.push(appendFutureDays(accStages));
+      if (compactStages.length) plans.push(appendFutureDays(compactStages));
+      // 去掉完全重复的方案
+      var uniquePlans = [];
+      for (var p = 0; p < plans.length; p++) {
+        var dup = false;
+        for (var q = 0; q < uniquePlans.length; q++) {
+          if (uniquePlans[q].stages.length === plans[p].stages.length) {
+            var same = true;
+            for (var s = 0; s < plans[p].stages.length; s++) {
+              if (
+                plans[p].stages[s].liveRate.startedAt !== uniquePlans[q].stages[s].liveRate.startedAt ||
+                plans[p].stages[s].unit !== uniquePlans[q].stages[s].unit
+              ) {
+                same = false;
+                break;
+              }
+            }
+            if (same) {
+              dup = true;
+              break;
+            }
+          }
+        }
+        if (!dup) uniquePlans.push(plans[p]);
+      }
+      plans = uniquePlans;
+    } else {
+      var base = restLiveStage(cfg, todayStart, nowMs, currency);
+      plans.push(appendFutureDays([base]));
+    }
+    if (!plans.length) {
       return {
         value: '休息',
         unit: '',
         accent: dockAccentFor(cfg, 'restDay'),
         progress: 0,
         tooltip: '今日工资 · 休息日',
+        onFinish: 'keep',
       };
     }
-
-    var stages = [];
-
-    // Stage 1: beforeWork -> auto-starts earning at startTime
-    if (t < sc.start && atSec(sc.start) > nowMs) {
-      stages.push({
-        value: currency + '0.00',
-        unit: '待上班',
-        accent: dockAccentFor(cfg, 'beforeWork'),
-        progress: visibleProgress(0),
-        tooltip: '今日工资 · 待上班 · ' + cfg.startTime + ' 开工计薪',
-        liveRate: {
-          baseValue: 0,
-          ratePerSec: 0,
-          startedAt: nowMs,
-          endAt: atSec(sc.start),
-          prefix: currency,
-          decimals: 2,
-          minValue: 0,
-          maxValue: dailyPay,
-          progressBase: visibleProgress(0),
-          progressRatePerSec: 0,
-        },
-        onFinishBubble: {
-          icon: '💼',
-          title: '开工啦！今日工资开始计费',
-          sub: '今日目标 ' + currency + dailyPay.toFixed(2) + ' · 冲呀',
-          accent: 'lime',
-          ttlMs: 8000,
-        },
-      });
+    // 取覆盖时间最远的方案；覆盖一样远时保留前面的（更准确的今日阶段）
+    var best = plans[0];
+    for (var b = 1; b < plans.length; b++) {
+      if (plans[b].coveredUntil > best.coveredUntil + 1000) best = plans[b];
     }
-
-    // Stage 2: Morning work + Lunch break (when lunch is enabled)
-    if (sc.hasLunch) {
-      var lunchStartMs = atSec(sc.lunchStart);
-      var lunchEndMs = atSec(sc.lunchEnd);
-      var lunchPaidSec = paidUntil(sc, sc.lunchStart);
-      var lunchEarned = rate * lunchPaidSec;
-      var lunchProg = paidSeconds > 0 ? lunchPaidSec / paidSeconds : 0;
-
-      if (t < sc.lunchStart && lunchStartMs > nowMs) {
-        var mStartSec = Math.max(t, sc.start);
-        var mStartMs = Math.max(nowMs, atSec(sc.start));
-        var mPaid = paidUntil(sc, mStartSec);
-        stages.push({
-          value: currency + (rate * mPaid).toFixed(2),
-          unit: '上班中',
-          accent: dockAccentFor(cfg, 'working'),
-          progress: visibleProgress(mPaid / paidSeconds),
-          tooltip: '今日工资 · 上班中 · 午休 ' + cfg.lunchStart + ' / 下班 ' + cfg.endTime,
-          liveRate: {
-            baseValue: rate * mPaid,
-            ratePerSec: rate,
-            startedAt: mStartMs,
-            endAt: lunchStartMs,
-            prefix: currency,
-            decimals: 2,
-            minValue: 0,
-            maxValue: dailyPay,
-            progressBase: visibleProgress(mPaid / paidSeconds),
-            progressRatePerSec: visibleProgressRate(progRate),
-          },
-          onFinishBubble: {
-            icon: '🍱',
-            title: '午休时间到！',
-            sub: '上午已赚 ' + currency + lunchEarned.toFixed(2) + '，先好好干饭歇会',
-            accent: 'amber',
-            ttlMs: 8000,
-          },
-        });
-      }
-
-      if (t < sc.lunchEnd && lunchEndMs > nowMs) {
-        var lStartMs = Math.max(nowMs, lunchStartMs);
-        stages.push({
-          value: currency + lunchEarned.toFixed(2),
-          unit: '午休中',
-          accent: 'amber',
-          progress: visibleProgress(lunchProg),
-          tooltip: '今日工资 · 午休中 · ' + cfg.lunchEnd + ' 继续计薪',
-          liveRate: {
-            baseValue: lunchEarned,
-            ratePerSec: 0,
-            startedAt: lStartMs,
-            endAt: lunchEndMs,
-            prefix: currency,
-            decimals: 2,
-            minValue: 0,
-            maxValue: dailyPay,
-            progressBase: visibleProgress(lunchProg),
-            progressRatePerSec: 0,
-          },
-        });
+    var chain = linkChain(best.stages);
+    if (chain && snap && snap.state === 'working') {
+      var firstLive = chain.liveRate;
+      if (firstLive && firstLive.ratePerSec > 0) {
+        chain.tooltip =
+          '今日工资 · 上班中 · 下班 ' + cfg.endTime + ' · 目标 ' + currency + dailyPay.toFixed(2);
       }
     }
-
-    // Stage 3: Afternoon work (or full day without lunch)
-    var endMs = atSec(sc.end);
-    if (t < sc.end && endMs > nowMs) {
-      var segStartSec = sc.hasLunch ? sc.lunchEnd : sc.start;
-      var aStartSec = Math.max(t, segStartSec);
-      var aStartMs = Math.max(nowMs, atSec(segStartSec));
-      var aPaid = paidUntil(sc, aStartSec);
-      stages.push({
-        value: currency + (rate * aPaid).toFixed(2),
-        unit: '上班中',
-        accent: dockAccentFor(cfg, 'working'),
-        progress: visibleProgress(aPaid / paidSeconds),
-        tooltip: '今日工资 · 上班中 · 下班 ' + cfg.endTime,
-        liveRate: {
-          baseValue: rate * aPaid,
-          ratePerSec: rate,
-          startedAt: aStartMs,
-          endAt: endMs,
-          prefix: currency,
-          decimals: 2,
-          minValue: 0,
-          maxValue: dailyPay,
-          progressBase: visibleProgress(aPaid / paidSeconds),
-          progressRatePerSec: visibleProgressRate(progRate),
-        },
-        onFinishBubble: cfg.overtime
-          ? {
-              icon: '🌙',
-              title: '已到下班时间 · 加班计薪开启',
-              sub: '今日底薪 ' + currency + dailyPay.toFixed(2) + ' 到手，按 ' + cfg.overtimeRate + 'x 续计',
-              accent: 'amber',
-              ttlMs: 10000,
-            }
-          : {
-              icon: '🎉',
-              title: '下班啦！今日到手 ' + currency + dailyPay.toFixed(2),
-              sub: '辛苦一整天，准点收工！',
-              accent: 'lime',
-              ttlMs: 12000,
-            },
-      });
-    }
-
-    // Stage 4: Overtime or After-work hold until midnight
-    if (nextMidnightMs > nowMs) {
-      var postStartMs = Math.max(nowMs, endMs);
-      if (cfg.overtime) {
-        var otElapsed = Math.max(0, t - sc.end);
-        var otSpeed = rate * (cfg.overtimeRate || 1.5);
-        var otBase = dailyPay + otElapsed * otSpeed;
-        stages.push({
-          value: currency + otBase.toFixed(2),
-          unit: '加班中',
-          accent: 'amber',
-          progress: 1,
-          tooltip: '今日工资 · 加班中（' + (cfg.overtimeRate || 1.5) + 'x 计薪）',
-          liveRate: {
-            baseValue: otBase,
-            ratePerSec: otSpeed,
-            startedAt: postStartMs,
-            endAt: nextMidnightMs,
-            prefix: currency,
-            decimals: 2,
-            minValue: dailyPay,
-            progressBase: 1,
-            progressRatePerSec: 0,
-          },
-        });
-      } else {
-        stages.push({
-          value: currency + dailyPay.toFixed(2),
-          unit: '已下班',
-          accent: dockAccentFor(cfg, 'afterWork'),
-          progress: 1,
-          tooltip: '今日工资 · 已下班 · 今日到手 ' + currency + dailyPay.toFixed(2),
-          liveRate: {
-            baseValue: dailyPay,
-            ratePerSec: 0,
-            startedAt: postStartMs,
-            endAt: nextMidnightMs,
-            prefix: currency,
-            decimals: 2,
-            minValue: dailyPay,
-            maxValue: dailyPay,
-            progressBase: 1,
-            progressRatePerSec: 0,
-          },
-        });
-      }
-    }
-
-    stages.push(nextDayStage);
-
-    for (var i = stages.length - 2; i >= 0; i--) {
-      stages[i].onFinishNext = stages[i + 1];
-    }
-
-    // Preserve exact live tooltip on the active stage when opened
-    if (stages.length > 0 && snap && snap.state === 'working') {
-      stages[0].tooltip =
-        '今日工资 · 上班中 · 下班 ' + cfg.endTime + ' · 目标 ' + currency + dailyPay.toFixed(2);
-    }
-    return stages[0];
+    return chain;
   }
 
   // ---------- 猫旁 Dock 小条（v5.2.4+ / 关窗托管 liveRate）----------
@@ -641,13 +736,15 @@
     var cfg = state.cfg;
 
     if (supportsLiveRate) {
-      // 宿主已接管按秒累加与午休/下班自动切态：只需在首次、状态切换、配置变更或每 30 秒校准一次
+      // 宿主接管按秒累加与跨午休/下班/跨天自动切态；阶段链使用连续的 progressRatePerSec，
+      // 这样关窗后宿主的进度条也能一直走（窗口内的大进度条由面板按 5% 档渲染）。
       var stateChanged = snap.state !== state.lastDockState;
       if (!force && !stateChanged && now - state.dockAt < 30000) return;
       state.dockAt = now;
       state.lastDockState = snap.state;
+      state.lastProgressBucket = Math.floor(clamp01(snap.progress) * PROGRESS_STEPS);
       try {
-        var livePayload = buildLiveDockChain(cfg, new Date(now), snap);
+        var livePayload = buildLiveDockChain(cfg, new Date(now), snap, 'linear');
         dock.set(livePayload);
       } catch (e) {
         /* 降级静默跳过 */
@@ -692,13 +789,29 @@
       };
       if (apiV2) {
         // 0..1，宿主自己画 2px 渐变进度条；不要在 unit 里再放字符条，否则会重复
-        payload.progress = visibleProgress(snap.progress || 0);
+        payload.progress = stepProgress(snap.progress || 0);
       } else {
         payload.badge = '';
       }
       dock.set(payload);
     } catch (e) {
       /* 老客户端没有 dock，静默跳过 */
+    }
+  }
+
+  // 关闭技能窗口前：把阶段链切换成「连续进度」版本再交给宿主。
+  // 之前窗口存活时进度条靠主动推送按 5% 跳，卸载后宿主自己按 progressRatePerSec 平滑推进，
+  // 金额/进度都不会停。（借用 work-countdown 的 beforeunload/pagehide 兜底写法）
+  function handleDockUnload() {
+    var dock = window.KuroSkill && window.KuroSkill.dock;
+    var cfg = state.cfg;
+    if (!cfg || !dock || typeof dock.set !== 'function') return;
+    if (!dock.supportsLiveRate) return;
+    var now = new Date();
+    try {
+      dock.set(buildLiveDockChain(cfg, now, computeSalary(cfg, now), 'linear'));
+    } catch (e) {
+      /* 忽略卸载期间的失败 */
     }
   }
 
@@ -1200,4 +1313,6 @@
   } else {
     boot();
   }
+  window.addEventListener('beforeunload', handleDockUnload);
+  window.addEventListener('pagehide', handleDockUnload);
 })();
