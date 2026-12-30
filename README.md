@@ -34,7 +34,7 @@
 | ♔ 双猫国际象棋 (`dual-chess`) | `KCS-DUAL-CHESS` | v1.0.1 · API v3 | 社区 派小星共创：完整 FIDE 规则国际象棋（王车易位/过路兵/升变）+ 5 选 3 猫咪技能、Elo 五段位计时、真猫爪落子、盲盒直匹与单人 AI | 派小星 | [skills/dual-chess](skills/dual-chess) |
 | 🐱 猫猫 2048 (`cat-2048`) | `KCS-CAT-2048` | v1.0.0 · API v3 | 贴在桌宠旁边的透明 2048：委屈小猫一路合成戴王冠 2048，桌面猫伸爪帮拨、摸猫补撤销、点「先忙」变淡穿透 | 匿名小铲屎官 | [skills/cat-2048](skills/cat-2048) |
 | 🥐 喵语法语 (`meow-french`) | `KCS-MEOW-FRENCH` | v1.0.0 · API v3 | 贴在桌宠旁的法语听音拼写小课堂：内置 A1–B2 480 词、三级渐进提示、13 键法语重音快捷栏、可颂光标挂件、先忙穿透与 30 天打卡 | 电子芝士 (ZekeLin) | [skills/meow-french](skills/meow-french) |
-| 📊 今日全服战绩 (`daily-typing-report`) | `KCS-DAILY-STATS` | v1.1.1 · API v1 | 默认全服打字与陪伴时长双榜 + 9 款每日专属称号 + 24 小时平滑曲线与实拍猫咪战绩图，支持下班打卡（断网自动降级本地榜） | 谦一 | [skills/daily-typing-report](skills/daily-typing-report) |
+| 📊 今日全服战绩 (`daily-typing-report`) | `KCS-DAILY-STATS` | v1.2.0 · API v1 | 默认全服打字与陪伴时长双榜（点击猫友可看对方实时/皮肤形象与领养码）+ 9 款每日专属称号 + 24 小时平滑曲线与实拍猫咪战绩图，支持下班打卡（断网自动降级本地榜） | 谦一 | [skills/daily-typing-report](skills/daily-typing-report) |
 | ☕ 猫猫咖啡厅 (`cat-cafe`) | `KCS-CAT-CAFE` | v1.0.2 · API v1 | 无缝切入 3D 透明木质吧台全自动手冲，全部 12 款特调皆配专属拉花可放大手绘，做好自动喝完继续冲 | 谦一 | [skills/cat-cafe](skills/cat-cafe) |
 | 🧩 俄罗斯方猫 (`cat-tetris`) | `KCS-CAT-TETRIS` | v1.0.0 · API v2 | 22 只官方与皮肤广场精选猫咪软体方块、活体分身重塑消行、SRS 踢墙旋转、真实 CC0 猫叫与呼噜音效、桌宠联动欢呼 | 谦一 | [skills/cat-tetris](skills/cat-tetris) |
 | 🧶 猫咪叠叠毯 (`cat-loaf-puzzle`) | `KCS-CAT-LOAF` | v1.0.1 · API v2 | 22 只官方与皮肤广场精选猫咪软体多联拼图、4 大主题 24 关异形猫毯、章节独立递进解锁、真实 CC0 猫叫与呼噜合唱、桌宠联动欢呼 | 谦一 | [skills/cat-loaf-puzzle](skills/cat-loaf-puzzle) |

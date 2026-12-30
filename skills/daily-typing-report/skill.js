@@ -240,8 +240,8 @@
       tabGlobalKeys: '🏆 全服按键',
       tabGlobalComp: '⏱️ 全服陪伴',
       tabPersonal: '📅 个人历史',
-      lbSummaryGlobalKeys: '按今日按键降序 · 全服 {total} 位猫友 · 人均 {avgK} 键',
-      lbSummaryGlobalComp: '按今日陪伴降序 · 全服 {total} 位猫友 · 人均 {avgC}',
+      lbSummaryGlobalKeys: '按今日按键降序 · 全服 {total} 位猫友 · 人均 {avgK} 键 · 点猫友看形象',
+      lbSummaryGlobalComp: '按今日陪伴降序 · 全服 {total} 位猫友 · 人均 {avgC} · 点猫友看形象',
       lbSummaryPersonal: '本地历史（按日按键降序，共 {total} 天，点日期切换）',
       lbSummaryOffline: '当前离线或网络异常，已自动切换为本地个人榜',
       lbSummaryUpgrade: '全服战绩榜需更新 KuroCat 客户端至 v5.3.0+，当前已自动显示本地个人榜',
@@ -295,6 +295,29 @@
       unitKeys: '键',
       unitMin: '{n} 分钟',
       unitSec: '{n} 秒',
+      lbRowHint: '点击查看对方形象',
+      peerMeTag: '我',
+      peerKeys: '按键',
+      peerClicks: '点击',
+      peerComp: '陪伴',
+      peerPeak: '巅峰',
+      peerStreak: '连打',
+      peerClockOut: '下班',
+      peerStreakVal: '{n} 天',
+      peerPrev: '‹ 上一位',
+      peerNext: '下一位 ›',
+      peerLoading: '加载实时形象…',
+      peerSourceLive: '📸 实时实拍',
+      peerSourceLive3d: '📸 3D 实时实拍',
+      peerSourceLive2d: '📸 2D 实时实拍',
+      peerSourcePlaza: '🎨 皮肤广场形象',
+      peerSourcePlaza2d: '🎨 皮肤广场 2D',
+      peerSourcePlaza3d: '🧊 皮肤广场 3D',
+      peerSourceBuiltin: '🐾 内置形象',
+      peerHintWaitUpgrade: '对方更新战绩技能后将自动展示实时实拍形象',
+      peerHintAuthor: '皮肤作者：{author} · 领养码可在右键衣柜粘贴领养',
+      peerCodeTitle: '皮肤广场领养码（可选中复制）',
+      breedSkinFallback: '皮肤广场角色',
       quotes: {
         idle: [
           '今天也在认真摸鱼，猫咪先睡一觉。',
@@ -349,8 +372,8 @@
       tabGlobalKeys: '🏆 全服按鍵',
       tabGlobalComp: '⏱️ 全服陪伴',
       tabPersonal: '📅 個人歷史',
-      lbSummaryGlobalKeys: '依今日按鍵降序 · 全服 {total} 位貓友 · 人均 {avgK} 鍵',
-      lbSummaryGlobalComp: '依今日陪伴降序 · 全服 {total} 位貓友 · 人均 {avgC}',
+      lbSummaryGlobalKeys: '依今日按鍵降序 · 全服 {total} 位貓友 · 人均 {avgK} 鍵 · 點貓友看形象',
+      lbSummaryGlobalComp: '依今日陪伴降序 · 全服 {total} 位貓友 · 人均 {avgC} · 點貓友看形象',
       lbSummaryPersonal: '本機歷史（依日按鍵降序，共 {total} 天，點擊日期切換）',
       lbSummaryOffline: '目前離線或網路異常，已自動切換為本機個人榜',
       lbSummaryUpgrade: '全服戰績榜需更新 KuroCat 用戶端至 v5.3.0+，目前已自動顯示本機個人榜',
@@ -404,6 +427,29 @@
       unitKeys: '鍵',
       unitMin: '{n} 分鐘',
       unitSec: '{n} 秒',
+      lbRowHint: '點擊查看對方形象',
+      peerMeTag: '我',
+      peerKeys: '按鍵',
+      peerClicks: '點擊',
+      peerComp: '陪伴',
+      peerPeak: '巔峰',
+      peerStreak: '連打',
+      peerClockOut: '下班',
+      peerStreakVal: '{n} 天',
+      peerPrev: '‹ 上一位',
+      peerNext: '下一位 ›',
+      peerLoading: '載入即時形象…',
+      peerSourceLive: '📸 即時實拍',
+      peerSourceLive3d: '📸 3D 即時實拍',
+      peerSourceLive2d: '📸 2D 即時實拍',
+      peerSourcePlaza: '🎨 皮膚廣場形象',
+      peerSourcePlaza2d: '🎨 皮膚廣場 2D',
+      peerSourcePlaza3d: '🧊 皮膚廣場 3D',
+      peerSourceBuiltin: '🐾 內建形象',
+      peerHintWaitUpgrade: '對方更新戰績技能後將自動展示即時實拍形象',
+      peerHintAuthor: '皮膚作者：{author} · 領養碼可在右鍵衣櫃貼上領養',
+      peerCodeTitle: '皮膚廣場領養碼（可選取複製）',
+      breedSkinFallback: '皮膚廣場角色',
       quotes: {
         idle: ['今天也在認真摸魚，貓咪先睡一覺。', '鍵盤還涼著呢，貓貓等你開第一行字。'],
         light: ['手感剛好，不急不躁，貓咪陪你慢慢敲。', '節奏穩穩的，貓貓給你點個讚。'],
@@ -439,8 +485,8 @@
       tabGlobalKeys: '🏆 Global Keys',
       tabGlobalComp: '⏱️ Companion',
       tabPersonal: '📅 My History',
-      lbSummaryGlobalKeys: 'Ranked by daily keystrokes · {total} cats · Avg {avgK}',
-      lbSummaryGlobalComp: 'Ranked by companion time · {total} cats · Avg {avgC}',
+      lbSummaryGlobalKeys: 'By keystrokes · {total} cats · Avg {avgK} · Click to inspect',
+      lbSummaryGlobalComp: 'By companion time · {total} cats · Avg {avgC} · Click to inspect',
       lbSummaryPersonal: 'Local history by daily keys ({total} days, click a day)',
       lbSummaryOffline: 'Offline — showing local personal rank',
       lbSummaryUpgrade: 'Global leaderboard requires KuroCat v5.3.0+ — showing local personal rank',
@@ -494,6 +540,29 @@
       unitKeys: 'keys',
       unitMin: '{n}m',
       unitSec: '{n}s',
+      lbRowHint: 'Click to view appearance',
+      peerMeTag: 'Me',
+      peerKeys: 'Keys',
+      peerClicks: 'Clicks',
+      peerComp: 'Time',
+      peerPeak: 'Peak',
+      peerStreak: 'Streak',
+      peerClockOut: 'Off',
+      peerStreakVal: '{n}d',
+      peerPrev: '‹ Prev',
+      peerNext: 'Next ›',
+      peerLoading: 'Loading live look…',
+      peerSourceLive: '📸 Live Snapshot',
+      peerSourceLive3d: '📸 3D Live Look',
+      peerSourceLive2d: '📸 2D Live Look',
+      peerSourcePlaza: '🎨 Skin Plaza Look',
+      peerSourcePlaza2d: '🎨 Skin Plaza 2D',
+      peerSourcePlaza3d: '🧊 Skin Plaza 3D',
+      peerSourceBuiltin: '🐾 Built-in Look',
+      peerHintWaitUpgrade: 'Will show their real-time snapshot once they update this skill',
+      peerHintAuthor: 'By {author} · Paste adopt code in Wardrobe to adopt',
+      peerCodeTitle: 'Skin Plaza Adopt Code',
+      breedSkinFallback: 'Skin Plaza Character',
       quotes: {
         idle: ['Quiet keyboard today. The cat is enjoying a peaceful nap.', 'Waiting for your first burst of inspiration.'],
         light: ['Smooth and steady rhythm—your cat approves.', 'Calm focus, clean output, happy paws.'],
@@ -532,11 +601,12 @@
     avgClicks: 1840,
     avgCompanionMins: 312,
     entries: [
-      { rank: 1, playerId: 'demo_1', playerName: '深夜键盘猫', breed: 'black', totalKeys: 39420, totalClicks: 4210, companionMins: 585, titleId: 'keyboard_god', isMe: false },
-      { rank: 2, playerId: 'demo_2', playerName: '橘座大人', breed: 'orange', totalKeys: 31280, totalClicks: 3120, companionMins: 510, titleId: 'keyboard_god', isMe: false },
-      { rank: 3, playerId: 'demo_3', playerName: '奶牛咖啡师', breed: 'cow', totalKeys: 26540, totalClicks: 2890, companionMins: 472, titleId: 'keyboard_god', isMe: false },
-      { rank: 4, playerId: 'demo_me', playerName: '煤球（我）', breed: 'black', totalKeys: 18091, totalClicks: 2030, companionMins: 402, titleId: 'code_bulldozer', isMe: true },
-      { rank: 5, playerId: 'demo_5', playerName: '三花摸鱼中', breed: 'calico', totalKeys: 14220, totalClicks: 3650, companionMins: 368, titleId: 'desk_guardian', isMe: false }
+      { rank: 1, playerId: 'demo_1', playerName: '花卷', breed: 'calico', totalKeys: 39420, totalClicks: 4210, companionMins: 585, peakHour: 15, streakDays: 12, titleId: 'keyboard_god', isMe: false },
+      { rank: 2, playerId: 'demo_2', playerName: '大肥鱼摸鱼中', breed: 'dafeiyu', totalKeys: 31280, totalClicks: 3120, companionMins: 510, peakHour: 14, streakDays: 7, titleId: 'keyboard_god', isMe: false },
+      { rank: 3, playerId: 'demo_3', playerName: '橘座大人', breed: 'orange-tabby', totalKeys: 26540, totalClicks: 2890, companionMins: 472, peakHour: 11, streakDays: 5, titleId: 'keyboard_god', isMe: false },
+      { rank: 4, playerId: 'demo_me', playerName: '煤球（我）', breed: 'black', totalKeys: 18091, totalClicks: 2030, companionMins: 402, peakHour: 11, streakDays: 5, clockOutAt: '18:00', titleId: 'code_bulldozer', isMe: true },
+      { rank: 5, playerId: 'demo_5', playerName: '奶蛙敲代码', breed: 'naiwa', totalKeys: 14220, totalClicks: 3650, companionMins: 368, peakHour: 16, streakDays: 4, titleId: 'desk_guardian', isMe: false },
+      { rank: 6, playerId: 'demo_6', playerName: '小暹罗', breed: 'siamese', totalKeys: 11980, totalClicks: 1920, companionMins: 325, peakHour: 10, streakDays: 3, titleId: 'code_bulldozer', isMe: false }
     ],
     me: {
       rank: 4,
@@ -544,11 +614,17 @@
       beatPercent: 99.7,
       keysRank: 4,
       companionRank: 5,
+      playerId: 'demo_me',
       playerName: '煤球（我）',
+      breed: 'black',
       totalKeys: 18091,
       totalClicks: 2030,
       companionMins: 402,
-      titleId: 'code_bulldozer'
+      peakHour: 11,
+      streakDays: 5,
+      clockOutAt: '18:00',
+      titleId: 'code_bulldozer',
+      isMe: true
     }
   };
 
@@ -560,11 +636,11 @@
     avgClicks: 1840,
     avgCompanionMins: 312,
     entries: [
-      { rank: 1, playerId: 'demo_c1', playerName: '桌面守望橘', breed: 'orange', totalKeys: 12460, totalClicks: 2180, companionMins: 645, titleId: 'desk_guardian', isMe: false },
-      { rank: 2, playerId: 'demo_c2', playerName: '暖心布偶猫', breed: 'ragdoll', totalKeys: 9680, totalClicks: 1640, companionMins: 598, titleId: 'desk_guardian', isMe: false },
-      { rank: 3, playerId: 'demo_1', playerName: '深夜键盘猫', breed: 'black', totalKeys: 39420, totalClicks: 4210, companionMins: 585, titleId: 'keyboard_god', isMe: false },
-      { rank: 4, playerId: 'demo_2', playerName: '橘座大人', breed: 'orange', totalKeys: 31280, totalClicks: 3120, companionMins: 510, titleId: 'keyboard_god', isMe: false },
-      { rank: 5, playerId: 'demo_me', playerName: '煤球（我）', breed: 'black', totalKeys: 18091, totalClicks: 2030, companionMins: 402, titleId: 'code_bulldozer', isMe: true }
+      { rank: 1, playerId: 'demo_c1', playerName: '暖心布偶猫', breed: 'ragdoll', totalKeys: 12460, totalClicks: 2180, companionMins: 645, peakHour: 14, streakDays: 14, titleId: 'desk_guardian', isMe: false },
+      { rank: 2, playerId: 'demo_c2', playerName: '奶牛咖啡师', breed: 'tuxedo', totalKeys: 9680, totalClicks: 1640, companionMins: 598, peakHour: 10, streakDays: 9, titleId: 'desk_guardian', isMe: false },
+      { rank: 3, playerId: 'demo_1', playerName: '花卷', breed: 'calico', totalKeys: 39420, totalClicks: 4210, companionMins: 585, peakHour: 15, streakDays: 12, titleId: 'keyboard_god', isMe: false },
+      { rank: 4, playerId: 'demo_2', playerName: '大肥鱼摸鱼中', breed: 'dafeiyu', totalKeys: 31280, totalClicks: 3120, companionMins: 510, peakHour: 14, streakDays: 7, titleId: 'keyboard_god', isMe: false },
+      { rank: 5, playerId: 'demo_me', playerName: '煤球（我）', breed: 'black', totalKeys: 18091, totalClicks: 2030, companionMins: 402, peakHour: 11, streakDays: 5, clockOutAt: '18:00', titleId: 'code_bulldozer', isMe: true }
     ],
     me: {
       rank: 5,
@@ -572,44 +648,448 @@
       beatPercent: 99.6,
       keysRank: 4,
       companionRank: 5,
+      playerId: 'demo_me',
       playerName: '煤球（我）',
+      breed: 'black',
       totalKeys: 18091,
       totalClicks: 2030,
       companionMins: 402,
-      titleId: 'code_bulldozer'
+      peakHour: 11,
+      streakDays: 5,
+      clockOutAt: '18:00',
+      titleId: 'code_bulldozer',
+      isMe: true
     }
   };
 
-  var FALLBACK_CAT_SVG =
-    '<svg viewBox="0 0 280 210" width="236" height="176" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-    '<ellipse cx="42" cy="176" rx="18" ry="12" fill="#f3f2ee" stroke="#d5d3cc" stroke-width="2"/>' +
-    '<line x1="42" y1="164" x2="42" y2="175" stroke="#bcb9b0" stroke-width="1.6"/>' +
-    '<rect x="66" y="156" width="194" height="40" rx="10" fill="#23252c" stroke="#363945" stroke-width="2"/>' +
-    '<rect x="75" y="163" width="24" height="11" rx="3" fill="#e88a2a"/>' +
-    '<rect x="103" y="163" width="18" height="11" rx="3" fill="#f5f3ec"/>' +
-    '<rect x="125" y="163" width="18" height="11" rx="3" fill="#f5f3ec"/>' +
-    '<rect x="147" y="163" width="18" height="11" rx="3" fill="#f5f3ec"/>' +
-    '<rect x="169" y="163" width="18" height="11" rx="3" fill="#f5f3ec"/>' +
-    '<rect x="191" y="163" width="18" height="11" rx="3" fill="#f5f3ec"/>' +
-    '<rect x="213" y="163" width="18" height="11" rx="3" fill="#f5f3ec"/>' +
-    '<rect x="235" y="163" width="17" height="11" rx="3" fill="#e88a2a"/>' +
-    '<rect x="106" y="178" width="96" height="10" rx="3.5" fill="#f5f3ec"/>' +
-    '<path d="M196 132C225 129 246 116 257 98" stroke="#1b1c20" stroke-width="13" stroke-linecap="round"/>' +
-    '<path d="M98 62C98 34 114 26 146 26C178 26 194 34 194 62C202 88 206 112 200 138C194 156 176 162 146 162C116 162 98 156 92 138C86 112 90 88 98 62Z" fill="#1b1c20"/>' +
-    '<path d="M104 42L112 12C114 7 121 7 124 12L134 32Z" fill="#1b1c20"/>' +
-    '<path d="M188 42L180 12C178 7 171 7 168 12L158 32Z" fill="#1b1c20"/>' +
-    '<ellipse cx="129" cy="60" rx="13.5" ry="15" fill="#c8f538"/>' +
-    '<ellipse cx="163" cy="60" rx="13.5" ry="15" fill="#c8f538"/>' +
-    '<ellipse cx="129" cy="60" rx="6.5" ry="9.5" fill="#121316"/>' +
-    '<ellipse cx="163" cy="60" rx="6.5" ry="9.5" fill="#121316"/>' +
-    '<circle cx="132" cy="55" r="2.6" fill="#ffffff" opacity="0.9"/>' +
-    '<circle cx="166" cy="55" r="2.6" fill="#ffffff" opacity="0.9"/>' +
-    '<path d="M88 73H104M88 79H103M188 73H204M189 79H204" stroke="#858894" stroke-width="2" stroke-linecap="round"/>' +
-    '<path d="M100 84Q146 102 192 84" stroke="#d9382e" stroke-width="6" stroke-linecap="round"/>' +
-    '<circle cx="146" cy="98" r="6" fill="#f5c842" stroke="#d19a1c" stroke-width="1.5"/>' +
-    '<ellipse cx="116" cy="156" rx="14" ry="9" fill="#1b1c20"/>' +
-    '<ellipse cx="176" cy="156" rx="14" ry="9" fill="#1b1c20"/>' +
-    '</svg>';
+  var DAFEIYU_PORTRAIT_DATA_URL = 'data:image/webp;base64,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';
+
+  var BUILTIN_BREED_META = {
+    black: {
+      emoji: '🐈‍⬛',
+      zh: '小黑猫',
+      zhTw: '小黑貓',
+      en: 'Black Cat',
+      palette: {
+        furColor: '#1b1c20',
+        furSecondaryColor: '#141519',
+        outlineColor: '#101114',
+        pattern: 'solid',
+        earOuterColor: '#1b1c20',
+        earInnerColor: '#31333c',
+        eyeColorTop: '#c8f538',
+        eyeColorBottom: '#d4f044',
+        pupilColor: '#121316',
+        noseColor: '#343640',
+        whiskerColor: '#858894',
+        pawColor: '#1b1c20',
+        tailColor: '#1b1c20'
+      },
+      accessories: { neck: 'bell', neckColor: '#d9382e', neckAccent: '#f5c842' }
+    },
+    ragdoll: {
+      emoji: '🐱',
+      zh: '布偶猫',
+      zhTw: '布偶貓',
+      en: 'Ragdoll',
+      palette: {
+        furColor: '#f6f0e6',
+        furSecondaryColor: '#ebe3d5',
+        outlineColor: '#6b5e54',
+        pattern: 'bicolor',
+        maskColor: '#9a897d',
+        earOuterColor: '#968579',
+        earInnerColor: '#f4c0c7',
+        eyeColorTop: '#244b8f',
+        eyeColorBottom: '#92d6ff',
+        pupilColor: '#101624',
+        noseColor: '#ee8e9e',
+        blushColor: '#f492a6',
+        blushAlways: true,
+        whiskerColor: '#9c8a7a',
+        pawColor: '#f6f0e6',
+        tailColor: '#948276',
+        tailFluffy: true
+      }
+    },
+    'orange-tabby': {
+      emoji: '🍊',
+      zh: '大橘猫',
+      zhTw: '大橘貓',
+      en: 'Orange Tabby',
+      palette: {
+        furColor: '#f2a452',
+        furSecondaryColor: '#e38c38',
+        outlineColor: '#6b4322',
+        pattern: 'tabby',
+        bellyBibColor: '#fdf6e8',
+        stripeColor: '#b85d19',
+        earOuterColor: '#e38c38',
+        earInnerColor: '#f3b9b5',
+        eyeColorTop: '#b86b14',
+        eyeColorBottom: '#ffd369',
+        pupilColor: '#141210',
+        noseColor: '#ee8d98',
+        blushColor: '#f596a2',
+        whiskerColor: '#8d5d36',
+        pawColor: '#fdf6e8',
+        tailColor: '#eb9640',
+        tailStripes: true
+      }
+    },
+    calico: {
+      emoji: '🌸',
+      zh: '三花猫',
+      zhTw: '三花貓',
+      en: 'Calico',
+      palette: {
+        furColor: '#fcfaf5',
+        furSecondaryColor: '#f1ece2',
+        outlineColor: '#4f4640',
+        pattern: 'calico',
+        maskColor: '#ea9446',
+        calicoPatchColor: '#3c3634',
+        earOuterColor: '#3c3634',
+        earInnerColor: '#f2bfc4',
+        eyeColorTop: '#5a8f3d',
+        eyeColorBottom: '#c9e87c',
+        pupilColor: '#101412',
+        noseColor: '#ef95a2',
+        blushColor: '#f498a8',
+        whiskerColor: '#86766c',
+        pawColor: '#fcfaf5',
+        tailColor: '#ea9446'
+      }
+    },
+    tuxedo: {
+      emoji: '🐄',
+      zh: '奶牛猫',
+      zhTw: '乳牛貓',
+      en: 'Tuxedo',
+      palette: {
+        furColor: '#1d1f24',
+        furSecondaryColor: '#15171b',
+        outlineColor: '#141519',
+        pattern: 'tuxedo',
+        bellyBibColor: '#faf9f5',
+        earOuterColor: '#1d1f24',
+        earInnerColor: '#dfb6bc',
+        eyeColorTop: '#6db840',
+        eyeColorBottom: '#d8f568',
+        pupilColor: '#0e1012',
+        noseColor: '#ee9aa6',
+        whiskerColor: '#c8ccd4',
+        pawColor: '#faf9f5',
+        tailColor: '#1d1f24',
+        tailTipColor: '#faf9f5'
+      }
+    },
+    siamese: {
+      emoji: '🤎',
+      zh: '暹罗猫',
+      zhTw: '暹羅貓',
+      en: 'Siamese',
+      palette: {
+        furColor: '#f3eadb',
+        furSecondaryColor: '#e2d4be',
+        outlineColor: '#4c3b30',
+        pattern: 'siamese',
+        maskColor: '#4a382c',
+        flankColor: '#cbb9a0',
+        earOuterColor: '#3e2e24',
+        earInnerColor: '#bfa494',
+        eyeColorTop: '#245ab8',
+        eyeColorBottom: '#8ad4ff',
+        pupilColor: '#0e1320',
+        noseColor: '#3c2b22',
+        whiskerColor: '#826e5e',
+        pawColor: '#3c2c22',
+        tailColor: '#4a382c'
+      }
+    },
+    dafeiyu: {
+      emoji: '🐳',
+      zh: '大肥鱼',
+      zhTw: '大肥魚',
+      en: 'DaFeiYu'
+    },
+    naiwa: {
+      emoji: '🐸',
+      zh: '奶蛙',
+      zhTw: '奶蛙',
+      en: 'Naiwa Frog'
+    }
+  };
+
+  function canonicalBreedId(raw) {
+    var s = String(raw || 'black').trim().toLowerCase();
+    if (s === 'orange' || s === 'tabby') return 'orange-tabby';
+    if (s === 'cow') return 'tuxedo';
+    return s || 'black';
+  }
+
+  function resolveBreedDisplay(breed, skinTitle) {
+    var cid = canonicalBreedId(breed);
+    var meta = BUILTIN_BREED_META[cid];
+    if (meta) {
+      var label = state.lang === 'zh-tw' ? meta.zhTw : (state.lang === 'zh' ? meta.zh : meta.en);
+      return { id: cid, emoji: meta.emoji, label: label, isBuiltin: true };
+    }
+    if (cid.indexOf('skin-') === 0) {
+      return {
+        id: cid,
+        emoji: '🎨',
+        label: skinTitle ? String(skinTitle) : dict().breedSkinFallback,
+        isBuiltin: false
+      };
+    }
+    return {
+      id: cid,
+      emoji: '🐾',
+      label: skinTitle ? String(skinTitle) : dict().breedSkinFallback,
+      isBuiltin: false
+    };
+  }
+
+  function safeSvgColor(val, fallback) {
+    if (typeof val !== 'string') return fallback;
+    var s = val.trim();
+    if (/^#[0-9a-fA-F]{3,8}$/.test(s)) return s;
+    if (/^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}(?:\s*,\s*(?:0|1|0?\.\d+))?\s*\)$/.test(s)) return s;
+    return fallback;
+  }
+
+  function buildNaiwaSvg() {
+    return (
+      '<svg viewBox="0 0 280 210" width="236" height="176" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<rect x="52" y="158" width="176" height="36" rx="10" fill="#23252c" stroke="#383b48" stroke-width="2"/>' +
+      '<rect x="61" y="165" width="22" height="10" rx="3" fill="#ffe14d"/>' +
+      '<rect x="87" y="165" width="16" height="10" rx="3" fill="#f5f3ec"/>' +
+      '<rect x="107" y="165" width="16" height="10" rx="3" fill="#f5f3ec"/>' +
+      '<rect x="127" y="165" width="16" height="10" rx="3" fill="#f5f3ec"/>' +
+      '<rect x="147" y="165" width="16" height="10" rx="3" fill="#f5f3ec"/>' +
+      '<rect x="167" y="165" width="16" height="10" rx="3" fill="#f5f3ec"/>' +
+      '<rect x="187" y="165" width="32" height="10" rx="3" fill="#ffe14d"/>' +
+      '<rect x="92" y="179" width="96" height="9" rx="3.5" fill="#f5f3ec"/>' +
+      '<ellipse cx="140" cy="116" rx="64" ry="52" fill="#f8df49" stroke="#7a5a10" stroke-width="3"/>' +
+      '<ellipse cx="140" cy="126" rx="44" ry="34" fill="#fff7d6"/>' +
+      '<ellipse cx="140" cy="74" rx="52" ry="38" fill="#f8df49" stroke="#7a5a10" stroke-width="3"/>' +
+      '<circle cx="114" cy="48" r="22" fill="#f8df49" stroke="#7a5a10" stroke-width="3"/>' +
+      '<circle cx="166" cy="48" r="22" fill="#f8df49" stroke="#7a5a10" stroke-width="3"/>' +
+      '<circle cx="114" cy="49" r="15.5" fill="#ffffff" stroke="#7a5a10" stroke-width="2"/>' +
+      '<circle cx="166" cy="49" r="15.5" fill="#ffffff" stroke="#7a5a10" stroke-width="2"/>' +
+      '<circle cx="116" cy="50" r="8.2" fill="#121318"/>' +
+      '<circle cx="164" cy="50" r="8.2" fill="#121318"/>' +
+      '<circle cx="119" cy="46" r="2.8" fill="#ffffff"/>' +
+      '<circle cx="167" cy="46" r="2.8" fill="#ffffff"/>' +
+      '<ellipse cx="97" cy="82" rx="10" ry="5.5" fill="#ff8a75" opacity="0.58"/>' +
+      '<ellipse cx="183" cy="82" rx="10" ry="5.5" fill="#ff8a75" opacity="0.58"/>' +
+      '<circle cx="132" cy="74" r="2.1" fill="#8d6612"/>' +
+      '<circle cx="148" cy="74" r="2.1" fill="#8d6612"/>' +
+      '<path d="M108 86Q140 108 172 86" stroke="#5c3c0a" stroke-width="3.4" stroke-linecap="round" fill="none"/>' +
+      '<path d="M126 95Q140 105 154 95" fill="#ff6e92" opacity="0.88"/>' +
+      '<ellipse cx="102" cy="156" rx="16" ry="10" fill="#f5d438" stroke="#7a5a10" stroke-width="2.5"/>' +
+      '<ellipse cx="178" cy="156" rx="16" ry="10" fill="#f5d438" stroke="#7a5a10" stroke-width="2.5"/>' +
+      '</svg>'
+    );
+  }
+
+  function buildProceduralCatSvg(rawPalette, rawAcc, is3dBadge) {
+    var p = rawPalette || BUILTIN_BREED_META.black.palette;
+    var acc = rawAcc || {};
+    var fur = safeSvgColor(p.furColor, '#1b1c20');
+    var outline = safeSvgColor(p.outlineColor, 'rgba(30,26,38,0.42)');
+    var earOuter = safeSvgColor(p.earOuterColor, fur);
+    var earInner = safeSvgColor(p.earInnerColor, '#f2b8c0');
+    var tailCol = safeSvgColor(p.tailColor, fur);
+    var tailTip = safeSvgColor(p.tailTipColor, '');
+    var pawCol = safeSvgColor(p.pawColor, fur);
+    var eyeLTop = safeSvgColor(p.eyeColorTop, '#c8f538');
+    var eyeLBot = safeSvgColor(p.eyeColorBottom, eyeLTop);
+    var eyeRTop = safeSvgColor(p.rightEyeColorTop, eyeLTop);
+    var eyeRBot = safeSvgColor(p.rightEyeColorBottom, eyeLBot);
+    var pupil = safeSvgColor(p.pupilColor, '#121316');
+    var nose = safeSvgColor(p.noseColor, '#ef92a0');
+    var whisker = safeSvgColor(p.whiskerColor, 'rgba(130,126,140,0.58)');
+    var blush = safeSvgColor(p.blushColor, '#f492a6');
+    var pat = String(p.pattern || 'solid').toLowerCase();
+    var maskCol = safeSvgColor(p.maskColor, '#9a897d');
+    var bibCol = safeSvgColor(p.bellyBibColor, '#fdf8ef');
+    var stripeCol = safeSvgColor(p.stripeColor, '#b85d19');
+    var calicoCol = safeSvgColor(p.calicoPatchColor, '#3c3634');
+    var earShape = String(p.earShape || 'cat').toLowerCase();
+    var uid = 'kc' + Math.floor(Math.random() * 99999);
+
+    var svg = '<svg viewBox="0 0 280 210" width="236" height="176" fill="none" xmlns="http://www.w3.org/2000/svg">';
+    svg += '<defs>';
+    svg += '<linearGradient id="' + uid + 'eL" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + eyeLTop + '"/><stop offset="100%" stop-color="' + eyeLBot + '"/></linearGradient>';
+    svg += '<linearGradient id="' + uid + 'eR" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + eyeRTop + '"/><stop offset="100%" stop-color="' + eyeRBot + '"/></linearGradient>';
+    svg += '<clipPath id="' + uid + 'body"><path d="M98 64C98 36 114 28 146 28C178 28 194 36 194 64C202 90 206 114 200 140C194 157 176 163 146 163C116 163 98 157 92 140C86 114 90 90 98 64Z"/></clipPath>';
+    svg += '</defs>';
+
+    // Mouse + Keyboard
+    svg += '<ellipse cx="42" cy="176" rx="18" ry="12" fill="#f3f2ee" stroke="#d5d3cc" stroke-width="2"/>';
+    svg += '<line x1="42" y1="164" x2="42" y2="175" stroke="#bcb9b0" stroke-width="1.6"/>';
+    svg += '<rect x="66" y="156" width="194" height="40" rx="10" fill="#23252c" stroke="#363945" stroke-width="2"/>';
+    svg += '<rect x="75" y="163" width="24" height="11" rx="3" fill="#e88a2a"/>';
+    svg += '<rect x="103" y="163" width="18" height="11" rx="3" fill="#f5f3ec"/>';
+    svg += '<rect x="125" y="163" width="18" height="11" rx="3" fill="#f5f3ec"/>';
+    svg += '<rect x="147" y="163" width="18" height="11" rx="3" fill="#f5f3ec"/>';
+    svg += '<rect x="169" y="163" width="18" height="11" rx="3" fill="#f5f3ec"/>';
+    svg += '<rect x="191" y="163" width="18" height="11" rx="3" fill="#f5f3ec"/>';
+    svg += '<rect x="213" y="163" width="18" height="11" rx="3" fill="#f5f3ec"/>';
+    svg += '<rect x="235" y="163" width="17" height="11" rx="3" fill="#e88a2a"/>';
+    svg += '<rect x="106" y="178" width="96" height="10" rx="3.5" fill="#f5f3ec"/>';
+
+    // Tail
+    if (!p.tailHidden) {
+      var tailW = p.tailFluffy ? 18 : 13;
+      svg += '<path d="M196 134C225 130 245 117 256 99" stroke="' + tailCol + '" stroke-width="' + tailW + '" stroke-linecap="round"/>';
+      if (p.tailStripes) {
+        svg += '<path d="M214 127L219 135M229 119L235 127M243 108L249 115" stroke="' + stripeCol + '" stroke-width="3.5" stroke-linecap="round"/>';
+      }
+      if (tailTip) {
+        svg += '<circle cx="255" cy="100" r="' + (tailW * 0.48) + '" fill="' + tailTip + '"/>';
+      }
+    }
+
+    // Ears
+    if (earShape === 'round' || earShape === 'bear') {
+      svg += '<circle cx="111" cy="34" r="16" fill="' + earOuter + '" stroke="' + outline + '" stroke-width="2"/>';
+      svg += '<circle cx="181" cy="34" r="16" fill="' + earOuter + '" stroke="' + outline + '" stroke-width="2"/>';
+      svg += '<circle cx="111" cy="35" r="8.5" fill="' + earInner + '"/>';
+      svg += '<circle cx="181" cy="35" r="8.5" fill="' + earInner + '"/>';
+    } else if (earShape === 'bunny') {
+      svg += '<ellipse cx="119" cy="20" rx="10" ry="23" transform="rotate(-10 119 20)" fill="' + earOuter + '" stroke="' + outline + '" stroke-width="2"/>';
+      svg += '<ellipse cx="173" cy="20" rx="10" ry="23" transform="rotate(10 173 20)" fill="' + earOuter + '" stroke="' + outline + '" stroke-width="2"/>';
+      svg += '<ellipse cx="119" cy="21" rx="5" ry="14" transform="rotate(-10 119 21)" fill="' + earInner + '"/>';
+      svg += '<ellipse cx="173" cy="21" rx="5" ry="14" transform="rotate(10 173 21)" fill="' + earInner + '"/>';
+    } else if (earShape === 'folded') {
+      svg += '<path d="M98 46C95 28 112 22 128 32L116 48Z" fill="' + earOuter + '" stroke="' + outline + '" stroke-width="2"/>';
+      svg += '<path d="M194 46C197 28 180 22 164 32L176 48Z" fill="' + earOuter + '" stroke="' + outline + '" stroke-width="2"/>';
+    } else {
+      var leftEarFill = pat === 'calico' ? maskCol : earOuter;
+      var rightEarFill = pat === 'calico' ? calicoCol : earOuter;
+      svg += '<path d="M103 44L112 13C114 8 121 8 124 13L135 34Z" fill="' + leftEarFill + '" stroke="' + outline + '" stroke-width="2" stroke-linejoin="round"/>';
+      svg += '<path d="M189 44L180 13C178 8 171 8 168 13L157 34Z" fill="' + rightEarFill + '" stroke="' + outline + '" stroke-width="2" stroke-linejoin="round"/>';
+      svg += '<path d="M110 38L116 20L127 34Z" fill="' + earInner + '" opacity="0.88"/>';
+      svg += '<path d="M182 38L176 20L165 34Z" fill="' + earInner + '" opacity="0.88"/>';
+    }
+
+    // Body silhouette + coat patterns clipped cleanly inside
+    svg += '<path d="M98 64C98 36 114 28 146 28C178 28 194 36 194 64C202 90 206 114 200 140C194 157 176 163 146 163C116 163 98 157 92 140C86 114 90 90 98 64Z" fill="' + fur + '"/>';
+    svg += '<g clip-path="url(#' + uid + 'body)">';
+    if (pat === 'bicolor') {
+      svg += '<path d="M84 22H144L134 62L92 78Z" fill="' + maskCol + '" opacity="0.9"/>';
+      svg += '<path d="M208 22H148L158 62L200 78Z" fill="' + maskCol + '" opacity="0.9"/>';
+      svg += '<ellipse cx="146" cy="132" rx="34" ry="30" fill="#ffffff" opacity="0.5"/>';
+    } else if (pat === 'tabby') {
+      svg += '<ellipse cx="146" cy="128" rx="34" ry="36" fill="' + bibCol + '"/>';
+      svg += '<path d="M132 34L138 44L146 35L154 44L160 34" stroke="' + stripeCol + '" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>';
+      svg += '<path d="M92 66L108 68M91 75L107 76M200 66L184 68M201 75L185 76" stroke="' + stripeCol + '" stroke-width="3" stroke-linecap="round"/>';
+      svg += '<path d="M92 104L112 108M90 120L110 122M200 104L180 108M202 120L182 122" stroke="' + stripeCol + '" stroke-width="3.5" stroke-linecap="round" opacity="0.82"/>';
+    } else if (pat === 'calico') {
+      svg += '<path d="M86 22C116 24 134 40 128 66C116 74 98 76 86 64Z" fill="' + maskCol + '"/>';
+      svg += '<path d="M206 24C182 26 164 42 168 68C180 76 196 76 208 62Z" fill="' + calicoCol + '"/>';
+      svg += '<ellipse cx="104" cy="126" rx="22" ry="18" fill="' + maskCol + '" opacity="0.9"/>';
+      svg += '<ellipse cx="188" cy="134" rx="20" ry="16" fill="' + calicoCol + '" opacity="0.9"/>';
+    } else if (pat === 'tuxedo') {
+      svg += '<path d="M116 76C126 68 166 68 176 76C182 104 176 146 146 165C116 146 110 104 116 76Z" fill="' + bibCol + '"/>';
+      svg += '<ellipse cx="146" cy="77" rx="18" ry="11" fill="' + bibCol + '"/>';
+    } else if (pat === 'siamese') {
+      svg += '<ellipse cx="146" cy="118" rx="56" ry="44" fill="' + safeSvgColor(p.flankColor, '#cbb9a0') + '" opacity="0.38"/>';
+      svg += '<ellipse cx="146" cy="64" rx="34" ry="24" fill="' + maskCol + '" opacity="0.88"/>';
+    }
+    svg += '</g>';
+    svg += '<path d="M98 64C98 36 114 28 146 28C178 28 194 36 194 64C202 90 206 114 200 140C194 157 176 163 146 163C116 163 98 157 92 140C86 114 90 90 98 64Z" stroke="' + outline + '" stroke-width="2.2" fill="none"/>';
+
+    // Eyes
+    svg += '<ellipse cx="129" cy="62" rx="13" ry="14.5" fill="url(#' + uid + 'eL)" stroke="' + outline + '" stroke-width="1.2"/>';
+    svg += '<ellipse cx="163" cy="62" rx="13" ry="14.5" fill="url(#' + uid + 'eR)" stroke="' + outline + '" stroke-width="1.2"/>';
+    svg += '<ellipse cx="129" cy="62.5" rx="6.4" ry="8.8" fill="' + pupil + '"/>';
+    svg += '<ellipse cx="163" cy="62.5" rx="6.4" ry="8.8" fill="' + pupil + '"/>';
+    svg += '<circle cx="132.5" cy="57.5" r="2.7" fill="#ffffff" opacity="0.92"/>';
+    svg += '<circle cx="166.5" cy="57.5" r="2.7" fill="#ffffff" opacity="0.92"/>';
+
+    // Nose, mouth, blush & whiskers
+    svg += '<path d="M142 73L150 73L146 78Z" fill="' + nose + '"/>';
+    svg += '<path d="M138 80Q142 84 146 80Q150 84 154 80" stroke="' + outline + '" stroke-width="1.8" stroke-linecap="round" fill="none"/>';
+    if (p.blushAlways || acc.face === 'blush' || acc.face === 'heart-blush') {
+      svg += '<ellipse cx="111" cy="76" rx="7.5" ry="4.5" fill="' + blush + '" opacity="0.52"/>';
+      svg += '<ellipse cx="181" cy="76" rx="7.5" ry="4.5" fill="' + blush + '" opacity="0.52"/>';
+    }
+    svg += '<path d="M88 74H104M88 80H103M188 74H204M189 80H204" stroke="' + whisker + '" stroke-width="2" stroke-linecap="round"/>';
+
+    // Accessories: Neck
+    if (acc.neck) {
+      var nCol = safeSvgColor(acc.neckColor, '#d9382e');
+      var nAcc = safeSvgColor(acc.neckAccent, '#f5c842');
+      if (acc.neck === 'scarf') {
+        svg += '<path d="M98 85Q146 104 194 85" stroke="' + nCol + '" stroke-width="11" stroke-linecap="round"/>';
+        svg += '<rect x="160" y="90" width="16" height="28" rx="5" fill="' + nCol + '"/>';
+        svg += '<rect x="160" y="102" width="16" height="5" fill="' + nAcc + '"/>';
+      } else {
+        svg += '<path d="M100 86Q146 104 192 86" stroke="' + nCol + '" stroke-width="6" stroke-linecap="round"/>';
+        if (acc.neck === 'bowtie') {
+          svg += '<path d="M134 94L146 100L134 106Z M158 94L146 100L158 106Z" fill="' + nAcc + '"/>';
+          svg += '<circle cx="146" cy="100" r="3.5" fill="' + nCol + '"/>';
+        } else {
+          svg += '<circle cx="146" cy="100" r="6" fill="' + nAcc + '" stroke="' + outline + '" stroke-width="1.2"/>';
+        }
+      }
+    }
+
+    // Accessories: Face (glasses)
+    if (acc.face && String(acc.face).indexOf('glass') >= 0) {
+      var fCol = safeSvgColor(acc.faceColor, '#2a2a32');
+      svg += '<circle cx="129" cy="62" r="15.5" stroke="' + fCol + '" stroke-width="2.6" fill="rgba(255,255,255,0.16)"/>';
+      svg += '<circle cx="163" cy="62" r="15.5" stroke="' + fCol + '" stroke-width="2.6" fill="rgba(255,255,255,0.16)"/>';
+      svg += '<line x1="144.5" y1="62" x2="147.5" y2="62" stroke="' + fCol + '" stroke-width="2.6"/>';
+    }
+
+    // Accessories: Headset
+    if (acc.headset) {
+      var hsCol = safeSvgColor(acc.headsetColor, '#4e3b7a');
+      svg += '<path d="M96 58C96 20 196 20 196 58" stroke="' + hsCol + '" stroke-width="5" fill="none"/>';
+      svg += '<rect x="88" y="52" width="12" height="24" rx="5" fill="' + hsCol + '"/>';
+      svg += '<rect x="192" y="52" width="12" height="24" rx="5" fill="' + hsCol + '"/>';
+    }
+
+    // Accessories: HeadTop
+    if (acc.headTop) {
+      var ht = String(acc.headTop).toLowerCase();
+      var htCol = safeSvgColor(acc.headTopColor, '#f5c842');
+      var htAcc = safeSvgColor(acc.headTopAccent, '#ff8aa8');
+      if (ht.indexOf('crown') >= 0) {
+        svg += '<path d="M126 30L131 12L141 22L146 10L151 22L161 12L166 30Z" fill="' + htCol + '" stroke="#a87412" stroke-width="1.6" stroke-linejoin="round"/>';
+      } else if (ht.indexOf('sprout') >= 0 || ht.indexOf('leaf') >= 0) {
+        svg += '<path d="M146 28V14" stroke="#4d9b36" stroke-width="3" stroke-linecap="round"/>';
+        svg += '<ellipse cx="137" cy="14" rx="9" ry="5" transform="rotate(-24 137 14)" fill="#6bc948"/>';
+        svg += '<ellipse cx="155" cy="14" rx="9" ry="5" transform="rotate(24 155 14)" fill="#6bc948"/>';
+      } else if (ht.indexOf('halo') >= 0) {
+        svg += '<ellipse cx="146" cy="12" rx="24" ry="5.5" stroke="' + htCol + '" stroke-width="3.4" fill="none"/>';
+      } else if (ht.indexOf('fish') >= 0) {
+        svg += '<ellipse cx="164" cy="30" rx="11" ry="6" transform="rotate(14 164 30)" fill="' + htCol + '"/>';
+        svg += '<path d="M174 32L183 27L181 38Z" fill="' + htAcc + '"/>';
+      } else {
+        svg += '<path d="M132 28L146 22L134 15Z M160 28L146 22L158 15Z" fill="' + htCol + '"/>';
+        svg += '<circle cx="146" cy="22" r="4.5" fill="' + htAcc + '"/>';
+      }
+    }
+
+    // Paws on keyboard
+    svg += '<ellipse cx="116" cy="157" rx="14" ry="9" fill="' + pawCol + '" stroke="' + outline + '" stroke-width="1.8"/>';
+    svg += '<ellipse cx="176" cy="157" rx="14" ry="9" fill="' + pawCol + '" stroke="' + outline + '" stroke-width="1.8"/>';
+
+    if (is3dBadge) {
+      svg += '<rect x="206" y="18" width="44" height="22" rx="11" fill="#5b4398" opacity="0.9"/>';
+      svg += '<text x="228" y="33" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800" font-family="-apple-system,sans-serif">3D</text>';
+    }
+    svg += '</svg>';
+    return svg;
+  }
+
+  var FALLBACK_CAT_SVG = buildProceduralCatSvg(BUILTIN_BREED_META.black.palette, BUILTIN_BREED_META.black.accessories, false);
 
   var state = {
     lang: 'zh',
@@ -622,6 +1102,9 @@
     history: [],
     workday: { enabled: false, clockOutTime: '18:00', autoOpen: false },
     catSnapshotUrl: '',
+    avatarThumbDataUrl: '',
+    avatarThumbKey: '',
+    lastUploadedAvatarKey: '',
     catMeta: { breed: 'black', name: 'KuroCat', renderMode: '3d' },
     demoMode: false,
     quoteIndex: 0,
@@ -635,6 +1118,8 @@
     globalComp: null,
     globalDate: '',
     lastGlobalSyncMs: 0,
+    peerProfileCache: {},
+    peerPreview: { open: false, entries: [], index: 0, loading: false, reqSeq: 0 },
     bootMs: Date.now()
   };
 
@@ -1312,45 +1797,64 @@
     }
 
     for (var j = 0; j < entries.length; j++) {
-      var row = entries[j];
-      var el = document.createElement('div');
-      el.className = 'lb-item is-static' + (row.isMe ? ' is-selected' : '');
-      var rankNum = Number(row.rank || (j + 1));
-      var rBadge = rankNum === 1 ? '🥇' : (rankNum === 2 ? '🥈' : (rankNum === 3 ? '🥉' : '#' + rankNum));
-      var tObj = findTitleById(row.titleId);
+      (function (row, idx) {
+        var el = document.createElement('button');
+        el.type = 'button';
+        el.className = 'lb-item' + (row.isMe ? ' is-selected' : '');
+        el.title = d.lbRowHint;
+        var rankNum = Number(row.rank || (idx + 1));
+        var rBadge = rankNum === 1 ? '🥇' : (rankNum === 2 ? '🥈' : (rankNum === 3 ? '🥉' : '#' + rankNum));
+        var tObj = findTitleById(row.titleId);
+        var bInfo = resolveBreedDisplay(row.breed, row.skinTitle);
+        var hasLiveLook = !!(row.hasAvatar || (row.isMe && state.catSnapshotUrl));
 
-      var left = document.createElement('span');
-      left.className = 'lb-left';
-      var rk = document.createElement('span');
-      rk.className = 'lb-rank';
-      rk.textContent = rBadge;
-      var nm = document.createElement('span');
-      nm.className = 'lb-name';
-      nm.textContent = row.playerName || 'KuroCat';
-      left.append(rk, nm);
-      if (tObj) {
-        var tg = document.createElement('span');
-        tg.className = 'lb-title-tag';
-        tg.textContent = tObj.emoji + ' ' + titleName(tObj);
-        left.appendChild(tg);
-      }
+        var left = document.createElement('span');
+        left.className = 'lb-left';
+        var rk = document.createElement('span');
+        rk.className = 'lb-rank';
+        rk.textContent = rBadge;
+        var bDot = document.createElement('span');
+        bDot.className = 'lb-breed-dot' + (hasLiveLook ? ' has-live' : '');
+        bDot.textContent = bInfo.emoji;
+        bDot.title = bInfo.label;
+        var nm = document.createElement('span');
+        nm.className = 'lb-name';
+        nm.textContent = row.playerName || 'KuroCat';
+        left.append(rk, bDot, nm);
+        if (tObj) {
+          var tg = document.createElement('span');
+          tg.className = 'lb-title-tag';
+          tg.textContent = tObj.emoji + ' ' + titleName(tObj);
+          left.appendChild(tg);
+        }
 
-      var right = document.createElement('span');
-      right.className = 'lb-right';
-      var primaryVal = document.createElement('span');
-      primaryVal.className = 'lb-val';
-      var secondaryVal = document.createElement('span');
-      secondaryVal.className = 'lb-sub';
-      if (metric === 'companion') {
-        primaryVal.textContent = formatCompanionShort(row.companionMins || 0, 0);
-        secondaryVal.textContent = formatNumber(row.totalKeys || 0) + ' ' + d.unitKeys;
-      } else {
-        primaryVal.textContent = formatNumber(row.totalKeys || 0) + ' ' + d.unitKeys;
-        secondaryVal.textContent = '⏱️ ' + formatCompanionShort(row.companionMins || 0, 0);
-      }
-      right.append(primaryVal, secondaryVal);
-      el.append(left, right);
-      list.appendChild(el);
+        var rightWrap = document.createElement('span');
+        rightWrap.className = 'lb-right-wrap';
+        var right = document.createElement('span');
+        right.className = 'lb-right';
+        var primaryVal = document.createElement('span');
+        primaryVal.className = 'lb-val';
+        var secondaryVal = document.createElement('span');
+        secondaryVal.className = 'lb-sub';
+        if (metric === 'companion') {
+          primaryVal.textContent = formatCompanionShort(row.companionMins || 0, 0);
+          secondaryVal.textContent = formatNumber(row.totalKeys || 0) + ' ' + d.unitKeys;
+        } else {
+          primaryVal.textContent = formatNumber(row.totalKeys || 0) + ' ' + d.unitKeys;
+          secondaryVal.textContent = '⏱️ ' + formatCompanionShort(row.companionMins || 0, 0);
+        }
+        right.append(primaryVal, secondaryVal);
+        var chev = document.createElement('span');
+        chev.className = 'lb-chevron';
+        chev.setAttribute('aria-hidden', 'true');
+        chev.textContent = '›';
+        rightWrap.append(right, chev);
+        el.append(left, rightWrap);
+        el.addEventListener('click', function () {
+          openPeerPreview(entries, idx);
+        });
+        list.appendChild(el);
+      })(entries[j], j);
     }
 
     if (payload.me && typeof payload.me.rank === 'number') {
@@ -1359,15 +1863,285 @@
         ? fmt(d.lbMeBeat, { p: me.beatPercent.toFixed(1) })
         : (metric === 'companion' ? formatCompanionShort(me.companionMins || 0, 0) : (formatNumber(me.totalKeys || 0) + ' ' + d.unitKeys));
       meBar.innerHTML = '';
+      meBar.classList.add('is-clickable');
+      meBar.title = d.lbRowHint;
       var meLeft = document.createElement('span');
       meLeft.textContent = fmt(d.lbMeFmt, { n: me.rank, extra: extraTxt });
       var meRight = document.createElement('span');
-      meRight.textContent = metric === 'companion'
+      meRight.textContent = (metric === 'companion'
         ? formatCompanionShort(me.companionMins || 0, 0)
-        : (formatNumber(me.totalKeys || 0) + ' ' + d.unitKeys);
+        : (formatNumber(me.totalKeys || 0) + ' ' + d.unitKeys)) + ' ›';
       meBar.append(meLeft, meRight);
+      meBar.onclick = function () {
+        var myIdx = -1;
+        for (var k = 0; k < entries.length; k++) {
+          if (entries[k].isMe || (me.playerId && entries[k].playerId === me.playerId)) {
+            myIdx = k;
+            break;
+          }
+        }
+        if (myIdx >= 0) {
+          openPeerPreview(entries, myIdx);
+        } else {
+          openPeerPreview([me], 0);
+        }
+      };
       meBar.classList.remove('hidden');
+    } else {
+      meBar.classList.remove('is-clickable');
+      meBar.onclick = null;
     }
+  }
+
+  function closePeerPreview() {
+    state.peerPreview.open = false;
+    state.peerPreview.loading = false;
+    var ov = $('peer-preview-overlay');
+    if (ov) ov.classList.add('hidden');
+  }
+
+  function renderPeerPreview() {
+    var pp = state.peerPreview;
+    var ov = $('peer-preview-overlay');
+    if (!ov) return;
+    if (!pp.open || !pp.entries || !pp.entries.length) {
+      ov.classList.add('hidden');
+      return;
+    }
+    ov.classList.remove('hidden');
+    var d = dict();
+    var idx = Math.max(0, Math.min(pp.entries.length - 1, pp.index));
+    pp.index = idx;
+    var baseEntry = pp.entries[idx];
+    var targetDate = state.selectedDate || state.todayDate || todayIsoLocal();
+    var cacheKey = targetDate + ':' + String(baseEntry.playerId || '');
+    var cached = state.peerProfileCache[cacheKey];
+    var detail = (cached && cached.data) ? cached.data : null;
+    var entry = detail ? Object.assign({}, baseEntry, detail) : baseEntry;
+
+    var rankNum = Number(entry.rank || (idx + 1));
+    var rBadge = rankNum === 1 ? '🥇 #1' : (rankNum === 2 ? '🥈 #2' : (rankNum === 3 ? '🥉 #3' : '#' + rankNum));
+    $('peer-rank-badge').textContent = rBadge;
+    $('peer-name').textContent = entry.playerName || 'KuroCat';
+
+    var meTag = $('peer-me-tag');
+    meTag.textContent = d.peerMeTag;
+    meTag.classList.toggle('hidden', !entry.isMe);
+
+    var tObj = findTitleById(entry.titleId);
+    var tPill = $('peer-title-pill');
+    if (tObj) {
+      tPill.textContent = tObj.emoji + ' ' + titleName(tObj);
+      tPill.classList.remove('hidden');
+    } else {
+      tPill.classList.add('hidden');
+    }
+
+    var skinProfile = entry.skinProfile || null;
+    var skinTitle = (skinProfile && skinProfile.title) || entry.skinTitle || '';
+    var skinCode = (skinProfile && skinProfile.shortCode) || entry.skinCode || '';
+    var skinKind = (skinProfile && skinProfile.kind) || entry.skinKind || '';
+    var skinAuthor = (skinProfile && skinProfile.author) || '';
+    var bInfo = resolveBreedDisplay(entry.breed, skinTitle);
+
+    $('peer-breed-pill').textContent = bInfo.emoji + ' ' + bInfo.label;
+
+    var codePill = $('peer-code-pill');
+    if (skinCode) {
+      codePill.textContent = skinCode;
+      codePill.title = d.peerCodeTitle;
+      codePill.classList.remove('hidden');
+    } else {
+      codePill.classList.add('hidden');
+    }
+
+    var imgEl = $('peer-avatar-img');
+    var svgEl = $('peer-svg-art');
+    var srcPill = $('peer-source-pill');
+    var hintEl = $('peer-hint');
+    var loadEl = $('peer-loading-pill');
+
+    loadEl.textContent = d.peerLoading;
+    loadEl.classList.toggle('hidden', !pp.loading);
+
+    var liveAvatarUrl = (entry.avatarDataUrl && String(entry.avatarDataUrl).indexOf('data:image/') === 0)
+      ? String(entry.avatarDataUrl)
+      : (entry.isMe && state.catSnapshotUrl && String(state.catSnapshotUrl).indexOf('data:image/') === 0
+        ? state.catSnapshotUrl
+        : '');
+
+    var spriteFallbackUrl = (!liveAvatarUrl && skinProfile && skinProfile.previewDataUrl && String(skinProfile.previewDataUrl).indexOf('data:image/') === 0)
+      ? String(skinProfile.previewDataUrl)
+      : '';
+
+    srcPill.classList.remove('is-live');
+    var hintText = '';
+
+    if (liveAvatarUrl) {
+      imgEl.src = liveAvatarUrl;
+      imgEl.classList.remove('hidden');
+      svgEl.classList.add('hidden');
+      svgEl.innerHTML = '';
+      var rm = String(entry.renderMode || (entry.isMe && state.catMeta ? state.catMeta.renderMode : '') || '').toLowerCase();
+      srcPill.textContent = rm === '3d' ? d.peerSourceLive3d : (rm === '2d' ? d.peerSourceLive2d : d.peerSourceLive);
+      srcPill.classList.add('is-live');
+      srcPill.classList.remove('hidden');
+      if (skinAuthor && skinCode) {
+        hintText = fmt(d.peerHintAuthor, { author: skinAuthor });
+      }
+    } else if (spriteFallbackUrl) {
+      imgEl.src = spriteFallbackUrl;
+      imgEl.classList.remove('hidden');
+      svgEl.classList.add('hidden');
+      svgEl.innerHTML = '';
+      srcPill.textContent = d.peerSourcePlaza2d;
+      srcPill.classList.remove('hidden');
+      if (skinAuthor) {
+        hintText = fmt(d.peerHintAuthor, { author: skinAuthor });
+      }
+    } else if (skinProfile && skinProfile.skinPalette) {
+      imgEl.classList.add('hidden');
+      imgEl.removeAttribute('src');
+      svgEl.innerHTML = buildProceduralCatSvg(skinProfile.skinPalette, skinProfile.accessories || {}, false);
+      svgEl.classList.remove('hidden');
+      srcPill.textContent = d.peerSourcePlaza;
+      srcPill.classList.remove('hidden');
+      hintText = skinAuthor ? fmt(d.peerHintAuthor, { author: skinAuthor }) : d.peerHintWaitUpgrade;
+    } else if (bInfo.id === 'dafeiyu' && DAFEIYU_PORTRAIT_DATA_URL.indexOf('data:image/') === 0) {
+      imgEl.src = DAFEIYU_PORTRAIT_DATA_URL;
+      imgEl.classList.remove('hidden');
+      svgEl.classList.add('hidden');
+      svgEl.innerHTML = '';
+      srcPill.textContent = d.peerSourceBuiltin;
+      srcPill.classList.remove('hidden');
+      if (!entry.isMe && !state.demoMode && !pp.loading) hintText = d.peerHintWaitUpgrade;
+    } else if (bInfo.id === 'naiwa') {
+      imgEl.classList.add('hidden');
+      imgEl.removeAttribute('src');
+      svgEl.innerHTML = buildNaiwaSvg();
+      svgEl.classList.remove('hidden');
+      srcPill.textContent = d.peerSourceBuiltin;
+      srcPill.classList.remove('hidden');
+      if (!entry.isMe && !state.demoMode && !pp.loading) hintText = d.peerHintWaitUpgrade;
+    } else if (BUILTIN_BREED_META[bInfo.id] && BUILTIN_BREED_META[bInfo.id].palette) {
+      var bMeta = BUILTIN_BREED_META[bInfo.id];
+      imgEl.classList.add('hidden');
+      imgEl.removeAttribute('src');
+      svgEl.innerHTML = buildProceduralCatSvg(bMeta.palette, bMeta.accessories || {}, false);
+      svgEl.classList.remove('hidden');
+      srcPill.textContent = d.peerSourceBuiltin;
+      srcPill.classList.remove('hidden');
+      if (!entry.isMe && !state.demoMode && !pp.loading) hintText = d.peerHintWaitUpgrade;
+    } else {
+      imgEl.classList.add('hidden');
+      imgEl.removeAttribute('src');
+      var is3dSkin = skinKind === 'glb_3d' || skinKind === 'procedural_3d' || String(entry.breed || '').indexOf('-3d') >= 0;
+      svgEl.innerHTML = buildProceduralCatSvg(BUILTIN_BREED_META.black.palette, null, is3dSkin);
+      svgEl.classList.remove('hidden');
+      srcPill.textContent = is3dSkin ? d.peerSourcePlaza3d : d.peerSourcePlaza;
+      srcPill.classList.remove('hidden');
+      if (skinAuthor) {
+        hintText = fmt(d.peerHintAuthor, { author: skinAuthor });
+      } else if (!entry.isMe && !state.demoMode && !pp.loading) {
+        hintText = d.peerHintWaitUpgrade;
+      }
+    }
+
+    if (hintText) {
+      hintEl.textContent = hintText;
+      hintEl.classList.remove('hidden');
+    } else {
+      hintEl.classList.add('hidden');
+    }
+
+    $('peer-lbl-keys').textContent = d.peerKeys;
+    $('peer-val-keys').textContent = formatNumber(entry.totalKeys || 0);
+    $('peer-lbl-clicks').textContent = d.peerClicks;
+    $('peer-val-clicks').textContent = formatNumber(entry.totalClicks || 0);
+    $('peer-lbl-comp').textContent = d.peerComp;
+    $('peer-val-comp').textContent = formatCompanionShort(entry.companionMins || 0, 0);
+
+    if (entry.clockOutAt) {
+      $('peer-lbl-extra').textContent = d.peerClockOut;
+      $('peer-val-extra').textContent = String(entry.clockOutAt);
+    } else if (Number(entry.streakDays || 0) >= 2) {
+      $('peer-lbl-extra').textContent = d.peerStreak;
+      $('peer-val-extra').textContent = fmt(d.peerStreakVal, { n: entry.streakDays });
+    } else {
+      $('peer-lbl-extra').textContent = d.peerPeak;
+      var ph = Number(entry.peakHour || 0);
+      $('peer-val-extra').textContent = (ph < 10 ? '0' + ph : '' + ph) + ':00';
+    }
+
+    var prevBtn = $('btn-peer-prev');
+    var nextBtn = $('btn-peer-next');
+    prevBtn.textContent = d.peerPrev;
+    nextBtn.textContent = d.peerNext;
+    prevBtn.disabled = idx <= 0;
+    nextBtn.disabled = idx >= pp.entries.length - 1;
+    $('peer-pos-label').textContent = (idx + 1) + ' / ' + pp.entries.length;
+  }
+
+  function fetchPeerProfile(entry, reqSeq) {
+    if (state.demoMode || !entry || !entry.playerId) return;
+    var lbApi = window.KuroSkill && window.KuroSkill.leaderboard;
+    if (!lbApi || typeof lbApi.dailyGet !== 'function') return;
+
+    var targetDate = state.selectedDate || state.todayDate || todayIsoLocal();
+    var cacheKey = targetDate + ':' + String(entry.playerId);
+    var cached = state.peerProfileCache[cacheKey];
+    if (cached && (Date.now() - cached.ts) < 60000) {
+      state.peerPreview.loading = false;
+      renderPeerPreview();
+      return;
+    }
+
+    state.peerPreview.loading = true;
+    renderPeerPreview();
+    var metric = state.lbTab === 'global_companion' ? 'companion' : 'keys';
+    lbApi.dailyGet({
+      date: targetDate,
+      metric: metric,
+      player_id: entry.playerId,
+      limit: 1
+    }).then(function (res) {
+      if (res && res.ok && res.me) {
+        state.peerProfileCache[cacheKey] = { ts: Date.now(), data: res.me };
+      }
+      if (state.peerPreview.reqSeq !== reqSeq) return;
+      state.peerPreview.loading = false;
+      renderPeerPreview();
+    }).catch(function () {
+      if (state.peerPreview.reqSeq !== reqSeq) return;
+      state.peerPreview.loading = false;
+      renderPeerPreview();
+    });
+  }
+
+  function openPeerPreview(entries, index) {
+    if (!Array.isArray(entries) || !entries.length) return;
+    var clamped = Math.max(0, Math.min(entries.length - 1, Number(index) || 0));
+    state.peerPreview.open = true;
+    state.peerPreview.entries = entries.slice();
+    state.peerPreview.index = clamped;
+    state.peerPreview.loading = false;
+    state.peerPreview.reqSeq += 1;
+    var seq = state.peerPreview.reqSeq;
+    renderPeerPreview();
+    fetchPeerProfile(entries[clamped], seq);
+  }
+
+  function stepPeerPreview(delta) {
+    var pp = state.peerPreview;
+    if (!pp.open || !pp.entries || !pp.entries.length) return;
+    var nextIdx = pp.index + delta;
+    if (nextIdx < 0 || nextIdx >= pp.entries.length) return;
+    pp.index = nextIdx;
+    pp.loading = false;
+    pp.reqSeq += 1;
+    var seq = pp.reqSeq;
+    renderPeerPreview();
+    fetchPeerProfile(pp.entries[nextIdx], seq);
   }
 
   function renderTitleDrawer(day) {
@@ -1525,6 +2299,7 @@
     drawEfficiencyCurve($('curve-canvas'), day, themeObj, state.hoverHour, 0);
     renderLeaderboard();
     renderTitleDrawer(day);
+    if (state.peerPreview.open) renderPeerPreview();
   }
 
   function roundedRectPath(ctx, x, y, w, h, r) {
@@ -1790,6 +2565,118 @@
     });
   }
 
+  function makeAvatarThumbnailDataUrl(srcDataUrl) {
+    return loadImageEl(srcDataUrl).then(function (img) {
+      if (!img || !img.naturalWidth || !img.naturalHeight) return '';
+      var iw = img.naturalWidth;
+      var ih = img.naturalHeight;
+      var sx = 0;
+      var sy = 0;
+      var sw = iw;
+      var sh = ih;
+      // Crop tight transparent bounding box on a fast downscaled probe canvas
+      try {
+        var pw = 160;
+        var ph = Math.max(24, Math.round((ih / iw) * pw));
+        var probe = document.createElement('canvas');
+        probe.width = pw;
+        probe.height = ph;
+        var pctx = probe.getContext('2d');
+        if (pctx) {
+          pctx.drawImage(img, 0, 0, pw, ph);
+          var rgba = pctx.getImageData(0, 0, pw, ph).data;
+          var minX = pw;
+          var minY = ph;
+          var maxX = -1;
+          var maxY = -1;
+          for (var y = 0; y < ph; y++) {
+            var rowOff = y * pw * 4;
+            for (var x = 0; x < pw; x++) {
+              if (rgba[rowOff + x * 4 + 3] > 18) {
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+              }
+            }
+          }
+          if (maxX > minX + 4 && maxY > minY + 4) {
+            var padX = Math.max(3, Math.round((maxX - minX) * 0.06));
+            var padY = Math.max(3, Math.round((maxY - minY) * 0.06));
+            minX = Math.max(0, minX - padX);
+            minY = Math.max(0, minY - padY);
+            maxX = Math.min(pw - 1, maxX + padX);
+            maxY = Math.min(ph - 1, maxY + padY);
+            sx = Math.floor((minX / pw) * iw);
+            sy = Math.floor((minY / ph) * ih);
+            sw = Math.max(16, Math.ceil(((maxX - minX + 1) / pw) * iw));
+            sh = Math.max(16, Math.ceil(((maxY - minY + 1) / ph) * ih));
+            if (sx + sw > iw) sw = iw - sx;
+            if (sy + sh > ih) sh = ih - sy;
+          }
+        }
+      } catch (e) {}
+
+      var MAX_LEN = 11500;
+      var attempts = [
+        { maxW: 300, maxH: 240, q: 0.80 },
+        { maxW: 300, maxH: 240, q: 0.68 },
+        { maxW: 240, maxH: 192, q: 0.70 },
+        { maxW: 220, maxH: 176, q: 0.56 },
+        { maxW: 184, maxH: 148, q: 0.48 }
+      ];
+      for (var i = 0; i < attempts.length; i++) {
+        var cfg = attempts[i];
+        var ratio = Math.min(1, cfg.maxW / sw, cfg.maxH / sh);
+        var dw = Math.max(32, Math.round(sw * ratio));
+        var dh = Math.max(32, Math.round(sh * ratio));
+        var c = document.createElement('canvas');
+        c.width = dw;
+        c.height = dh;
+        var ctx = c.getContext('2d');
+        if (!ctx) continue;
+        ctx.clearRect(0, 0, dw, dh);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, dw, dh);
+        var webpUrl = '';
+        try { webpUrl = c.toDataURL('image/webp', cfg.q); } catch (e2) { webpUrl = ''; }
+        if (webpUrl && webpUrl.indexOf('data:image/webp;base64,') === 0 && webpUrl.length <= MAX_LEN) {
+          return webpUrl;
+        }
+      }
+
+      // Fallback for WebViews without WebP encoder: compact JPEG on soft lavender tint
+      var jSizes = [220, 176, 144];
+      for (var j = 0; j < jSizes.length; j++) {
+        var lim = jSizes[j];
+        var jr = Math.min(1, lim / sw, lim / sh);
+        var jw = Math.max(32, Math.round(sw * jr));
+        var jh = Math.max(32, Math.round(sh * jr));
+        var jc = document.createElement('canvas');
+        jc.width = jw;
+        jc.height = jh;
+        var jctx = jc.getContext('2d');
+        if (!jctx) continue;
+        jctx.fillStyle = '#f4eefc';
+        jctx.fillRect(0, 0, jw, jh);
+        jctx.drawImage(img, sx, sy, sw, sh, 0, 0, jw, jh);
+        var jpgUrl = '';
+        try { jpgUrl = jc.toDataURL('image/jpeg', 0.72); } catch (e3) { jpgUrl = ''; }
+        if (jpgUrl && jpgUrl.indexOf('data:image/jpeg;base64,') === 0 && jpgUrl.length <= MAX_LEN) {
+          return jpgUrl;
+        }
+      }
+      return '';
+    });
+  }
+
+  function fingerprintAvatar(breed, thumbUrl) {
+    if (!thumbUrl) return '';
+    var len = thumbUrl.length;
+    return String(breed || 'black') + ':' + len + ':' + thumbUrl.slice(24, 56) + ':' + thumbUrl.slice(Math.max(0, len - 32));
+  }
+
   function refreshCatSnapshot(retryAttempt) {
     var attempt = typeof retryAttempt === 'number' ? retryAttempt : 0;
     if (!window.KuroSkill || !window.KuroSkill.pet || typeof window.KuroSkill.pet.captureSnapshot !== 'function') {
@@ -1803,8 +2690,18 @@
     }).then(function (res) {
       if (res && res.dataUrl && String(res.dataUrl).indexOf('data:image/') === 0) {
         state.catSnapshotUrl = res.dataUrl;
+        if (res.breed && state.catMeta) state.catMeta.breed = String(res.breed);
+        if (res.mode && state.catMeta) state.catMeta.renderMode = String(res.mode);
         renderAll();
-        return;
+        return makeAvatarThumbnailDataUrl(res.dataUrl).then(function (thumb) {
+          if (!thumb) return;
+          var nextKey = fingerprintAvatar(state.catMeta && state.catMeta.breed, thumb);
+          state.avatarThumbDataUrl = thumb;
+          state.avatarThumbKey = nextKey;
+          if (state.globalEnabled && !state.demoMode && state.selectedDate === state.todayDate && nextKey !== state.lastUploadedAvatarKey) {
+            syncGlobalLeaderboard({ force: true, includeAvatar: true, metric: state.lbTab === 'global_companion' ? 'companion' : 'keys' });
+          }
+        }).catch(function () {});
       }
       if (attempt < 2) {
         setTimeout(function () {
@@ -1859,10 +2756,15 @@
     var day = activeDayData();
     var earned = evaluateDailyTitle(day);
     var isToday = targetDate === state.todayDate;
+    var shouldAttachAvatar = !!(
+      state.avatarThumbDataUrl &&
+      (opts.includeAvatar || state.avatarThumbKey !== state.lastUploadedAvatarKey)
+    );
+    var uploadedKeyForReq = shouldAttachAvatar ? state.avatarThumbKey : '';
 
     var reqPromise;
     if (isToday && !opts.readOnly) {
-      reqPromise = lbApi.dailySubmit({
+      var submitPayload = {
         date: targetDate,
         metric: metric,
         limit: 30,
@@ -1873,8 +2775,13 @@
         active_mins: day.activeMins,
         peak_hour: day.peakHour,
         streak_days: day.streakDays,
-        clock_out_at: day.clockOutAt || null
-      });
+        clock_out_at: day.clockOutAt || null,
+        render_mode: (state.catMeta && state.catMeta.renderMode) ? String(state.catMeta.renderMode) : ''
+      };
+      if (shouldAttachAvatar) {
+        submitPayload.avatar_data_url = state.avatarThumbDataUrl;
+      }
+      reqPromise = lbApi.dailySubmit(submitPayload);
     } else {
       reqPromise = lbApi.dailyGet({
         date: targetDate,
@@ -1888,6 +2795,9 @@
         state.globalStatus = 'online';
         state.globalDate = targetDate;
         state.lastGlobalSyncMs = Date.now();
+        if (uploadedKeyForReq) {
+          state.lastUploadedAvatarKey = uploadedKeyForReq;
+        }
         if (metric === 'companion') {
           state.globalComp = res;
         } else {
@@ -1918,6 +2828,7 @@
   }
 
   function loadDay(dateStr) {
+    closePeerPreview();
     state.selectedDate = dateStr || state.todayDate;
     state.globalKeys = null;
     state.globalComp = null;
@@ -1961,6 +2872,7 @@
     state.globalEnabled = enabled;
     persistLocalPrefs();
     if (!enabled) {
+      closePeerPreview();
       state.globalKeys = null;
       state.globalComp = null;
       state.globalDate = '';
@@ -2027,16 +2939,19 @@
     });
 
     $('btn-lb-close').addEventListener('click', function () {
+      closePeerPreview();
       $('leaderboard-drawer').classList.add('hidden');
     });
 
     $('btn-lb-refresh').addEventListener('click', function () {
+      state.peerProfileCache = {};
       if (state.lbTab === 'personal') {
         loadHistory();
         return;
       }
       syncGlobalLeaderboard({
         force: true,
+        includeAvatar: true,
         metric: state.lbTab === 'global_companion' ? 'companion' : 'keys'
       }).then(function (res) {
         showToast(res && res.ok ? dict().refreshedOk : dict().offlineRefresh);
@@ -2073,6 +2988,28 @@
 
     $('btn-title-close').addEventListener('click', function () {
       $('title-drawer').classList.add('hidden');
+    });
+
+    $('btn-peer-close').addEventListener('click', closePeerPreview);
+    $('btn-peer-prev').addEventListener('click', function () { stepPeerPreview(-1); });
+    $('btn-peer-next').addEventListener('click', function () { stepPeerPreview(1); });
+    $('peer-preview-overlay').addEventListener('click', function (ev) {
+      if (ev.target === $('peer-preview-overlay')) {
+        closePeerPreview();
+      }
+    });
+    window.addEventListener('keydown', function (ev) {
+      if (!state.peerPreview.open) return;
+      if (ev.key === 'Escape') {
+        ev.stopPropagation();
+        closePeerPreview();
+      } else if (ev.key === 'ArrowLeft') {
+        ev.preventDefault();
+        stepPeerPreview(-1);
+      } else if (ev.key === 'ArrowRight') {
+        ev.preventDefault();
+        stepPeerPreview(1);
+      }
     });
 
     var poseBtns = document.querySelectorAll('.pose-chip[data-pose]');

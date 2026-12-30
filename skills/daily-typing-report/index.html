@@ -68,6 +68,58 @@
         <div class="title-gallery" id="title-gallery"></div>
       </section>
 
+      <!-- Click-to-Inspect Peer Appearance Overlay -->
+      <div class="peer-preview-overlay hidden" id="peer-preview-overlay" role="dialog" aria-modal="true" aria-labelledby="peer-name">
+        <div class="peer-preview-card" id="peer-preview-card">
+          <div class="peer-card-head">
+            <div class="peer-head-left">
+              <span class="peer-rank-badge" id="peer-rank-badge">🥇</span>
+              <span class="peer-name" id="peer-name">小黑猫</span>
+              <span class="peer-me-tag hidden" id="peer-me-tag">我</span>
+            </div>
+            <button type="button" class="lb-close-btn peer-close-btn" id="btn-peer-close" aria-label="Close">×</button>
+          </div>
+          <div class="peer-badges-row">
+            <span class="peer-title-pill hidden" id="peer-title-pill"></span>
+            <span class="peer-breed-pill" id="peer-breed-pill"></span>
+            <span class="peer-code-pill hidden" id="peer-code-pill" title="皮肤广场领养码"></span>
+          </div>
+          <div class="peer-stage" id="peer-stage">
+            <span class="peer-source-pill hidden" id="peer-source-pill"></span>
+            <div class="peer-visual-wrap">
+              <img id="peer-avatar-img" class="peer-avatar-img hidden" alt="Player character" draggable="false" />
+              <div id="peer-svg-art" class="peer-svg-art" aria-hidden="true"></div>
+              <div class="peer-stage-shadow" aria-hidden="true"></div>
+            </div>
+            <div class="peer-loading-pill hidden" id="peer-loading-pill"></div>
+          </div>
+          <div class="peer-hint hidden" id="peer-hint"></div>
+          <div class="peer-stats-grid">
+            <div class="peer-stat-cell">
+              <span class="peer-stat-label" id="peer-lbl-keys">按键</span>
+              <span class="peer-stat-val" id="peer-val-keys">0</span>
+            </div>
+            <div class="peer-stat-cell">
+              <span class="peer-stat-label" id="peer-lbl-clicks">点击</span>
+              <span class="peer-stat-val" id="peer-val-clicks">0</span>
+            </div>
+            <div class="peer-stat-cell">
+              <span class="peer-stat-label" id="peer-lbl-comp">陪伴</span>
+              <span class="peer-stat-val" id="peer-val-comp">0m</span>
+            </div>
+            <div class="peer-stat-cell">
+              <span class="peer-stat-label" id="peer-lbl-extra">巅峰</span>
+              <span class="peer-stat-val" id="peer-val-extra">--</span>
+            </div>
+          </div>
+          <div class="peer-card-footer">
+            <button type="button" class="peer-nav-btn" id="btn-peer-prev">‹ 上一位</button>
+            <span class="peer-pos-label" id="peer-pos-label">1 / 1</span>
+            <button type="button" class="peer-nav-btn" id="btn-peer-next">下一位 ›</button>
+          </div>
+        </div>
+      </div>
+
       <!-- 3-Column Metric Cards: Keys, Clicks & Companion Time -->
       <section class="metrics-grid">
         <div class="metric-card">
