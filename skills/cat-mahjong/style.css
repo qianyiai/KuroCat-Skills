@@ -2408,7 +2408,7 @@ button,
     inset 0 2px 0 rgba(255, 255, 255, 0.95),
     0 5px 0 #dda041,
     0 12px 26px rgba(154, 104, 32, 0.24);
-  z-index: 35;
+  z-index: 38;
 }
 
 .ting-popover {
@@ -2779,8 +2779,8 @@ button,
 }
 
 .toast {
-  position: absolute;
-  top: 12px;
+  position: fixed;
+  top: 56px;
   left: 50%;
   transform: translateX(-50%);
   background: linear-gradient(180deg, #fffef9 0%, #ffefc5 100%);
@@ -2791,9 +2791,12 @@ button,
   padding: 6px 16px;
   border-radius: 999px;
   box-shadow: 0 3.5px 0 #dc9e3c, 0 8px 18px rgba(164, 108, 28, 0.2);
-  z-index: 50;
+  z-index: 120;
   pointer-events: none;
   white-space: nowrap;
+  max-width: calc(100vw - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ========================================================= Bright Cream-Pudding Modals (Settlement & Rules) */
@@ -3925,6 +3928,21 @@ button,
   font-size: 13px;
 }
 
+.settle-primary-btn.is-nudge-pulse {
+  animation: settleNudgePulse 0.65s ease-in-out 4;
+}
+
+@keyframes settleNudgePulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.85), 0 3px 0 #c9730e, 0 6px 14px rgba(235, 148, 22, 0.32);
+  }
+  50% {
+    transform: scale(1.07);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.96), 0 0 0 5px rgba(255, 200, 68, 0.55), 0 4px 0 #c9730e, 0 10px 24px rgba(242, 144, 18, 0.55);
+  }
+}
+
 /* Rules Modal Tabs & Content */
 .rules-tabs {
   display: flex;
@@ -4127,6 +4145,8 @@ button,
   .call-bar { gap: 5px; }
   .call-btn { padding: 4px 10px; font-size: 11.5px; }
   .call-btn kbd { display: none; }
+  .floating-popover { bottom: 110px; max-width: calc(100% - 16px); }
+  .emote-popover { left: 16px; }
   .dingque-overlay { top: 64px; left: 96px; right: 96px; bottom: 108px; }
   .dingque-title { font-size: 14.5px; }
 }
@@ -4139,6 +4159,263 @@ button,
   }
   .mp-count {
     display: none;
+  }
+}
+
+/* ========================================================= Compact Desktop Window (560x420+) */
+@media (max-width: 720px), (max-height: 520px) {
+  :root {
+    --hand-w: 32px;
+    --hand-h: 45px;
+    --river-w: 17px;
+    --river-h: 23px;
+    --meld-w: 22px;
+    --meld-h: 31px;
+  }
+
+  .top-bar {
+    min-height: 34px;
+    margin: 3px 6px 1px;
+    padding: 2px 6px 3px;
+    gap: 3px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .top-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .top-left,
+  .top-center,
+  .top-right {
+    gap: 3px;
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    display: none;
+  }
+
+  .mp-count,
+  .record-chip,
+  .hud-ai-fallback-chip {
+    display: none;
+  }
+
+  .mode-picker-pill {
+    padding: 2px 6px 2px 5px;
+    gap: 3px;
+  }
+
+  .mp-label {
+    font-size: 10px;
+  }
+
+  .room-pill {
+    padding: 2px 6px;
+    font-size: 9.5px;
+    max-width: 112px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .coins-pill {
+    padding: 2px 5.5px;
+    font-size: 10px;
+  }
+
+  .hud-btn {
+    padding: 2.5px 6px;
+    font-size: 10px;
+  }
+
+  .parlor-frame {
+    padding: 2px 5px 5px;
+  }
+
+  .pudding-bezel {
+    padding: 6px;
+    border-radius: 18px;
+  }
+
+  .felt-table {
+    border-radius: 13px;
+    grid-template-rows: 50px 1fr 98px;
+    grid-template-columns: 78px 1fr 78px;
+  }
+
+  .seat-top-area {
+    padding: 2px 8px 0;
+    gap: 8px;
+  }
+
+  .seat-left-area {
+    padding: 2px 1px 2px 5px;
+    gap: 3px;
+  }
+
+  .seat-right-area {
+    padding: 2px 5px 2px 1px;
+    gap: 3px;
+  }
+
+  .seat-bottom-area {
+    padding: 1px 8px 4px;
+    gap: 4px;
+  }
+
+  .cat-seat-vertical {
+    width: 60px;
+    gap: 2px;
+  }
+
+  .cat-seat-vertical .cat-avatar-shell {
+    width: 34px;
+    height: 34px;
+  }
+
+  .cat-avatar-shell {
+    width: 30px;
+    height: 30px;
+  }
+
+  .cat-seat-self .cat-avatar-shell {
+    width: 28px;
+    height: 28px;
+  }
+
+  .cat-seat-vertical .cat-name-row {
+    max-width: 58px;
+    padding: 1px 5px;
+  }
+
+  .cat-name {
+    font-size: 9px;
+  }
+
+  .cat-score {
+    font-size: 8.5px;
+    padding: 0.5px 4px;
+  }
+
+  .tile-back-top {
+    width: 13px;
+    height: 19px;
+  }
+
+  .tile-back-side {
+    width: 15px;
+    height: 7.5px;
+  }
+
+  .table-compass {
+    width: 92px;
+    height: 66px;
+    border-radius: 16px;
+  }
+
+  .compass-wall-num {
+    font-size: 15px;
+  }
+
+  .bottom-controls-row {
+    height: 30px;
+    gap: 4px;
+  }
+
+  .bottom-left-tools,
+  .bottom-right-actions {
+    gap: 4px;
+  }
+
+  .mini-tool-btn {
+    width: 26px;
+    height: 26px;
+    font-size: 12px;
+  }
+
+  .turn-status-pill {
+    padding: 2.5px 7px;
+    font-size: 9.5px;
+    max-width: 144px;
+  }
+
+  .autoplay-toggle-pill {
+    padding: 2.5px 7px;
+    font-size: 9.5px;
+  }
+
+  .call-btn {
+    padding: 3px 8px;
+    font-size: 10.5px;
+  }
+
+  .hand-stage {
+    gap: 5px;
+    padding-bottom: 2px;
+  }
+
+  .self-hand {
+    gap: 1.5px;
+  }
+
+  .mj-tile-hand.is-drawn {
+    margin-left: 7px;
+  }
+
+  .floating-popover {
+    bottom: 98px;
+    padding: 8px 10px;
+    border-radius: 14px;
+    max-width: calc(100% - 14px);
+  }
+
+  .emote-popover {
+    left: 10px;
+    right: auto;
+    grid-template-columns: repeat(3, auto);
+    gap: 5px;
+  }
+
+  .emote-opt-btn {
+    font-size: 10.5px;
+    padding: 4px 8px;
+  }
+
+  .ting-popover {
+    left: 10px;
+    max-width: calc(100% - 20px);
+  }
+
+  .chi-picker {
+    right: 10px;
+  }
+
+  .dingque-overlay {
+    top: 48px;
+    left: 68px;
+    right: 68px;
+    bottom: 96px;
+  }
+
+  .dingque-card {
+    padding: 12px 14px;
+    border-radius: 18px;
+  }
+
+  .dq-btn {
+    min-width: 82px;
+    padding: 8px 8px;
+  }
+
+  .dq-btn-suit {
+    font-size: 17px;
+  }
+
+  .toast {
+    top: 44px;
+    font-size: 11px;
+    padding: 5px 12px;
   }
 }
 
@@ -4547,6 +4824,18 @@ button,
     left: 76px;
     right: 76px;
     bottom: 84px;
+  }
+
+  .floating-popover {
+    bottom: 86px;
+  }
+
+  .emote-popover {
+    left: 10px;
+  }
+
+  .toast {
+    top: 38px;
   }
 
   .dingque-card {

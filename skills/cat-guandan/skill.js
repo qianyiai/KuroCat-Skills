@@ -312,6 +312,10 @@
     vfxIcon: document.getElementById('gd-vfx-icon'),
     vfxText: document.getElementById('gd-vfx-text'),
     toast: document.getElementById('gd-toast'),
+    actionDock: document.querySelector('.gd-action-dock'),
+    emoteWrap: document.getElementById('gd-emote-wrap'),
+    btnEmoteToggle: document.getElementById('gd-btn-emote-toggle'),
+    emotesBox: document.getElementById('gd-emotes'),
     statsMini: document.getElementById('gd-stats-mini'),
     btnSort: document.getElementById('gd-btn-sort'),
     btnAuto: document.getElementById('gd-btn-auto'),
@@ -470,6 +474,9 @@
     vfxTimer: null,
     toastTimer: null,
     speechTimers: {},
+    nrReqCooldownUntil: 0,
+    nrReqResetTimer: null,
+    nsReqCooldownUntil: 0,
   };
 
   var turnTimer = {
@@ -1217,7 +1224,13 @@
           executeTributeReturn(tSeat, msg.c);
         }
       } else if (msg.t === 'v_gd_nr') {
-        startNextRound();
+        if (match.phase === 'settlement') {
+          startNextRound();
+        } else {
+          showToast('🐾 ' + resolvePeerNick(meta && meta.fromUid) + ' 想继续下一局', 2400);
+        }
+      } else if (msg.t === 'v_gd_ns_req') {
+        showToast('🐾 ' + resolvePeerNick(meta && meta.fromUid) + ' 申请重开新赛季', 2800);
       } else if (msg.t === 'v_gd_syn') {
         if (!match.round) {
           startRound();
@@ -1305,6 +1318,18 @@
     if (msg.t === 'v_gd_st') {
       clearSyncRetry();
       clearAiTimer();
+      if (ui.nrReqResetTimer) {
+        clearTimeout(ui.nrReqResetTimer);
+        ui.nrReqResetTimer = null;
+      }
+      ui.nrReqCooldownUntil = 0;
+      ui.nsReqCooldownUntil = 0;
+      if (dom.btnNextRound) {
+        dom.btnNextRound.disabled = false;
+        if (dom.btnNextRound.dataset.baseLabel) {
+          dom.btnNextRound.textContent = dom.btnNextRound.dataset.baseLabel;
+        }
+      }
       dom.settlementModal.classList.add('hidden');
       var incomingSeason = typeof msg.sn === 'number' && msg.sn >= 1 ? Math.floor(msg.sn) : 1;
       var isFreshRound =
@@ -1913,7 +1938,51 @@
     ui.sfIndex = 0;
   }
 
+  function resolvePeerNick(fromUid) {
+    if (fromUid) {
+      for (var i = 0; i < seatProfiles.length; i++) {
+        var sp = seatProfiles[i];
+        if (sp && (sp.origUid === fromUid || sp.uid === fromUid) && sp.nick) {
+          return sp.nick;
+        }
+      }
+      if (net.room) {
+        var mems = normalizeRoomMembers(net.room);
+        for (var j = 0; j < mems.length; j++) {
+          if (mems[j].uid === fromUid && mems[j].nick) return mems[j].nick;
+        }
+      }
+    }
+    return '牌友猫';
+  }
+
+  function closeEmotePopover() {
+    if (dom.emotesBox) dom.emotesBox.classList.remove('is-popover-open');
+    if (dom.btnEmoteToggle) {
+      dom.btnEmoteToggle.classList.remove('is-open');
+      dom.btnEmoteToggle.setAttribute('aria-expanded', 'false');
+    }
+    if (dom.actionDock) dom.actionDock.classList.remove('has-emote-popover');
+  }
+
   function startNewSeason() {
+    if (net.live && !net.isHost) {
+      var nowNs = Date.now();
+      if (nowNs < (ui.nsReqCooldownUntil || 0)) {
+        showToast('已向房主申请重开新赛季，请稍候…', 1800);
+        return;
+      }
+      ui.nsReqCooldownUntil = nowNs + 2500;
+      sendVisitPayload({ t: 'v_gd_ns_req' });
+      showToast('已向房主申请重开新赛季 (打2)', 2600);
+      return;
+    }
+    if (ui.nrReqResetTimer) {
+      clearTimeout(ui.nrReqResetTimer);
+      ui.nrReqResetTimer = null;
+    }
+    ui.nrReqCooldownUntil = 0;
+    ui.nsReqCooldownUntil = 0;
     clearAiTimer();
     dom.settlementModal.classList.add('hidden');
     if (match.round || match.lastOutcome) {
@@ -1930,10 +1999,32 @@
 
   function startNextRound() {
     if (net.live && !net.isHost) {
+      var nowNr = Date.now();
+      if (nowNr < (ui.nrReqCooldownUntil || 0)) return;
+      ui.nrReqCooldownUntil = nowNr + 2500;
       sendVisitPayload({ t: 'v_gd_nr', r: match.roundNo + 1 });
-      dom.settlementModal.classList.add('hidden');
+      showToast('已请求房主继续下一局…', 2400);
+      if (dom.btnNextRound) {
+        var baseLbl = dom.btnNextRound.dataset.baseLabel || dom.btnNextRound.textContent || '继续下一局';
+        dom.btnNextRound.dataset.baseLabel = baseLbl;
+        dom.btnNextRound.disabled = true;
+        dom.btnNextRound.textContent = '⏳ 已催房主发牌…';
+      }
+      if (ui.nrReqResetTimer) clearTimeout(ui.nrReqResetTimer);
+      ui.nrReqResetTimer = setTimeout(function () {
+        ui.nrReqResetTimer = null;
+        if (dom.btnNextRound && net.live && !net.isHost && match.phase === 'settlement') {
+          dom.btnNextRound.disabled = false;
+          dom.btnNextRound.textContent = dom.btnNextRound.dataset.baseLabel || '继续下一局';
+        }
+      }, 2500);
       return;
     }
+    if (ui.nrReqResetTimer) {
+      clearTimeout(ui.nrReqResetTimer);
+      ui.nrReqResetTimer = null;
+    }
+    ui.nrReqCooldownUntil = 0;
     clearAiTimer();
     dom.settlementModal.classList.add('hidden');
     if (match.lastOutcome && match.lastOutcome.matchWinnerTeam >= 0) {
@@ -3119,6 +3210,26 @@
     }
 
     renderSettlementCoinBox(showCoins !== false);
+    if (dom.btnNextRound) {
+      if (ui.nrReqResetTimer) {
+        clearTimeout(ui.nrReqResetTimer);
+        ui.nrReqResetTimer = null;
+      }
+      var nextBaseLabel = dom.btnNextRound.textContent || '继续下一局';
+      dom.btnNextRound.dataset.baseLabel = nextBaseLabel;
+      var remNr = (net.live && !net.isHost) ? Math.max(0, (ui.nrReqCooldownUntil || 0) - Date.now()) : 0;
+      dom.btnNextRound.disabled = remNr > 0;
+      if (remNr > 0) {
+        dom.btnNextRound.textContent = '⏳ 已催房主发牌…';
+        ui.nrReqResetTimer = setTimeout(function () {
+          ui.nrReqResetTimer = null;
+          if (dom.btnNextRound && net.live && !net.isHost && match.phase === 'settlement') {
+            dom.btnNextRound.disabled = false;
+            dom.btnNextRound.textContent = dom.btnNextRound.dataset.baseLabel || '继续下一局';
+          }
+        }, remNr);
+      }
+    }
     dom.settlementModal.classList.remove('hidden');
   }
 
@@ -4362,6 +4473,27 @@
     });
   }
 
+  if (dom.btnEmoteToggle && dom.emotesBox) {
+    dom.btnEmoteToggle.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      var nextOpen = !dom.emotesBox.classList.contains('is-popover-open');
+      dom.emotesBox.classList.toggle('is-popover-open', nextOpen);
+      dom.btnEmoteToggle.classList.toggle('is-open', nextOpen);
+      dom.btnEmoteToggle.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+      if (dom.actionDock) dom.actionDock.classList.toggle('has-emote-popover', nextOpen);
+    });
+    document.addEventListener('click', function (ev) {
+      if (!dom.emotesBox.classList.contains('is-popover-open')) return;
+      if (dom.emoteWrap && dom.emoteWrap.contains(ev.target)) return;
+      closeEmotePopover();
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && dom.emotesBox.classList.contains('is-popover-open')) {
+        closeEmotePopover();
+      }
+    });
+  }
+
   // Emote buttons
   var emoteBtns = document.querySelectorAll('.gd-emote-btn');
   for (var eb = 0; eb < emoteBtns.length; eb++) {
@@ -4369,6 +4501,7 @@
       var id = this.dataset.emote;
       var em = EMOTES[id];
       if (!em) return;
+      closeEmotePopover();
       var sIdx = viewBaseSeat();
       showSeatSpeech(sIdx, em.text, 2200);
       playSfx('flick');

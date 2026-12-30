@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "cat-box-gp",
   "code": "KCS-CAT-BOX-GP",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "apiVersion": 3,
   "minClientVersion": "5.2.8",
   "author": "谦一",
@@ -34,11 +34,11 @@
   "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/cat-box-gp",
   "window": {
     "mode": "panel",
-    "width": 960,
-    "height": 620,
+    "width": 860,
+    "height": 560,
     "resizable": true,
-    "minWidth": 740,
-    "minHeight": 500
+    "minWidth": 560,
+    "minHeight": 380
   },
   "name": {
     "zh-CN": "四猫飞车",

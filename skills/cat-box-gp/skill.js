@@ -405,7 +405,12 @@
     inLobbyRoom: false,
     isHost: true,
     localSeat: 0,
+    myUid: '',
     roundNo: 1,
+    rematchCooldownUntil: 0,
+    rematchResetTimer: null,
+    rematchPulseTimer: null,
+    radioToastTimer: 0,
     matching: false,
     matchStartedAtMs: 0,
     matchAiFallbackSec: 8,
@@ -1229,14 +1234,17 @@
     S.online = Boolean(room && members.length >= 2);
     var localSeat = 0;
     var selfMemberHost = null;
+    var selfUid = (room && room.self && room.self.uid) || '';
     var aliveUids = {};
     for (var i = 0; i < members.length; i++) {
       if (members[i].isSelf) {
         localSeat = i;
+        if (members[i].uid) selfUid = members[i].uid;
         if (typeof members[i].isHost === 'boolean') selfMemberHost = members[i].isHost;
       }
       if (members[i].uid) aliveUids[members[i].uid] = true;
     }
+    S.myUid = selfUid || S.playerId || '';
     if (!S.inLobbyRoom) {
       S.isHost = true;
     } else if (selfMemberHost !== null) {
@@ -1748,6 +1756,7 @@
     $('lobby-overlay').hidden = true;
     $('garage-stage-hint').hidden = true;
     $('podium-overlay').hidden = true;
+    resetPodiumAgainBtn(true);
     $('help-overlay').hidden = true;
     $('trick-banner').hidden = true;
     $('missile-warn').hidden = true;
@@ -1853,6 +1862,39 @@
     el.classList.remove('is-fading');
     el.hidden = false;
     S.feedTimer = typeof duration === 'number' && duration > 0 ? duration : 3.0;
+  }
+
+  function showRadioToast(text, durationMs) {
+    var el = $('hud-radio-toast');
+    if (!el || !text) return;
+    el.textContent = text;
+    el.hidden = false;
+    if (S.radioToastTimer) clearTimeout(S.radioToastTimer);
+    S.radioToastTimer = setTimeout(function () {
+      S.radioToastTimer = 0;
+      var node = $('hud-radio-toast');
+      if (node) node.hidden = true;
+    }, durationMs || 3800);
+  }
+
+  function resetPodiumAgainBtn(resetCooldown) {
+    if (S.rematchResetTimer) {
+      clearTimeout(S.rematchResetTimer);
+      S.rematchResetTimer = null;
+    }
+    if (S.rematchPulseTimer) {
+      clearTimeout(S.rematchPulseTimer);
+      S.rematchPulseTimer = null;
+    }
+    if (resetCooldown) {
+      S.rematchCooldownUntil = 0;
+    }
+    var btn = $('btn-podium-again');
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = '🏁 再飚一局';
+      btn.classList.remove('is-nudge-pulse');
+    }
   }
 
   function showTrick(label, variant) {
@@ -3116,6 +3158,7 @@
       }
     }
 
+    resetPodiumAgainBtn(false);
     $('podium-overlay').hidden = false;
 
     // Automatically upload completed race record to Cloud Leaderboard (within anti-cheat bounds!)
@@ -4697,6 +4740,45 @@
     var k = payload.k;
     var fromUid = (meta && meta.fromUid) || '';
 
+    if (payload.t === 'bgp_rematch_req' || k === 'bgp_rematch_req') {
+      if (S.isHost) {
+        var reqUid = fromUid || (typeof payload.fromUid === 'string' ? payload.fromUid : '');
+        var reqNick = '车友猫';
+        if (reqUid && S.room) {
+          var rm = extractMembers(S.room);
+          for (var rmi = 0; rmi < rm.length; rmi++) {
+            if (rm[rmi].uid === reqUid && rm[rmi].nick) {
+              reqNick = rm[rmi].nick;
+              break;
+            }
+          }
+        }
+        if (reqNick === '车友猫' && reqUid && S.race && S.race.racers) {
+          for (var rri = 0; rri < S.race.racers.length; rri++) {
+            if (S.race.racers[rri].uid === reqUid && S.race.racers[rri].name) {
+              reqNick = S.race.racers[rri].name;
+              break;
+            }
+          }
+        }
+        Audio.play('click');
+        showRadioToast('🐾 ' + reqNick + ' 催你再飚一局！', 3200);
+        var hostAgainBtn = $('btn-podium-again');
+        if (hostAgainBtn) {
+          hostAgainBtn.classList.remove('is-nudge-pulse');
+          void hostAgainBtn.offsetWidth;
+          hostAgainBtn.classList.add('is-nudge-pulse');
+          if (S.rematchPulseTimer) clearTimeout(S.rematchPulseTimer);
+          S.rematchPulseTimer = setTimeout(function () {
+            S.rematchPulseTimer = null;
+            var b = $('btn-podium-again');
+            if (b) b.classList.remove('is-nudge-pulse');
+          }, 2600);
+        }
+      }
+      return;
+    }
+
     if (k === 'go') {
       var mapSpec = getMapSpec(payload.m);
       var mode = payload.md === 'it' ? 'item' : 'speed';
@@ -5728,6 +5810,10 @@
     }
     $('btn-restart').addEventListener('click', function () {
       Audio.play('click');
+      if (S.online && !S.isHost) {
+        showRadioToast('联机比赛中由房主控制重开，可按 R 复位赛车~', 2600);
+        return;
+      }
       startNewRace({ mapId: S.selectedMapId, mode: S.selectedMode, laps: S.selectedLaps, broadcast: true });
     });
     $('btn-podium-lobby').addEventListener('click', function () {
@@ -5742,6 +5828,28 @@
     }
     $('btn-podium-again').addEventListener('click', function () {
       Audio.play('click');
+      if (S.online && !S.isHost) {
+        var now = Date.now();
+        if (now < (S.rematchCooldownUntil || 0)) return;
+        S.rematchCooldownUntil = now + 2500;
+        sendNet({ t: 'bgp_rematch_req', fromUid: S.myUid });
+        var btn = $('btn-podium-again');
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = '⏳ 已催房主再飚一局…';
+        }
+        showRadioToast('已通知房主准备再飚一局~', 2600);
+        if (S.rematchResetTimer) clearTimeout(S.rematchResetTimer);
+        S.rematchResetTimer = setTimeout(function () {
+          S.rematchResetTimer = null;
+          var b = $('btn-podium-again');
+          if (b && S.online && !S.isHost) {
+            b.disabled = false;
+            b.textContent = '🏁 再飚一局';
+          }
+        }, 2500);
+        return;
+      }
       startNewRace({ mapId: S.selectedMapId, mode: S.selectedMode, laps: S.selectedLaps, broadcast: true });
     });
 
@@ -5756,18 +5864,6 @@
         Audio.playRadioForMap(S.selectedMapId, false);
       }
     });
-
-    var radioToastTimer = 0;
-    function showRadioToast(text) {
-      var el = $('hud-radio-toast');
-      if (!el || !text) return;
-      el.textContent = text;
-      el.hidden = false;
-      if (radioToastTimer) clearTimeout(radioToastTimer);
-      radioToastTimer = setTimeout(function () {
-        el.hidden = true;
-      }, 3800);
-    }
 
     function syncRadioUi(st) {
       var sel = $('radio-track-select');

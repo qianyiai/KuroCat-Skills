@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "cat-guandan",
   "code": "KCS-CAT-GUANDAN",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "apiVersion": 3,
   "minClientVersion": "5.2.8",
   "author": "谦一",
@@ -32,11 +32,11 @@
   "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/cat-guandan",
   "window": {
     "mode": "panel",
-    "width": 960,
-    "height": 700,
+    "width": 860,
+    "height": 620,
     "resizable": true,
-    "minWidth": 760,
-    "minHeight": 580
+    "minWidth": 580,
+    "minHeight": 440
   },
   "name": {
     "zh-CN": "四猫掼蛋",

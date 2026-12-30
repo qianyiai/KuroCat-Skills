@@ -540,6 +540,9 @@
     emotePopoverOpen: false,
     chiPickerOpen: false,
     settlePeeking: false,
+    nrReqCooldownUntil: 0,
+    nrReqResetTimer: null,
+    nrPulseTimer: null,
 
     // Online 2-4 cat room state
     room: null,
@@ -1750,6 +1753,22 @@
 
   // ========================================================================= Toast / Flash / Speech Bubbles
 
+  function clearNrReqUi(resetCooldown) {
+    if (S.nrReqResetTimer) {
+      window.clearTimeout(S.nrReqResetTimer);
+      S.nrReqResetTimer = null;
+    }
+    if (S.nrPulseTimer) {
+      window.clearTimeout(S.nrPulseTimer);
+      S.nrPulseTimer = null;
+    }
+    if (resetCooldown) {
+      S.nrReqCooldownUntil = 0;
+    }
+    var nb = $('btn-settle-next');
+    if (nb) nb.classList.remove('is-nudge-pulse');
+  }
+
   function showToast(msg, ms) {
     var t = $('toast');
     if (!t) return;
@@ -2821,6 +2840,48 @@
       return;
     }
 
+    if (k === 'nr_req' && S.isHost) {
+      if (S.phase === 'end') {
+        var reqNick = '牌友猫';
+        var reqFromUid = meta && typeof meta.fromUid === 'string' ? meta.fromUid : '';
+        var reqSeat = typeof payload.s === 'number' ? payload.s : -1;
+        if (reqSeat >= 0 && reqSeat < 4 && S.seats[reqSeat] && S.seats[reqSeat].name) {
+          reqNick = S.seats[reqSeat].name;
+        } else if (reqFromUid) {
+          for (var nsi = 0; nsi < S.seats.length; nsi++) {
+            if (S.seats[nsi] && S.seats[nsi].uid === reqFromUid && S.seats[nsi].name) {
+              reqNick = S.seats[nsi].name;
+              break;
+            }
+          }
+          if (reqNick === '牌友猫' && S.room) {
+            var rMems = extractRoomMembers(S.room);
+            for (var nmi = 0; nmi < rMems.length; nmi++) {
+              if (rMems[nmi].uid === reqFromUid && rMems[nmi].nick) {
+                reqNick = rMems[nmi].nick;
+                break;
+              }
+            }
+          }
+        }
+        Sfx.draw();
+        showToast('🐾 ' + reqNick + ' 催你开下一局啦！', 2800);
+        var hostNextBtn = $('btn-settle-next');
+        if (hostNextBtn) {
+          hostNextBtn.classList.remove('is-nudge-pulse');
+          void hostNextBtn.offsetWidth;
+          hostNextBtn.classList.add('is-nudge-pulse');
+          if (S.nrPulseTimer) window.clearTimeout(S.nrPulseTimer);
+          S.nrPulseTimer = window.setTimeout(function () {
+            S.nrPulseTimer = null;
+            var nb = $('btn-settle-next');
+            if (nb) nb.classList.remove('is-nudge-pulse');
+          }, 2600);
+        }
+      }
+      return;
+    }
+
     if (k === 'hi' && S.isHost) {
       if (S.seats.length !== 4) return;
       var fromUid = meta && typeof meta.fromUid === 'string' ? meta.fromUid : '';
@@ -3048,6 +3109,7 @@
         S.lbRoundSeq++;
         S.lbSubmittedRoundToken = '';
         S.lbLastSubmit = null;
+        clearNrReqUi(true);
         hideModal('settle-modal');
       } else {
         if (Array.isArray(payload.su) && payload.su.length === 4) {
@@ -3295,6 +3357,7 @@
     S.lbRoundSeq++;
     S.lbSubmittedRoundToken = '';
     S.lbLastSubmit = null;
+    clearNrReqUi(true);
     hideModal('settle-modal');
     hideModal('mode-modal');
     $('btn-reopen-settle').classList.add('hidden');
@@ -6116,10 +6179,25 @@
     }
     var nextBtn = $('btn-settle-next');
     if (nextBtn) {
-      nextBtn.disabled = S.online && !S.isHost;
-      nextBtn.textContent = S.online && !S.isHost
-        ? (S.isStandby ? '下局自动上桌 · 等待房主开局' : '等待房主开下一局')
+      clearNrReqUi(false);
+      var isGuestSettle = S.online && !S.isHost;
+      var remMs = isGuestSettle ? Math.max(0, (S.nrReqCooldownUntil || 0) - Date.now()) : 0;
+      nextBtn.disabled = remMs > 0;
+      nextBtn.textContent = isGuestSettle
+        ? (remMs > 0
+          ? '⏳ 已催房主开下一局…'
+          : (S.isStandby ? '🔔 催房主再来一局 (下局上桌)' : '🔔 催房主再来一局'))
         : '再来一局';
+      if (remMs > 0) {
+        S.nrReqResetTimer = window.setTimeout(function () {
+          S.nrReqResetTimer = null;
+          var btn = $('btn-settle-next');
+          if (btn && S.online && !S.isHost && S.phase === 'end') {
+            btn.disabled = false;
+            btn.textContent = S.isStandby ? '🔔 催房主再来一局 (下局上桌)' : '🔔 催房主再来一局';
+          }
+        }, remMs);
+      }
     }
 
     renderSettleLeaderboardBanner();
@@ -6738,6 +6816,7 @@
         startGuestHiWatchdog();
       }
       if (S.phase === 'end' && !wasHost && S.isHost) {
+        clearNrReqUi(true);
         var nextBtn = $('btn-settle-next');
         if (nextBtn) {
           nextBtn.disabled = false;
@@ -6876,7 +6955,29 @@
     }
 
     $('btn-settle-next').addEventListener('click', function () {
-      if (S.online && !S.isHost) return;
+      if (S.online && !S.isHost) {
+        var now = Date.now();
+        if (now < (S.nrReqCooldownUntil || 0)) return;
+        S.nrReqCooldownUntil = now + 2500;
+        sendWire({ k: 'nr_req', s: S.mySeat });
+        Sfx.draw();
+        var nextBtn = $('btn-settle-next');
+        if (nextBtn) {
+          nextBtn.disabled = true;
+          nextBtn.textContent = '⏳ 已催房主开下一局…';
+        }
+        showToast('已提醒房主再来一局~', 2400);
+        if (S.nrReqResetTimer) window.clearTimeout(S.nrReqResetTimer);
+        S.nrReqResetTimer = window.setTimeout(function () {
+          S.nrReqResetTimer = null;
+          var btn = $('btn-settle-next');
+          if (btn && S.online && !S.isHost && S.phase === 'end') {
+            btn.disabled = false;
+            btn.textContent = S.isStandby ? '🔔 催房主再来一局 (下局上桌)' : '🔔 催房主再来一局';
+          }
+        }, 2500);
+        return;
+      }
       startNewRound(S.mode, true);
     });
 
@@ -6905,10 +7006,21 @@
       renderAll();
     });
 
-    $('btn-emote').addEventListener('click', function () {
+    $('btn-emote').addEventListener('click', function (ev) {
+      ev.stopPropagation();
       S.emotePopoverOpen = !S.emotePopoverOpen;
       S.tingPopoverOpen = false;
       renderAll();
+    });
+
+    document.addEventListener('click', function (ev) {
+      if (!S.emotePopoverOpen) return;
+      var pop = $('emote-popover');
+      var btn = $('btn-emote');
+      if (pop && pop.contains(ev.target)) return;
+      if (btn && btn.contains(ev.target)) return;
+      S.emotePopoverOpen = false;
+      if (pop) pop.classList.add('hidden');
     });
 
     var btnAutoPlay = $('btn-autoplay');

@@ -308,6 +308,10 @@
     vfxIcon: document.getElementById('ddz-vfx-icon'),
     vfxText: document.getElementById('ddz-vfx-text'),
     spectatorPill: document.getElementById('ddz-spectator-pill'),
+    actionDock: document.querySelector('.ddz-action-dock'),
+    emoteWrap: document.getElementById('ddz-emote-wrap'),
+    btnEmoteToggle: document.getElementById('ddz-btn-emote-toggle'),
+    emotesBox: document.getElementById('ddz-emotes'),
     statsMini: document.getElementById('ddz-stats-mini'),
     btnLayout: document.getElementById('ddz-btn-layout'),
     btnSort: document.getElementById('ddz-btn-sort'),
@@ -512,6 +516,8 @@
     vfxTimer: null,
     toastTimer: null,
     speechTimers: {},
+    nrReqCooldownUntil: 0,
+    nrReqResetTimer: null,
   };
 
   // =========================================================================
@@ -1954,18 +1960,66 @@
   // GAME ENGINE TRANSITIONS (Host Authoritative)
   // =========================================================================
 
+  function resolvePeerNick(fromUid) {
+    if (fromUid) {
+      for (var i = 0; i < seatProfiles.length; i++) {
+        var sp = seatProfiles[i];
+        if (sp && (sp.origUid === fromUid || sp.uid === fromUid) && sp.nick) {
+          return sp.nick;
+        }
+      }
+      if (net.room) {
+        var mems = normalizeRoomMembers(net.room);
+        for (var j = 0; j < mems.length; j++) {
+          if (mems[j].uid === fromUid && mems[j].nick) return mems[j].nick;
+        }
+      }
+    }
+    return '牌友猫';
+  }
+
+  function closeEmotePopover() {
+    if (dom.emotesBox) dom.emotesBox.classList.remove('is-popover-open');
+    if (dom.btnEmoteToggle) {
+      dom.btnEmoteToggle.classList.remove('is-open');
+      dom.btnEmoteToggle.setAttribute('aria-expanded', 'false');
+    }
+    if (dom.actionDock) dom.actionDock.classList.remove('has-emote-popover');
+  }
+
   function startNewRound(incrementRound) {
+    if (net.live && !net.isHost) {
+      var now = Date.now();
+      if (now < (ui.nrReqCooldownUntil || 0)) return;
+      ui.nrReqCooldownUntil = now + 2500;
+      sendVisitPayload({ t: 'v_ddz_nr' });
+      showToast('已请求房主再来一局，等待发牌…', 2400);
+      if (dom.btnNextRound) {
+        dom.btnNextRound.disabled = true;
+        dom.btnNextRound.textContent = '⏳ 已催房主开下一局…';
+      }
+      if (ui.nrReqResetTimer) clearTimeout(ui.nrReqResetTimer);
+      ui.nrReqResetTimer = setTimeout(function () {
+        ui.nrReqResetTimer = null;
+        if (dom.btnNextRound && net.live && !net.isHost && game.phase === 'settlement') {
+          dom.btnNextRound.disabled = false;
+          dom.btnNextRound.textContent = '🔔 再来一局';
+        }
+      }, 2500);
+      return;
+    }
+
+    if (ui.nrReqResetTimer) {
+      clearTimeout(ui.nrReqResetTimer);
+      ui.nrReqResetTimer = null;
+    }
+    ui.nrReqCooldownUntil = 0;
     clearAiTimer();
     clearActionInFlight();
     stopTurnClock();
     resetAfkState();
     dom.settlementModal.classList.add('hidden');
     if (incrementRound) game.roundNo += 1;
-
-    if (net.live && !net.isHost) {
-      sendVisitPayload({ t: 'v_ddz_nr' });
-      return;
-    }
 
     clearSyncRetry();
 
@@ -2419,7 +2473,11 @@
           else if (msg.a === 'pass') executePass(ps);
         }
       } else if (msg.t === 'v_ddz_nr') {
-        startNewRound(true);
+        if (game.phase !== 'settlement') {
+          showToast('🐾 ' + resolvePeerNick(meta && meta.fromUid) + ' 想重新发牌', 2400);
+        } else {
+          startNewRound(true);
+        }
       } else if (msg.t === 'v_ddz_syn') {
         if (game.hands[0].length === 0) {
           startNewRound(false);
@@ -2504,6 +2562,15 @@
       clearSyncRetry();
       clearActionInFlight();
       clearAiTimer();
+      if (ui.nrReqResetTimer) {
+        clearTimeout(ui.nrReqResetTimer);
+        ui.nrReqResetTimer = null;
+      }
+      ui.nrReqCooldownUntil = 0;
+      if (dom.btnNextRound) {
+        dom.btnNextRound.disabled = false;
+        dom.btnNextRound.textContent = net.live && !net.isHost ? '🔔 再来一局' : '🃏 再来一局';
+      }
       dom.settlementModal.classList.add('hidden');
       var isFreshRound = msg.r !== game.roundNo || game.phase === 'settlement';
       var prevPhase = game.phase;
@@ -3308,6 +3375,27 @@
     dom.settleRows.innerHTML = rows;
     renderSettlementWalletUi();
     if (dom.settleLb) dom.settleLb.classList.add('hidden');
+    if (dom.btnNextRound) {
+      if (ui.nrReqResetTimer) {
+        clearTimeout(ui.nrReqResetTimer);
+        ui.nrReqResetTimer = null;
+      }
+      var isGuestSettle = net.live && !net.isHost;
+      var remMs = isGuestSettle ? Math.max(0, (ui.nrReqCooldownUntil || 0) - Date.now()) : 0;
+      dom.btnNextRound.disabled = remMs > 0;
+      dom.btnNextRound.textContent = isGuestSettle
+        ? (remMs > 0 ? '⏳ 已催房主开下一局…' : '🔔 再来一局')
+        : '🃏 再来一局';
+      if (remMs > 0) {
+        ui.nrReqResetTimer = setTimeout(function () {
+          ui.nrReqResetTimer = null;
+          if (dom.btnNextRound && net.live && !net.isHost && game.phase === 'settlement') {
+            dom.btnNextRound.disabled = false;
+            dom.btnNextRound.textContent = '🔔 再来一局';
+          }
+        }, remMs);
+      }
+    }
     dom.settlementModal.classList.remove('hidden');
   }
 
@@ -3959,6 +4047,21 @@
   });
 
   dom.btnRestart.addEventListener('click', function () {
+    if (net.live && !net.isHost) {
+      if (game.phase === 'settlement') {
+        startNewRound(true);
+      } else {
+        var now = Date.now();
+        if (now < (ui.nrReqCooldownUntil || 0)) {
+          showToast('已提醒房主，请稍候…', 1800);
+          return;
+        }
+        ui.nrReqCooldownUntil = now + 2500;
+        sendVisitPayload({ t: 'v_ddz_nr' });
+        showToast('已请求房主重新发牌，联机对局由房主控制重开~', 2400);
+      }
+      return;
+    }
     startNewRound(true);
   });
 
@@ -4054,12 +4157,34 @@
     });
   }
 
+  if (dom.btnEmoteToggle && dom.emotesBox) {
+    dom.btnEmoteToggle.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      var nextOpen = !dom.emotesBox.classList.contains('is-popover-open');
+      dom.emotesBox.classList.toggle('is-popover-open', nextOpen);
+      dom.btnEmoteToggle.classList.toggle('is-open', nextOpen);
+      dom.btnEmoteToggle.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+      if (dom.actionDock) dom.actionDock.classList.toggle('has-emote-popover', nextOpen);
+    });
+    document.addEventListener('click', function (ev) {
+      if (!dom.emotesBox.classList.contains('is-popover-open')) return;
+      if (dom.emoteWrap && dom.emoteWrap.contains(ev.target)) return;
+      closeEmotePopover();
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && dom.emotesBox.classList.contains('is-popover-open')) {
+        closeEmotePopover();
+      }
+    });
+  }
+
   var emoteBtns = document.querySelectorAll('.ddz-emote-btn');
   for (var ei = 0; ei < emoteBtns.length; ei++) {
     emoteBtns[ei].addEventListener('click', function () {
       var id = this.dataset.emote;
       var em = EMOTES[id];
       if (!em) return;
+      closeEmotePopover();
       var s = viewBaseSeat();
       showSeatSpeech(s, em.text, 2200);
       playSfx('flick');

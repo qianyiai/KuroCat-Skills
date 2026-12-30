@@ -229,15 +229,6 @@
           </div>
 
           <div class="speech-bubble bubble-bottom hidden" id="bubble-0"></div>
-
-          <!-- Floating Chi Picker -->
-          <div id="chi-picker" class="floating-popover chi-picker hidden"></div>
-
-          <!-- Floating Ting Wait Drawer -->
-          <div id="ting-popover" class="floating-popover ting-popover hidden"></div>
-
-          <!-- Floating Quick Emotes Drawer -->
-          <div id="emote-popover" class="floating-popover emote-popover hidden"></div>
         </div>
 
         <!-- Center Call Stamp Animation -->
@@ -273,8 +264,10 @@
           </div>
         </div>
 
-        <!-- Toast -->
-        <div id="toast" class="toast hidden" role="status"></div>
+        <!-- Floating Popovers as direct children of .felt-table so they stay above #dingque-overlay (z-index: 32) -->
+        <div id="chi-picker" class="floating-popover chi-picker hidden"></div>
+        <div id="ting-popover" class="floating-popover ting-popover hidden"></div>
+        <div id="emote-popover" class="floating-popover emote-popover hidden"></div>
       </section>
       </div>
     </main>
@@ -391,6 +384,9 @@
         <div id="lb-me-bar" class="lb-me-bar" aria-live="polite"></div>
       </div>
     </div>
+
+    <!-- Global Toast (renders cleanly above settlement & dialog modals) -->
+    <div id="toast" class="toast hidden" role="status"></div>
   </div>
 
   <script src="./mahjong-rules.js"></script>

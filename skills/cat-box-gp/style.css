@@ -1392,6 +1392,28 @@ kbd {
   font-weight: 900;
 }
 
+.qq-btn-start:disabled {
+  opacity: 0.68;
+  cursor: not-allowed;
+  filter: saturate(0.7);
+  transform: none;
+}
+
+.qq-btn-start.is-nudge-pulse {
+  animation: podiumNudgePulse 0.65s ease-in-out 4;
+}
+
+@keyframes podiumNudgePulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 8px 24px rgba(255, 112, 34, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  }
+  50% {
+    transform: scale(1.06);
+    box-shadow: 0 0 0 5px rgba(255, 224, 96, 0.65), 0 10px 30px rgba(255, 136, 36, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  }
+}
+
 .start-main {
   font-size: 18px;
   font-weight: 900;

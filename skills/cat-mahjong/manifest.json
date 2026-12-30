@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "cat-mahjong",
   "code": "KCS-CAT-MAHJONG",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "apiVersion": 3,
   "minClientVersion": "5.2.8",
   "author": "谦一",
@@ -32,11 +32,11 @@
   "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/cat-mahjong",
   "window": {
     "mode": "panel",
-    "width": 920,
-    "height": 680,
+    "width": 840,
+    "height": 600,
     "resizable": true,
-    "minWidth": 740,
-    "minHeight": 560
+    "minWidth": 560,
+    "minHeight": 420
   },
   "name": {
     "zh-CN": "四猫麻将",
