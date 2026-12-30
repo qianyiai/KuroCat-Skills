@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>同频喵语 · Sync Meow</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="app" id="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">🐾</div>
+          <div>
+            <h1>同频喵语</h1>
+            <p>SYNC MEOW · 默契猜猜猜</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <span id="modePill" class="status-pill">本地双人</span>
+          <button type="button" id="btnInvite" class="btn btn-ghost btn-compact">邀请好友</button>
+          <button type="button" id="btnMute" class="btn-icon" aria-label="关闭音效" title="音效">🔊</button>
+        </div>
+      </header>
+
+      <section id="inviteBanner" class="invite-banner" hidden aria-live="polite">
+        <div>
+          <strong>好友邀请你同频一下！</strong>
+          <span>《同频喵语》双猫联机</span>
+        </div>
+        <div class="invite-actions">
+          <button type="button" id="btnAcceptInvite" class="btn btn-primary btn-compact">接受</button>
+          <button type="button" id="btnDeclineInvite" class="btn btn-ghost btn-compact">谢绝</button>
+        </div>
+      </section>
+
+      <main class="layout">
+        <section class="matchup" id="matchup" aria-label="双猫对局舞台">
+          <article class="cat-card cat-self" id="selfCard">
+            <div class="avatar-shell">
+              <div class="avatar-fallback" id="selfFallback" aria-hidden="true">🐱</div>
+              <img id="selfAvatar" class="avatar-img" alt="你的猫咪头像" hidden draggable="false" />
+            </div>
+            <div class="cat-meta">
+              <strong id="selfName">玩家 A</strong>
+              <span id="selfRole">本地</span>
+            </div>
+            <div class="speech" id="selfSpeech">藏好一个词…</div>
+          </article>
+
+          <div class="sync-core" id="syncCore" aria-live="polite">
+            <div class="timer-orbit">
+              <div class="timer-ring" id="timerRing">
+                <span id="timerText">60</span>
+                <small>秒</small>
+              </div>
+            </div>
+            <div class="round-chip" id="roundText">准备开始</div>
+            <div class="sync-label" id="syncLabel">一起同频</div>
+          </div>
+
+          <article class="cat-card cat-peer" id="peerCard">
+            <div class="avatar-shell">
+              <div class="avatar-fallback" id="peerFallback" aria-hidden="true">🐱</div>
+              <img id="peerAvatar" class="avatar-img" alt="对方的猫咪头像" hidden draggable="false" />
+            </div>
+            <div class="cat-meta">
+              <strong id="peerName">玩家 B</strong>
+              <span id="peerRole">本地</span>
+            </div>
+            <div class="speech" id="peerSpeech">等对方藏词…</div>
+          </article>
+        </section>
+
+        <section class="hud-row" aria-label="本局状态">
+          <div class="hud-card failures-card">
+            <div class="hud-head">
+              <span>默契消耗</span>
+              <strong id="failureText">0 / 10</strong>
+            </div>
+            <div class="failure-track" id="failureTrack" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"></div>
+          </div>
+          <div class="hud-card room-card">
+            <span class="hud-label" id="modeLabel">本地双人</span>
+            <strong id="modeHint" class="hud-hint">轮流藏词，屏幕会遮挡</strong>
+          </div>
+        </section>
+
+        <section class="console" id="console">
+          <div id="lobbyPanel" class="panel">
+            <div class="mode-tabs" role="tablist" aria-label="玩法模式">
+              <button type="button" class="mode-tab" id="tabOnline" data-mode="online" role="tab" aria-selected="false">双猫联机</button>
+              <button type="button" class="mode-tab" id="tabLocal" data-mode="local" role="tab" aria-selected="true">本地轮流</button>
+            </div>
+
+            <div class="room-line" id="roomLine">
+              <div class="room-copy">
+                <span class="room-dot" id="roomDot"></span>
+                <span id="roomText">当前未进入串门房间</span>
+              </div>
+              <button type="button" id="btnFriend" class="btn btn-ghost btn-compact" hidden>加好友解锁自由词</button>
+            </div>
+
+            <div class="setup-grid" id="setupGrid">
+              <label class="field" for="inpLength">
+                <span>词语字数</span>
+                <div class="stepper">
+                  <button type="button" data-step="-1" data-target="inpLength" aria-label="减少词语字数">−</button>
+                  <input id="inpLength" type="number" min="1" max="6" step="1" value="2" inputmode="numeric" />
+                  <button type="button" data-step="1" data-target="inpLength" aria-label="增加词语字数">+</button>
+                  <em>汉字</em>
+                </div>
+              </label>
+              <label class="field" for="inpSeconds">
+                <span>每轮限时</span>
+                <div class="stepper">
+                  <button type="button" data-step="-5" data-target="inpSeconds" aria-label="减少五秒">−</button>
+                  <input id="inpSeconds" type="number" min="10" max="180" step="5" value="60" inputmode="numeric" />
+                  <button type="button" data-step="5" data-target="inpSeconds" aria-label="增加五秒">+</button>
+                  <em>秒</em>
+                </div>
+              </label>
+              <label class="field" for="inpFailures">
+                <span>失败上限</span>
+                <div class="stepper">
+                  <button type="button" data-step="-1" data-target="inpFailures" aria-label="减少失败上限">−</button>
+                  <input id="inpFailures" type="number" min="1" max="20" step="1" value="10" inputmode="numeric" />
+                  <button type="button" data-step="1" data-target="inpFailures" aria-label="增加失败上限">+</button>
+                  <em>次</em>
+                </div>
+              </label>
+            </div>
+
+            <div class="summary-line" id="setupSummary">每轮 2 个汉字 · 限时 60 秒 · 失败上限 10 次</div>
+            <div class="stranger-note" id="strangerNote" hidden>陌生人房间只可选用本地预设词库；互加好友后解锁自定义词。</div>
+
+            <div class="lobby-actions">
+              <button type="button" id="btnStart" class="btn btn-primary btn-wide">开始本地双人</button>
+              <span id="lobbyStats" class="lobby-stats">本机默契通关 0 次</span>
+            </div>
+            <p class="rule-hint">规则：每轮双方各藏一个 1–6 字词，时间到或都提交后同时亮词；完全一致即通关，不一致消耗 1 次默契。</p>
+          </div>
+
+          <div id="playPanel" class="panel" hidden>
+            <div class="play-head">
+              <div>
+                <span class="eyebrow" id="playEyebrow">第 1 轮</span>
+                <h2 id="playTitle">轮到你藏词</h2>
+              </div>
+              <span class="lock-chip" id="lockChip">未锁定</span>
+            </div>
+            <p class="play-hint" id="playHint">输入 2 个汉字，提交前对方看不到。</p>
+
+            <div id="customInputWrap" class="word-input-shell" hidden>
+              <input
+                id="wordInput"
+                type="text"
+                inputmode="text"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                maxlength="12"
+                placeholder="输入 2 个汉字"
+                aria-label="秘密词语"
+              />
+              <span id="charCount" class="char-count">0 / 2</span>
+            </div>
+
+            <div id="bankWrap" class="bank-wrap" hidden>
+              <div class="bank-head">
+                <span>本地预设词库</span>
+                <span id="bankLengthTag">2 字词</span>
+              </div>
+              <div id="bankGrid" class="bank-grid" role="listbox" aria-label="预设词库"></div>
+            </div>
+
+            <div class="play-actions">
+              <button type="button" id="btnSubmitWord" class="btn btn-primary btn-wide">藏好这个词</button>
+              <button type="button" id="btnAbort" class="btn btn-ghost btn-compact">结束本局</button>
+            </div>
+            <p class="wait-line" id="waitLine" aria-live="polite"></p>
+          </div>
+
+          <div id="revealPanel" class="panel reveal-panel" hidden>
+            <span class="eyebrow" id="revealRound">第 1 轮结果</span>
+            <h2 id="revealTitle">差一点点…</h2>
+            <p id="revealSub">两只猫猫没写出同一个词</p>
+            <div class="reveal-words">
+              <span id="revealSelfWord">—</span>
+              <span class="vs-dot">·</span>
+              <span id="revealPeerWord">—</span>
+            </div>
+            <p class="next-line" id="nextLine">下一轮马上开始…</p>
+          </div>
+
+          <div id="finishPanel" class="panel finish-panel" hidden>
+            <div class="finish-emblem" id="finishEmblem">✨</div>
+            <span class="eyebrow" id="finishEyebrow">默契通关</span>
+            <h2 id="finishTitle">同频成功！</h2>
+            <p id="finishSub">两只猫猫击掌啦</p>
+            <div class="finish-stats">
+              <div><strong id="finishRounds">0</strong><span>轮</span></div>
+              <div><strong id="finishFails">0</strong><span>失败</span></div>
+              <div><strong id="finishTime">0秒</strong><span>用时</span></div>
+            </div>
+            <div class="finish-actions">
+              <button type="button" id="btnAgain" class="btn btn-primary btn-wide">再来一局</button>
+              <button type="button" id="btnLobby" class="btn btn-ghost btn-compact">返回大厅</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <div id="handoffOverlay" class="handoff-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="handoffTitle">
+        <div class="handoff-card">
+          <div class="handoff-cat">🙈</div>
+          <span class="eyebrow">保密交接</span>
+          <h2 id="handoffTitle">玩家 A 已经藏好词</h2>
+          <p>把屏幕交给玩家 B，别偷看哦。</p>
+          <button type="button" id="btnHandoffDone" class="btn btn-primary btn-wide">我是玩家 B，开始藏词</button>
+        </div>
+      </div>
+
+      <div id="fxLayer" class="fx-layer" aria-hidden="true"></div>
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </div>
+    <script src="./skill.js"></script>
+  </body>
+</html>
