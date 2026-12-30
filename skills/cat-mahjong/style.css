@@ -3232,6 +3232,29 @@ button,
   font-weight: 700;
 }
 
+.rules-compliance-note {
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fffdf4 0%, #fff4d9 100%);
+  border: 1.5px solid #e7c076;
+}
+
+.rules-compliance-note strong {
+  display: block;
+  color: #9a5510;
+  font-size: 12px;
+  font-weight: 900;
+  margin-bottom: 3px;
+}
+
+.rules-compliance-note p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: #6b4822;
+}
+
 .settle-scores {
   padding: 6px 18px 12px;
   display: grid;

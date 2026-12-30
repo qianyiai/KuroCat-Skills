@@ -3190,6 +3190,15 @@ button,
   background: linear-gradient(180deg, #f4fdf8 0%, #e4f7ee 100%);
 }
 
+.gd-rule-block.compliance {
+  border-color: #e7c076;
+  background: linear-gradient(180deg, #fffdf4 0%, #fff4d9 100%);
+}
+
+.gd-rule-block.compliance h3 {
+  color: #9a5510;
+}
+
 .gd-rule-block h3 {
   margin: 0 0 5px;
   font-size: 13.5px;

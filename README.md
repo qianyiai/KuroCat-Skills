@@ -13,16 +13,15 @@
 3. **零按键内容记录**：统计类技能只能读取 Rust 内核脱敏后的每小时数字聚合与陪伴时长，**绝不接触任何按键字符、密码框或窗口标题**。
 4. **SHA-256 强校验 + 多源加速**：客户端安装技能码（如 `KCS-DAILY-STATS`）时自动按 `kurocat.org → 腾讯云 CNB 国内镜像 → GitHub Raw` 容灾拉取，并校验 `registry.json` 中的 SHA-256 哈希。
 
-## 已收录技能（共 72 款）
+## 已收录技能（共 71 款）
 
 | 技能 | 技能码 | 版本 / API | 说明 | 作者 | 源码 |
 | --- | --- | --- | --- | --- | --- |
 | 📓 喵喵手账待办 (`cat-todo`) | `KCS-CAT-TODO` | v1.1.0 · API v4 | 官方出品日式点阵手账待办：实时 3D 本命猫（含皮肤广场自定义猫与 3D 配饰）扒边跟鼠标眨眼拍爪，支持周期习惯、关窗到点小猫气泡催办 + 猫旁 Dock 进度胶囊、全清掉落真实猫条、拖拽排序/星标置顶、月度肉垫打卡日历与手账长图/Markdown 日报导出 | 谦一 | [skills/cat-todo](skills/cat-todo) |
-| 🏎️ 四猫飞车 (`cat-box-gp`) | `KCS-CAT-BOX-GP` | v1.0.1 · API v3 | 官方出品真 3D WebGL 漂移竞速大作：5 大经典喵化赛道 + Blender 3D 三阶战车库 + 道具赛 + 460 km/h CWW 四喷 + 5 首原创人声车载电台与本地歌单，支持 1+3 智能 AI 与 2–4 猫联机飙车 | 谦一 | [skills/cat-box-gp](skills/cat-box-gp) |
-| 🃏 三猫斗地主 (`cat-doudizhu`) | `KCS-CAT-DOUDIZHU` | v1.0.0 · API v3 | 官方出品 3 猫同桌经典斗地主（1 人练牌 / 2 猫补 AI / 3 猫全真人 / 4 猫观战），标准竞技牌型校验、春天炸弹翻倍、三游互通猫猫币钱包（初始 10,000 / <1,000 领救济金）与全服猫猫币排行 | 谦一 | [skills/cat-doudizhu](skills/cat-doudizhu) |
-| 🀄 四猫麻将 (`cat-mahjong`) | `KCS-CAT-MAHJONG` | v1.0.0 · API v3 | 官方出品 4 猫同桌 6 模式麻将（川麻血战/血流成河/红中赖子/广东推倒胡/日本立直/国标大众），支持 1–4 猫串门自动补 AI、听牌算番提示、互通猫猫币钱包与 6 模式/全服排行 | 谦一 | [skills/cat-mahjong](skills/cat-mahjong) |
-| ♠️ 四猫掼蛋 (`cat-guandan`) | `KCS-CAT-GUANDAN` | v1.0.0 · API v3 | 官方出品正宗两副牌 108 张 2v2 掼蛋（红桃逢人配、同花顺压五炸、接风进贡抗贡、过 A 必带队友与竖列理牌），支持 1–4 猫串门联机、互通猫猫币钱包与全服排行 | 谦一 | [skills/cat-guandan](skills/cat-guandan) |
-| 🃏 喵金花 (`meow-jinhua`) | `KCS-MEOW-JINHUA` | v1.0.0 · API v3 | 社区 @YuanXia119 共创：2–4 猫串门联机经典炸金花（猫咖暖金牌桌、5 局制抽牌定底注、闷牌 1× / 看牌 2×、比牌私密亮牌、全押火拼、20 秒倒计时、观战席、房主离房顺位接管与房主单播防偷看） | YuanXia119 | [skills/meow-jinhua](skills/meow-jinhua) |
+| 🏎️ 四猫飞车 (`cat-box-gp`) | `KCS-CAT-BOX-GP` | v1.0.4 · API v3 | 官方出品真 3D WebGL 漂移竞速大作：5 大经典喵化赛道 + Blender 3D 三阶战车库 + 道具赛 + 460 km/h CWW 四喷 + 5 首原创人声车载电台与本地歌单，支持 1+3 智能 AI 与 2–4 猫联机飙车 | 谦一 | [skills/cat-box-gp](skills/cat-box-gp) |
+| 🃏 三猫斗地主 (`cat-doudizhu`) | `KCS-CAT-DOUDIZHU` | v1.0.3 · API v3 | 官方出品 3 猫同桌经典斗地主（1 人练牌 / 2 猫补 AI / 3 猫全真人 / 4 猫观战），标准竞技牌型校验、春天炸弹翻倍、三游互通猫猫币钱包（初始 10,000 / <1,000 领救济金，纯免费娱乐不可充值兑换）与全服猫猫币排行 | 谦一 | [skills/cat-doudizhu](skills/cat-doudizhu) |
+| 🀄 四猫麻将 (`cat-mahjong`) | `KCS-CAT-MAHJONG` | v1.0.3 · API v3 | 官方出品 4 猫同桌 6 模式麻将（川麻血战/血流成河/红中赖子/广东推倒胡/日本立直/国标大众），支持 1–4 猫串门自动补 AI、听牌算番提示、互通猫猫币钱包（纯免费娱乐不可充值兑换）与 6 模式/全服排行 | 谦一 | [skills/cat-mahjong](skills/cat-mahjong) |
+| ♠️ 四猫掼蛋 (`cat-guandan`) | `KCS-CAT-GUANDAN` | v1.0.3 · API v3 | 官方出品正宗两副牌 108 张 2v2 掼蛋（红桃逢人配、同花顺压五炸、接风进贡抗贡、过 A 必带队友与竖列理牌），支持 1–4 猫串门联机、互通猫猫币钱包（纯免费娱乐不可充值兑换）与全服排行 | 谦一 | [skills/cat-guandan](skills/cat-guandan) |
 | 🦆 烤鸭猫 · 雅思贴猫词屋 (`ielts-cat`) | `KCS-IELTS-CAT` | v1.0.1 · API v3 | 贴在桌面小猫身旁的纯离线雅思词汇伴学屋（支持顶部栏/摸鱼条自由拖拽移动与双击贴回猫旁）：内置 7,298 雅思分级词库（CC BY 4.0）、FSRS v4.5 间隔重复、全库随机/A→Z 顺序切换、跟打/听写/同义替换/语境四种题型、单行摸鱼轮播词条、19 话题星图、离线雨声白噪音与实拍猫咪烤鸭日签海报 | 谦一 | [skills/ielts-cat](skills/ielts-cat) |
 | ✈️ 奶油云岛飞行棋 (`cream-flight`) | `KCS-CREAM-FLIGHT` | v1.0.1 · API v3 | 社区 书香共创：手绘风 `stage-overlay` 透明双人飞行棋（外圈 12 气泡格、双格背包、9 件道具、移动缩放、便签模式与气泡音量控制），兼容 1.0.0 同桌与单人 AI | 书香 | [skills/cream-flight](skills/cream-flight) |
 | ❄️ 雪境双猫·雪人保卫战 (`snowman-guard`) | `KCS-SNOWMAN-GUARD` | v1.0.0 · API v3 | 社区 小曲共创：雪原双猫雪仗三局两胜，双方阵地各站三只雪人，真实猫爪蓄力抛雪球砸耐久、裂痕塌陷、支持盲盒直匹与雪境 AI 陪练 | 小曲 | [skills/snowman-guard](skills/snowman-guard) |
@@ -109,7 +108,8 @@
 1. **开源与安全红线（一票否决）**：
    - 采用 MIT 等开源协议，禁止提交混淆、加密或压缩后的不可读代码，须包含清晰的 `README.md` 隐私说明；
    - 安全沙箱运行：支持经宿主安全桥接（`KuroSkill.leaderboard.*`、`visit.coop` 等）联网实现全服榜与实时联机，禁止绕过宿主直接调用 `fetch`、`XMLHttpRequest`、`WebSocket`、`EventSource`、`sendBeacon`、外链 `<script|link|iframe>`、`eval`、`new Function`、`__TAURI__`、`document.cookie`、`localStorage` / `sessionStorage`；
-   - `icon.svg` 禁止包含 `<script>` 或 `on*` 事件属性；严禁记录按键内容、夹带广告或诱导打赏/付费。
+   - `icon.svg` 禁止包含 `<script>` 或 `on*` 事件属性；严禁记录按键内容、夹带广告或诱导打赏/付费；
+   - **内容与合规红线**：不收录涉及高敏感赌博/博彩形态的牌类或赌场玩法（包括但不限于**炸金花/扎金花、德州扑克、牛牛、梭哈、老虎机、轮盘、押注比大小**等，无论是否免费）；普通大众休闲棋牌类技能须为纯免费娱乐，严禁包含任何充值、提现、筹码互转、回购或引导场外交易功能，并在规则页明示绿色休闲合规声明。
 2. **目录结构、命名与体积限制**：
    - 目录 `skills/<skill-id>/` 必须与 `manifest.id` 一致（`^[a-z0-9][a-z0-9-]{2,48}$`），包含 `manifest.json`、`icon.svg`、`index.html`、`style.css`、`skill.js`、`README.md`（并支持在 `index.html` 内联同目录额外 `./*.js` 与 `./*.css` 模块）；
    - 技能码 `code` 全局唯一，须符合 `^KCS-[A-Z0-9-]{3,32}$`（如 `KCS-DAILY-STATS`）；
@@ -197,4 +197,4 @@
 - **电子芝士（ZekeLin）** — **🥐 喵语法语 (`KCS-MEOW-FRENCH`)**（[CNB Issue #99](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/99)）
 - **百里** — **🦁 双猫斗兽棋 (`KCS-DUAL-JUNGLE`)**（[CNB Issue #93](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/93) · [CNB Issue #108](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/108) · [CNB Issue #120](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/120)）
 - **书香** — **✈️ 奶油云岛飞行棋 (`KCS-CREAM-FLIGHT`)**（[CNB Issue #109](https://cnb.cool/kurocat/KuroCat-Skills/-/issues/109)）
-- **[@YuanXia119](https://github.com/YuanXia119)（YuanXia）** — **⚫ 双猫五子棋 (`KCS-DUAL-GOMOKU`)**、**🃏 喵金花 (`KCS-MEOW-JINHUA`)**（[#35](https://github.com/qianyiai/KuroCat-Skills/pull/35) · [#71](https://github.com/qianyiai/KuroCat-Skills/pull/71)）
+- **[@YuanXia119](https://github.com/YuanXia119)（YuanXia）** — **⚫ 双猫五子棋 (`KCS-DUAL-GOMOKU`)**（[#35](https://github.com/qianyiai/KuroCat-Skills/pull/35)）

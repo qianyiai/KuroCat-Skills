@@ -2625,6 +2625,15 @@ button,
   border-color: #9EE0C0;
 }
 
+.ddz-rule-block.compliance {
+  background: #FFF9EC;
+  border-color: #EBC375;
+}
+
+.ddz-rule-block.compliance h3 {
+  color: #9A5510;
+}
+
 .ddz-rule-block code {
   padding: 1px 6px;
   border-radius: 6px;

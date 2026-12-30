@@ -6688,7 +6688,12 @@
         '<div><strong>当前玩法：' + meta.icon + ' ' + meta.name + '（' + meta.tileCount + '张）</strong>' +
         '<div><span>' + meta.desc + '</span></div></div>' +
       '</div>';
-    $('rules-body').innerHTML = activeBanner + (RULES_CONTENT[key] || RULES_CONTENT.overview);
+    var complianceNote =
+      '<div class="rules-compliance-note">' +
+        '<strong>🛡️ 绿色休闲合规声明</strong>' +
+        '<p>本玩法为纯免费桌面休闲娱乐，<strong>🪙 猫猫币</strong>仅作局内娱乐记分与全服排行展示，<strong>不可充值、不可转让、不可回购或兑换任何现金、实物及虚拟财产</strong>，严禁任何形式的场外交易。倡导健康适度摸鱼，拒绝沉迷。</p>' +
+      '</div>';
+    $('rules-body').innerHTML = activeBanner + (RULES_CONTENT[key] || RULES_CONTENT.overview) + complianceNote;
     showModal('rules-modal');
   }
 
