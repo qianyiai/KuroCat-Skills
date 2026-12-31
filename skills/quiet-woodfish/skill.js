@@ -19,12 +19,12 @@
   var breathTimer = null;
   var breathRunning = false;
   var affirmations = [
-    '�ľ�һ�磬������һ�㡣',
-    'Ը�����˳˳������',
-    '����һ�£���������',
-    '��һ�̣�ֻҪ�����ͺá�',
-    '���Լ�һ������Ŀ�϶��',
-    '������������������'
+    '心静一寸，烦恼少一点。',
+    '愿你今天顺顺当当。',
+    '轻轻一下，慢慢来。',
+    '这一刻，只要呼吸就好。',
+    '给自己一点温柔的空隙。',
+    '好事正在慢慢靠近。'
   ];
 
   function updateCount() {
@@ -113,17 +113,17 @@
 
   function runBreathPhase(cycleIndex, phaseIndex) {
     var phases = [
-      { label: '����', className: 'inhale', duration: 3000 },
-      { label: 'ͣһͣ', className: 'hold', duration: 1000 },
-      { label: '����', className: 'exhale', duration: 4000 }
+      { label: '吸气', className: 'inhale', duration: 3000 },
+      { label: '停一停', className: 'hold', duration: 1000 },
+      { label: '呼气', className: 'exhale', duration: 4000 }
     ];
 
     if (cycleIndex >= 3) {
       breathRunning = false;
       breathOrbit.className = 'breath-orbit';
-      breathState.textContent = '��Ϣ��ɣ�������һ�㡣';
+      breathState.textContent = '三息完成，心里松一点。';
       breathButton.disabled = false;
-      breathButton.textContent = '������Ϣ';
+      breathButton.textContent = '再来三息';
       return;
     }
 
@@ -133,7 +133,7 @@
     }
 
     var phase = phases[phaseIndex];
-    breathState.textContent = '�� ' + (cycleIndex + 1) + ' Ϣ �� ' + phase.label;
+    breathState.textContent = '第 ' + (cycleIndex + 1) + ' 息 · ' + phase.label;
     breathOrbit.className = 'breath-orbit ' + phase.className;
     breathTimer = window.setTimeout(function () {
       runBreathPhase(cycleIndex, phaseIndex + 1);
@@ -144,7 +144,7 @@
     if (breathRunning) return;
     breathRunning = true;
     breathButton.disabled = true;
-    breathButton.textContent = '����������';
+    breathButton.textContent = '慢慢呼吸…';
     runBreathPhase(0, 0);
   });
 
@@ -153,13 +153,13 @@
   soundToggle.addEventListener('click', function () {
     soundEnabled = !soundEnabled;
     soundToggle.setAttribute('aria-pressed', String(soundEnabled));
-    soundLabel.textContent = soundEnabled ? 'ľ����' : 'ľ����';
+    soundLabel.textContent = soundEnabled ? '木音开' : '木音关';
   });
 
   resetButton.addEventListener('click', function () {
     count = 0;
     updateCount();
-    affirmation.textContent = '���������ˣ�������������';
+    affirmation.textContent = '计数归零了，继续慢慢来。';
     affirmation.classList.remove('pop');
   });
 
@@ -169,4 +169,3 @@
     }).catch(function () {});
   }
 })();
-

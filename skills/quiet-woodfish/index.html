@@ -3,33 +3,33 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ľ����Ϣ</title>
+    <title>木鱼三息</title>
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
     <main class="app-shell">
       <header class="topbar">
         <div>
-          <p class="eyebrow">LOCAL �� ���߰���һ��</p>
-          <h1>ľ����Ϣ</h1>
-          <p class="subtitle">������һ�£����Ź�Ȧ������</p>
+          <p class="eyebrow">LOCAL · 离线安定一下</p>
+          <h1>木鱼三息</h1>
+          <p class="subtitle">轻轻敲一下，跟着光圈慢下来</p>
         </div>
         <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="true">
           <span class="sound-dot" aria-hidden="true"></span>
-          <span id="sound-label">ľ����</span>
+          <span id="sound-label">木音开</span>
         </button>
       </header>
 
-      <section class="ritual-card" aria-label="ľ���û���">
+      <section class="ritual-card" aria-label="木鱼敲击区">
         <div class="counter-row">
-          <span class="counter-label">��������</span>
+          <span class="counter-label">本次轻敲</span>
           <span class="counter-value" id="tap-count" aria-live="polite">0</span>
         </div>
 
-        <button class="fish-button" id="fish-button" type="button" aria-label="��һ��ľ��">
+        <button class="fish-button" id="fish-button" type="button" aria-label="敲一下木鱼">
           <span class="tap-halo" aria-hidden="true"></span>
           <svg class="woodfish" viewBox="0 0 300 230" role="img" aria-labelledby="fish-title">
-            <title id="fish-title">һֻ����ľɫ��ľ��</title>
+            <title id="fish-title">一只温润木色的木鱼</title>
             <defs>
               <linearGradient id="fish-wood" x1="0" y1="0" x2="0.8" y2="1">
                 <stop offset="0" stop-color="#f8d795" />
@@ -59,26 +59,25 @@
             <path class="tap-spark spark-one" d="M40 82v-12m-11 19-8-7" />
             <path class="tap-spark spark-two" d="M260 92v-13m11 19 8-7" />
           </svg>
-          <span class="tap-label">��һ��</span>
+          <span class="tap-label">敲一下</span>
         </button>
 
-        <p class="affirmation" id="affirmation" aria-live="polite">�ľ�һ�磬������һ�㡣</p>
+        <p class="affirmation" id="affirmation" aria-live="polite">心静一寸，烦恼少一点。</p>
         <div class="breath-line" aria-live="polite">
           <span class="breath-orbit" id="breath-orbit" aria-hidden="true"></span>
-          <span id="breath-state">��������ʱ����������Ϣ��</span>
+          <span id="breath-state">想慢下来时，陪你做三息。</span>
         </div>
-        <p class="hint">�������� �� ͣһ�� �� ��������</p>
+        <p class="hint">吸气三秒 · 停一秒 · 呼气四秒</p>
       </section>
 
       <footer class="bottom-row">
-        <span class="privacy-note"><span aria-hidden="true">?</span> �������ڱ��δ��ڼ䱣��</span>
+        <span class="privacy-note"><span aria-hidden="true">✦</span> 计数仅在本次打开期间保留</span>
         <div class="footer-actions">
-          <button class="breath-button" id="breath-button" type="button">��ʼ��Ϣ</button>
-          <button class="reset-button" id="reset-button" type="button">����</button>
+          <button class="breath-button" id="breath-button" type="button">开始三息</button>
+          <button class="reset-button" id="reset-button" type="button">归零</button>
         </div>
       </footer>
     </main>
     <script src="./skill.js"></script>
   </body>
 </html>
-

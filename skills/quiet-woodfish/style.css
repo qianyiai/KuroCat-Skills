@@ -178,4 +178,3 @@ h1 { margin: 0; font-size: 25px; font-weight: 800; letter-spacing: 0.02em; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
-

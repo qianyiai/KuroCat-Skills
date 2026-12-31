@@ -21,27 +21,26 @@
     "minHeight": 440
   },
   "name": {
-    "zh-CN": "ľ����Ϣ",
-    "zh-TW": "ľ�~��Ϣ",
+    "zh-CN": "木鱼三息",
+    "zh-TW": "木魚三息",
     "en-US": "Three-Breath Woodfish",
-    "ja-JP": "ľ�~��������",
-    "ko-KR": "??? ? ?? ?",
+    "ja-JP": "木魚と三呼吸",
+    "ko-KR": "목어와 세 번의 숨",
     "es-ES": "Tres respiraciones con el pez de madera",
-    "pt-BR": "Tr��s respira??es com o peixe de madeira",
-    "ru-RU": "����� �ӧէ��� �� �է֧�֧ӧ�ߧߧ�� ����ҧܧ��",
-    "de-DE": "Drei Atemz��ge mit dem Holzfisch"
+    "pt-BR": "Três respirações com o peixe de madeira",
+    "ru-RU": "Три вдоха с деревянной рыбкой",
+    "de-DE": "Drei Atemzüge mit dem Holzfisch"
   },
   "tagline": {
-    "zh-CN": "����ľ�㣬���Ź�Ȧ������ֺ���",
+    "zh-CN": "轻敲木鱼，跟着光圈完成三轮呼吸",
     "en-US": "Tap the woodfish and follow a glowing guide through three breaths"
   },
   "description": {
-    "zh-CN": "һ���������ɵ����߾�����塣�û�ľ����������ľ�������������û�������Ҳ�ɿ�ʼԼ 24 ������ֺ��������������Ȧ������ͣ��������������ֻ�����ڵ�ǰ���ڻỰ�У�����ȡ�������ݡ���������",
+    "zh-CN": "一款温润轻巧的离线静心面板。敲击木鱼可听见柔和木音并触发桌宠敲击动作；也可开始约 24 秒的三轮呼吸引导，跟随光圈吸气、停留、呼气。计数只保存在当前窗口会话中，不读取键盘内容、不联网。",
     "en-US": "A warm, offline mindfulness panel. Tap for a soft wooden tone and a desktop cat bonk, or follow a 24-second, three-cycle breathing guide. The count stays in the current window session. No keyboard content is read and no network access is used."
   },
   "privacyNote": {
-    "zh-CN": "ֻ��Ӧ���������������̿ɷ����Բ�����ľ������������ڵ�ǰ���ڻỰ�ڣ�����ȡ�������ݣ���������",
+    "zh-CN": "只响应面板里的鼠标点击或键盘可访问性操作。木鱼计数仅保存在当前窗口会话内；不读取按键内容，不联网。",
     "en-US": "Responds only to clicks and accessible button activation inside the panel. The count is session-only; no keyboard content is read and no network access is used."
   }
 }
-
