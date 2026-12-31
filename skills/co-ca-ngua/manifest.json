@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "co-ca-ngua",
+  "code": "KCS-CO-CA-NGUA",
+  "version": "1.0.2",
+  "apiVersion": 3,
+  "minClientVersion": "5.2.8",
+  "author": "shinbukaiyu",
+  "license": "MIT",
+  "official": false,
+  "category": "coop",
+  "coopPlayers": {
+    "min": 2,
+    "max": 4,
+    "aiFill": true,
+    "spectator": false
+  },
+  "platforms": [
+    "windows",
+    "macos",
+    "linux"
+  ],
+  "offlineOnly": false,
+  "permissions": [
+    "visit.coop",
+    "pet.meta",
+    "pet.react",
+    "storage.local"
+  ],
+  "window": {
+    "mode": "panel",
+    "width": 480,
+    "height": 780,
+    "resizable": true,
+    "minWidth": 360,
+    "minHeight": 520
+  },
+  "name": {
+    "zh-CN": "越南赛马棋 3D",
+    "zh-TW": "越南賽馬棋 3D",
+    "en-US": "Horse Race Ludo 3D",
+    "vi-VN": "Cờ cá ngựa 3D"
+  },
+  "tagline": {
+    "zh-CN": "越南经典赛马棋 3D 版，2–4 猫同桌，空位自动补电脑",
+    "zh-TW": "越南經典賽馬棋 3D 版，2–4 貓同桌，空位自動補電腦",
+    "en-US": "Vietnamese ludo in 3D for 2–4 cats, bots fill the empty seats",
+    "vi-VN": "Cờ cá ngựa 3D cho 2 đến 4 mèo, thiếu người có máy chơi thay"
+  },
+  "privacyNote": {
+    "zh-CN": "纯沙箱运行，不直接访问外部网络，不读取键盘记录或磁盘。visit.coop 仅经宿主中继传输数字与短 ASCII 代码（骰子、走棋、颜色、就绪状态），不发送昵称或任何自由文本。pet.meta 仅用于显示名字和头像，pet.react 仅用于获胜时让猫欢呼。storage.local 仅保存音量、语言和开局偏好。",
+    "en-US": "Runs inside the sandbox with no direct network, keystroke or disk access. visit.coop relays only numbers and short ASCII codes (dice, moves, colour, ready state) through the host, never nicknames or free text. pet.meta is used only to show names and avatars, pet.react only to cheer on a win. storage.local keeps volume, language and game preferences.",
+    "vi-VN": "Chạy trong khung cách ly, không tự ra mạng, không đọc phím gõ hay ổ đĩa. visit.coop chỉ gửi số và mã ngắn (xúc xắc, nước đi, màu, trạng thái sẵn sàng), không gửi tên hay câu chữ. storage.local chỉ nhớ âm lượng, ngôn ngữ và tuỳ chọn ván."
+  },
+  "featured": false,
+  "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/co-ca-ngua",
+  "description": {
+    "zh-CN": "越南家喻户晓的「Cờ cá ngựa」（赛马棋）3D 版。掷骰子让马出厩，绕场一圈，踢走对手，登顶夺杯。快速局一匹马到终点即胜，经典局四匹马全部到终点。可开关 6 种道具：重掷、疾风靴、跨栏、护盾、闪电、换位。支持 2–4 猫串门联机，也可单人对战 1–3 个电脑。掉线或超时由电脑代走，回来后继续。界面支持越南语、英语、中文，每个人可各用各的语言。纯免费休闲游戏，不含任何赌博、充值或付费内容。",
+    "zh-TW": "越南家喻戶曉的「Cờ cá ngựa」（賽馬棋）3D 版。擲骰子讓馬出廄，繞場一圈，踢走對手，登頂奪盃。支援 2–4 貓串門連線，也可單人對戰 1–3 個電腦。純免費休閒遊戲，不含任何賭博、儲值或付費內容。",
+    "en-US": "A 3D take on Cờ cá ngựa, the ludo-style horse race every Vietnamese family knows. Roll to bring your horses out, lap the board, kick rivals back to the stable and climb to the trophy. Quick games end with the first horse home, Classic needs all four. Six optional power-ups. Play with 2–4 cats in a visit room or solo against 1–3 bots. A bot covers anyone who drops or times out. Vietnamese, English and Chinese, chosen per player. Free casual game with no betting or purchases.",
+    "vi-VN": "Cờ cá ngựa quen thuộc trên bàn 3D. Đổ xúc xắc cho ngựa ra chuồng, chạy một vòng, đá ngựa đối thủ về chuồng và leo lên cúp. Ván nhanh chỉ cần một ngựa về đích, ván cổ điển cần đủ bốn. Có 6 vật phẩm, bật tắt được. Chơi 2 đến 4 mèo trong phòng ghé thăm, hoặc một mình với 1 đến 3 máy. Ai rớt mạng hay quá giờ thì máy đi hộ. Có tiếng Việt, Anh, Trung, mỗi người chọn riêng. Miễn phí, không cá cược, không nạp tiền."
+  }
+}
