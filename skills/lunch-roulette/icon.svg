@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <circle cx="48" cy="50" r="39" fill="#fff5f8" stroke="#ff8fab" stroke-width="5"/>
+  <path d="M48 50 48 11A39 39 0 0 1 75.5 22.5Z" fill="#ffd6e0"/>
+  <path d="M48 50 75.5 22.5A39 39 0 0 1 87 50Z" fill="#ffe8b3"/>
+  <path d="M48 50 87 50A39 39 0 0 1 75.5 77.5Z" fill="#d8f3dc"/>
+  <path d="M48 50 75.5 77.5A39 39 0 0 1 48 89Z" fill="#cdeffd"/>
+  <path d="M48 50 48 89A39 39 0 0 1 20.5 77.5Z" fill="#e5dbff"/>
+  <path d="M48 50 20.5 77.5A39 39 0 0 1 9 50Z" fill="#ffdde9"/>
+  <path d="M48 50 9 50A39 39 0 0 1 20.5 22.5Z" fill="#d9f0ee"/>
+  <path d="M48 50 20.5 22.5A39 39 0 0 1 48 11Z" fill="#fff0bd"/>
+  <circle cx="48" cy="50" r="14" fill="#ff8fab" stroke="#fff" stroke-width="4"/>
+  <ellipse cx="48" cy="54" rx="6" ry="5" fill="#fff"/>
+  <circle cx="40" cy="46" r="3" fill="#fff"/>
+  <circle cx="47" cy="43" r="3" fill="#fff"/>
+  <circle cx="54" cy="45" r="3" fill="#fff"/>
+  <path d="M42 4h12l-6 12Z" fill="#ed668e" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+</svg>
