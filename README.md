@@ -13,7 +13,7 @@
 3. **零按键内容记录**：统计类技能只能读取 Rust 内核脱敏后的每小时数字聚合与陪伴时长，**绝不接触任何按键字符、密码框或窗口标题**。
 4. **SHA-256 强校验 + 多源加速**：客户端安装技能码（如 `KCS-DAILY-STATS`）时自动按 `kurocat.org → 腾讯云 CNB 国内镜像 → GitHub Raw` 容灾拉取，并校验 `registry.json` 中的 SHA-256 哈希。
 
-## 已收录技能（共 71 款）
+## 已收录技能（共 72 款）
 
 | 技能 | 技能码 | 版本 / API | 说明 | 作者 | 源码 |
 | --- | --- | --- | --- | --- | --- |
@@ -88,6 +88,7 @@
 | 🧻 摸鱼bot · 带薪马桶 (`toilet-slack-bot`) | `KCS-TOILET-SLACK` | v1.2.0 · API v1 | 白瓷马桶上蹲着你的猫，低头刷手机 + 随机摸鱼状态牌 + 挂墙卷纸 + 本地合成冲水音效 | 不喝百事 | [skills/toilet-slack-bot](skills/toilet-slack-bot) |
 | 🐭 码字抓鼠 (`typing-mouse-hunt`) | `KCS-TYPING-MOUSE` | v1.0.0 · API v1 | 你敲的每个字都变成爪力，看小猫在院子里抓住小老鼠 | 佳佳 | [skills/typing-mouse-hunt](skills/typing-mouse-hunt) |
 | 🪵 小猫敲木鱼 (`wooden-fish`) | `KCS-WOODEN-FISH` | v1.1.0 · API v2 | 短柄木槌 45° 挥击 + 真实桌猫挥爪音效 · 打字攒功德 | lex | [skills/wooden-fish](skills/wooden-fish) |
+| 🧘 木鱼三息 (`quiet-woodfish`) | `KCS-WOODFISH-BREATHS` | v1.0.0 · API v3 | 温润离线敲击 + 桌宠动作 + 三轮呼吸引导（约 24 秒） | Codex | [skills/quiet-woodfish](skills/quiet-woodfish) |
 
 ## 如何使用
 
