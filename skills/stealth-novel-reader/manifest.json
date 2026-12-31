@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "id": "stealth-novel-reader",
+  "code": "KCS-STEALTH-NOVEL-READER",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "minClientVersion": "5.2.5",
+  "author": "RayL-2333",
+  "license": "MIT",
+  "official": false,
+  "featured": false,
+  "category": "lifestyle",
+  "platforms": [
+    "windows",
+    "macos",
+    "linux"
+  ],
+  "offlineOnly": true,
+  "permissions": [
+    "storage.local"
+  ],
+  "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/stealth-novel-reader",
+  "window": {
+    "width": 640,
+    "height": 280,
+    "resizable": true,
+    "minWidth": 340,
+    "minHeight": 120
+  },
+  "name": {
+    "zh-CN": "摸鱼小说阅读器",
+    "zh-TW": "摸魚小說閱讀器",
+    "en-US": "Stealth Novel Reader",
+    "ja-JP": "こっそり小説リーダー",
+    "ko-KR": "몰래 소설 리더",
+    "es-ES": "Lector de Novelas Discreto",
+    "pt-BR": "Leitor de Romances Discreto",
+    "ru-RU": "Скрытая читалка романов",
+    "de-DE": "Diskreter Roman-Reader"
+  },
+  "tagline": {
+    "zh-CN": "纯本地透明悬浮 TXT 阅读器，移开鼠标即隐身，按 Esc 一键防社死",
+    "zh-TW": "純本地透明懸浮 TXT 閱讀器，移開滑鼠即隱身，按 Esc 一鍵防社死",
+    "en-US": "Offline transparent TXT reader with hover-to-show, chapter search, and Esc boss key",
+    "ja-JP": "完全オフラインの透過TXTリーダー。マウス離脱で非表示＆Escボスキー対応",
+    "ko-KR": "완전 오프라인 투명 TXT 리더, 마우스 이탈 시 숨김 및 Esc 보스 키 지원",
+    "es-ES": "Lector TXT transparente sin conexión con ocultación al mover el ratón y tecla Esc",
+    "pt-BR": "Leitor TXT transparente offline com ocultação ao mover o mouse e tecla Esc",
+    "ru-RU": "Офлайн прозрачная TXT-читалка со скрытием при уводе мыши и кнопкой Esc",
+    "de-DE": "Transparenter Offline-TXT-Reader mit Auto-Ausblenden und Esc-Boss-Taste"
+  },
+  "description": {
+    "zh-CN": "摸鱼小说阅读器：一款纯本地、零外网的透明悬浮 TXT 小说阅读器。支持导入本地 TXT 文件、UTF-8/GBK 一键切换解决乱码、自动识别章节目录与关键词搜索、点击百分比空降进度、自动记忆阅读位置与外观设置。支持自由调节字号、字色、文字透明度与每页字数，滚轮/方向键翻页，开启「移开隐身」后鼠标移走文字即刻消失，按 Esc 老板键一键隐藏。100% 本地离线，仅使用 storage.local 保存进度与偏好设置。",
+    "zh-TW": "摸魚小說閱讀器：一款純本地、零外網的透明懸浮 TXT 小說閱讀器。支援匯入本地 TXT 檔案、UTF-8/GBK 一鍵切換解決亂碼、自動識別章節目錄與關鍵字搜尋、點擊百分比空降進度、自動記憶閱讀位置與外觀設定。支援自由調節字號、字色、文字透明度與每頁字數，滾輪/方向鍵翻頁，開啟「移開隱身」後滑鼠移走文字即刻消失，按 Esc 老闆鍵一鍵隱藏。100% 本地離線，僅使用 storage.local 儲存進度與偏好設定。",
+    "en-US": "Stealth Novel Reader is a 100% local, offline transparent TXT reader. Import local TXT files, toggle UTF-8/GBK to fix encoding issues, auto-detect chapters with keyword search, jump by percentage, and auto-save reading progress. Customize font size, color, opacity, and characters per page; flip pages via scroll wheel or arrow keys; hide text automatically when the mouse leaves or press Esc as a boss key. Uses only storage.local for progress and preferences.",
+    "ja-JP": "こっそり小説リーダー：完全オフラインの透過TXT小説リーダー。ローカルTXTの読み込み、UTF-8/GBK切替による文字化け解消、章目次の自動検出・検索、パーセント指定ジャンプ、読書位置の自動保存に対応。文字サイズ・色・透明度・1ページ文字数を自由に調整でき、ホイールや矢印キーでページ送り、マウス離脱で自動非表示、Escキーで即座に隠せます。",
+    "ko-KR": "몰래 소설 리더: 100% 로컬 오프라인 투명 TXT 소설 리더입니다. 로컬 TXT 불러오기, UTF-8/GBK 인코딩 전환, 목차 자동 인식 및 검색, 퍼센트 이동, 읽기 위치 자동 저장을 지원합니다. 글꼴 크기·색상·투명도 조절, 휠/방향키 페이지 넘김, 마우스 이탈 시 자동 숨김 및 Esc 보스 키를 제공합니다.",
+    "es-ES": "Lector de Novelas Discreto: lector TXT transparente 100% local y sin conexión. Permite importar archivos TXT, cambiar entre UTF-8/GBK, detectar y buscar capítulos automáticamente, saltar por porcentaje y guardar el progreso. Personaliza tamaño, color y opacidad del texto, pasa páginas con la rueda o flechas y ocúltalo al apartar el ratón o pulsar Esc.",
+    "pt-BR": "Leitor de Romances Discreto: leitor TXT transparente 100% local e offline. Importe arquivos TXT, alterne entre UTF-8/GBK, detecte e pesquise capítulos automaticamente, salte por porcentagem e salve o progresso. Personalize fonte, cor e opacidade, vire páginas com o scroll ou setas e oculte ao mover o mouse ou pressionar Esc.",
+    "ru-RU": "Скрытая читалка романов — 100% локальная офлайн TXT-читалка с прозрачным фоном. Поддерживает импорт TXT, переключение UTF-8/GBK, автоопределение и поиск глав, переход по проценту и сохранение прогресса. Настройка шрифта, цвета и прозрачности, листание колесом или стрелками, автоскрытие при уводе мыши и кнопка Esc.",
+    "de-DE": "Diskreter Roman-Reader: ein 100 % lokaler Offline-TXT-Reader mit transparentem Hintergrund. Unterstützt TXT-Import, UTF-8/GBK-Umschaltung, automatische Kapitelerkennung mit Suche, Prozentsprung und Fortschrittsspeicherung. Schriftgröße, Farbe und Deckkraft anpassbar; Blättern per Mausrad/Pfeiltasten, Auto-Ausblenden beim Verlassen mit der Maus und Esc-Boss-Taste."
+  },
+  "privacyNote": {
+    "zh-CN": "100% 本地离线：仅使用 storage.local 保存阅读进度与界面偏好设置，不申请任何其他权限；不联网，不上传本地 TXT 文件，也没有任何外链资源。",
+    "zh-TW": "100% 本地離線：僅使用 storage.local 儲存閱讀進度與介面偏好設定，不申請任何其他權限；不聯網，不上傳本地 TXT 檔案，也沒有任何外鏈資源。",
+    "en-US": "100% local and offline: only storage.local is used to save reading progress and UI preferences. No other permission is requested, no local TXT files are uploaded, and there are no network calls or external assets.",
+    "ja-JP": "100% ローカル・オフライン：storage.local のみを使用して読書進捗と表示設定を保存します。他の権限は要求せず、ファイルの送信や外部通信も一切ありません。",
+    "ko-KR": "100% 로컬 오프라인: storage.local만 사용하여 읽기 진행도와 화면 설정을 저장합니다. 다른 권한을 요청하지 않으며 네트워크 통신이나 외부 리소스가 없습니다.",
+    "es-ES": "100% local y sin conexión: solo usa storage.local para guardar el progreso de lectura y preferencias. No solicita otros permisos ni realiza conexiones de red.",
+    "pt-BR": "100% local e offline: usa apenas storage.local para salvar progresso e preferências. Nenhuma outra permissão é solicitada e não há chamadas de rede.",
+    "ru-RU": "100% локально и офлайн: использует только storage.local для сохранения прогресса и настроек. Другие разрешения не запрашиваются, сетевые запросы отсутствуют.",
+    "de-DE": "100 % lokal und offline: nutzt nur storage.local für Lesefortschritt und Einstellungen. Keine weiteren Berechtigungen, keine Netzwerkaufrufe oder externen Ressourcen."
+  }
+}
