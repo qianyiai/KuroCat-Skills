@@ -1,0 +1,181 @@
+:root {
+  color-scheme: light;
+  font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+  color: #46362d;
+  background: #f4ede2;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --ink: #46362d;
+  --muted: #998879;
+  --wood: #c77d45;
+  --cream: #fffaf1;
+  --line: rgba(113, 70, 47, 0.12);
+}
+
+* { box-sizing: border-box; }
+
+html, body { min-width: 320px; min-height: 100%; margin: 0; }
+
+body {
+  min-height: 100vh;
+  padding: 18px;
+  background:
+    radial-gradient(ellipse at 15% 5%, rgba(255, 255, 255, 0.9), transparent 48%),
+    radial-gradient(ellipse at 92% 95%, rgba(228, 194, 148, 0.28), transparent 45%),
+    #f4ede2;
+}
+
+button { color: inherit; font: inherit; }
+
+.app-shell { width: min(100%, 520px); margin: 0 auto; }
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 4px 16px;
+}
+
+.eyebrow {
+  margin: 0 0 5px;
+  color: #9e795d;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+}
+
+h1 { margin: 0; font-size: 25px; font-weight: 800; letter-spacing: 0.02em; }
+.subtitle { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+
+.sound-toggle, .reset-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 250, 241, 0.78);
+  color: #755743;
+  cursor: pointer;
+  transition: background 160ms ease, transform 160ms ease, border-color 160ms ease;
+}
+
+.sound-toggle { min-height: 36px; padding: 0 12px; font-size: 11px; font-weight: 700; }
+.sound-toggle:hover, .reset-button:hover { background: #fffdf8; border-color: rgba(160, 105, 63, 0.28); }
+.sound-toggle:active, .reset-button:active { transform: translateY(1px); }
+.sound-dot { width: 7px; height: 7px; border-radius: 50%; background: #71a37c; box-shadow: 0 0 0 3px rgba(113, 163, 124, 0.13); }
+.sound-toggle[aria-pressed="false"] .sound-dot { background: #b9aa9b; box-shadow: none; }
+
+.ritual-card {
+  position: relative;
+  overflow: hidden;
+  min-height: 405px;
+  padding: 20px 20px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 25px;
+  background: linear-gradient(155deg, rgba(255, 253, 248, 0.92), rgba(250, 243, 231, 0.88));
+  box-shadow: 0 17px 42px rgba(94, 64, 39, 0.1), inset 0 1px 0 #fff;
+  text-align: center;
+}
+
+.ritual-card::before {
+  position: absolute;
+  top: -105px;
+  left: 50%;
+  width: 260px;
+  height: 200px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.58);
+  content: "";
+  filter: blur(5px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.counter-row { position: relative; display: flex; align-items: baseline; justify-content: center; gap: 9px; }
+.counter-label { color: var(--muted); font-size: 12px; }
+.counter-value { color: #9c5e38; font-size: 22px; font-variant-numeric: tabular-nums; font-weight: 800; }
+
+.fish-button {
+  position: relative;
+  display: grid;
+  width: min(100%, 330px);
+  height: 270px;
+  margin: 0 auto;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 24px;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fish-button:focus-visible { outline: 3px solid rgba(199, 125, 69, 0.45); outline-offset: 2px; }
+.tap-halo { position: absolute; width: 220px; height: 180px; border-radius: 50%; background: radial-gradient(ellipse, rgba(242, 207, 149, 0.34), transparent 70%); }
+.woodfish { position: relative; z-index: 1; width: 100%; height: 228px; overflow: visible; transition: transform 180ms ease; }
+.fish-shadow { fill: rgba(105, 67, 44, 0.16); filter: url(#fish-shadow); }
+.fish-body { fill: url(#fish-wood); stroke: #71462f; stroke-width: 6; stroke-linejoin: round; transition: filter 180ms ease; }
+.fish-shine { fill: none; stroke: url(#fish-shine); stroke-width: 10; stroke-linecap: round; }
+.wood-grain { fill: none; stroke: rgba(122, 70, 40, 0.26); stroke-width: 3; stroke-linecap: round; }
+.fish-mouth { fill: none; stroke: #71462f; stroke-width: 7; stroke-linecap: round; }
+.fish-eye { fill: #71462f; }
+.fish-blush { fill: #dc9061; opacity: 0.65; }
+.mallet { transform-box: fill-box; transform-origin: 75% 24%; transition: transform 130ms ease; }
+.mallet path:first-child { fill: none; stroke: #71462f; stroke-width: 8; stroke-linecap: round; }
+.mallet circle { fill: #f5c878; stroke: #71462f; stroke-width: 5; }
+.mallet-shine { fill: none; stroke: #fff0c8; stroke-width: 3; stroke-linecap: round; }
+.tap-spark { fill: none; stroke: #d99a5e; stroke-width: 4; stroke-linecap: round; opacity: 0; }
+.spark-one { transform-origin: 36px 80px; }
+.spark-two { transform-origin: 267px 90px; }
+.tap-label { position: absolute; z-index: 2; bottom: 8px; color: #98633f; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; }
+
+.fish-button.hit .woodfish { transform: translateY(4px) scale(0.985); }
+.fish-button.hit .fish-body { filter: brightness(1.1) saturate(1.05); }
+.fish-button.hit .mallet { transform: rotate(-29deg); }
+.fish-button.hit .spark-one { animation: sparkle 330ms ease-out; }
+.fish-button.hit .spark-two { animation: sparkle 330ms 30ms ease-out; }
+.fish-button.hit .tap-halo { animation: halo-pop 420ms ease-out; }
+
+.affirmation { min-height: 22px; margin: -3px 0 4px; color: #77553e; font-size: 14px; font-weight: 700; transition: color 180ms ease, transform 180ms ease; }
+.affirmation.pop { color: #b66f3e; transform: translateY(-2px); }
+.breath-line { display: flex; min-height: 22px; align-items: center; justify-content: center; gap: 8px; color: #92745d; font-size: 11px; font-weight: 700; }
+.breath-orbit { width: 10px; height: 10px; flex: 0 0 10px; border: 1px solid rgba(188, 128, 78, 0.38); border-radius: 50%; background: rgba(226, 169, 104, 0.38); box-shadow: 0 0 0 0 rgba(226, 169, 104, 0.18); transition: transform 300ms ease, background 300ms ease, box-shadow 300ms ease; }
+.breath-orbit.inhale { transform: scale(2.3); background: rgba(226, 169, 104, 0.8); box-shadow: 0 0 0 7px rgba(226, 169, 104, 0.12); transition-duration: 3s; }
+.breath-orbit.hold { transform: scale(2.3); background: rgba(226, 169, 104, 0.72); box-shadow: 0 0 0 7px rgba(226, 169, 104, 0.12); transition-duration: 150ms; }
+.breath-orbit.exhale { transform: scale(1); background: rgba(226, 169, 104, 0.38); box-shadow: 0 0 0 0 rgba(226, 169, 104, 0.18); transition-duration: 4s; }
+.hint { margin: 3px 0 0; color: #a59687; font-size: 10px; }
+
+.bottom-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 5px 0; }
+.privacy-note { color: #9a8b7d; font-size: 10px; }
+.privacy-note span { margin-right: 4px; color: #bd875c; }
+.footer-actions { display: flex; align-items: center; gap: 6px; }
+.breath-button, .reset-button { min-height: 32px; padding: 0 11px; font-size: 10px; }
+.breath-button { border: 1px solid rgba(145, 92, 54, 0.16); border-radius: 999px; background: #a9673d; color: #fff9ef; cursor: pointer; font-weight: 700; transition: background 160ms ease, transform 160ms ease; }
+.breath-button:hover { background: #925735; }
+.breath-button:active { transform: translateY(1px); }
+.breath-button:disabled { cursor: default; opacity: 0.76; }
+
+@keyframes sparkle {
+  0% { opacity: 0; transform: scale(0.65); }
+  35% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.2); }
+}
+
+@keyframes halo-pop {
+  0% { opacity: 0.65; transform: scale(0.85); }
+  100% { opacity: 0; transform: scale(1.24); }
+}
+
+@media (max-width: 380px) {
+  body { padding: 12px; }
+  .ritual-card { min-height: 380px; padding-right: 14px; padding-left: 14px; }
+  .fish-button { height: 245px; }
+  .woodfish { height: 210px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+

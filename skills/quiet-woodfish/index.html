@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ľ����Ϣ</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">LOCAL �� ���߰���һ��</p>
+          <h1>ľ����Ϣ</h1>
+          <p class="subtitle">������һ�£����Ź�Ȧ������</p>
+        </div>
+        <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="true">
+          <span class="sound-dot" aria-hidden="true"></span>
+          <span id="sound-label">ľ����</span>
+        </button>
+      </header>
+
+      <section class="ritual-card" aria-label="ľ���û���">
+        <div class="counter-row">
+          <span class="counter-label">��������</span>
+          <span class="counter-value" id="tap-count" aria-live="polite">0</span>
+        </div>
+
+        <button class="fish-button" id="fish-button" type="button" aria-label="��һ��ľ��">
+          <span class="tap-halo" aria-hidden="true"></span>
+          <svg class="woodfish" viewBox="0 0 300 230" role="img" aria-labelledby="fish-title">
+            <title id="fish-title">һֻ����ľɫ��ľ��</title>
+            <defs>
+              <linearGradient id="fish-wood" x1="0" y1="0" x2="0.8" y2="1">
+                <stop offset="0" stop-color="#f8d795" />
+                <stop offset="0.55" stop-color="#d99850" />
+                <stop offset="1" stop-color="#b56b3d" />
+              </linearGradient>
+              <linearGradient id="fish-shine" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#fff4d8" stop-opacity=".9" />
+                <stop offset="1" stop-color="#fff4d8" stop-opacity="0" />
+              </linearGradient>
+              <filter id="fish-shadow" x="-30%" y="-30%" width="160%" height="180%">
+                <feGaussianBlur stdDeviation="8" />
+              </filter>
+            </defs>
+            <ellipse class="fish-shadow" cx="150" cy="194" rx="95" ry="13" />
+            <path class="fish-body" d="M55 116c0-44 39-76 91-76 30 0 55 11 71 29l40-18-12 42c8 13 11 28 7 43-7 28-34 46-70 46h-76c-31 0-51-24-51-66Z" />
+            <path class="fish-shine" d="M78 103c8-28 34-47 67-50" />
+            <path class="wood-grain" d="M103 77c17-10 36-14 56-12M82 120c8-6 15-9 23-10M172 155c17 3 32 0 43-7" />
+            <path class="fish-mouth" d="M117 124c17 14 38 14 55 0" />
+            <circle class="fish-eye" cx="105" cy="111" r="4" />
+            <circle class="fish-blush" cx="87" cy="132" r="7" />
+            <g class="mallet" id="mallet" aria-hidden="true">
+              <path d="M233 30 194 80" />
+              <circle cx="238" cy="23" r="12" />
+              <path class="mallet-shine" d="m232 19 5-5" />
+            </g>
+            <path class="tap-spark spark-one" d="M40 82v-12m-11 19-8-7" />
+            <path class="tap-spark spark-two" d="M260 92v-13m11 19 8-7" />
+          </svg>
+          <span class="tap-label">��һ��</span>
+        </button>
+
+        <p class="affirmation" id="affirmation" aria-live="polite">�ľ�һ�磬������һ�㡣</p>
+        <div class="breath-line" aria-live="polite">
+          <span class="breath-orbit" id="breath-orbit" aria-hidden="true"></span>
+          <span id="breath-state">��������ʱ����������Ϣ��</span>
+        </div>
+        <p class="hint">�������� �� ͣһ�� �� ��������</p>
+      </section>
+
+      <footer class="bottom-row">
+        <span class="privacy-note"><span aria-hidden="true">?</span> �������ڱ��δ��ڼ䱣��</span>
+        <div class="footer-actions">
+          <button class="breath-button" id="breath-button" type="button">��ʼ��Ϣ</button>
+          <button class="reset-button" id="reset-button" type="button">����</button>
+        </div>
+      </footer>
+    </main>
+    <script src="./skill.js"></script>
+  </body>
+</html>
+
