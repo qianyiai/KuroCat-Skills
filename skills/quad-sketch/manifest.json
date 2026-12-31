@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "id": "quad-sketch",
+  "code": "KCS-QUAD-SKETCH",
+  "version": "1.0.0",
+  "apiVersion": 3,
+  "minClientVersion": "5.2.8",
+  "author": "niurenjun1-hash",
+  "license": "MIT",
+  "official": false,
+  "featured": false,
+  "category": "coop",
+  "coopPlayers": {
+    "min": 2,
+    "max": 4,
+    "aiFill": false,
+    "spectator": false
+  },
+  "platforms": [
+    "windows",
+    "macos",
+    "linux",
+    "android"
+  ],
+  "offlineOnly": false,
+  "permissions": [
+    "visit.coop",
+    "pet.meta",
+    "pet.react",
+    "storage.local"
+  ],
+  "sourceUrl": "https://github.com/qianyiai/KuroCat-Skills/tree/main/skills/quad-sketch",
+  "window": {
+    "mode": "panel",
+    "width": 740,
+    "height": 680,
+    "resizable": true,
+    "minWidth": 520,
+    "minHeight": 500
+  },
+  "name": {
+    "zh-CN": "四猫你画我猜",
+    "zh-TW": "四貓你畫我猜",
+    "en-US": "Quad-Cat Sketch & Relay",
+    "ja-JP": "四猫お絵かき＆伝言ゲーム",
+    "ko-KR": "네 고양이 그림 퀴즈 & 릴레이",
+    "es-ES": "Dibuja y Adivina (4 Gatos)",
+    "pt-BR": "Desenhe e Adivinhe (4 Gatos)",
+    "ru-RU": "Кошачий Крокодил (4 Кота)",
+    "de-DE": "Vier-Katzen Montagsmaler"
+  },
+  "tagline": {
+    "zh-CN": "2–4 猫同房双模式：经典轮流抢答 + 爆笑画图传话接龙",
+    "zh-TW": "2–4 貓同房雙模式：經典輪流搶答 + 爆笑畫圖傳話接龍",
+    "en-US": "2–4 cat co-op sketchbook with Classic Rush Guessing & Gartic-style Drawing Relay.",
+    "ja-JP": "2〜4匹対応！定番早押しクイズ＆爆笑お絵かき伝言リレーの2モード収録。",
+    "ko-KR": "2~4인 지원! 클래식 순발력 퀴즈 & 폭소 그림 릴레이 듀얼 모드.",
+    "es-ES": "2–4 gatos: modo Clásico por turnos y modo Teléfono Dibujado en cadena.",
+    "pt-BR": "2–4 gatos: modo Clássico por turnos e modo Telefone Sem Fio desenhado.",
+    "ru-RU": "2–4 кота: классическая угадайка на скорость и весёлая эстафета рисунков.",
+    "de-DE": "2–4 Katzen: Klassisches Schnellraten & lustige Zeichen-Stille-Post."
+  },
+  "description": {
+    "zh-CN": "2–4 猫串门派对版你画我猜！大厅支持一键切换两大核心玩法：①「经典轮流抢答」：1 只猫执笔作画，其余 1–3 只猫同步抢答，按猜中顺位与剩余时间阶梯计分，画手同步获得默契分；②「画图传话接龙」：全员并行「出词 → 画图 → 猜词 → 二次创作」，结束后统一翻阅爆笑演变画册。内置 180 词 6 大主题词库（陌生人房全程纯数字 12 选 1 零自由文本），互加好友自动解锁自由打字猜词与自定题目。真实猫爪握彩色画笔同步跟手，支持派对匹配、房主公开招人、快捷猫语气泡，单人打开可玩 20 幅逐笔简笔画猜图与自由画板。",
+    "zh-TW": "2–4 貓串門派對版你畫我猜！大廳支援一鍵切換兩大核心玩法：①「經典輪流搶答」：1 隻貓執筆作畫，其餘 1–3 隻貓同步搶答，按猜中順位與剩餘時間階梯計分；②「畫圖傳話接龍」：全員並行「出詞 → 畫圖 → 猜詞 → 二次創作」，結束後統一翻閱爆笑演變畫冊。內建 180 詞 6 大主題詞庫（陌生人房全程純數字 12 選 1 零自由文字），互加好友自動解鎖自由打字與自定題目。真實貓爪握筆同步跟手，單人亦可遊玩 20 幅簡筆畫猜圖與自由畫板。",
+    "en-US": "A 2–4 player party drawing & guessing sketchbook for KuroCat Visit rooms! Switch between Classic Rush (1 artist draws while up to 3 guessers race for tiered speed bonuses) and Drawing Relay (Gartic Phone style: prompt -> draw -> guess -> redraw, ending in a hilarious album showcase). Features 180 curated words across 6 themes (100% numeric 12-choice in stranger rooms; free-text unlocked for friends), real cat-paw live brush sync, party matchmaking, room recruiting, 20 solo animated sketches, and a free drawing pad.",
+    "ja-JP": "2〜4匹で遊べるパーティ版お絵かきクイズ！定番の「輪番早押しクイズ」と、全員同時進行で爆笑アルバムが完成する「お絵かき伝言リレー」の2モードを搭載。180語6テーマの単語帳（見知らぬ部屋は完全数値12択、フレンド部屋で自由入力解放）、本物の猫の手同期描画、ソロ20種のアニメ線画付き。",
+    "ko-KR": "2~4인 파티용 그림 퀴즈 & 릴레이! 1명이 그리고 나머지 1~3명이 순발력으로 맞히는 클래식 모드와, 모두가 동시에 단어→그림→추측을 이어가는 그림 전언 릴레이 모드를 지원합니다. 180단어 6테마, 실제 고양이 발 브러시 동기화, 솔로 20종 스케치 포함.",
+    "es-ES": "Juego de dibujo para 2–4 gatos con dos modos: Clásico por turnos con puntuación por velocidad y Teléfono Dibujado con álbum final. Incluye 180 palabras en 6 temas, modo libre para amigos, patitas reales sincronizadas y 20 bocetos en solitario.",
+    "pt-BR": "Jogo de desenho para 2–4 gatos com dois modos: Clássico por turnos com bônus de rapidez e Telefone Sem Fio desenhado com álbum final. Inclui 180 palavras em 6 temas, modo livre para amigos, patinhas sincronizadas e 20 desenhos solo.",
+    "ru-RU": "Вечеринка на 2–4 кота с двумя режимами: классическая угадайка на скорость и эстафета рисунков (Gartic Phone) с показом альбомов. 180 слов в 6 темах, свободный ввод для друзей, живые кошачьи лапки и 20 соло-эскизов.",
+    "de-DE": "Party-Zeichenspiel für 2–4 Katzen mit zwei Modi: Klassisches Schnellraten und Zeichen-Stille-Post mit Album-Show. 180 Begriffe in 6 Themen, Freitext für Freunde, echte Katzenpfoten und 20 Solo-Skizzen."
+  },
+  "privacyNote": {
+    "zh-CN": "纯本地沙箱运行，零直接外部网络连接，不读取键盘记录或磁盘路径。visit.coop 仅经宿主安全中继同步房间状态、数字笔迹、词条索引与快捷气泡；陌生人房全程仅传输数字与短 ASCII 枚举（零自由文本），仅互加好友（freeChatUnlocked）后才允许发送主动提交的自由猜词与自定题目。pet.meta 仅读取猫咪昵称、头像与猫爪贴图用于画桌展示，pet.react 触发桌宠欢呼与音效，storage.local 仅保存最高分与音效偏好。",
+    "zh-TW": "純本機沙箱運行，零直接外部網路連線，不讀取鍵盤紀錄或磁碟路徑。visit.coop 僅經宿主安全中繼同步房間狀態、數字筆跡、詞條索引與快捷氣泡；陌生人房全程僅傳輸數字與短 ASCII 列舉（零自由文字），僅互加好友後才允許傳送自由猜詞與自定題目。storage.local 僅保存最高分與音效偏好。",
+    "en-US": "Runs fully inside the isolated sandbox with zero direct network access and no keystroke or disk access. visit.coop relays room state, numeric strokes, and word indices via the host. Stranger rooms transmit numbers and short ASCII enums only; free text is strictly gated behind mutual friendship (freeChatUnlocked). storage.local stores only high scores and sound preferences.",
+    "ja-JP": "完全サンドボックス実行で外部直結なし。見知らぬ部屋では数値と短いASCII識別子のみ送信し、自由文字はフレンド成立後のみ許可されます。storage.localにはハイスコアと音声設定のみ保存します。",
+    "ko-KR": "완전 샌드박스 실행으로 외부 직접 통신이 없습니다. 낯선 방에서는 숫자와 짧은 ASCII 코드만 전송하며, 자유 텍스트는 친구 상태에서만 허용됩니다. storage.local에는 최고 점수와 사운드 설정만 저장합니다.",
+    "es-ES": "Ejecución en sandbox aislado sin conexión externa directa. Las salas con desconocidos solo envían números y códigos ASCII cortos; el texto libre solo se habilita entre amigos. storage.local guarda solo récords y audio.",
+    "pt-BR": "Execução isolada em sandbox sem acesso direto à rede. Salas com desconhecidos enviam apenas números e códigos ASCII curtos; texto livre apenas entre amigos. storage.local salva apenas recordes e som.",
+    "ru-RU": "Полная изоляция в песочнице без прямого выхода в сеть. В комнатах с незнакомцами передаются только числа и короткие ASCII-коды; свободный текст доступен только друзьям. В storage.local хранятся только рекорды и настройки звука.",
+    "de-DE": "Läuft vollständig isoliert ohne direkten Netzwerkzugriff. Fremdenräume übertragen nur Zahlen und kurze ASCII-Codes; Freitext ist nur unter Freunden aktiv. storage.local speichert nur Highscores und Toneinstellungen."
+  }
+}

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>四猫你画我猜</title>
+  <link rel="stylesheet" href="./style.css"/>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="ic-pencil" viewBox="0 0 24 24"><path d="M3 21l2-7L17 2q4-1 5 5L10 19Z" fill="#ffce54"/><path d="M5 14l5 5-7 2Z" fill="#fff"/><path d="M14 5l5 5M8 16l8-8"/></symbol>
+  <symbol id="ic-ask" viewBox="0 0 24 24"><path d="M7 8a5 5 0 1 1 8 4q-3 1-3 3m0 4v.5" stroke-width="2.6"/></symbol>
+  <symbol id="ic-audio" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path d="M16 9q3 3 0 6m3-9q6 6 0 12"/></symbol>
+  <symbol id="ic-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path d="m16 9 6 6m0-6-6 6"/></symbol>
+  <symbol id="ic-chat" viewBox="0 0 24 24"><path d="M4 6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H10l-5 4v-4H7a3 3 0 0 1-3-3Z"/><path d="M8.5 9.5h.1M12 9.5h.1M15.5 9.5h.1" stroke-width="2.6"/></symbol>
+  <symbol id="ic-erase" viewBox="0 0 24 24"><path d="M4 18q-2-2 0-4L14 3l7 7-10 11H7ZM9 9l7 7M8 21h13"/></symbol>
+  <symbol id="ic-undo" viewBox="0 0 24 24"><path d="M9 4L3 9l6 5M4 9h10q7 0 7 6t-7 6H9"/></symbol>
+  <symbol id="ic-clear" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></symbol>
+  <symbol id="cat-0" viewBox="0 0 60 60">
+    <path fill="#34363d" d="M5 36L7 9Q7 4 21 15L38 15Q53 3 53 9L55 36Q55 53 30 53T5 36Z"/>
+    <path d="M18 28v5m23-5v5m-17 5q3 4 6-1 3 5 6 1" stroke="#fff" stroke-width="3.2"/>
+    <path stroke="#fe9b8a" stroke-width="4" d="M13 37h4m26 0h4"/>
+  </symbol>
+  <symbol id="cat-1" viewBox="0 0 60 60">
+    <path fill="#ffbb69" d="M5 36L7 9Q7 4 21 15L38 15Q53 3 53 9L55 36Q55 53 30 53T5 36Z"/>
+    <path d="M18 28v5m23-5v5m-17 5q3 4 6-1 3 5 6 1" stroke="#303239" stroke-width="3.2"/>
+    <path stroke="#ee8454" stroke-width="4" d="M13 37h4m26 0h4M30 18v5"/>
+  </symbol>
+  <symbol id="cat-2" viewBox="0 0 60 60">
+    <path fill="#90a4ae" d="M5 36L7 9Q7 4 21 15L38 15Q53 3 53 9L55 36Q55 53 30 53T5 36Z"/>
+    <path d="M18 28v5m23-5v5m-17 5q3 4 6-1 3 5 6 1" stroke="#263238" stroke-width="3.2"/>
+    <path stroke="#f48fb1" stroke-width="4" d="M13 37h4m26 0h4"/>
+  </symbol>
+  <symbol id="cat-3" viewBox="0 0 60 60">
+    <path fill="#f7b7cd" d="M5 36L7 9Q7 4 21 15L38 15Q53 3 53 9L55 36Q55 53 30 53T5 36Z"/>
+    <path d="M18 28v5m23-5v5m-17 5q3 4 6-1 3 5 6 1" stroke="#303239" stroke-width="3.2"/>
+    <path stroke="#ef6b5b" stroke-width="4" d="M13 37h4m26 0h4"/>
+  </symbol>
+</defs></svg>
+
+<main id="app">
+  <header>
+    <svg class="brand"><use href="#ic-pencil"/></svg>
+    <h1>四猫你画我猜</h1>
+    <span id="roomBadge" class="badge">单人练习</span>
+    <div class="header-tools">
+      <button id="matchBtn" class="pill-btn" type="button" title="派对盲盒匹配 2–4 猫">🎲 派对匹配</button>
+      <button id="recruitBtn" class="pill-btn" type="button" hidden title="公开房码招募猫友">📣 招人</button>
+      <button id="inviteBtn" class="pill-btn" type="button" hidden title="向房内猫友发游戏邀请">📨 邀请</button>
+      <button id="bubbleBtn" class="icon-btn" type="button" hidden title="快捷猫语气泡" aria-label="快捷猫语气泡"><svg><use href="#ic-chat"/></svg></button>
+      <button id="soundBtn" class="icon-btn" type="button" title="切换音效" aria-label="切换音效"><svg><use href="#ic-audio"/></svg></button>
+      <button id="helpBtn" class="icon-btn" type="button" title="玩法说明" aria-label="玩法说明"><svg><use href="#ic-ask"/></svg></button>
+    </div>
+    <div id="bubbleBar" hidden role="menu" aria-label="快捷猫语气泡"></div>
+  </header>
+
+  <section id="seatsBar" aria-label="玩家座位"></section>
+
+  <section id="stage">
+    <div id="boardWrap">
+      <canvas id="canvas" width="1120" height="600" aria-label="四猫画板"></canvas>
+      <svg id="tip" viewBox="0 0 24 24" hidden aria-hidden="true">
+        <g id="tipPencil">
+          <path id="tipBody" d="M3 21l2-7L17 2q4-1 5 5L10 19Z" fill="#ffce54" stroke="#303239" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M5 14l5 5-7 2Z" fill="#fff7e2" stroke="#303239" stroke-width="1.6" stroke-linejoin="round"/>
+          <path id="tipLead" d="M3 21l1.2-3.8 2.6 2.6Z" fill="#303239" stroke="none"/>
+          <path d="M14 5l5 5" stroke="#303239" stroke-width="1.6"/>
+        </g>
+        <g id="tipEraser" hidden>
+          <path d="M4 18q-2-2 0-4L14 3l7 7-10 11H7Z" fill="#fff5f2" stroke="#303239" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M9 9l7 7" stroke="#ef6b5b" stroke-width="1.8"/>
+        </g>
+      </svg>
+      <img id="paw" alt="" hidden/>
+    </div>
+
+    <div id="roundBadge" class="hud-pill" hidden></div>
+    <div id="promptBanner" class="hud-pill prompt-pill" hidden></div>
+    <div id="timerBadge" class="hud-pill timer-pill" hidden>60s</div>
+
+    <div id="pickOverlay" class="overlay" hidden>
+      <div class="overlay-card">
+        <div class="overlay-head">
+          <b id="pickTitle">请挑一个词来画</b>
+          <span id="pickClock" class="clock-chip">10s</span>
+        </div>
+        <div id="pickCards" class="pick-cards"></div>
+        <div id="customWordRow" class="custom-row" hidden>
+          <input id="customWordInput" type="text" maxlength="16" placeholder="或输入好友自由题目（16字内）" autocomplete="off"/>
+          <button id="customWordBtn" type="button" class="btn-primary sm">使用自定词</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="relayShowcase" class="overlay showcase" hidden>
+      <div class="showcase-card">
+        <div class="showcase-head">
+          <b id="showcaseTitle">📖 传话接龙画册 (1 / 4)</b>
+          <div class="showcase-nav">
+            <button id="prevBookBtn" type="button" class="btn-soft sm">◀ 上一本</button>
+            <button id="nextBookBtn" type="button" class="btn-soft sm">下一本 ▶</button>
+          </div>
+        </div>
+        <div id="showcaseChain" class="showcase-chain"></div>
+        <div class="showcase-foot">
+          <div class="react-group">
+            <button class="react-btn" data-react="laugh" type="button">😂 爆笑 <span id="rc-laugh">0</span></button>
+            <button class="react-btn" data-react="art" type="button">👍 神作 <span id="rc-art">0</span></button>
+            <button class="react-btn" data-react="soul" type="button">🔥 灵魂画手 <span id="rc-soul">0</span></button>
+          </div>
+          <button id="showcaseDoneBtn" type="button" class="btn-primary sm">返回大厅</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="podiumOverlay" class="overlay" hidden>
+      <div class="overlay-card podium-card">
+        <b id="podiumTitle">🏆 本局结算领奖台</b>
+        <div id="podiumList" class="podium-list"></div>
+        <div class="podium-actions">
+          <button id="podiumAgainBtn" type="button" class="btn-primary">再来一局</button>
+          <button id="podiumLobbyBtn" type="button" class="btn-soft">返回大厅</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="revealBanner" class="reveal-banner" hidden></div>
+    <div id="toast" class="toast" role="status" hidden></div>
+  </section>
+
+  <section id="controls">
+    <div id="statusBar">
+      <div class="status-text">
+        <b id="statusTitle">四猫你画我猜</b>
+        <small id="statusSub">2–4 猫同房 · 经典抢答 &amp; 传话接龙</small>
+      </div>
+      <div id="lobbyControls">
+        <div id="playModeSwitch" class="seg" role="group" aria-label="玩法模式">
+          <button id="btnModeClassic" type="button" aria-pressed="true">⚡ 经典抢答</button>
+          <button id="btnModeRelay" type="button" aria-pressed="false">🔗 传话接龙</button>
+        </div>
+        <div id="wordModeSwitch" class="seg" role="group" aria-label="词库或自由模式">
+          <button id="btnWordBank" type="button" aria-pressed="true">🎲 词库</button>
+          <button id="btnWordFree" type="button" aria-pressed="false">✏️ 自由</button>
+        </div>
+        <button id="secondaryBtn" type="button" class="btn-soft">自由画板</button>
+        <button id="primaryBtn" type="button" class="btn-primary">开始练习</button>
+      </div>
+    </div>
+
+    <div id="drawTools" hidden>
+      <div id="colors" class="colors"></div>
+      <button id="widthBtn" class="icon-btn" type="button" title="切换笔触粗细" aria-label="切换笔触粗细"><i id="widthDot"></i></button>
+      <button id="eraserBtn" class="icon-btn" type="button" title="橡皮擦" aria-label="橡皮擦"><svg><use href="#ic-erase"/></svg></button>
+      <button id="undoBtn" class="icon-btn" type="button" title="撤销" aria-label="撤销"><svg><use href="#ic-undo"/></svg></button>
+      <button id="clearBtn" class="icon-btn" type="button" title="清空画布" aria-label="清空画布"><svg><use href="#ic-clear"/></svg></button>
+      <button id="submitDrawBtn" type="button" class="btn-primary sm" hidden>画好了 ✓</button>
+    </div>
+
+    <div id="guessArea" hidden>
+      <div id="choicesGrid" class="choices-grid"></div>
+      <div id="freeGuessRow" class="free-guess-row" hidden>
+        <input id="guessInput" type="text" maxlength="24" placeholder="输入你猜的答案…" autocomplete="off"/>
+        <button id="submitGuessBtn" type="button" class="btn-primary sm">提交猜测</button>
+        <button id="backChoicesBtn" type="button" class="btn-soft sm" hidden>看 12 选项</button>
+      </div>
+      <div id="guessMetaRow" class="guess-meta-row" hidden>
+        <span id="triesText"></span>
+        <button id="switchTypeBtn" type="button" class="btn-soft sm" hidden>✏️ 切手输</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="rulesDialog">
+  <h2>🎨 四猫你画我猜 · 双模式玩法指南</h2>
+  <p>支持 <b>2–4 只猫友同房联机</b>（无需凑满 4 人即可直接开局），单人打开可玩 20 幅逐笔简笔画猜图或自由画板。</p>
+  <p><b>⚡ 经典轮流抢答</b>：每位猫友轮流当画手（2 人房共 4 回合，3 人房共 3 回合，4 人房共 4 回合）。画手 3 选 1 挑词后在 60 秒内作画，其余 1–3 名猫友同时抢答。第 1/2/3 名猜中分别获得 <code>剩余秒数 + 30/20/10</code> 分（脑洞题额外 +10），画手每让 1 人猜中 +15 分，全员猜中再 +10 分！</p>
+  <p><b>🔗 画图传话接龙（Gartic Phone 风格）</b>：全员各自开启一本画册，同步推进「出词 → 画图 → 猜词 → 二次创作」，结束后统一翻阅每一本画册的爆笑演变全过程，并可贴纸点赞。</p>
+  <p><b>🎲 词库 vs ✏️ 好友自由</b>：词库模式内置 180 词 6 大主题，陌生人房全程纯数字 12 选 1（严格零自由文本合规）；互加好友后自动解锁自由打字猜词与自定题目。</p>
+  <button id="closeRulesBtn" type="button" class="btn-primary">知道了</button>
+</dialog>
+
+<script src="./words.js"></script>
+<script src="./skill.js"></script>
+</body>
+</html>
